@@ -67,6 +67,8 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.match(text, /complexity share \(functions over 10\): 0 \(was 0\)/);
   assert.match(text, /dead code on added lines: /);
   assert.match(text, /prose patterns: /);
+  const [, before, after] = text.match(/^- repo structure, last commit → now: code files \d+; lines (\d+) → (\d+); /m);
+  assert.equal(after - before, 3, 'the whole repository grew by the 3 added lines');
   assert.match(text, /## Left over\n\nDivision \(next session\)\./);
 });
 
@@ -89,6 +91,7 @@ test('finish refuses a new duplicate block and leaves the task open', t => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /1 new duplicate block/);
   assert.equal(open(root).length, 1);
+  assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for task.js report');
 });
 
 test('finish refuses a touched code file over 800 lines', t => {
@@ -189,7 +192,8 @@ test('finish records the minutes since begin and the Claude tokens used in that 
   const r = cli(root, 'finish', '--checked', 'python -m pytest -q -> 1 passed');
   assert.equal(r.status, 0, r.stderr);
   const text = read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]);
-  assert.match(text, /- cost: \d+ min from begin to finish; Claude tokens 1,110 \(fresh input 10, cache read 1,000, output 100; 1 session\)/);
+  // 10 input + 1,000 cache reads at a tenth + 100 output at five times = 610 input tokens' worth.
+  assert.match(text, /- cost: \d+ min from begin to finish; Claude tokens priced as 610 input tokens \(input ×1: 10; cache write ×1\.25: 0, ×2: 0; cache read ×0\.1: 1,000; output ×5: 100\); 1 session\n/);
 });
 
 test('finish says plainly when no Claude tokens were found', t => {

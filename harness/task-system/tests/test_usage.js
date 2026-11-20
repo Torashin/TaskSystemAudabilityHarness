@@ -90,3 +90,15 @@ test('a task that never started reports no windows instead of guessing', () => {
   assert.strictEqual(report.windows.length, 0);
   assert.strictEqual(report.total.messages, 0);
 });
+
+test('cache writes are split by lifetime and every kind is priced in input tokens', () => {
+  const { priced, pricedText } = require(USAGE);
+  const { board, projects } = fixture();
+  fs.appendFileSync(path.join(projects, 'p1', 'sessB.jsonl'), message('b2', at(11, 20), 'claude-opus-5-5',
+    { input_tokens: 10, cache_creation_input_tokens: 300, cache_creation: { ephemeral_1h_input_tokens: 200, ephemeral_5m_input_tokens: 100 }, cache_read_input_tokens: 1000, output_tokens: 20 }) + '\n');
+  const b = run(['07', '--board', board, '--projects', projects, '--session', 'sessB', '--json']).total;
+  // b1 (4 input, 40 read, 1 output) plus b2; b2's writes are 100 five-minute and 200 one-hour.
+  assert.deepStrictEqual({ input: b.input, w5m: b.cacheWrite5m, w1h: b.cacheWrite1h, read: b.cacheRead, output: b.output }, { input: 14, w5m: 100, w1h: 200, read: 1040, output: 21 });
+  assert.strictEqual(priced(b), 14 + 125 + 400 + 104 + 105);
+  assert.strictEqual(pricedText(b), 'priced as 748 input tokens (input ×1: 14; cache write ×1.25: 100, ×2: 200; cache read ×0.1: 1,040; output ×5: 21)');
+});

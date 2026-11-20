@@ -2,21 +2,32 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const root = path.resolve(__dirname, '..');
+const os = require('node:os');
+// Node reports a Windows drive as C: or c: depending on how it was started. The path is written into
+// the instructions and hook commands, so either case would change their bytes and hash.
+const root = path.resolve(__dirname, '..').replace(/^[a-z](?=:)/, drive => drive.toUpperCase());
+// Notes for one machine (local tools, where its harness repository is) live outside every harness
+// copy, so no machine's paths ship to another and a reinstall or deploy keeps them.
+const LOCAL_NOTES = path.join(os.homedir(), '.agents', 'harness-local.md');
 function read(file) { return fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n'); }
+function localNotes() {
+  if (!fs.existsSync(LOCAL_NOTES)) return '';
+  return '\n\n# Notes for this machine\n\nFrom ' + LOCAL_NOTES.replace(/\\/g, '/') + ', which is not part of the harness.\n\n'
+    + fs.readFileSync(LOCAL_NOTES, 'utf8').replace(/\r\n/g, '\n').trim();
+}
 function hash(value) { return crypto.createHash('sha256').update(value).digest('hex'); }
 function writeChanged(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== value) fs.writeFileSync(file, value);
 }
 // v2: both assistants get the same short text: core/AGENTS.md (what is enforced, the task
-// commands, the style card) and core/machine.md (notes for this machine). The general rules in
+// commands, the style card) and this machine's notes, if it has any. The general rules in
 // rules/ are no longer loaded (v1 loaded them; FINDINGS.md "The lean harness as built (v2)").
 const POLICY = 'core/policy.json';
 function instructionTexts() {
   const source = root.replace(/\\/g, '/');
   const text = '# Shared harness (v2)\n\nInstalled from ' + source + '; both assistants use this copy. After it changes, run `node tools/render.cjs` there.\n\n'
-    + read('core/AGENTS.md') + '\n\n' + read('core/machine.md')
+    + read('core/AGENTS.md') + localNotes()
     + '\n\n# Tool adapters\n\nUse the available skill loader or read the named SKILL.md directly. Use the native agent tool for delegation. Claude slash commands are compatibility entry points; Codex uses the equivalent source-command skills.\n';
   return { claude: text, codex: text };
 }

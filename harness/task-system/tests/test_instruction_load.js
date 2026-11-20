@@ -17,11 +17,22 @@ test('render exposes a Claude text and a Codex text', () => {
   assert.ok(texts.claude.length > 0 && texts.codex.length > 0);
 });
 
-test('both texts carry core/AGENTS.md and the machine notes, and nothing from the v1 instructions or rules', () => {
+test('this machine\'s notes come from ~/.agents/harness-local.md, and only when it exists', t => {
+  const { spawnSync } = require('child_process');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-notes-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const texts = () => JSON.parse(spawnSync(process.execPath, ['-e', 'console.log(JSON.stringify(require(process.argv[1]).instructionTexts()))', path.join(ROOT, 'tools', 'render.cjs')],
+    { env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: 'utf8' }).stdout);
+  assert.ok(!texts().claude.includes('# Notes for this machine'));
+  fs.mkdirSync(path.join(home, '.agents'));
+  fs.writeFileSync(path.join(home, '.agents', 'harness-local.md'), 'Use the D: drive for datasets.\r\n');
+  for (const text of Object.values(texts())) assert.match(text, /# Notes for this machine\n\nFrom .*harness-local\.md, which is not part of the harness\.\n\nUse the D: drive for datasets\./);
+});
+
+test('both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules', () => {
   const texts = render.instructionTexts();
   for (const [name, text] of Object.entries(texts)) {
     assert.ok(text.includes(read('core/AGENTS.md')), name + ': core/AGENTS.md');
-    assert.ok(text.includes(read('core/machine.md')), name + ': core/machine.md');
     assert.ok(!text.includes('# Shared rules'), name);
     assert.ok(!text.includes('Task workflow (all projects)'), name);
     assert.ok(!text.includes('Everything Claude Code'), name);

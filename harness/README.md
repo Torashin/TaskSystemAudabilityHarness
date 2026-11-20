@@ -2,8 +2,9 @@
 
 This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
-writing), `core/machine.md` (notes for this machine) and `core/policy.json` (five
-hooks). `skills/`, `agents/`, `commands/`, `scripts/` and `task-system/` are the
+writing) and `core/policy.json` (five hooks). Notes for one machine go in
+`~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
+when that file exists. `skills/`, `agents/`, `commands/`, `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
 task records remain in their original locations.
 
@@ -31,6 +32,22 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (20 November 2026, task 17 of the study repository): portable and measured.**
+- No machine's paths ship: `core/machine.md` is gone; its notes now come from
+  `~/.agents/harness-local.md`. The instruction header upper-cases the drive letter,
+  so `c:` and `C:` no longer give two hashes. `tools/bootstrap.cjs` and the three
+  files it wrote once are removed. `test_machine_paths.js` refuses a home-folder path.
+- Runs the same on macOS, Linux and Windows: `finish` finds `python3` or `python`;
+  `test_harness_invariants.js` tests this folder, not the installed copy; the version
+  tests skip, with a reason, where the tagged history is missing.
+- The cost line prices tokens: `priced as N input tokens (input ×1: …; cache write ×1.25: …,
+  ×2: …; cache read ×0.1: …; output ×5: …)`. Raw totals were 97-99% cache reads.
+- Each record gains a `repo structure, last commit → now` line (`checks/structure.cjs`):
+  code files, lines, median and 90th-percentile length, files over 400 and 800 lines,
+  deepest folder level, lines in repeated 6-line blocks, imports between files, import cycles.
+- `finish` journals each refusal; the hook log records each run's folder and how many
+  characters of hook text it added. `task.js report` adds all of it up for a repository.
+
 **v2.1 (13 October 2026, harness task 24): each task records its time and tokens.**
 v1 and v2 records said nothing about cost. v1 had a separate command
 (`usage.js <id>`) run by hand, and it read only v1's journal lines, so after v2
@@ -55,7 +72,7 @@ are counted together (the line says how many sessions). The count stops just
 before the session's final message.
 
 **v2 (13 October 2026, harness task 20).** The lean setup tested in the Study 2
-resized run (Harness_Development/FINDINGS.md, "Resized Study 2: result" and
+resized run (FINDINGS.md in the TaskSystemAudabilityHarness repository, "Resized Study 2: result" and
 "The lean harness as built (v2)"): over six tasks it reached an average audit
 score of 5.92 of 8 against stock's 3.58, was less correct than stock on 1 of 6
 tasks, and used 1.42 times stock's tokens.

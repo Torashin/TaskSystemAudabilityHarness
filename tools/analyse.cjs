@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 function describe(values) {
   const sorted = [...values].sort((a,b) => a-b), n = sorted.length;
@@ -16,7 +17,7 @@ function analyse(root) {
   const read = file => JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
   const optional = file => fs.existsSync(file) ? read(file) : null;
   const protocol = read(path.join(root,'protocol.json'));
-  const auditFile = 'C:/Users/jkind/.agents/harness/state/hook-runs.jsonl';
+  const auditFile = path.join(os.homedir(), '.agents/harness/state/hook-runs.jsonl');
   const audit = fs.readFileSync(auditFile,'utf8').split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
   const rows = protocol.runs.map(run => {
     const dir=path.join(root,'results',run.id), result=optional(path.join(dir,'result.json')), grade=optional(path.join(dir,'grade.json'))?.grade, usage=result?.usage;

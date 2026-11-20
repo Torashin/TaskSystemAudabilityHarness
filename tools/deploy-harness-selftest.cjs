@@ -93,6 +93,22 @@ test('refuses a live harness changed outside this repository', t => {
   assert.equal(git(live, 'rev-parse', 'HEAD'), head);
 });
 
+test('without --live, deploys to the copy ~/.claude/task-system links into, and refuses when that is harness/ here', t => {
+  const { dev, live, change, deploy } = setup(t);
+  const link = path.join(path.dirname(dev), '.claude', 'task-system');  // HOME is the setup folder
+  fs.mkdirSync(path.dirname(link));
+  fs.symlinkSync(path.join(live, 'task-system'), link, 'junction');
+  change(dev, 'harness/core.md', 'two\n');
+  const r = deploy('--check');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Check only: [0-9a-f]+ is ready to deploy to .*live/);
+  fs.rmSync(link, { recursive: false, force: true });
+  fs.symlinkSync(path.join(dev, 'harness', 'task-system'), link, 'junction');
+  const refused = deploy('--check');
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /installed harness is harness\/ in this repository[\s\S]*Install from a separate copy/);
+});
+
 test('refuses an unknown argument instead of deploying to the default folder', t => {
   const { live, deploy } = setup(t);
   for (const args of [['--liv', live], ['--live']]) {

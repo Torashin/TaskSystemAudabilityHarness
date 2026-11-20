@@ -8,12 +8,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { findPython } = require('./python.cjs');
 const { newDuplicateBlocks } = require('./duplicates.cjs');
 const { functionComplexity, complexityShare, PYTHON, SCRIPT } = require('./complexity.cjs');
 const { deadCode } = require('./deadcode.cjs');
 const { prosePatterns } = require('./prose.cjs');
 const { headFiles, workingFiles } = require('./gitread.cjs');
 const { lineDiff } = require('./linediff.cjs');
+const { snapshot } = require('./structure.cjs');
 
 const LONG_FILE = Number(process.env.ECC_FILE_SIZE_LIMIT) || 800;
 const CODE = /\.(ts|tsx|js|jsx|cjs|mjs|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart)$/i;
@@ -49,25 +51,28 @@ function changes(root) {
   const tracked = new Set(head.names);
   const present = workingFiles(root, tracked);
   const names = [...new Set([...head.names, ...present])].filter(n => !BOARD.test(n)).sort();
-  const files = [];
+  const files = [], now = new Set(present), code = { before: [], after: [] };
   for (const name of names) {
     const before = tracked.has(name) ? head.read(name).replace(/\r\n/g, '\n') : '';
     const after = readText(path.join(root, name));
+    if (CODE.test(name) && tracked.has(name)) code.before.push({ path: name, text: before });
+    if (CODE.test(name) && now.has(name)) code.after.push({ path: name, text: after });
     if (before === after) continue;
     if ((before + after).includes('\u0000')) { files.push({ path: name, before: '', after: '', addedRuns: [], addedLines: new Set(), added: 0, removed: 0 }); continue; }
     const diff = lineDiff(before, after);
     files.push({ path: name, before, after, addedRuns: diff.addedRuns, addedLines: new Set(diff.addedLines), added: diff.addedLines.length, removed: diff.removed });
   }
-  return { ok: true, files, unreadable: present.skipped };
+  return { ok: true, files, unreadable: present.skipped, code };
 }
 
 /** Everything `finish` records. taskText is the task file, judged for prose with the changed docs.
  *  skip(path) is true for a changed file that belongs to another session's open task. */
-function runChecks({ root, taskText = '', pythonExe = 'python', skip = () => false }) {
+function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () => false }) {
   const collected = changes(root);
   const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [] };
   const record = prosePatterns(taskText);
-  if (!collected.ok) return { ...result, duplicates: null, complexity: null, deadCode: null, prose: record, overLimit: [] };
+  if (!collected.ok) return { ...result, duplicates: null, complexity: null, deadCode: null, prose: record, overLimit: [], structure: null };
+  result.structure = { before: snapshot(collected.code.before), after: snapshot(collected.code.after) };
   const files = collected.files.filter(f => !skip(f.path));
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
@@ -96,4 +101,4 @@ function runChecks({ root, taskText = '', pythonExe = 'python', skip = () => fal
   return result;
 }
 
-module.exports = { runChecks, changes };
+module.exports = { runChecks, changes, CODE };

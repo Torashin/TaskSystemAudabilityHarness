@@ -83,6 +83,13 @@ test('prose: near misses stay quiet', () => {
   assert.equal(prosePatterns('one two three').words, 3);
 });
 
+test('python lookup: the first name that runs Python 3, else the first name', () => {
+  const { findPython } = require(path.join(CHECKS, 'python.cjs'));
+  const real = findPython();
+  assert.equal(require('node:child_process').spawnSync(real, ['-c', 'print(6 * 7)'], { encoding: 'utf8' }).stdout.trim(), '42', 'this machine has Python 3 as ' + real);
+  assert.equal(findPython(['no-such-python-a', real]), real);
+  assert.equal(findPython(['no-such-python-a', 'no-such-python-b']), 'no-such-python-a');
+});
 test('dead code: a missing tool is reported as not checked, never as zero', () => {
   const result = deadCode({ root: process.cwd(), python: [path.join(CHECKS, 'nothing.py')], javascript: [] }, { pythonExe: 'python-that-does-not-exist' });
   assert.equal(result.count, null);

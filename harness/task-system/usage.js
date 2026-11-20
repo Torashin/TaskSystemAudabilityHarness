@@ -79,18 +79,31 @@ function assistantMessages(file) {
   return [...byId.values()];
 }
 
+// What each kind of token costs, relative to one uncached input token: Anthropic's published ratios,
+// the same for Opus, Sonnet and Haiku (a cache read costs a tenth of an input token; output costs five).
+// Raw counts mislead: a long session is mostly cache reads, the cheapest kind. Records print these
+// weights beside the counts, so a reader can redo the sum if prices change.
+const PRICE = { input: 1, cacheWrite5m: 1.25, cacheWrite1h: 2, cacheRead: 0.1, output: 5 };
+const COUNTED = ["messages", "subagentMessages", "freshInput", "input", "cacheWrite5m", "cacheWrite1h", "cacheRead", "output"];
 function emptyTotals(session) {
-  return { session, messages: 0, subagentMessages: 0, freshInput: 0, cacheRead: 0, output: 0, models: {} };
+  return { session, ...Object.fromEntries(COUNTED.map(k => [k, 0])), models: {} };
 }
 function addMessage(totals, message, isSubagent) {
   const u = message.usage;
   totals.messages += 1;
   if (isSubagent) totals.subagentMessages += 1;
-  totals.freshInput += (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+  // Older transcripts give only the write total; those writes are priced as 5-minute ones.
+  const writes = u.cache_creation_input_tokens || 0, hour = u.cache_creation?.ephemeral_1h_input_tokens || 0;
+  totals.input += u.input_tokens || 0;
+  totals.cacheWrite1h += hour;
+  totals.cacheWrite5m += writes - hour;
+  totals.freshInput += (u.input_tokens || 0) + writes;
   totals.cacheRead += u.cache_read_input_tokens || 0;
   totals.output += u.output_tokens || 0;
   totals.models[message.model] = (totals.models[message.model] || 0) + 1;
 }
+/** Totals priced in uncached input tokens (PRICE). */
+const priced = t => Math.round(Object.entries(PRICE).reduce((sum, [kind, weight]) => sum + (t[kind] || 0) * weight, 0));
 
 // Unknown origins stay separate; time overlap alone does not attribute work.
 function transcriptCwd(file) {
@@ -140,7 +153,7 @@ function report(args) {
   }
   const total = emptyTotals("all");
   for (const s of sessions.values()) {
-    for (const key of ["messages", "subagentMessages", "freshInput", "cacheRead", "output"]) total[key] += s[key];
+    for (const key of COUNTED) total[key] += s[key];
     for (const [model, n] of Object.entries(s.models)) total.models[model] = (total.models[model] || 0) + n;
   }
   return { task: args.id, windows, sessions: [...sessions.values()], unattributed: [...unattributed.values()], total, coverage: "Claude transcripts only; Codex sessions are not read" };
@@ -150,7 +163,7 @@ function printText(r) {
   console.log("task " + r.task + ": " + r.windows.length + " window(s) from the journal");
   for (const w of r.windows) console.log("  " + w.from.toLocaleString("sv-SE") + " -> " + w.to.toLocaleString("sv-SE"));
   for (const s of [...r.sessions, r.total]) {
-    console.log((s.session === "all" ? "TOTAL" : "session " + s.session) + ": " + s.messages + " messages (" + s.subagentMessages + " subagent), fresh input " + s.freshInput + ", cache read " + s.cacheRead + ", output " + s.output + ", models " + JSON.stringify(s.models));
+    console.log((s.session === "all" ? "TOTAL" : "session " + s.session) + ": " + s.messages + " messages (" + s.subagentMessages + " subagent), " + pricedText(s) + ", models " + JSON.stringify(s.models));
   }
   if (r.sessions.length > 1) console.log("note: " + r.sessions.length + " sessions overlap these windows; use --session <id> to count only the one that did this task's work.");
   if (r.unattributed.length) console.log("unattributed: " + r.unattributed.length + " session(s) without repository evidence; excluded from totals");
@@ -163,4 +176,19 @@ if (require.main === module) {
   if (args.json) console.log(JSON.stringify(r, null, 2));
   else printText(r);
 }
-module.exports = { taskWindows, assistantMessages, report };
+/** Totals for task `id` on the board at taskRoot. Only the sessions that owned the task are counted
+ *  (begin and adopt name them in the journal), so a parallel session's tokens stay with its own tasks;
+ *  a task with no named owner counts every session in its windows. */
+function forTask(taskRoot, id) {
+  let journalText = "";
+  try { journalText = fs.readFileSync(path.join(taskRoot, ".journal.log"), "utf8"); } catch (e) { if (e.code !== "ENOENT") throw e; }
+  const owners = [...new Set(journalText.split(/\r?\n/).map(l => l.match(/ (?:begin|adopt) (\S+) .*?\bsession (\S+)/)).filter(m => m && m[1] === id).map(m => m[2]))];
+  return report({ id, board: taskRoot, projects: path.join(os.homedir(), ".claude", "projects"), session: owners.length ? owners : null });
+}
+/** "priced as N input tokens (input ×1: a; cache write ×1.25: b, ×2: c; cache read ×0.1: d; output ×5: e)". */
+function pricedText(t) {
+  const n = x => x.toLocaleString("en-US");
+  return "priced as " + n(priced(t)) + " input tokens (input ×" + PRICE.input + ": " + n(t.input) + "; cache write ×" + PRICE.cacheWrite5m + ": " + n(t.cacheWrite5m)
+    + ", ×" + PRICE.cacheWrite1h + ": " + n(t.cacheWrite1h) + "; cache read ×" + PRICE.cacheRead + ": " + n(t.cacheRead) + "; output ×" + PRICE.output + ": " + n(t.output) + ")";
+}
+module.exports = { taskWindows, assistantMessages, report, forTask, priced, pricedText, PRICE };

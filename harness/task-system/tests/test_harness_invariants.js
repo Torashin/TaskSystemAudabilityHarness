@@ -14,8 +14,10 @@
  *   9. CLI: list strips inline "# comments" from priority values
  *  10. task-gate regression: off-scope 2nd code write blocks (exit 2), in-scope write passes
  *
- * Run:  node ~/.claude/task-system/tests/test_harness_invariants.js
+ * Run:  node task-system/tests/test_harness_invariants.js
  * Exit 0 = all probes pass. No deps; leaves nothing behind (scratch dir is removed).
+ * The probes drive this folder's scripts, not the installed ones in ~/.claude, so a deploy clone or a
+ * CI checkout tests the code it holds.
  */
 const { execFileSync, spawnSync } = require("child_process");
 const crypto = require("crypto");
@@ -23,11 +25,11 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const HOME = os.homedir();
-const TASKJS = path.join(HOME, ".claude", "task-system", "task.js");
-const COMPLETE_GATE = path.join(HOME, ".claude", "scripts", "hooks", "task-complete-gate.js");
-const TASK_GATE = path.join(HOME, ".claude", "scripts", "hooks", "task-gate.js");
-const PLAN_LINT = path.join(HOME, ".claude", "scripts", "task-plan-lint.js");
+const ROOT = path.resolve(__dirname, "..", "..");
+const TASKJS = path.join(ROOT, "task-system", "task.js");
+const COMPLETE_GATE = path.join(ROOT, "scripts", "hooks", "task-complete-gate.js");
+const TASK_GATE = path.join(ROOT, "scripts", "hooks", "task-gate.js");
+const PLAN_LINT = path.join(ROOT, "scripts", "task-plan-lint.js");
 
 let passed = 0, failed = 0;
 function check(name, ok, detail) {

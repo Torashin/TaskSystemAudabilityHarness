@@ -25,7 +25,7 @@ module.exports = { validateHookContexts };
 if (require.main === module) {
 recover(root);
 const token = 'HARNESS_PROBE_' + crypto.randomBytes(8).toString('hex');
-const instruction = path.join(root, 'core/machine.md');
+const instruction = path.join(root, 'core/AGENTS.md');
 const policyFile = path.join(root, 'core', 'policy.json');
 const hookId = 'harness-propagation-' + token;
 const hookRelative = 'scripts/hooks/' + hookId + '.js';

@@ -32,7 +32,7 @@ function recover(root, force = false) {
     try { fs.renameSync(file, claimed); file = claimed; break; } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
   }
   if (!file || !path.basename(file).startsWith('propagation-recovery-' + process.pid + '-')) throw new Error('Propagation recovery is still active in another process');
-  const instruction = path.join(root, 'core/machine.md');
+  const instruction = path.join(root, 'core/AGENTS.md');
   const marker = '\nHarness validation token: ' + journal.token + '\n';
   const current = fs.readFileSync(instruction, 'utf8');
   if (current.includes(marker)) atomicWrite(instruction, current.replace(marker, ''));

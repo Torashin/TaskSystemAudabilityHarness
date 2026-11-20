@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
@@ -7,8 +8,8 @@ const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const results = path.join(root, 'results');
 const protocolFile = path.join(root, 'protocol.json');
-const harnessRoot = 'C:/Users/jkind/.agents/harness';
-const codexHome = 'C:/Users/jkind/.codex';
+const harnessRoot = path.join(os.homedir(), '.agents/harness');
+const codexHome = path.join(os.homedir(), '.codex');
 const runtimeRoot = path.join(codexHome, 'benchmark-runtimes');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -62,7 +63,7 @@ function hookTrust(config, home) {
   }
   const trust = section.join('\n').trimEnd();
   if (!trust.includes('trusted_hash')) throw new Error('Installed hook trust section has no trusted entries');
-  return trust.replaceAll('C:\\Users\\jkind\\.codex', home.replaceAll('/', '\\'));
+  return trust.replaceAll(codexHome.replaceAll('/', '\\'), home.replaceAll('/', '\\'));
 }
 function discoverSkills(directory = path.join(harnessRoot, 'skills')) {
   return filesBelow(directory).filter(file => path.basename(file) === 'SKILL.md')
@@ -110,7 +111,7 @@ function baseline(task, directory) {
 function hostSnapshot() {
   const paths = [
     path.join(codexHome, 'config.toml'), path.join(codexHome, 'AGENTS.md'), path.join(codexHome, 'hooks.json'),
-    'C:/Users/jkind/.claude/CLAUDE.md', path.join(harnessRoot, 'policy.json')
+    path.join(os.homedir(), '.claude/CLAUDE.md'), path.join(harnessRoot, 'policy.json')
   ];
   const snapshot = Object.fromEntries(paths.map(file => [file, fs.existsSync(file) ? digest(file) : 'missing']));
   snapshot[harnessRoot] = fs.existsSync(harnessRoot) ? treeHash(harnessRoot) : 'missing';

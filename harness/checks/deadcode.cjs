@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { findPython } = require('./python.cjs');
 
 const run = (exe, args, cwd) => spawnSync(exe, args, { cwd, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
 const FINDING = /^(.+?):(\d+):\s*(.+)$/;
@@ -32,7 +33,7 @@ function knip(root, files) {
 }
 
 /** { count: number | null, note, findings } for the given absolute file paths. */
-function deadCode({ root, python, javascript }, { pythonExe = 'python' } = {}) {
+function deadCode({ root, python, javascript }, { pythonExe = findPython() } = {}) {
   const parts = [vulture(root, python, pythonExe), knip(root, javascript)].filter(p => !p.skip);
   if (!parts.length) return { count: 0, note: 'no Python or JavaScript files touched', findings: [] };
   const notes = parts.flatMap(p => p.notes);

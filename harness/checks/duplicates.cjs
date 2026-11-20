@@ -37,4 +37,4 @@ function newDuplicateBlocks(files) {
   return found;
 }
 
-module.exports = { newDuplicateBlocks, BLOCK };
+module.exports = { newDuplicateBlocks, BLOCK, clean, windows };

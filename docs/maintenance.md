@@ -7,8 +7,9 @@ Notes for the owner. To install or remove the harness, see the [README](../READM
 | Path | What it is |
 |---|---|
 | `harness/` | The development copy. Every harness change starts here. |
-| `C:/Users/jkind/.agents/harness` | The installed copy (the live harness). The install links `~/.claude` and `~/.codex` to it, so a change there reaches every running session at once. It is a git repository with no remote. |
+| `~/.agents/harness` | The installed copy (the live harness), wherever `~/.claude/task-system` links to. The install links `~/.claude` and `~/.codex` to it, so a change there reaches every running session at once. It is a git repository with no remote. |
 | `harness-history.bundle` | The live harness's full git history, with tags `v1`, `v2` and `v2.1` |
+| `~/.agents/harness-local.md` | Notes for one machine, loaded after the harness instructions. Not part of either copy, so deploys and reinstalls keep it. |
 
 After each deploy, `harness/` holds exactly the live harness's tracked files, and the bundle holds its history.
 
@@ -21,7 +22,7 @@ After each deploy, `harness/` holds exactly the live harness's tracked files, an
    cd harness && env -u ECC_TASK_FLOW node --test task-system/tests/*.js scripts/hooks/tests/*.js
    ```
 
-   Two tests in `test_install_version.js` fail here with exit 128. They clone the harness with its git history and tags, which only the live harness has. The deploy runs them in its clone.
+   Two tests in `test_install_version.js` are skipped here. They clone the harness with its git history and tags `v1` and `v2`, which only the live harness and a clone of the bundle have. The deploy runs them in its clone, and the CI run (`.github/workflows/harness.yml`) runs them in a clone of the bundle.
 
 3. Update [FINDINGS.md](../FINDINGS.md), then commit.
 4. Deploy, below. Then commit the new bundle and push.
@@ -50,11 +51,23 @@ The deploy refuses until the change is brought here. With no undeployed changes 
 
 ```bash
 rm -rf harness && mkdir harness
-git -C C:/Users/jkind/.agents/harness archive HEAD | tar -x -C harness
+git -C ~/.agents/harness archive HEAD | tar -x -C harness
 git diff --stat -- harness
 ```
 
 Uncommitted edits in the live harness have to be committed there first, or moved here by hand.
+
+## Install from a separate copy
+
+If `~/.claude/task-system` links into `harness/` in this repository, this repository is the live harness. Every saved edit then reaches running sessions before any test has run, and the deploy script refuses to run. To separate the two copies:
+
+```bash
+git clone harness-history.bundle "$HOME/.agents/harness"
+cp harness/rules/default.rules "$HOME/.agents/harness/rules/"   # Codex approvals, if the file exists
+cd "$HOME/.agents/harness" && node tools/install.cjs
+```
+
+The install moves the old links into a backup and links `~/.claude` and `~/.codex` to the new copy. If `harness/` has commits the bundle does not, run `node tools/deploy-harness.cjs` from this repository's top folder to bring the new copy up to date. From then on, edit `harness/` and deploy.
 
 ## Install an older version
 

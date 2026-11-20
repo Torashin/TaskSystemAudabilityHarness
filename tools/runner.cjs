@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
@@ -8,9 +9,9 @@ const { pipeline } = require('node:stream/promises');
 const root = path.resolve(__dirname, '..');
 const results = path.join(root, 'results');
 const protocolFile = path.join(root, 'protocol.json');
-const homeRoot = 'C:/Users/jkind/.codex';
+const homeRoot = path.join(os.homedir(), '.codex');
 const runtimeRoot = path.join(homeRoot, 'benchmark-runtimes');
-const harnessRoot = 'C:/Users/jkind/.agents/harness';
+const harnessRoot = path.join(os.homedir(), '.agents/harness');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const digest = file => hash(fs.readFileSync(file));
@@ -43,7 +44,7 @@ function hashTree(directory) {
 function hostSnapshot() {
   const files = [
     path.join(homeRoot, 'config.toml'), path.join(homeRoot, 'AGENTS.md'), path.join(homeRoot, 'hooks.json'),
-    'C:/Users/jkind/.claude/CLAUDE.md', path.join(harnessRoot, 'policy.json')
+    path.join(os.homedir(), '.claude/CLAUDE.md'), path.join(harnessRoot, 'policy.json')
   ];
   const snapshot = Object.fromEntries(files.map(file => [file, fs.existsSync(file) ? digest(file) : 'missing']));
   snapshot[harnessRoot] = fs.existsSync(harnessRoot) ? hashTree(harnessRoot) : 'missing';

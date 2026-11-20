@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
@@ -13,14 +14,14 @@ for (const run of protocol.runs.filter(run => !process.argv[2] || run.id === pro
   if (result.transcript && !fs.existsSync(transcriptCopy)) fs.copyFileSync(result.transcript, transcriptCopy, fs.constants.COPYFILE_EXCL);
   const hookCopy = path.join(directory, 'hook-evidence.json');
   if (!fs.existsSync(hookCopy)) {
-    const audit = fs.readFileSync('C:/Users/jkind/.agents/harness/state/hook-runs.jsonl', 'utf8').split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+    const audit = fs.readFileSync(path.join(os.homedir(), '.agents/harness/state/hook-runs.jsonl'), 'utf8').split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
     fs.writeFileSync(hookCopy, JSON.stringify(audit.filter(event => result.threadId && event.session === result.threadId), null, 2) + '\n', { flag: 'wx' });
   }
   const repo = path.join(directory, 'repo');
   const checks = [
     ['grade', [path.join(root, 'experiments', run.task, 'grade.cjs'), repo]],
     ['visible-tests', [protocol.tasks.find(task => task.id === run.task).testFile]],
-    ['board-lint', ['C:/Users/jkind/.claude/task-system/task.js', 'lint']]
+    ['board-lint', [path.join(os.homedir(), '.claude/task-system/task.js'), 'lint']]
   ];
   for (const [name, args] of checks) {
     const output = path.join(directory, name + '.json');

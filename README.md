@@ -9,6 +9,8 @@ This repository holds the harness (in [`harness/`](harness/)) and the studies th
 - Each piece of work gets a task record. The assistant runs `task.js begin` to write the Goal and Plan, then `task.js finish` to write Files, Checked and Left over. Records go in `task_list/` at the top of your repository, in `open/` and then `done/`. A one-file change needs no record.
 - From the second code file in a session, an edit to a file the open task does not list is refused. No code file may grow past 800 lines.
 - `finish` reports new duplicate blocks (6 or more repeated lines), complexity, dead code, and stock AI-sounding phrases in the record and changed docs. It refuses to finish only on a new duplicate block or on a file over 800 lines that grew.
+- `finish` also records the task's minutes, its Claude tokens priced by kind, and the whole repository's structure before and after the task: file lengths, folder depth, repeated lines, imports between files and import cycles.
+- `task.js report` adds these up for a repository, with what `finish` and the gates refused. See [Measure it on your own work](#measure-it-on-your-own-work).
 - A new session is told about its open task, or what the last task left over. A session that ends with its task still open gets one reminder.
 - Each record names the session that began it, so two sessions in one repository each work on their own task.
 
@@ -42,10 +44,10 @@ One source folder serves both assistants. The installer links it into `~/.claude
 
 | Part | Where | What it does |
 |---|---|---|
-| Instructions | `core/AGENTS.md` | 53 lines that every session loads: the rules above, the four task commands, and a short style card for code and writing |
-| Hooks | `core/policy.json` | 5 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder; a snapshot of files already changed at session start |
-| Task commands | `task-system/task.js` | `begin`, `finish`, `files add` (add a file to the open task) and `adopt` (take over a task a finished session left open) |
-| End-of-task checks | `checks/` | Run once by `finish`, comparing the working tree with the last commit |
+| Instructions | `core/AGENTS.md` | 53 lines that every session loads: the rules above, the four task commands, and a short style card for code and writing. A machine's own notes follow them, from `~/.agents/harness-local.md` if that file exists |
+| Hooks | `core/policy.json` | 5 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder; a snapshot of files already changed at session start. Each hook run is logged in `state/hook-runs.jsonl` |
+| Task commands | `task-system/task.js` | `begin`, `finish`, `files add` (add a file to the open task), `adopt` (take over a task a finished session left open) and `report` (for you, not the assistant) |
+| End-of-task checks | `checks/` | Run once by `finish`, comparing the working tree with the last commit. `checks/structure.cjs` measures the whole repository's structure |
 | Install and uninstall | `tools/install.cjs`, `tools/uninstall.cjs` | Build each assistant's instruction file and hook settings from `core/`, then link them in |
 
 The gates watch the assistants' edit tools. A file written by a shell command is not checked.
@@ -73,15 +75,16 @@ Full results, methods and limits: [FINDINGS.md](FINDINGS.md).
 
 You need:
 
-- Windows 10 or 11. The harness has not been tested on macOS or Linux.
+- Windows, macOS or Linux. Every push runs the tests and a real install on all three ([`.github/workflows/harness.yml`](.github/workflows/harness.yml)).
 - [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/) (tested on version 22).
+- Python 3, optional. `finish` uses it to score the complexity of Python files exactly; without it the score is approximate. It looks for `python3`, then `python`.
 - Claude Code, Codex, or both.
 
-Clone onto the same drive as your user folder, usually `C:`. The installer hard-links two files, and Windows cannot hard-link across drives. In PowerShell:
+Clone onto the same drive (Windows) or filesystem (macOS, Linux) as your home folder. The installer hard-links two files, and hard links cannot cross drives. These commands work in PowerShell, bash and zsh:
 
-```powershell
-git clone https://github.com/jkind9/TaskSystemAudabilityHarness.git "$HOME\TaskSystemAudabilityHarness"
-Set-Location "$HOME\TaskSystemAudabilityHarness\harness"
+```bash
+git clone https://github.com/jkind9/TaskSystemAudabilityHarness.git "$HOME/TaskSystemAudabilityHarness"
+cd "$HOME/TaskSystemAudabilityHarness/harness"
 node tools/install.cjs
 ```
 
@@ -99,24 +102,26 @@ Keep the cloned folder where it is. The assistants load the harness from it, so 
 
 **Check it worked**, from the same folder:
 
-```powershell
+```bash
 node tools/validate.cjs
 ```
 
 It ends with a line containing `"status":"pass"`.
 
+**Notes for one machine.** Put notes that only fit one machine, such as where your harness repository is or which video encoder works there, in `~/.agents/harness-local.md`. Every session on that machine loads them after the harness instructions, under "Notes for this machine". The file is not part of the harness, so no other machine gets them, and a reinstall keeps them. Run `node tools/render.cjs` after changing it, or start a new session.
+
 **Update** to a newer version:
 
-```powershell
-Set-Location "$HOME\TaskSystemAudabilityHarness\harness"
+```bash
+cd "$HOME/TaskSystemAudabilityHarness/harness"
 git pull
 node tools/install.cjs
 ```
 
 ## Uninstall
 
-```powershell
-Set-Location "$HOME\TaskSystemAudabilityHarness\harness"
+```bash
+cd "$HOME/TaskSystemAudabilityHarness/harness"
 node tools/uninstall.cjs
 ```
 
@@ -129,6 +134,34 @@ The uninstaller deletes nothing:
 
 Close and reopen Claude Code and Codex. You can then delete the cloned folder. Codex command approvals made while the harness was installed are in `harness/rules/default.rules`, if you want to keep them.
 
+## Measure it on your own work
+
+From any repository with task records:
+
+```bash
+node "$HOME/.claude/task-system/task.js" report               # the last 30 days
+node "$HOME/.claude/task-system/task.js" report --days 0      # everything
+node "$HOME/.claude/task-system/task.js" report --history     # adds one structure measure per week, from git
+```
+
+`--json` prints the same numbers as JSON. The report reads only what is already on disk: the finished records, the board's journal, the harness's hook log and the harness folders. Sessions are not told about it, so it costs no tokens. It shows:
+
+- **Tasks:** minutes, and Claude tokens priced as input tokens. A cache read costs a tenth of an input token, a cache write 1.25 or 2 times one, and an output token 5 times one. Raw counts mislead, because a long session is mostly cheap cache reads. A record written before pricing is priced again from Claude's transcripts, while they are still on the machine.
+- **Refusals:** how often `finish` refused before accepting the work, and what the task gate, file-size gate and end-of-session reminder refused, with how many refused sessions then began a task.
+- **Structure:** the repository now, and how the recorded tasks changed it. The measures are code files, lines, median and 90th-percentile file length, files over 400 and 800 lines, deepest folder level, lines in repeated 6-line blocks, imports between files and import cycles.
+- **Start-up text:** the size of the instructions and of the skill, command and agent listings every Claude session starts with.
+
+Limits: Codex keeps no transcript Node can read, so Codex tokens are not counted. Imports are found with patterns: relative JS and TS imports, and Python imports of files in the repository. An import built at run time is not seen. The report compares your tasks over time; it has no run without the harness to compare against. Study 2 in [FINDINGS.md](FINDINGS.md) has that.
+
+### Planned: a report file that updates itself
+
+Not built yet. Today the report runs only when someone calls it. The plan is to merge this with a documentation watcher (a background job that keeps a repository's docs current while other sessions work), which is not in this repository yet:
+
+1. **Its own file.** `task.js finish` writes the report to `task_list/REPORT.md` in each repository, and the README links to it once. Numbers kept inside a README would clash when parallel sessions edit it, and the harness should not edit a project's README.
+2. **A script writes it, not a Claude session.** The numbers already come from `report.js`. A session would spend tokens copying them and could copy them wrong. A documentation watcher should link to the file, not restate it.
+3. **Prices are kept in the file.** In a repository with 44 finished tasks, the report took 26.5 seconds on 20 November 2026. Timed separately, pricing old tasks from Claude's transcripts took 23.9 seconds, reading the code files 4.8 and the structure measure 0.15. Once the file holds each task's price, each transcript is read once, ever. `finish` already reads the code files for its own checks, so if the report reuses that read, `finish` slows by about the structure measure plus writing the file. The kept prices also outlive the transcripts, which Claude Code deletes after 30 days by default.
+4. **Committed, it shows the trend.** `git log -p task_list/REPORT.md` then shows tokens per task, code files, lines and import cycles over time.
+
 ## Change the harness
 
 Skip this if you only use the harness.
@@ -136,22 +169,24 @@ Skip this if you only use the harness.
 The hooks and task commands run from the folder the harness was installed from. An edit there changes every running session at once, before any test has run. So the copy you edit and the copy you install are kept apart:
 
 - Edit only `harness/` in this repository, under a task record, and commit.
-- Install from a separate git repository with the harness's history. On the owner's PC that is `~/.agents/harness`. To make one, clone the bundle and install from the clone:
+- Install from a separate git repository with the harness's history, usually `~/.agents/harness`. To make one, clone the bundle and install from the clone:
 
-  ```powershell
-  git clone harness-history.bundle "$HOME\.agents\harness"
-  Set-Location "$HOME\.agents\harness"
+  ```bash
+  git clone harness-history.bundle "$HOME/.agents/harness"
+  cd "$HOME/.agents/harness"
   node tools/install.cjs
   ```
 
 - Deploy each committed change with the deploy script, from this repository's top folder. Never edit the installed copy by hand.
 
-  ```powershell
+  ```bash
   node tools/deploy-harness.cjs --check   # build and test only
   node tools/deploy-harness.cjs           # build, test, then deploy
   ```
 
-The script applies the change to a temporary clone of the installed copy and runs all the harness tests there. Only when they pass does it move the installed copy to the tested commit and rebuild the instructions. It refuses to run when either copy has uncommitted changes. It also refuses when the installed copy matches no commit here, which means someone edited it directly. After a deploy, commit the rewritten `harness-history.bundle` and push. `--live <folder>` deploys to an installed copy other than `~/.agents/harness`.
+The script finds the installed copy from the `~/.claude/task-system` link. It applies the change to a temporary clone of that copy and runs all the harness tests there. Only when they pass does it move the installed copy to the tested commit and rebuild the instructions. It refuses to run when either copy has uncommitted changes. It also refuses when the installed copy matches no commit here, which means someone edited it directly. If the harness was installed straight from this repository's `harness/` folder, every saved edit is already live, so the script refuses and says so; install from a separate copy first. After a deploy, commit the rewritten `harness-history.bundle` and push. `--live <folder>` names the installed copy instead.
+
+Every push also runs [`.github/workflows/harness.yml`](.github/workflows/harness.yml) on Ubuntu, macOS and Windows: the harness tests, the version tests in a clone of `harness-history.bundle`, an install, validate and uninstall in a scratch home folder, and the deploy self-test.
 
 Steps, and how to recover from a direct edit: [docs/maintenance.md](docs/maintenance.md).
 
@@ -162,6 +197,7 @@ Steps, and how to recover from a direct edit: [docs/maintenance.md](docs/mainten
 | [`harness/`](harness/) | The harness. Every change is made here, then deployed. Its own [README](harness/README.md) has the change log |
 | `harness-history.bundle` | The installed harness's git history, with tags `v1`, `v2` and `v2.1`. Rewritten by each deploy |
 | [`tools/deploy-harness.cjs`](tools/deploy-harness.cjs) | Deploys committed changes from `harness/` to the installed copy; self-test in `tools/deploy-harness-selftest.cjs` |
+| [`.github/workflows/harness.yml`](.github/workflows/harness.yml) | Tests and a scratch install on Ubuntu, macOS and Windows, on every push |
 | [`FINDINGS.md`](FINDINGS.md) | Results, design decisions and what each release changed |
 | [`docs/study-1.md`](docs/study-1.md) | Study 1: the v1 harness on three small tasks |
 | [`docs/maintenance.md`](docs/maintenance.md) | Deploy steps, recovering from a direct edit of the installed copy, and installing an older version |

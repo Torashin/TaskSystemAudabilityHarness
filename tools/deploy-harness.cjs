@@ -13,7 +13,9 @@
 //      running sessions.
 //   4. Fast-forward the live copy to that commit, render the instructions, and refresh
 //      harness-history.bundle here.
-// --check stops after step 3. --live names another installed copy; the self-test uses it.
+// --check stops after step 3. --live names another installed copy; the self-test uses it. Without
+// --live the installed copy is the folder ~/.claude/task-system links into, else ~/.agents/harness.
+// The script refuses when that copy is harness/ here: saved changes are then live already.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -30,8 +32,17 @@ function run(command, args, options) {
 }
 const git = (cwd, ...args) => run('git', args, { cwd, encoding: 'utf8' }).trim();
 
+function installedCopy() {
+  try { return path.dirname(fs.realpathSync(path.join(os.homedir(), '.claude', 'task-system'))); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; return path.join(os.homedir(), '.agents', 'harness'); }
+}
+function sameFolder(a, b) {
+  const [x, y] = [a, b].map(p => fs.realpathSync(p));
+  return process.platform === 'win32' ? x.toLowerCase() === y.toLowerCase() : x === y;
+}
+
 function parse(args) {
-  const out = { check: false, live: path.join(os.homedir(), '.agents', 'harness') };
+  const out = { check: false, live: installedCopy() };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--check') out.check = true;
     else if (args[i] === '--live' && args[i + 1]) out.live = path.resolve(args[++i]);
@@ -42,6 +53,8 @@ function parse(args) {
 
 const { check, live } = parse(process.argv.slice(2));
 const here = git(process.cwd(), 'rev-parse', '--show-toplevel');
+if (fs.existsSync(live) && sameFolder(live, path.join(here, 'harness'))) stop('The installed harness is harness/ in this repository (' + live + '), so every saved change there is already live and there is nothing to deploy.\n'
+  + 'To test changes before they reach running sessions, install from a separate copy (docs/maintenance.md, "Install from a separate copy").');
 const dirty = git(here, 'status', '--porcelain', '--', 'harness');
 if (dirty) stop('harness/ has uncommitted changes. Commit them, then deploy:\n' + dirty);
 const liveDirty = git(live, 'status', '--porcelain');

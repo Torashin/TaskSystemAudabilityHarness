@@ -24,6 +24,12 @@ const installEnv = { ...env, USERPROFILE: SAFE_HOME, HOME: SAFE_HOME };
 const install = (clone, ...args) => spawnSync(process.execPath, [path.join(clone, 'tools/install.cjs'), ...args], { cwd: clone, env: installEnv, encoding: 'utf8', windowsHide: true, timeout: 300000 });
 const same = (a, b) => fs.realpathSync(a).toLowerCase() === fs.realpathSync(b).toLowerCase();
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
+// Both tests clone this folder and check out tags v1 and v2, so they need the harness's own history:
+// the installed copy and a clone of harness-history.bundle have it; harness/ in the study repository
+// does not. Without it they are skipped, and the deploy (or CI) runs them in a clone that has it.
+const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: ROOT, env, encoding: 'utf8' }).stdout.trim();
+const tags = spawnSync('git', ['tag', '-l', 'v1', 'v2'], { cwd: ROOT, env, encoding: 'utf8' }).stdout.split(/\s+/).filter(Boolean);
+const HISTORY = top && same(top, ROOT) && tags.length === 2 ? false : 'needs the harness history with tags v1 and v2 (a clone of harness-history.bundle)';
 
 /** A clone of this repository holding the working tree's current files as one commit. */
 function cloneWithWorkingTree(dir) {
@@ -41,7 +47,7 @@ function cloneWithWorkingTree(dir) {
   return clone;
 }
 
-test('v2 installs core, --version v1 installs v1 in place, and going back retires v1-only settings', { timeout: 600000 }, t => {
+test('v2 installs core, --version v1 installs v1 in place, and going back retires v1-only settings', { timeout: 600000, skip: HISTORY }, t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-version-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const clone = cloneWithWorkingTree(dir);
@@ -96,7 +102,7 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
   assert.ok(!fs.existsSync(path.join(home, '.claude/rules')));
 });
 
-test('--version refuses an unknown tag and a tracked change, and leaves the checkout alone', { timeout: 600000 }, t => {
+test('--version refuses an unknown tag and a tracked change, and leaves the checkout alone', { timeout: 600000, skip: HISTORY }, t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-version-refuse-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const clone = cloneWithWorkingTree(dir);

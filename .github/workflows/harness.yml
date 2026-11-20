@@ -1,0 +1,55 @@
+# Runs the harness tests and a real install on Linux, macOS and Windows, so "works on my PC" is
+# checked on every push. The install goes into a scratch home folder; nothing outside the runner's
+# temp folder is touched.
+name: harness
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Git identity for the tests' scratch repositories
+        run: git config --global user.name ci && git config --global user.email ci@example.invalid
+
+      - name: Harness tests
+        working-directory: harness
+        run: node --test task-system/tests/*.js scripts/hooks/tests/*.js
+
+      # test_install_version.js checks out tags v1 and v2, which only the harness's own history has.
+      - name: Version tests in a clone of harness-history.bundle holding harness/ as checked out
+        run: |
+          clone="$RUNNER_TEMP/history"
+          git -c core.autocrlf=false clone -q harness-history.bundle "$clone"
+          git -C "$clone" rm -rq .
+          git ls-files -- harness | sed 's#^harness/##' | (cd harness && tar -cf - -T -) | (cd "$clone" && tar -xf -)
+          git -C "$clone" add -A
+          git -C "$clone" commit -qm "harness/ at $GITHUB_SHA"
+          cd "$clone" && node --test task-system/tests/test_install_version.js
+
+      - name: Install into a scratch home, validate, uninstall
+        working-directory: harness
+        run: |
+          export HOME="$RUNNER_TEMP/home" USERPROFILE="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          node tools/install.cjs
+          node tools/validate.cjs | tail -c 400
+          node tools/uninstall.cjs
+
+      - name: Repository tools
+        run: |
+          node --test tools/deploy-harness-selftest.cjs
+          node harness/tools/propagation-recovery-test.cjs

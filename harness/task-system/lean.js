@@ -11,17 +11,19 @@
 //       adds each path not yet listed to the open task's files: list, so widening scope is one call.
 //   adopt <id>
 //       moves an open task to this session, for when the session that began it has ended.
+//   report [--days <n>] [--history] [--json]
+//       what the harness cost and caught in this repository (report.js); for the owner, not the model.
 // A record belongs to the session that began it (session:, lean-board.js). Every command acts on
 // this session's task only, so parallel sessions on one board never block or finish each other.
 // Called from task.js, which passes the board it located (never above the repository; locate.js).
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
+const { structureLine } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: [], adopt: [] };
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
@@ -96,6 +98,7 @@ function checkedLines(checked, c) {
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+    ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after)] : []),
   ];
 }
 function replaceSection(text, name, body) {
@@ -121,6 +124,8 @@ function finish(a, { root, taskRoot }) {
   // Another session's files are that session's work: they are neither listed nor judged here.
   const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
   const c = runChecks({ root, taskText: text, skip });
+  // Journaled so `task.js report` can count what finish caught before the work was accepted.
+  if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);
@@ -141,24 +146,20 @@ function finish(a, { root, taskRoot }) {
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so
 // the model takes no extra step: each step re-sends the whole conversation (Study 2), so asking the
 // model to measure would cost far more than this one line. Codex keeps no transcript Node can read.
-// Only the sessions that owned the task are counted (begin and adopt name them in the journal), so a
-// parallel session's tokens stay with its own tasks; a task with no named owner counts every session.
+// Only the sessions that owned the task are counted (usage.forTask).
 function costLine(taskRoot, id) {
   let journalText = "";
   try { journalText = fs.readFileSync(path.join(taskRoot, ".journal.log"), "utf8"); }
   catch (e) { if (e.code !== "ENOENT") throw e; }
-  const owners = [...new Set(journalText.split(/\r?\n/).map(l => l.match(/ (?:begin|adopt) (\S+) .*?\bsession (\S+)/)).filter(m => m && m[1] === id).map(m => m[2]))];
   const windows = usage.taskWindows(journalText, id);
   const minutes = windows.reduce((sum, w) => sum + (w.to - w.from), 0) / 60000;
   const time = windows.length ? Math.round(minutes) + " min from begin to finish" : "time not measured (no begin in the journal)";
-  const n = x => x.toLocaleString("en-US");
   let tokens;
   try {
-    const r = usage.report({ id, board: taskRoot, projects: path.join(os.homedir(), ".claude", "projects"), session: owners.length ? owners : null });
+    const r = usage.forTask(taskRoot, id);
     const all = r.total;
     tokens = all.messages
-      ? "Claude tokens " + n(all.freshInput + all.cacheRead + all.output) + " (fresh input " + n(all.freshInput) + ", cache read " + n(all.cacheRead)
-        + ", output " + n(all.output) + "; " + r.sessions.length + " session" + (r.sessions.length === 1 ? "" : "s") + ")"
+      ? "Claude tokens " + usage.pricedText(all) + "; " + r.sessions.length + " session" + (r.sessions.length === 1 ? "" : "s")
       : "Claude tokens: none found (Codex sessions are not read)";
   } catch (e) {
     if (!["EPERM", "EACCES", "ENOENT"].includes(e.code)) throw e;
@@ -229,8 +230,9 @@ function elsewhereNote(taskRoot, session) {
   return ids.length ? "\nOpen in other sessions: " + ids.join(", ") + ". Leave those to their sessions; if the user says one has ended, run task.js adopt <id>." : "";
 }
 
-/** Entry from task.js: cmd is "begin", "finish", "files" or "adopt", argv the words after it, board from locate(). */
+/** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
+  if (cmd === "report") return require("./report.js").run(argv, board);
   const a = parse(cmd, argv);
   if (cmd === "files") return filesAdd(a, board);
   if (cmd === "adopt") return adopt(a, board);

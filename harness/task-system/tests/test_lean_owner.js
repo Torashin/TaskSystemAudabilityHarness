@@ -130,7 +130,7 @@ test('the cost line counts every session that owned the task and no other', t =>
     + JSON.stringify({ type: 'assistant', timestamp: new Date().toISOString(), message: { id: 'm-' + session, role: 'assistant', model: 'claude-opus-5-5', usage } }) + '\n');
   const r = as('C', root, 'finish', '--checked', 'no test exists: example');
   assert.equal(r.status, 0, r.stderr);
-  assert.match(doneText(root), /Claude tokens 20 \(fresh input 2, cache read 0, output 18; 2 sessions\)/);
+  assert.match(doneText(root), /Claude tokens priced as 92 input tokens \(input ×1: 2; cache write ×1\.25: 0, ×2: 0; cache read ×0\.1: 0; output ×5: 18\); 2 sessions/);
 });
 
 test('task gate: another session\'s open task neither blocks a write nor uses up the free first file', t => {

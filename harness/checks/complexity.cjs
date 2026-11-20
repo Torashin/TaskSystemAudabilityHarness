@@ -5,6 +5,7 @@
 // an approximate count of branch keywords and operators per function, since Node has no parser.
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { findPython } = require('./python.cjs');
 
 const LIMIT = 10;
 const PYTHON = /\.py$/i;
@@ -103,7 +104,7 @@ function pythonFunctions(files, pythonExe) {
 }
 
 /** files: { path: source }. Returns { ok, reason, method, functions: { path: [{name, line, cc}] | null } }. */
-function functionComplexity(files, { pythonExe = 'python' } = {}) {
+function functionComplexity(files, { pythonExe = findPython() } = {}) {
   const python = Object.fromEntries(Object.entries(files).filter(([name]) => PYTHON.test(name)));
   const scored = pythonFunctions(python, pythonExe);
   const functions = { ...scored.functions };
