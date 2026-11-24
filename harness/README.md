@@ -32,6 +32,17 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (24 November 2026, task 20 of the study repository): queue items carry the measures.**
+- Each queue item's row in `task_list/results.jsonl` keeps the measures `finish` takes for any task:
+  minutes, priced Claude tokens and sessions (the cost line's numbers), how often `finish` refused before
+  accepting it, files and lines changed, new duplicate blocks, complexity share, prose patterns, and the
+  change in each repo structure measure. `lean.js` `cost()` returns the numbers beside the record's line.
+- `task_list/SESSION.md` shows each finished item's minutes, priced tokens and refusals, and a running
+  total ("So far: 4 items, 31 min, 5,012,345 priced tokens").
+- `task.js report` gains a Queue section: items by state, verdicts, median and total minutes and
+  priced tokens per item, items an hour from first to last finish, refusals on queue items, and the
+  structure change from queue items. `--json` carries the same as `queue`.
+
 **Not yet tagged (24 November 2026, task 19 of the study repository): fresh workers, compaction and a live page.**
 - `task.js next --brief` prints a whole brief for a fresh subagent: the item, the owner's standing
   rules (`task_list/queue/RULES.md`), the results the item builds on, the commands, and the reply

@@ -315,6 +315,14 @@ The task record `finish` writes ([full file](../follow-up/study-003/examples/rec
 - cost: 1 min from begin to finish; Claude tokens priced as 130,781 input tokens (...)
 ```
 
+Since task 20 (after these runs), each row also carries a `metrics` block. It holds the measures `finish` takes for every task:
+- minutes, priced tokens and sessions;
+- how often `finish` refused before accepting the work;
+- files and lines changed, and the check results;
+- the change in each repo structure measure.
+
+The session page shows each item's cost and a running total, and `task.js report` has a Queue section that adds them up. The rows from the runs in this report were written before that, so the report lists them as not measured.
+
 ## 7. The repository after a run
 
 From the single queue session's light run ([full tree](../follow-up/study-003/examples/tree_single-1.txt)):

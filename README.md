@@ -173,6 +173,10 @@ The branch `queue-runner` adds a queue for long unattended sessions that work do
   - `finish --verdict adopted|not-adopted|measured|inconclusive|failed --result <file> --summary "..."` closes it and appends one row to `task_list/results.jsonl`.
   - An item can wait on other items, or on the owner.
 - **Rules and the live page.** The owner's standing rules live in `task_list/queue/RULES.md`, so they survive compaction and reach every worker. `task_list/SESSION.md` is a live session page written by `task.js` on every change, never by the model.
+- **Measures.** Each item is measured like any task, and the numbers land in three places:
+  - **Results row:** minutes, priced tokens, refusals before `finish` accepted it, files and lines changed, checks, and the structure change.
+  - **Session page:** each item's minutes and tokens, with a running total.
+  - **`task.js report`:** a Queue section with items by state and verdict, cost per item, items an hour, refusals and the structure change.
 - **After a compaction,** the session-start note says where the queue stands and what to re-read.
 
 Claude Haiku ran an 11-item queue in which the owner added an item, gave a new rule and cancelled an item mid-run:

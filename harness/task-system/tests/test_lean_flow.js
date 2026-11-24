@@ -264,6 +264,23 @@ test('begin --from takes the item; finish needs a verdict, then writes the row f
   assert.match(ok(cli(root, 'next')), /^Next: E2 /, 'E2 is ready once E1 is done');
 });
 
+test('a queue item keeps the measures finish takes: cost, refusals, changes, checks and structure', t => {
+  const root = queued(t);
+  ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
+  fs.appendFileSync(path.join(root, 'pkg/core.py'), '\ndef sub(a, b):\n    return a - b\n');
+  assert.notEqual(cli(root, 'finish', '--checked', 'tests not run', '--verdict', 'measured').status, 0, 'refused once: no check named');
+  ok(cli(root, 'finish', '--checked', 'tests not run', '--verdict', 'measured'));
+  const { metrics } = rows(root)[0];
+  assert.equal(metrics.finishRefusals, 1);
+  assert.equal(typeof metrics.minutes, 'number');
+  assert.equal(metrics.priced, null, 'no Claude transcript in the scratch home');
+  assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 1, added: 3, duplicates: 0 });
+  assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
+  const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
+  assert.match(page, /So far: 1 item, \d+ min, 0 priced tokens\./);
+  assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 1 time\)/);
+});
+
 test('a failed run closes without a results file, and an empty queue says to stop', t => {
   const root = queued(t);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
@@ -297,7 +314,7 @@ test('next --brief carries the rules and the results it builds on; the session p
   assert.doesNotMatch(out, /\.journal\.log/, 'the journal is a local log');
   assert.equal(rows(root)[0].summary, 'Window 9 left the error at 0.31.');
   assert.match(page(), /## Now\n\n- nothing running/);
-  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00\)\. Window 9 left the error at 0\.31\. Results: result\.json\./);
+  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min\)\. Window 9 left the error at 0\.31\. Results: result\.json\./);
   assert.match(page(), /## Next\n\n1\. E2 Confirm on the second walk/);
   assert.match(ok(cli(root, 'next', '--brief')), /Results this item builds on:\n- E1 not-adopted: Window 9 left the error at 0\.31\. \(results: result\.json\)/);
   ok(cli(root, 'queue', 'skip', 'E2', 'not needed after E1'));

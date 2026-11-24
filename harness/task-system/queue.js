@@ -162,10 +162,11 @@ function writePage(taskRoot) {
   if (!all.length) return null;
   const list = (lines, none) => (lines.length ? lines.join("\n") : none);
   const done = rows(taskRoot).filter(r => r.item).reverse();
+  const when = r => [r.finished && local(r.finished), r.task && "task " + r.task, ...spentText(r.metrics)].filter(Boolean).join(", ");
   const page = [
-    "# Queue session", "", "Written by task.js after every change to the queue; do not edit it. Updated " + local(new Date().toISOString()) + ". " + counts(all),
+    "# Queue session", "", "Written by task.js after every change to the queue; do not edit it. Updated " + local(new Date().toISOString()) + ". " + counts(all) + spentSoFar(done),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + " (task " + i.task + ")"), "- nothing running"),
-    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (r.finished ? " (" + local(r.finished) + (r.task ? ", task " + r.task : "") + ")" : "") + "." + (r.summary ? " " + r.summary : "") + (r.result?.path ? " Results: " + r.result.path + "." : "")), "- nothing yet")
+    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary : "") + (r.result?.path ? " Results: " + r.result.path + "." : "")), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(all.filter(i => !blocker(i, all)).map((i, n) => (n + 1) + ". " + i.id + " " + i.title), "- nothing ready"),
     "", "## Waiting on you", "", list(all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; ")), "- nothing"),
@@ -174,6 +175,21 @@ function writePage(taskRoot) {
   ];
   fs.writeFileSync(pageFile(taskRoot), page.join("\n") + "\n");
   return pageFile(taskRoot);
+}
+
+const fmt = x => Math.round(x).toLocaleString("en-US");
+/** An item's cost and what finish refused, from its row's metrics: ["12 min", "1,234,567 priced tokens", "refused once"]. */
+function spentText(m) {
+  if (!m) return [];
+  return [m.minutes !== null && m.minutes !== undefined && m.minutes + " min", m.priced && fmt(m.priced) + " priced tokens",
+    m.finishRefusals && "finish refused " + m.finishRefusals + " time" + (m.finishRefusals === 1 ? "" : "s")].filter(Boolean);
+}
+/** " So far: 4 items, 31 min, 5,012,345 priced tokens." over the rows that carry metrics. */
+function spentSoFar(done) {
+  const measured = done.filter(r => r.metrics);
+  if (!measured.length) return "";
+  const sum = key => measured.reduce((s, r) => s + (r.metrics[key] || 0), 0);
+  return " So far: " + measured.length + " item" + (measured.length === 1 ? "" : "s") + ", " + fmt(sum("minutes")) + " min, " + fmt(sum("priced")) + " priced tokens.";
 }
 
 /** One line for the session-start note: where the queue stands and where its rules and page are. */
@@ -220,7 +236,7 @@ function checkVerdict(a, record, taskRoot) {
 /** finish: one results row, built from the results file itself, and the item marked done. Returns the
  *  record's line and the board files finish changed, which the session commits with its work (Haiku
  *  runs left them uncommitted in 3 of 6 runs when finish did not name them). */
-function recordResult(a, { root, taskRoot }, taskId, title, itemId) {
+function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = null) {
   let result = null;
   if (a.result) {
     const file = path.resolve(a.result), bytes = fs.readFileSync(file);
@@ -231,7 +247,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId) {
   let commit = "";
   try { commit = require(path.join(__dirname, "..", "checks", "gitread.cjs")).headFiles(root).sha; } catch { /* no commit yet */ }
   const item = itemId ? find(taskRoot, itemId) : null;
-  const row = { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", result, commit, finished: new Date().toISOString() };
+  const row = { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", result, commit, finished: new Date().toISOString(), metrics };
   fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
   if (item) setFields(item, { status: "done", verdict: a.verdict });
   const page = writePage(taskRoot);
@@ -261,4 +277,4 @@ function run(cmd, a, board) {
   return list(board);
 }
 
-module.exports = { run, items, itemToTake, take, checkVerdict, recordResult, boardChanges, stateLine, VERDICTS };
+module.exports = { run, items, rows, blocker, itemToTake, take, checkVerdict, recordResult, boardChanges, stateLine, VERDICTS };

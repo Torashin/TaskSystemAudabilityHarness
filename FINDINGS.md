@@ -38,6 +38,13 @@ Method, tables, limits and how to rerun: `follow-up/study-003/README.md`. The ev
     - `finish` naming every changed board file;
     - a duplicate check that counts copies, so moved code is not refused (FYLD task 316).
   - **Paused** at the owner's request, so the FYLD lanes get priority. The next runs are in `follow-up/study-003/README.md`.
+- **Task 20: queue items carry the measures.** Each item's results row keeps the numbers `finish` takes for every task:
+  - minutes, priced tokens and sessions;
+  - refusals before `finish` accepted the work;
+  - files and lines changed, and the check results;
+  - the change in each repo structure measure.
+
+  The session page shows each item's cost and a running total. `task.js report` gains a Queue section: states, verdicts, cost per item, items an hour, refusals, and the structure change. A queue run is then measured the same way as the work in Studies 1 and 2.
 - **Not built.** Fresh context per experiment is built (part 3), but not yet shown to be cheaper. That needs a run where one session's context grows past about 300k.
   - Other ideas from the same research: a locked held-out recording for confirming adopted changes, and a measured noise floor before "no worse" decisions. Those belong in the research repositories, not the harness.
 

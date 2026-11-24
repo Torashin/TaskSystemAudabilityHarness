@@ -72,3 +72,5 @@
 2026-11-24 15:28:57 finish-refused 19 1 new duplicate block(s), e.g. follow-up/study-003/e2e/run.cjs: "const q = queueFor(a.size);"
 2026-11-24 15:30:18 files add 19 harness/checks/duplicates.cjs,harness/checks/run.cjs,harness/task-system/tests/test_lean_checks.js
 2026-11-24 15:33:09 finish 19 done/19_fresh_context_per_queue_item_queue_state_after_com.md
+2026-11-24 15:36:43 begin 20 open/20_queue_items_carry_the_harness_s_measures_merge_que.md session ab76dfb4-f178-4fd3-a947-4383483184d2
+2026-11-24 15:41:57 finish 20 done/20_queue_items_carry_the_harness_s_measures_merge_que.md
