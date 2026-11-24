@@ -66,3 +66,9 @@
 2026-11-24 12:30:34 finish-refused 18 1 new duplicate block(s), e.g. harness/task-system/tests/test_queue.js: "const test = require('node:test');"
 2026-11-24 12:30:55 files add 18 harness/task-system/tests/test_lean_flow.js
 2026-11-24 12:31:56 finish 18 done/18_queue_items_one_stop_reminder_per_task_and_a_resul.md
+2026-11-24 13:18:07 begin 19 open/19_fresh_context_per_queue_item_queue_state_after_com.md session ab76dfb4-f178-4fd3-a947-4383483184d2
+2026-11-24 15:07:40 files add 19 docs/study-3.md,README.md
+2026-11-24 15:27:44 finish-refused 19 2 new duplicate block(s), e.g. follow-up/study-003/e2e/run2.cjs: "function setUp(a) {"; follow-up/study-003/e2e/run2.cjs: "must('git', ['config', 'user.name', 'E2E Owner'], { cwd: repo });"
+2026-11-24 15:28:57 finish-refused 19 1 new duplicate block(s), e.g. follow-up/study-003/e2e/run.cjs: "const q = queueFor(a.size);"
+2026-11-24 15:30:18 files add 19 harness/checks/duplicates.cjs,harness/checks/run.cjs,harness/task-system/tests/test_lean_checks.js
+2026-11-24 15:33:09 finish 19 done/19_fresh_context_per_queue_item_queue_state_after_com.md

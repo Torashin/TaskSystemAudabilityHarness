@@ -32,6 +32,30 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (24 November 2026, task 19 of the study repository): fresh workers, compaction and a live page.**
+- `task.js next --brief` prints a whole brief for a fresh subagent: the item, the owner's standing
+  rules (`task_list/queue/RULES.md`), the results the item builds on, the commands, and the reply
+  wanted. A dispatcher session hands one brief to one subagent per item.
+- `next <id>` names one ready item, and `next` lists the others, so a session can pass over an item
+  it must not run. Haiku sessions stopped there when Claude Code's safety check refused to skip it.
+- `task.js queue skip <id> "<why>"` takes an item off the queue. It was named `drop`, until the safety
+  check refused that as destructive. `queue page` rewrites the page.
+- `task_list/SESSION.md`, the live session page (Now, Done with each summary, Next, Waiting on you,
+  Waiting on other items, Skipped), is rewritten by `task.js` after every add, skip, `begin --from`
+  and `finish`. `finish --summary "<text>"` puts two or three plain sentences in the row and on the page.
+- `finish --verdict` on a queue board refuses a task with no item and names the likely one;
+  `--item <id>` ties it. A Haiku worker began with a title instead of `--from`, and its item never closed.
+- `finish` names every changed board file to commit (git status of `task_list/`, the journal
+  aside), so a rule or item changed between items is committed with the next one.
+- The session-start note (`lean-session-note.js`) adds the queue's state and the rules and page paths.
+  After a compaction (`source: compact`), it says to re-read RULES.md and SESSION.md. With compaction
+  forced every two or three items, Haiku sessions passed every check in 2 of 3 runs with the note and
+  0 of 3 without it.
+- The duplicate check (`checks/duplicates.cjs`) counts copies before and after the change: a block
+  is new only for the copies it adds. Code moved into a new function is no longer refused; it was in
+  FYLD task 316, and in this task's own refactor. A paste is still refused.
+- Evidence: `docs/study-3.md` (report) and `follow-up/study-003/` (Part 3).
+
 **Not yet tagged (24 November 2026, task 18 of the study repository): queues for long unattended sessions.**
 - The end-of-session reminder shows once per open task. `tools/dispatch.cjs` keeps the refusal's
   text in `state/stop-refusals/`, so the same reminder is not repeated; another task, or a turn end

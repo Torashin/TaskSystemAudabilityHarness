@@ -12,21 +12,33 @@ const { deadCode } = require(path.join(CHECKS, 'deadcode.cjs'));
 
 const block = n => Array.from({ length: n }, (_, i) => '  total = total + values[' + i + ']');
 
+const text = lines => lines.join('\n') + '\n';
+
 test('duplicates: a 6-line block pasted twice counts once, as one block', () => {
   const lines = [...block(8), 'print(total)', ...block(8)];
-  const found = newDuplicateBlocks([{ path: 'a.py', before: '', addedRuns: [lines] }]);
+  const found = newDuplicateBlocks([{ path: 'a.py', before: '', after: text(lines), addedRuns: [lines] }]);
   assert.equal(found.count, 1);
   assert.equal(found.examples[0].file, 'a.py');
 });
 
 test('duplicates: an added block copied from existing code counts', () => {
-  const found = newDuplicateBlocks([{ path: 'b.py', before: block(6).join('\n') + '\n', addedRuns: [block(6)] }]);
+  const found = newDuplicateBlocks([{ path: 'b.py', before: text(block(6)), after: text([...block(6), ...block(6)]), addedRuns: [block(6)] }]);
   assert.equal(found.count, 1);
 });
 
 test('duplicates: 5 repeated lines, blank or bracket-only lines do not count', () => {
-  const quiet = newDuplicateBlocks([{ path: 'c.py', before: '', addedRuns: [[...block(5), 'x = 1', ...block(5)], ['}', '', ')', '}', '', ')', '}', '', ')', '}', '', ')']] }]);
+  const runs = [[...block(5), 'x = 1', ...block(5)], ['}', '', ')', '}', '', ')', '}', '', ')', '}', '', ')']];
+  const quiet = newDuplicateBlocks([{ path: 'c.py', before: '', after: text(runs.flat()), addedRuns: runs }]);
   assert.equal(quiet.count, 0);
+});
+
+test('duplicates: code moved into a new function does not count; a copy left behind does', () => {
+  const body = block(7);
+  const before = text(['def set_up(a):', ...body, '    return a']);
+  const moved = text(['def start(a):', ...body, '    return a', '', 'def set_up(a):', '    return start(a)']);
+  assert.equal(newDuplicateBlocks([{ path: 'd.py', before, after: moved, addedRuns: [['def start(a):', ...body]] }]).count, 0);
+  const copied = text(['def start(a):', ...body, '', 'def set_up(a):', ...body, '    return a']);
+  assert.equal(newDuplicateBlocks([{ path: 'd.py', before, after: copied, addedRuns: [['def start(a):', ...body, '']] }]).count, 1);
 });
 
 

@@ -13,7 +13,7 @@
 //       moves an open task to this session, for when the session that began it has ended.
 //   report [--days <n>] [--history] [--json]
 //       what the harness cost and caught in this repository (report.js); for the owner, not the model.
-//   next, queue [add ...], begin --from <item>, finish --verdict <v> [--result <file>]
+//   next [--brief], queue [add|skip|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
 //       a queue of work items in task_list/queue/ (queue.js); finish then appends task_list/results.jsonl.
 // A record belongs to the session that began it (session:, lean-board.js). Every command acts on
 // this session's task only, so parallel sessions on one board never block or finish each other.
@@ -27,8 +27,9 @@ const { readText, section, title: titleOf, FILES_BLOCK, filesOf, sessionId, owne
 const usage = require("./usage.js");
 const { structureLine } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const queue = require("./queue.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result"], files: [], adopt: [], next: [],
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item"], files: [], adopt: [], next: ["--brief"],
   queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank"] };
+const SWITCHES = ["--brief"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -36,7 +37,7 @@ function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 function parse(cmd, argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
-    if (FLAGS[cmd].includes(argv[i])) a[argv[i].slice(2)] = argv[++i] ?? "";
+    if (FLAGS[cmd].includes(argv[i])) a[argv[i].slice(2)] = SWITCHES.includes(argv[i]) || (argv[++i] ?? "");
     else if (argv[i].startsWith("--")) die("unknown flag " + argv[i] + " for " + cmd + " — nothing was changed.");
     else a._.push(argv[i]);
   }
@@ -62,7 +63,7 @@ function begin(a, { taskRoot }) {
   const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, item ? text.replace(/^files:/m, "item: " + item.id + "\nfiles:") : text, { flag: "wx" });
-  if (item) queue.take(item, id);
+  if (item) queue.take(item, id, taskRoot);
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   warnShared(taskRoot, session, files);
@@ -128,7 +129,8 @@ function finish(a, { root, taskRoot }) {
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
   let text = readText(t.path);
-  const itemId = queue.checkVerdict(a, text);
+  const itemId = queue.checkVerdict(a, text, taskRoot);
+  if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   // Another session's files are that session's work: they are neither listed nor judged here.
   const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
   const c = runChecks({ root, taskText: text, skip });
@@ -151,7 +153,7 @@ function finish(a, { root, taskRoot }) {
   journal(taskRoot, "finish " + t.id + " done/" + t.file);
   const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
   say("Task " + t.id + " done: " + rel(dest));
-  if (result) say("Commit these task board files with the work: " + [dest, ...result.files].map(rel).join(", "));
+  if (result) say("Commit these task board files with the work: " + queue.boardChanges(root, taskRoot, [dest, ...result.files]).map(rel).join(", "));
   say(checkedBody.slice(1).join("\n"));
 }
 

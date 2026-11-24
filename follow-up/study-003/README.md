@@ -94,6 +94,37 @@ node follow-up/study-003/replay_stops.cjs --log <copy of hook-runs.jsonl> --old 
 
 A run folder must not sit below any folder with a `task_list/` (the runner refuses). Each Haiku run took 1-3 minutes and cost $0.02-0.03.
 
+## Part 3 (Study 3b): fresh workers, compaction and owner steering (task 19)
+
+The report, with diagrams, timelines, example pages and every table, is [docs/study-3.md](../../docs/study-3.md). In short:
+- Part 3 used a longer queue (`e2e/items2.json`: 11 items among 48 fillers), owner messages sent mid-run, and three arms: today's way, a single queue session, and a dispatcher with one fresh subagent per item.
+- The owner messages go over Claude Code's streamed input, when 3, 5 and 6 items are done: add an urgent item, give a new rule, cancel an item.
+- There were three variants:
+  - light;
+  - compaction forced every two or three items, with and without the new compaction note;
+  - heavy, where each item also reads about 17k tokens of notes.
+- Results, all Claude Haiku 5.5:
+  - Today's way passed every check in 0 of 4 runs.
+  - The single queue session passed in 5 of 5.
+  - The dispatcher passed in 4 of 5, at 27-96% more tokens.
+  - With compaction forced, the note took the single session from 0 of 3 to 2 of 3, and from 4 nudges to 1.
+
+**Paused on 24 November 2026 at the owner's request,** so the FYLD research lanes get the machine and the usage. Not started: the heavy world's second group (3 runs, so heavy has 2 runs per queue arm and 1 for today's way) and any stronger-model run. Resume when the owner says go, in this order:
+
+```bash
+# harness copies: <old> as in part 2; <new> from this branch (tools core scripts task-system checks agents commands, plus an empty skills/)
+# 1. the final harness (next <id>, finish --item) on the light world, Haiku, 3 runs each (about 20 minutes, 5M priced tokens)
+node follow-up/study-003/e2e/run2.cjs --arm single --harness <new> --dir <runs>/single-1
+node follow-up/study-003/e2e/run2.cjs --arm fresh --harness <new> --dir <runs>/fresh-1
+# 2. a stronger model, 2 runs each, today's way included
+node follow-up/study-003/e2e/run2.cjs --arm markdown --harness <old> --dir <runs>/markdown-s1 --model sonnet
+# 3. long context: does a fresh worker per item cost less once one session passes 300k? (heavy, larger window, stronger model)
+node follow-up/study-003/e2e/run2.cjs --arm single --harness <new> --dir <runs>/single-h1 --heavy 1 --window 600000 --model sonnet
+# grade and draw
+node follow-up/study-003/e2e/summarise2.cjs <runs> --out follow-up/study-003/results/<name>.json
+node follow-up/study-003/e2e/timeline.cjs <run folder> [<run folder> ...]
+```
+
 ## Files
 
 | Path | What it is |
@@ -101,5 +132,7 @@ A run folder must not sit below any folder with a `task_list/` (the runner refus
 | `replay_stops.cjs` | Part 1's replay |
 | `e2e/seed/` | The toy repository's code; `make_data.py` writes its data |
 | `e2e/items.json`, `e2e/fillers.cjs` | The five items, and the 48 for the large variant |
-| `e2e/run.cjs`, `e2e/grade.cjs`, `e2e/context.cjs`, `e2e/summarise.cjs` | One run, its checks, context per step from the transcript, and the table |
-| `results/` | The replay's and the runs' numbers |
+| `e2e/run.cjs`, `e2e/grade.cjs`, `e2e/context.cjs`, `e2e/summarise.cjs` | One run, its checks, context per step and priced tokens from the transcript, and the table |
+| `e2e/items2.json`, `e2e/run2.cjs`, `e2e/grade2.cjs`, `e2e/summarise2.cjs`, `e2e/timeline.cjs` | Part 3: the longer queue with owner messages, one run, its 14-15 checks, the table, and a Mermaid timeline |
+| `examples/` | From real part 3 runs: both session pages, a worker's brief, a task record, a results row, the folder tree, and the timelines |
+| `results/` | The replay's and the runs' numbers (`e2e_3b_light.json`, `e2e_3b_compaction.json`, `e2e_3b_heavy.json` for part 3) |

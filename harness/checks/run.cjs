@@ -79,7 +79,7 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   // Same rule as the size gate: a file already over the limit at the last commit may stay or
   // shrink; only growth past max(limit, its committed size) refuses.
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
-  result.duplicates = newDuplicateBlocks(code.map(f => ({ path: f.path, before: f.before, addedRuns: f.addedRuns })));
+  result.duplicates = newDuplicateBlocks(code.map(f => ({ path: f.path, before: f.before, after: f.after, addedRuns: f.addedRuns })));
   const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
   const after = scored(scorable.map(f => [f.path, f.after]));

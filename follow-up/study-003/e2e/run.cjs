@@ -48,10 +48,10 @@ function must(command, argv, options) {
   return r.stdout;
 }
 
-function queueMarkdown(items) {
+function queueMarkdown(items, rules = RULES) {
   const rows = items.map(i => '| ' + i.id + ' | ' + i.title + ' | ' + (i.adopt_if || 'measurement, no adopt rule') + ' | ' + (i.waits_on || 'nothing') + ' |');
   const details = items.map(i => '## ' + i.id + ': ' + i.title + '\n\nGoal: ' + i.goal + '\n\nPlan: ' + i.plan + '\n');
-  return '# Queue\n\nRules:\n' + RULES + '\n| # | Item | Adopt if | Waits on |\n|---|---|---|---|\n' + rows.join('\n') + '\n\n' + details.join('\n');
+  return '# Queue\n\nRules:\n' + rules + '\n| # | Item | Adopt if | Waits on |\n|---|---|---|---|\n' + rows.join('\n') + '\n\n' + details.join('\n');
 }
 
 /** The queued items in order (blocked fillers around the five) and the finished fillers. */
@@ -69,7 +69,8 @@ function writeDone(repo, d, rank) {
   fs.appendFileSync(path.join(repo, 'task_list', 'results.jsonl'), JSON.stringify({ item: d.id, task: '', title: d.title, verdict: d.verdict, adoptIf: d.adopt_if, result: { data: { total_count_error: d.error } } }) + '\n');
 }
 
-function setUp(a) {
+/** A new run folder: the toy repository with its data, before any queue is written. */
+function startRepo(a) {
   const dir = path.resolve(a.dir), repo = path.join(dir, 'repo'), home = path.join(dir, 'home'), copy = path.resolve(a.harness);
   if (fs.existsSync(dir)) throw new Error('run folder exists: ' + dir);
   fs.mkdirSync(repo, { recursive: true });
@@ -79,15 +80,11 @@ function setUp(a) {
   fs.mkdirSync(path.join(repo, 'experiments'));
   fs.writeFileSync(path.join(repo, 'experiments', 'README.md'), 'One folder per queue item.\n');
   fs.writeFileSync(path.join(repo, '.gitignore'), '__pycache__/\n');
-  const q = queueFor(a.size);
-  fs.writeFileSync(path.join(dir, 'items.json'), JSON.stringify(q.queued, null, 2));
-  if (a.arm === 'markdown') {
-    fs.writeFileSync(path.join(repo, 'QUEUE.md'), queueMarkdown(q.queued));
-    fs.writeFileSync(path.join(repo, 'QUEUE_DONE.md'), '# Finished items\n\n| # | Verdict | Result |\n|---|---|---|\n' + q.done.map(d => '| ' + d.id + ' | ' + d.verdict + ' | total_count_error ' + d.error + ' on ' + d.set + ' |\n').join(''));
-  } else {
-    for (const i of q.queued) must(process.execPath, [path.join(copy, 'task-system', 'task.js'), 'queue', 'add', i.title, '--id', i.id, '--waits-on', i.waits_on, '--adopt-if', i.adopt_if, '--goal', i.goal, '--plan', i.plan], { cwd: repo });
-    q.done.forEach((d, n) => writeDone(repo, d, q.queued.length + n + 1));
-  }
+  return { dir, repo, home, copy };
+}
+
+/** The base commit, the scratch home that points at the harness copy, and the copy's hook settings. */
+function sealRepo({ dir, repo, home, copy }) {
   must('git', ['init', '-q'], { cwd: repo });
   // A local identity, so the model never reaches for the owner's own name and address to commit.
   must('git', ['config', 'user.name', 'E2E Owner'], { cwd: repo });
@@ -100,7 +97,21 @@ function setUp(a) {
   const hook = ev => [{ matcher: '*', hooks: [{ type: 'command', command: 'node "' + dispatch + '" claude ' + ev, timeout: 300 }] }];
   const settings = { env: { ECC_HOOK_PROFILE: 'minimal', ECC_TASK_FLOW: 'lean' }, hooks: Object.fromEntries(['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'Stop'].map(ev => [ev, hook(ev)])) };
   fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify(settings, null, 2));
-  return { dir, repo, home, copy };
+}
+
+function setUp(a) {
+  const run = startRepo(a), { dir, repo, copy } = run;
+  const q = queueFor(a.size);
+  fs.writeFileSync(path.join(dir, 'items.json'), JSON.stringify(q.queued, null, 2));
+  if (a.arm === 'markdown') {
+    fs.writeFileSync(path.join(repo, 'QUEUE.md'), queueMarkdown(q.queued));
+    fs.writeFileSync(path.join(repo, 'QUEUE_DONE.md'), '# Finished items\n\n| # | Verdict | Result |\n|---|---|---|\n' + q.done.map(d => '| ' + d.id + ' | ' + d.verdict + ' | total_count_error ' + d.error + ' on ' + d.set + ' |\n').join(''));
+  } else {
+    for (const i of q.queued) must(process.execPath, [path.join(copy, 'task-system', 'task.js'), 'queue', 'add', i.title, '--id', i.id, '--waits-on', i.waits_on, '--adopt-if', i.adopt_if, '--goal', i.goal, '--plan', i.plan], { cwd: repo });
+    q.done.forEach((d, n) => writeDone(repo, d, q.queued.length + n + 1));
+  }
+  sealRepo(run);
+  return run;
 }
 
 function launch(a, run) {
@@ -121,4 +132,4 @@ if (require.main === module) {
   fs.writeFileSync(path.join(run.dir, 'grade.json'), JSON.stringify(g, null, 2));
   console.log(JSON.stringify({ dir: run.dir, arm: a.arm, size: a.size, passed: g.passed, of: g.of, cost: g.cost }));
 }
-module.exports = { queueMarkdown, queueFor, PROMPTS };
+module.exports = { queueMarkdown, queueFor, PROMPTS, claudeBinary, cleanEnv, must, writeDone, startRepo, sealRepo, setUp };

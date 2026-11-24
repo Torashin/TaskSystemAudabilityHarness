@@ -276,3 +276,53 @@ test('a failed run closes without a results file, and an empty queue says to sto
   assert.match(out, /E3: waits on the owner: customer data allowed/);
   assert.match(ok(cli(root, 'queue')), /E1 {2}\| {2}done {2}\| {2}failed/);
 });
+
+test('next --brief carries the rules and the results it builds on; the session page follows every change', t => {
+  const root = queued(t);
+  fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'End every README with "Reviewed: no".\n');
+  const first = ok(cli(root, 'next', '--brief'));
+  assert.match(first, /^You are doing one queue item/);
+  assert.match(first, /Item E1: Try a wider window\nAdopt if: error drops by 0\.05/);
+  assert.match(first, /Standing rules from the owner \(task_list\/queue\/RULES\.md\):\nEnd every README with "Reviewed: no"\./);
+  assert.match(first, /Never start a background job/);
+  assert.match(first, /--summary "<two or three plain sentences/);
+  ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
+  const page = () => fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
+  assert.match(page(), /## Now\n\n- E1 Try a wider window \(task 00\)/);
+  assert.match(page(), /## Waiting on you\n\n- E3 Run on customer videos: customer data allowed/);
+  fs.writeFileSync(path.join(root, 'result.json'), '{"error": 0.31}');
+  const out = ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'not-adopted', '--result', 'result.json', '--summary', 'Window 9 left the error at 0.31.'));
+  assert.match(out, /task_list\/SESSION\.md/, 'the page is one of the board files to commit');
+  assert.match(out, /task_list\/queue\/RULES\.md/, 'so is a rule added between items');
+  assert.doesNotMatch(out, /\.journal\.log/, 'the journal is a local log');
+  assert.equal(rows(root)[0].summary, 'Window 9 left the error at 0.31.');
+  assert.match(page(), /## Now\n\n- nothing running/);
+  assert.match(page(), /- \*\*E1 Try a wider window\*\*: not-adopted \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00\)\. Window 9 left the error at 0\.31\. Results: result\.json\./);
+  assert.match(page(), /## Next\n\n1\. E2 Confirm on the second walk/);
+  assert.match(ok(cli(root, 'next', '--brief')), /Results this item builds on:\n- E1 not-adopted: Window 9 left the error at 0\.31\. \(results: result\.json\)/);
+  ok(cli(root, 'queue', 'skip', 'E2', 'not needed after E1'));
+  assert.match(page(), /## Skipped\n\n- E2 Confirm on the second walk: not needed after E1/);
+  assert.match(ok(cli(root, 'next')), /^No item is ready/);
+  assert.notEqual(cli(root, 'queue', 'skip', 'E1', 'too late').status, 0, 'a done item cannot be skipped');
+});
+
+test('next lists the other ready items, and next <id> names one, so a session can pass over the first', t => {
+  const root = queued(t);
+  ok(cli(root, 'queue', 'add', 'Time it', '--id', 'E4'));
+  assert.match(ok(cli(root, 'next')), /Queue: 2 ready, .* Also ready: E4 \(task\.js next <id> shows one\)\./);
+  assert.match(ok(cli(root, 'next', 'E4')), /^Next: E4 Time it/);
+  assert.match(ok(cli(root, 'next', 'E4', '--brief')), /Item E4: Time it/);
+  assert.match(cli(root, 'next', 'E2').stderr, /item E2 is not ready: waits on E1\./);
+});
+
+test('a verdict on a task begun without --from is refused on a queue board; --item ties it to its item', t => {
+  const root = queued(t);
+  ok(cli(root, 'begin', 'E2: confirm on the second walk', '--files', 'pkg/core.py'));
+  const refused = cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted');
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /no queue item, so --verdict would close none \(its title names E2\)\. Add --item <id>/);
+  ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted', '--item', 'E2'));
+  assert.match(item(root, 'E2'), /^status: done$/m);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E2$/m);
+  assert.equal(rows(root)[0].item, 'E2');
+});

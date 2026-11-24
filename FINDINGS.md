@@ -23,7 +23,22 @@ Method, tables, limits and how to rerun: `follow-up/study-003/README.md`. The ev
   - The reminder now shows once per open task. Replay: 25 and 13 refusals where the old rule gave 150 and 142.
   - Queue items, with a results row per experiment that is written from the results file rather than typed by the model.
   - `finish` names the board files to commit. Without that line, Haiku left them uncommitted in 3 of 6 runs; with it, in 0 of 6.
-- **Not built.** Fresh context per experiment (one subagent or `claude -p` per item) is the largest cost lever in the transcripts, and it needs its own test.
+- **Part 3 (task 19): fresh workers, compaction and owner steering.** Report: `docs/study-3.md`.
+  - **Setup.** An 11-item queue among 48 fillers, worked by Claude Haiku in auto permission mode. A scripted owner added an item, gave a new rule and cancelled an item mid-run.
+  - **Today's way** (QUEUE.md, a hand-kept status page) passed every check in 0 of 4 runs. Each time an item it could not complete got no outcome, so the items behind it looked blocked.
+  - **One session with the queue commands** passed every check in 5 of 5.
+  - **A dispatcher handing each item to a fresh subagent** (`task.js next --brief`) passed in 4 of 5, but used 27-96% more tokens and 1.5-2 times the minutes at the context sizes tested (median 113k per step in the heaviest world). FYLD's lanes run at about 405k, where fresh workers should pay, and no test has reached that yet.
+  - **Compaction.** With compaction forced every two or three items, the new session-start note took the single session from 0 of 3 runs passing to 2 of 3, and from 4 nudges to 1.
+  - **Harness fixes the runs led to** (each with a unit test):
+    - standing rules in `task_list/queue/RULES.md`, carried by every brief;
+    - a live page, `task_list/SESSION.md`, written by `task.js`;
+    - `queue skip`, renamed from `drop` because Claude Code's safety check refused it as destructive;
+    - `next <id>`, so a session can pass over an item it must not run;
+    - `finish --item`, refused on a queue board when a verdict would close no item;
+    - `finish` naming every changed board file;
+    - a duplicate check that counts copies, so moved code is not refused (FYLD task 316).
+  - **Paused** at the owner's request, so the FYLD lanes get priority. The next runs are in `follow-up/study-003/README.md`.
+- **Not built.** Fresh context per experiment is built (part 3), but not yet shown to be cheaper. That needs a run where one session's context grows past about 300k.
   - Other ideas from the same research: a locked held-out recording for confirming adopted changes, and a measured noise floor before "no worse" decisions. Those belong in the research repositories, not the harness.
 
 ## Resized Study 2: result (13 October 2026)
