@@ -338,6 +338,20 @@ Ordered by what the study showed. The first three are being made before v2 is ta
 - **Lean's time cost on FeatureBench**, measured per step, as in item 5 above.
 - **The two full reference runs** (restart and public under the full setup, about 15-20M tokens), if the owner funds them. They would show whether full buys anything lean does not; they are not needed to adopt lean.
 
+## Field report: "no tasks created" in FYLD's long lanes (24 November 2026, task 21)
+
+The owner saw no task records for 24 November in FYLD_research and asked why the long lane sessions had not created any. A lane is one Claude Code session that works down an experiment queue for many hours.
+
+- **Records were created.** The board's journal shows 32 records begun on 23 November and 50 on 24 November, up to record 352, each closed with `task.js finish`. Every code file committed since 20 November (651 files, leaving out a 138-file package rename and a baseline commit) is named in at least one record.
+- **The page read as the board was stale.** `task_list/README.md`, titled "Task board", is written by hand. No harness command has ever written it, and the v2 rules never mention it. It last changed on 23 November at 13:47.
+- **Chores went into the open experiment's record.** The rules said to add a needed file to the open record "(do not begin a new one)", and a session holds one record at a time. So when the owner asked for a chore mid-experiment, adding its files to the experiment was the cheapest move the rules allowed. Record 342, an experiment, had 6 files added between 15:35 and 15:50; the lane says these included learning entries for other sessions' research and a 15:30 re-prioritisation.
+- **A commit gave the session a new free code file.** The gate counted changed code files from `git status`, so after each commit the next code file was free again. At 13:01 the lane had no open record (331 closed at 12:59, 332 began at 13:03) and committed a fix to `sim1_map.py` with no record (`e8e99c1`).
+- **Fixed in task 21:**
+  - `begin`, `finish` and `adopt` rewrite a marked section at the top of `task_list/README.md`. It lists the records in progress and the 25 finished most recently (by journal time), and counts the other folders. Text outside the two marker lines is not changed. A repository with no page gets one.
+  - The gate keeps the code files each session has written in that repository's git folder. The free first file is now one per session, as the rules always said.
+  - The rules and the gate's refusal for a file outside the open record say that a separate request asked for mid-task gets its own record.
+- **Not fixed:** the harness cannot tell a chore's file from the task's own, so a model that calls a chore part of the work can still add it with `files add`. Documentation-only work (the queue file, learning chapters) still needs no record, as in v2 from the start.
+
 ## The question
 
 The owner wants to know whether the shared harness (the custom instructions, task-tracking system, hooks, skills and review agents used with Claude and Codex) pays for itself. Does it make work easier to audit, leave less technical debt, produce plainer English and plan better, and is that worth the extra time and tokens? This file collects what the two studies have shown so far, what other projects and papers report, and a concrete plan to keep the useful parts at lower cost.

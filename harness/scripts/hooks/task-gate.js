@@ -84,8 +84,12 @@ process.stdin.on('end', () => {
       block(['This write (' + rel + ') is listed by open task ' + others.find(a => a.files.some(g => globMatch(g, rel))).id + ', which belongs to another session. Ask the user first.',
         'If the user agrees, list it in your own task (task.js files add ' + rel + ', or begin one with --files ' + rel + '), then re-issue the write.']);
     }
+    // The free first file is one per session, not one per commit. A long session commits after each
+    // task, and the clean tree made its next code file free again (FYLD, 24 November 2026).
+    const seen = seenFile(root, session);
+    for (const f of readLines(seen)) codeFiles.add(f);
     for (const f of codeFiles) if (elsewhere(f)) codeFiles.delete(f);  // another session's changes
-    if (codeFiles.size <= 1) { console.log(d); process.exit(0); }  // trivial single-file escape
+    if (codeFiles.size <= 1) { remember(seen, rel); console.log(d); process.exit(0); }  // trivial single-file escape
 
     if (active.length === 0 && process.env.ECC_TASK_FLOW === 'lean') {
       block(['2nd+ code file this session and no task is open. Start one, then re-issue the write:',
@@ -109,7 +113,8 @@ process.stdin.on('end', () => {
     const task = active[0];
     if (process.env.ECC_TASK_FLOW === 'lean' && !task.files.some(g => globMatch(g, rel))) {
       block(['This write (' + rel + ') is not in open task ' + task.id + "'s files. If it belongs to this work, add it, then re-issue the write:",
-        '  node "$HOME/.claude/task-system/task.js" files add ' + rel]);
+        '  node "$HOME/.claude/task-system/task.js" files add ' + rel,
+        'If it is a separate request (a chore, a fix to earlier work), it gets its own record: finish task ' + task.id + ' first, then begin one.']);
     }
     if (!task.hasFilesKey || task.files.length === 0) {
       block([
@@ -129,10 +134,29 @@ process.stdin.on('end', () => {
       ]);
     }
     // File is claimed by the single in_progress task -> allow.
+    remember(seen, rel);
     console.log(d);
     process.exit(0);
   } catch (e) { console.log(d); process.exit(0); }  // never hard-fail on an internal error
 });
+
+// The code files a session has written in a repository, one path per line, kept in that repository's
+// git folder so the list never shows in git status and each worktree keeps its own. Recorded when
+// the gate allows a write, so a write another hook then refuses still counts.
+function seenFile(root, session) {
+  if (!session) return null;
+  const gitDir = path.resolve(root, execSync('git rev-parse --git-dir', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim());
+  return path.join(gitDir, 'harness-session-files', session.replace(/[^\w.-]/g, '_') + '.txt');
+}
+function readLines(file) {
+  try { return file ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : []; }
+  catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+}
+function remember(file, rel) {
+  if (!file || readLines(file).includes(rel)) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.appendFileSync(file, rel + '\n');
+}
 
 // Top-level folder of the git repository containing dir (walking up past folders that do not
 // exist yet), or null when dir is not inside any repository.

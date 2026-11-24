@@ -235,7 +235,11 @@ function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
   const a = parse(cmd, argv);
   if (cmd === "files") return filesAdd(a, board);
-  if (cmd === "adopt") return adopt(a, board);
-  return cmd === "begin" ? begin(a, board) : finish(a, board);
+  if (cmd === "adopt") adopt(a, board);
+  else if (cmd === "begin") begin(a, board);
+  else finish(a, board);
+  // The record is already saved, so a page that cannot be written must not read as a failed command.
+  try { require("./board-page.js").update(board.taskRoot); }
+  catch (e) { say("Board page not rewritten: " + e.message); }
 }
 module.exports = { run };

@@ -387,7 +387,23 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   call (in the resized Study 2 one session finished and began records three times
   to do this). All three live in `task-system/lean.js`. Under
   `ECC_TASK_FLOW=lean`, the task gate's refusal for a file outside the open
-  record names `files add` with that file's path.
+  record names `files add` with that file's path, and says that a separate
+  request (a chore, a fix to earlier work) gets its own record instead.
+- The board page (task 21 of the study repository). `begin`, `finish` and
+  `adopt` rewrite a marked section at the top of `task_list/README.md`
+  (`task-system/board-page.js`): the records in progress with their session and
+  begin time, the 25 finished most recently by journal time, and counts of the
+  other folders. Text outside the two marker lines is kept as it is, line
+  endings included; a board with no page gets one. FYLD's hand-kept page had
+  stopped on 23 November 2026 while its lanes wrote 82 records, and the owner
+  read that as no records being made.
+- The free first code file is one per session. The task gate keeps the code
+  files each session has written in the repository's git folder
+  (`harness-session-files/<session>.txt`; each worktree has its own), so a
+  commit no longer makes the next code file free. Before, the gate counted
+  only `git status`, and a long session that committed after each task got a
+  new free file each time. With no session id the gate counts the tree, as
+  before.
 - Owners (harness task 26). `begin` writes `session:` into the record: the
   shell's `CODEX_SESSION_ID`, `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`,
   the same id the hooks receive as `session_id`. Codex is read first because a

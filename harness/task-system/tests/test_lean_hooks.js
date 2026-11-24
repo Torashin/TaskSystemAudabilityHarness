@@ -77,7 +77,23 @@ test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names ta
   const lean = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' }, write);
   assert.equal(lean.status, 2);
   assert.match(lean.stderr, /node "\$HOME\/\.claude\/task-system\/task\.js" files add b\.py/);
+  assert.match(lean.stderr, /separate request .* own record: finish task "?00"? first/);
   const plain = hook('task-gate.js', root, {}, write);
   assert.equal(plain.status, 2);
   assert.match(plain.stderr, /add b\.py to that task's "files:"/);
+});
+
+test('task gate: a commit does not give the session a new free code file; another session still has one', t => {
+  const root = repo(t);
+  const write = (file, session) => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
+    { session_id: session, tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'y = 1\n' } });
+  assert.equal(write('a.py', 'long').status, 0, 'the first code file is free');
+  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+  spawnSync('git', ['commit', '-qam', 'a'], { cwd: root, env });
+  const second = write('b.py', 'long');
+  assert.equal(second.status, 2, 'the tree is clean, but this is the session\'s second code file');
+  assert.match(second.stderr, /2nd\+ code file this session and no task is open/);
+  assert.equal(write('a.py', 'long').status, 0, 'the same file again is still the first');
+  assert.equal(write('b.py', 'fresh').status, 0, 'a new session gets its own free file');
+  assert.equal(write('b.py', '').status, 0, 'with no session id the gate counts the tree, as before');
 });

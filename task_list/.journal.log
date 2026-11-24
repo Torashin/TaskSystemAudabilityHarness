@@ -62,3 +62,9 @@
 2026-11-20 10:07:37 files add 17 harness/task-system/tests/test_lean_flow.js,harness/task-system/tests/test_lean_owner.js
 2026-11-20 10:18:48 finish-refused 17 2 new duplicate block(s), e.g. harness/task-system/tests/test_report.js: "const test = require('node:test');"; harness/task-system/tests/test_structure.js: "const test = require('node:test');"
 2026-11-20 10:19:24 finish 17 done/17_make_the_harness_portable_testable_on_every_os_and.md
+2026-11-24 17:09:05 begin 21 open/21_keep_the_task_board_page_current_give_each_session.md session f13d1ec8-c565-4695-b268-53bec27df25c
+2026-11-24 17:14:59 finish-refused 21 1 new duplicate block(s), e.g. harness/task-system/tests/test_board_page.js: "const test = require('node:test');"
+2026-11-24 17:16:20 files add 21 harness/task-system/tests/test_lean_flow.js
+2026-11-24 17:18:33 finish 21 done/21_keep_the_task_board_page_current_give_each_session.md
+2026-11-24 17:19:05 begin 22 open/22_split_the_board_page_s_two_long_functions_under_th.md session f13d1ec8-c565-4695-b268-53bec27df25c
+2026-11-24 17:19:45 finish 22 done/22_split_the_board_page_s_two_long_functions_under_th.md

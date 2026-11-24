@@ -51,6 +51,60 @@ test('begin refuses while another task is open, and needs --files', t => {
   assert.notEqual(cli(repo(t), 'begin', 'No files').status, 0);
 });
 
+const board = require('../board-page.js');
+const page = root => fs.readFileSync(path.join(root, 'task_list', 'README.md'), 'utf8');
+const listed = text => text.slice(text.indexOf(board.START), text.indexOf(board.END));
+
+test('begin and finish keep the record list on task_list/README.md current', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Change x', '--files', 'pkg/core.py');
+  assert.match(page(root), /^# Task board\n\n<!-- task\.js board: start/);
+  assert.match(listed(page(root)), /In progress:\n- \[00\]\(open\/00_change_x\.md\) Change x \(begun \d{4}-\d\d-\d\d \d\d:\d\d\)/);
+  assert.match(listed(page(root)), /Finished, newest first \(0 of 0 in done\/\):/);
+  cli(root, 'finish', '--checked', 'no test exists: example');
+  const s = listed(page(root));
+  assert.match(s, /In progress: none\./);
+  assert.match(s, /Finished, newest first \(1 of 1 in done\/\):\n- \[00\]\(done\/00_change_x\.md\) Change x \(\d{4}-\d\d-\d\d \d\d:\d\d\)/);
+});
+
+test('a hand-written board page keeps its text and line endings; the list goes under the first heading, once', t => {
+  const root = repo(t);
+  fs.mkdirSync(path.join(root, 'task_list'));
+  const own = '# Task board\r\n\r\nWritten by the owner.\r\n\r\n## Update, 12 November\r\n\r\nNo ARCore.\r\n';
+  fs.writeFileSync(path.join(root, 'task_list', 'README.md'), own);
+  cli(root, 'begin', 'One', '--files', 'pkg/core.py');
+  cli(root, 'finish', '--checked', 'no test exists: example');
+  cli(root, 'begin', 'Two', '--files', 'pkg/core.py');
+  const text = page(root);
+  assert.equal(text.split(board.START).length, 2, 'one list, rewritten in place');
+  assert.doesNotMatch(text, /[^\r]\n/, 'every line still ends in CRLF');
+  assert.ok(text.startsWith('# Task board\r\n\r\n' + board.START), 'right under the heading');
+  assert.equal(text.slice(0, text.indexOf(board.START)) + text.slice(text.indexOf(board.END) + board.END.length).replace(/^\r\n\r\n/, ''), own, 'the owner\'s text is unchanged');
+  assert.match(listed(text), /\[01\]\(open\/01_two\.md\) Two/);
+});
+
+test('the list: open records with their session, finished newest first by journal time and capped at 25, other folders counted', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-only-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const f of ['done', 'open', 'stale']) fs.mkdirSync(path.join(root, f));
+  const record = (folder, id, status, created, extra = '') => fs.writeFileSync(path.join(root, folder, id + '_r' + id + '.md'),
+    '---\nid: "' + id + '"\ntitle: Record ' + id + '\nstatus: ' + status + '\n' + extra + 'created: ' + created + '\n---\n');
+  for (let i = 1; i <= 30; i++) record('done', String(i), 'done', '2026-11-0' + (i % 9 + 1));
+  record('open', '31', 'open', '2026-10-01');
+  record('open', '33', 'in_progress', '2026-11-24', 'session: c908a349-4034-456f\n');
+  record('stale', '32', 'stale', '2026-10-01');
+  fs.writeFileSync(path.join(root, '.journal.log'), '2026-11-24 16:54:28 finish 3 done/3_r3.md\n2026-11-24 09:00:00 finish 5 done/5_r5.md\n2026-11-24 16:56:18 begin 33 open/33_r33.md session c908a349-4034-456f\n');
+  board.update(root);
+  const text = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.match(text, /In progress:\n- \[33\]\(open\/33_r33\.md\) Record 33 \(session c908a349, begun 2026-11-24 16:56\)/);
+  const done = listed(text).split('\n').filter(l => l.startsWith('- [') && !l.includes('open/'));
+  assert.equal(done.length, 25);
+  assert.match(done[0], /^- \[3\].*\(2026-11-24 16:54\)$/);
+  assert.match(done[1], /^- \[5\].*\(2026-11-24 09:00\)$/);
+  assert.match(done[2], /^- \[26\].*\(2026-11-09\)$/, 'then by created date, higher id first');
+  assert.match(text, /Also on the board: 1 in open\/ waiting, 1 in stale\/\./);
+});
+
 test('finish records the check, the numbers and what is left, then moves the task to done/', t => {
   const root = repo(t);
   cli(root, 'begin', 'Add subtraction', '--files', 'pkg/core.py');

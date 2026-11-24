@@ -1,5 +1,21 @@
 # Study task board
 
+<!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
+## Records (kept current by task.js)
+
+In progress: none.
+
+Finished, newest first (6 of 6 in done/):
+- [22](done/22_split_the_board_page_s_two_long_functions_under_th.md) Split the board page's two long functions under the complexity limit (2026-11-24 17:19)
+- [21](done/21_keep_the_task_board_page_current_give_each_session.md) Keep the task board page current, give each session one free code file, and route separate requests to their own record (2026-11-24 17:18)
+- [17](done/17_make_the_harness_portable_testable_on_every_os_and.md) Make the harness portable, testable on every OS, and measurable (2026-11-20 10:19)
+- [16](done/16_add_a_deploy_script_that_moves_committed_harness_c.md) Add a deploy script that moves committed harness changes from here to the PC copy (2026-11-13 08:45)
+- [15](done/15_bring_the_harness_snapshot_up_to_date_and_start_ha.md) Bring the harness snapshot up to date and start harness changes in this repository (2026-11-13 08:36)
+- [14](done/14_commit_task_26_refresh_the_harness_copy_lead_the_r.md) Commit task 26, refresh the harness copy, lead the README with installation (2026-11-12 12:27)
+
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/.
+<!-- task.js board: end -->
+
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.
 
 ## Sequence
