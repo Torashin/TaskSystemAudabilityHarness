@@ -6,6 +6,7 @@
 // Text outside the two marker lines is the owner's and is never changed.
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { readText, title, ownerOf, tasks } = require("./lean-board.js");
 
 const START = "<!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->";
@@ -40,8 +41,20 @@ function othersLines(all, working) {
   return parts.length ? ["", "Also on the board: " + parts.join(", ") + "."] : [];
 }
 
+/** The board's records less those git ignores. A repository may keep a record out of git on purpose
+ *  (FYLD_research is public and excludes one), and the page is committed, so its title must not appear. */
+function visible(taskRoot) {
+  const all = tasks(taskRoot);
+  const rel = t => path.relative(taskRoot, t.path).replace(/\\/g, "/");
+  const r = spawnSync("git", ["check-ignore", "--stdin", "-z"], { cwd: taskRoot, input: all.map(rel).join("\0"), encoding: "utf8", windowsHide: true });
+  // Status 1: nothing ignored. 128: the board is not in a repository, so nothing on it is published.
+  if (![0, 1, 128].includes(r.status)) throw new Error("git check-ignore failed: " + (r.stderr || r.error?.message || r.status));
+  const ignored = new Set(r.status === 0 ? r.stdout.split("\0").filter(Boolean) : []);
+  return all.filter(t => !ignored.has(rel(t)));
+}
+
 function sectionLines(taskRoot) {
-  const all = tasks(taskRoot).map(t => ({ ...t, text: readText(t.path) }));
+  const all = visible(taskRoot).map(t => ({ ...t, text: readText(t.path) }));
   const { begun, finished } = times(taskRoot);
   const working = all.filter(t => t.folder === "open" && /^status:\s*in_progress/m.test(t.text));
   const done = all.filter(t => t.folder === "done").map(t => ({ ...t, at: finished[t.id] || created(t) }))

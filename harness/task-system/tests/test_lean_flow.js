@@ -83,6 +83,18 @@ test('a hand-written board page keeps its text and line endings; the list goes u
   assert.match(listed(text), /\[01\]\(open\/01_two\.md\) Two/);
 });
 
+test('a record git ignores is neither listed nor counted on the board page', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Private register', '--files', 'pkg/core.py');
+  cli(root, 'finish', '--checked', 'no test exists: example');
+  fs.appendFileSync(path.join(root, '.git', 'info', 'exclude'), '/task_list/done/00_private_register.md\n');
+  cli(root, 'begin', 'Public work', '--files', 'pkg/core.py');
+  const text = page(root);
+  assert.doesNotMatch(text, /Private register|00_private/);
+  assert.match(listed(text), /Finished, newest first \(0 of 0 in done\/\):/);
+  assert.match(listed(text), /\[01\]\(open\/01_public_work\.md\) Public work/);
+});
+
 test('the list: open records with their session, finished newest first by journal time and capped at 25, other folders counted', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-only-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
