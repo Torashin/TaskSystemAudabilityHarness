@@ -88,7 +88,8 @@ function gates(root, entries, since, lines) {
   return {
     taskGate: { refusals: taskGate.length, sessions: firstRefusal.size, sessionsThatBeganATask: beganAfter },
     sizeGate: { refusals: refusedBy("file-size-gate").length, sessions: sessionsOf(refusedBy("file-size-gate")).size },
-    stopReminder: { shown: refusedBy("lean-stop-gate").length, endedWithTaskOpen: log.filter(e => e.gaveUp).length },
+    // Sessions, not give-ups: a long session ends many turns with its task open (one per wait on a job).
+    stopReminder: { shown: refusedBy("lean-stop-gate").length, endedWithTaskOpen: sessionsOf(log.filter(e => e.gaveUp)).size },
     hookMessages: { characters: measured.reduce((sum, e) => sum + e.contextChars, 0), sessions: sessionsOf(measured).size, since: measured.length ? day(new Date(measured[0].time)) : null },
   };
 }
@@ -162,7 +163,7 @@ function print(r) {
     "Gates (hook log, sessions in this repository)",
     "  task gate: " + g.taskGate.refusals + " refused write(s) in " + g.taskGate.sessions + " session(s); " + g.taskGate.sessionsThatBeganATask + " of those sessions began a task afterwards",
     "  file-size gate: " + g.sizeGate.refusals + " refused write(s) in " + g.sizeGate.sessions + " session(s)",
-    "  end-of-session reminder: shown " + g.stopReminder.shown + " time(s); " + g.stopReminder.endedWithTaskOpen + " session(s) then ended with the task still open",
+    "  end-of-session reminder: shown " + g.stopReminder.shown + " time(s); " + g.stopReminder.endedWithTaskOpen + " session(s) then ended a turn with the task still open",
     "  hook messages added to sessions: " + (g.hookMessages.since ? n(g.hookMessages.characters) + " characters in " + g.hookMessages.sessions + " session(s), since " + g.hookMessages.since : "not recorded yet"), "",
     "Start-up text per Claude session (characters; about 4 make a token)",
     "  instructions: " + n(o.instructions) + " (about " + n(o.instructions / 4) + " tokens)",

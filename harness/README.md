@@ -32,6 +32,23 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (24 November 2026, task 18 of the study repository): queues for long unattended sessions.**
+- The end-of-session reminder shows once per open task. `tools/dispatch.cjs` keeps the refusal's
+  text in `state/stop-refusals/`, so the same reminder is not repeated; another task, or a turn end
+  with no open task, starts over. Before, the count reset after every give-up, so a session that
+  waits on jobs was refused at every other turn end: FYLD's two long lanes, 292 forced turns, 286 of
+  them answered "stays open on purpose". Replayed through both versions, the same turn ends give
+  25 and 13 refusals instead of 150 and 142. `task.js report` now counts sessions, not give-ups.
+- A queue of work items (`task-system/queue.js`), one file per item in `task_list/queue/<id>.md`:
+  `task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"]`,
+  `task.js queue` (list), `task.js next` (the first ready item and the two commands that run it, or
+  why none is ready), `begin --from <id>` (takes it; the record gets `item:`, the goal its adopt
+  rule) and `finish --verdict adopted|not-adopted|measured|inconclusive|failed [--result <file>]`,
+  which appends one row to `task_list/results.jsonl` with the results file's hash and contents.
+  An item waits on other items until they are done, and on the owner until the owner removes the
+  entry. `core/AGENTS.md` is unchanged: a queue is opt-in, named by the session's prompt.
+- Evidence: `follow-up/study-003/` (the replay, and Claude Haiku runs of a toy queue both ways).
+
 **Not yet tagged (20 November 2026, task 17 of the study repository): portable and measured.**
 - No machine's paths ship: `core/machine.md` is gone; its notes now come from
   `~/.agents/harness-local.md`. The instruction header upper-cases the drive letter,

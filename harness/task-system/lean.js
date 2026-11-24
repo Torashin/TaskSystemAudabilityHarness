@@ -13,6 +13,8 @@
 //       moves an open task to this session, for when the session that began it has ended.
 //   report [--days <n>] [--history] [--json]
 //       what the harness cost and caught in this repository (report.js); for the owner, not the model.
+//   next, queue [add ...], begin --from <item>, finish --verdict <v> [--result <file>]
+//       a queue of work items in task_list/queue/ (queue.js); finish then appends task_list/results.jsonl.
 // A record belongs to the session that began it (session:, lean-board.js). Every command acts on
 // this session's task only, so parallel sessions on one board never block or finish each other.
 // Called from task.js, which passes the board it located (never above the repository; locate.js).
@@ -21,10 +23,12 @@ const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
-const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, title: titleOf, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { structureLine } = require(path.join(HARNESS, "checks", "structure.cjs"));
-const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: [], adopt: [] };
+const queue = require("./queue.js");
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result"], files: [], adopt: [], next: [],
+  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank"] };
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -42,8 +46,10 @@ function parse(cmd, argv) {
 const journal = (taskRoot, line) => fs.appendFileSync(path.join(taskRoot, ".journal.log"), new Date().toLocaleString("sv-SE") + " " + line + "\n");
 
 function begin(a, { taskRoot }) {
-  const title = a._[0];
+  const item = a.from ? queue.itemToTake(taskRoot, a.from) : null;
+  const title = a._[0] || item?.title;
   if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
+  if (item) { a.goal = a.goal || item.goal + (item.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""); a.plan = a.plan || item.plan; }
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
@@ -55,9 +61,10 @@ function begin(a, { taskRoot }) {
     .replace("{{SESSION}}", session).replace("{{FILES}}", files.map(f => "  - " + f).join("\n")).replace("{{GOAL}}", a.goal || title).replace("{{PLAN}}", a.plan || "1. " + title);
   const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, text, { flag: "wx" });
-  journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : ""));
-  say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")");
+  fs.writeFileSync(dest, item ? text.replace(/^files:/m, "item: " + item.id + "\nfiles:") : text, { flag: "wx" });
+  if (item) queue.take(item, id);
+  journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
+  say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   warnShared(taskRoot, session, files);
   const last = lastDoneIn(taskRoot);
   const left = last && section(readText(last.path), "Left over");
@@ -121,6 +128,7 @@ function finish(a, { root, taskRoot }) {
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
   let text = readText(t.path);
+  const itemId = queue.checkVerdict(a, text);
   // Another session's files are that session's work: they are neither listed nor judged here.
   const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
   const c = runChecks({ root, taskText: text, skip });
@@ -130,6 +138,8 @@ function finish(a, { root, taskRoot }) {
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);
   checkedBody.splice(1, 0, costLine(taskRoot, t.id));
+  const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId) : null;
+  if (result) checkedBody.splice(1, 0, result.line);
   text = replaceSection(text, "Files", files);
   text = replaceSection(text, "Checked", checkedBody.join("\n"));
   text = replaceSection(text, "Left over", a.left || "None.");
@@ -139,7 +149,9 @@ function finish(a, { root, taskRoot }) {
   fs.writeFileSync(dest, text);
   fs.unlinkSync(t.path);
   journal(taskRoot, "finish " + t.id + " done/" + t.file);
-  say("Task " + t.id + " done: " + path.relative(process.cwd(), dest).replace(/\\/g, "/"));
+  const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
+  say("Task " + t.id + " done: " + rel(dest));
+  if (result) say("Commit these task board files with the work: " + [dest, ...result.files].map(rel).join(", "));
   say(checkedBody.slice(1).join("\n"));
 }
 
@@ -234,6 +246,7 @@ function elsewhereNote(taskRoot, session) {
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
   const a = parse(cmd, argv);
+  if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
   if (cmd === "adopt") return adopt(a, board);
   return cmd === "begin" ? begin(a, board) : finish(a, board);

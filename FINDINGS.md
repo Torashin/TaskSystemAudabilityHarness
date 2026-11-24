@@ -4,6 +4,7 @@
 
 ## Summary so far
 
+- **Study 3 (24 November 2026): the harness in long, unattended experiment queues.** In FYLD_research's two long "lane" sessions (one Claude Code session working down an experiment queue for 14-67 hours), the end-of-session reminder forced 292 extra turns, because a turn ends at every wait on a job. Replayed through the fixed dispatcher, the same turn ends give 38 refusals instead of 292. A new queue (`task_list/queue/`, `task.js next`, `begin --from`, `finish --verdict` writing `task_list/results.jsonl`) was worked end to end by Claude Haiku. It passed all 13 checks in 6 of 6 runs, against 2 of 6 for today's markdown queue file. With 48 blocked or finished items around the 5 runnable ones it used 18% fewer tokens; on a 5-item queue, 23% more. Not deployed: branch `queue-runner`, task 18. Details: "Study 3" below and `follow-up/study-003/README.md`.
 - **Resized Study 2 result (13 October 2026): the lean harness meets the rule fixed before the runs, so it becomes the recommended default.** Over six tasks, one run each: average audit score 5.9 of 8 (stock 3.6); correctness lower than stock's on 1 task (public), higher on 2 (tablib, watson), level on 3; tokens 1.42× stock's (16.2M against 11.4M). Details and limits in "Resized Study 2: result". The owner decided (13 October 2026) to release lean as harness v2 and install it as the default for Claude and Codex, with today's full setup kept installable as v1, after three gaps the study found are fixed. What was built, with real before and after examples, is in "The lean harness as built (v2)".
 - **Task records are what make work auditable.** A reviewer who saw only the repository could answer 1.5–2 of 8 audit questions for stock runs, and 6–7 of 8 for both harness setups. Task-only scored as well as full. This is the clearest benefit measured, and it held in both tasks. It is also the result least affected by the leak, because the auditor scored only what each repository left behind.
 - **The harness setups cost 3.5–14× the tokens.** The cost comes from the number of steps (each step re-sends the conversation), and about half of the harness setups' steps were task paperwork.
@@ -12,6 +13,18 @@
 - **Correctness:** mixed. On the harder public task the harness setups passed more target tests (88–96% against 67%), but those runs are mildly contaminated. On the restart task stock passed and task-only failed one test; full passed but is seriously contaminated.
 - **Recommended next step:** fix the harness (four cheap changes), build a lean task-only setup, then run a resized Study 2 (stock against lean task-only on 6 tasks, about 40M tokens) with a decision rule fixed in advance. A clean re-run of the four contaminated runs is prepared outside this tree (`C:/tmp/study2-clean/`, about 34M tokens) but optional. Until something is re-run, treat every harness-setup number except auditability as indicative.
 - **Progress, 13 October 2026:** the four harness fixes and the lean harness are built and committed (harness commit `ab8f166` is pinned for the resized study). Setup probes found and fixed three more problems before any study session; see "Lean harness: built and probed" below. The six study tasks are chosen by rules written down first and every grader is calibrated: the two pilot tasks, two new two-session tasks (tablib and td-watson) and the next two FeatureBench instances (fastapi and mlflow). The study then ran; see the first bullet.
+
+## Study 3: long unattended experiment queues (24 November 2026)
+
+Method, tables, limits and how to rerun: `follow-up/study-003/README.md`. The evidence came from FYLD_research's transcripts and hook log (20-24 November), then from a replay and Claude Haiku runs.
+
+- **What long lanes cost.** FYLD's Lane 2 ran as two sessions: 66.6 h with 73 records finished, and 14.3 h with 18. The median model step re-sent about 405k tokens of conversation; cache reads were 83% of the priced tokens. Three stalls lost about 37% of the unattended hours: a question to the owner left open overnight, a session that stopped early, and a hung download nobody watched. These are lane-prompt matters, not harness code.
+- **Built and tested (task 18).**
+  - The reminder now shows once per open task. Replay: 25 and 13 refusals where the old rule gave 150 and 142.
+  - Queue items, with a results row per experiment that is written from the results file rather than typed by the model.
+  - `finish` names the board files to commit. Without that line, Haiku left them uncommitted in 3 of 6 runs; with it, in 0 of 6.
+- **Not built.** Fresh context per experiment (one subagent or `claude -p` per item) is the largest cost lever in the transcripts, and it needs its own test.
+  - Other ideas from the same research: a locked held-out recording for confirming adopted changes, and a measured noise floor before "no worse" decisions. Those belong in the research repositories, not the harness.
 
 ## Resized Study 2: result (13 October 2026)
 

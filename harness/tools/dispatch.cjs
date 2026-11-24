@@ -181,23 +181,26 @@ function refusal(provider, event, reason) {
 // session, the next refused Stop is allowed and logged as a give-up with what was missing. A probe
 // once looped through 251 refusals; the limit was 3 (2026-10-12), then 1 (owner, 2026-10-13: one
 // nudge, because gate pressure led Claude to edit a file it had been told not to touch).
-// One small file per session, so sessions never collide.
+// One small file per session, so sessions never collide. The file keeps the refusal's text, so the
+// same reminder (the same open task) is shown once: a long session ends a turn each time it waits on a
+// job, and resetting after each give-up refused every other turn end (FYLD, 20-24 November 2026: 292
+// refused turns, 286 answered "stays open on purpose").
 const STOP_REFUSAL_LIMIT = 1;
 function stopRefusalFile(provider, input) {
   return path.join(root, 'state', 'stop-refusals', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)) + '.json');
 }
-function stopRefusalCount(file) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')).count || 0; } catch (error) {
-    if (error.code === 'ENOENT') return 0;
+function stopRefusal(file) {
+  try { const r = JSON.parse(fs.readFileSync(file, 'utf8')); return { count: r.count || 0, reason: r.reason || '' }; } catch (error) {
+    if (error.code === 'ENOENT') return { count: 0, reason: '' };
     // An unreadable counter counts as zero, so the gate keeps refusing (the strict side).
     process.stderr.write('[Shared harness] Unreadable stop-refusal counter, treating as 0: ' + error.message + '\n');
-    return 0;
+    return { count: 0, reason: '' };
   }
 }
-function setStopRefusalCount(file, count) {
+function setStopRefusal(file, count, reason = '') {
   if (count === 0) { fs.rmSync(file, { force: true }); return; }
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify({ count, updatedAt: new Date().toISOString() }));
+  fs.writeFileSync(file, JSON.stringify({ count, reason, updatedAt: new Date().toISOString() }));
 }
 function dispatch(provider, event, input) {
   if (!['claude', 'codex'].includes(provider)) throw new Error('Unknown provider');
@@ -229,14 +232,15 @@ function dispatch(provider, event, input) {
       if (status !== 0) {
         if (event === 'Stop') {
           const counter = stopRefusalFile(provider, input);
-          const refusals = stopRefusalCount(counter);
+          const reason = String(result.stderr || failure).trim();
+          const prior = stopRefusal(counter);
+          const refusals = prior.reason === reason ? prior.count : 0;
           if (refusals >= STOP_REFUSAL_LIMIT) {
-            setStopRefusalCount(counter, 0);
-            log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: String(result.stderr || failure).trim() });
-            process.stderr.write('[Shared harness] Stop gate gave up after ' + refusals + ' consecutive refusals; the session may end with this unresolved: ' + String(result.stderr || failure).split('\n')[0] + '\n');
+            log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, gaveUp: true, refusalsBefore: refusals, missing: reason });
+            process.stderr.write('[Shared harness] Stop gate gave up after ' + refusals + ' consecutive refusals; the session may end with this unresolved: ' + reason.split('\n')[0] + '\n');
             return { status: 0, output: '' };
           }
-          setStopRefusalCount(counter, refusals + 1);
+          setStopRefusal(counter, refusals + 1, reason);
         }
         log({ provider, event, session: input.session_id, revision, hooks: records, blocked: true });
         return refusal(provider, event, (result.stderr || '') + failure);
@@ -258,7 +262,7 @@ function dispatch(provider, event, input) {
     }
   }
   // A Stop that passes ends the run of consecutive refusals.
-  if (event === 'Stop') setStopRefusalCount(stopRefusalFile(provider, input), 0);
+  if (event === 'Stop') setStopRefusal(stopRefusalFile(provider, input), 0);
   if (revision) messages.push('Shared harness loaded; instructions SHA256 ' + (provider === 'claude' ? revision.claudeInstructionsSha256 : revision.instructionsSha256) + '. Source: ' + root.replace(/\\/g, '/') + '.');
   // contextChars: the hook text this call added to the conversation, which the model pays for on every later step.
   log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, contextChars: messages.join('\n').length });
