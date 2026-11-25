@@ -37,16 +37,6 @@
       "timeout": 30
     },
     {
-      "id": "docs-snapshot",
-      "event": "SessionStart",
-      "matcher": "*",
-      "args": [
-        "node",
-        "scripts/hooks/docs-snapshot.js"
-      ],
-      "timeout": 30
-    },
-    {
       "id": "lean-session-note",
       "event": "SessionStart",
       "matcher": "*",

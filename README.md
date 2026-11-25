@@ -45,9 +45,9 @@ One source folder serves both assistants. The installer links it into `~/.claude
 | Part | Where | What it does |
 |---|---|---|
 | Instructions | `core/AGENTS.md` | 53 lines that every session loads: the rules above, the four task commands, and a short style card for code and writing. A machine's own notes follow them, from `~/.agents/harness-local.md` if that file exists |
-| Hooks | `core/policy.json` | 5 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder; a snapshot of files already changed at session start. Each hook run is logged in `state/hook-runs.jsonl` |
+| Hooks | `core/policy.json` | 4 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder. Each hook run is logged in `state/hook-runs.jsonl` |
 | Task commands | `task-system/task.js` | `begin`, `finish`, `files add` (add a file to the open task), `adopt` (take over a task a finished session left open) and `report` (for you, not the assistant) |
-| End-of-task checks | `checks/` | Run once by `finish`, comparing the working tree with the last commit. `checks/structure.cjs` measures the whole repository's structure |
+| End-of-task checks | `checks/` | Run once by `finish`, comparing the working tree with the checkout `begin` saved. `checks/structure.cjs` measures the whole repository's structure |
 | Install and uninstall | `tools/install.cjs`, `tools/uninstall.cjs` | Build each assistant's instruction file and hook settings from `core/`, then link them in |
 
 The gates watch the assistants' edit tools. A file written by a shell command is not checked.
@@ -67,7 +67,7 @@ The harness was measured with Codex (gpt-6-luna, high reasoning) on six coding t
 
 On one task the harness did worse: it passed 44.9% of the target tests against 72.1%. With one run per task, any single difference could be chance. The reviewer could tell which runs used the harness, because the records give it away.
 
-An earlier, larger version (v1: 64 KB of instructions and 42 hooks) was tested first, on three small tasks (Study 1). Every setup passed every graded check, and v1 used a median 185% more tokens than no harness. That result is why v2 is 53 lines of instructions and 5 hooks.
+An earlier, larger version (v1: 64 KB of instructions and 42 hooks) was tested first, on three small tasks (Study 1). Every setup passed every graded check, and v1 used a median 185% more tokens than no harness. That result is why v2 is 53 lines of instructions and 4 hooks.
 
 Full results, methods and limits: [FINDINGS.md](FINDINGS.md).
 

@@ -11,7 +11,7 @@ const { taskFrom, gates } = require(path.join(ROOT, 'task-system', 'report.js'))
 const { snapshot, structureLine } = require(path.join(ROOT, 'checks', 'structure.cjs'));
 
 const record = checked => '---\nid: "01"\ntitle: T\nstatus: done\n---\n# T\n\n## Goal\n\ng\n\n## Checked\n\n' + checked.join('\n') + '\n\n## Left over\n\nNone.\n';
-const STRUCTURE = '- ' + structureLine(snapshot([{ path: 'a.js', text: 'x\n' }]), snapshot([{ path: 'a.js', text: 'x\n' }, { path: 'b.js', text: 'y\nz\n' }]));
+const STRUCTURE = '- ' + structureLine(snapshot([{ path: 'a.js', text: 'x\n' }]), snapshot([{ path: 'a.js', text: 'x\n' }, { path: 'b.js', text: 'y\nz\n' }]), 'begin');
 const NEW = record(['- `npm test -> 3 passed`',
   '- cost: 12 min from begin to finish; Claude tokens priced as 748 input tokens (input ×1: 14; cache write ×1.25: 100, ×2: 200; cache read ×0.1: 1,040; output ×5: 21); 1 session',
   '- new duplicate blocks: 0', STRUCTURE]);
@@ -25,6 +25,8 @@ test('a record gives its minutes, priced tokens, duplicate blocks and structure;
   const fresh = taskFrom(path.join(dir, 'new.md'), '2026-11-01');
   assert.deepEqual({ minutes: fresh.minutes, priced: fresh.priced, duplicates: fresh.duplicates }, { minutes: 12, priced: 748, duplicates: 0 });
   assert.deepEqual(fresh.structure.codeFiles, { before: 1, after: 2 });
+  fs.writeFileSync(path.join(dir, 'no-baseline.md'), NEW.replace('repo structure, begin → now', 'repo structure, last commit → now'));
+  assert.deepEqual(taskFrom(path.join(dir, 'no-baseline.md'), '2026-11-01').structure.codeFiles, { before: 1, after: 2 }, 'a record compared with the last commit');
   const old = taskFrom(path.join(dir, 'old.md'), '2026-11-02');
   assert.deepEqual({ minutes: old.minutes, priced: old.priced, duplicates: old.duplicates, structure: old.structure }, { minutes: 5, priced: null, duplicates: 2, structure: null });
 });

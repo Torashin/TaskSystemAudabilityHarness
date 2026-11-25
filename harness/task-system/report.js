@@ -46,7 +46,7 @@ function taskFrom(file, finished) {
   const checked = section(readText(file), "Checked");
   const grab = re => (checked.match(re) || [])[1];
   const number = re => (grab(re) === undefined ? null : num(grab(re)));  // null: the record does not say
-  const structure = grab(/^- (repo structure, last commit → now: .*)$/m);
+  const structure = grab(/^- (repo structure, (?:begin|last commit) → now: .*)$/m);
   return {
     file: path.basename(file), finished, minutes: number(/^- cost: (\d+) min/m), priced: number(/priced as ([\d,]+) input tokens/),
     duplicates: number(/^- new duplicate blocks: (\d+)/m), structure: structure ? parseStructureLine(structure) : null,

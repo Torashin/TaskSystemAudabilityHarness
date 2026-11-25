@@ -40,6 +40,5 @@ Recommended production stack:
 ## Recovery
 
 - freeze loop
-- run `/harness-audit`
 - reduce scope to failing unit
 - replay with explicit acceptance criteria

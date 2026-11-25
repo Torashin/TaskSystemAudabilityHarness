@@ -7,13 +7,19 @@ const os = require('node:os');
 // the instructions and hook commands, so either case would change their bytes and hash.
 const root = path.resolve(__dirname, '..').replace(/^[a-z](?=:)/, drive => drive.toUpperCase());
 // Notes for one machine (local tools, where its harness repository is) live outside every harness
-// copy, so no machine's paths ship to another and a reinstall or deploy keeps them.
-const LOCAL_NOTES = path.join(os.homedir(), '.agents', 'harness-local.md');
+// copy, in <home>/.agents/harness-local.md, so no machine's paths ship to another and a reinstall or
+// deploy keeps them. The home is the one this copy is installed into, so an install into another home
+// never carries the caller's notes; with no install record it is the current user's.
+function installedHome() {
+  const record = path.join(root, 'installation.json');
+  return fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')).home : os.homedir();
+}
 function read(file) { return fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n'); }
-function localNotes() {
-  if (!fs.existsSync(LOCAL_NOTES)) return '';
-  return '\n\n# Notes for this machine\n\nFrom ' + LOCAL_NOTES.replace(/\\/g, '/') + ', which is not part of the harness.\n\n'
-    + fs.readFileSync(LOCAL_NOTES, 'utf8').replace(/\r\n/g, '\n').trim();
+function localNotes(home) {
+  const notes = path.join(home, '.agents', 'harness-local.md');
+  if (!fs.existsSync(notes)) return '';
+  return '\n\n# Notes for this machine\n\nFrom ' + notes.replace(/\\/g, '/') + ', which is not part of the harness.\n\n'
+    + fs.readFileSync(notes, 'utf8').replace(/\r\n/g, '\n').trim();
 }
 function hash(value) { return crypto.createHash('sha256').update(value).digest('hex'); }
 function writeChanged(file, value) {
@@ -24,18 +30,18 @@ function writeChanged(file, value) {
 // commands, the style card) and this machine's notes, if it has any. The general rules in
 // rules/ are no longer loaded (v1 loaded them; FINDINGS.md "The lean harness as built (v2)").
 const POLICY = 'core/policy.json';
-function instructionTexts() {
+function instructionTexts(home = installedHome()) {
   const source = root.replace(/\\/g, '/');
   const text = '# Shared harness (v2)\n\nInstalled from ' + source + '; both assistants use this copy. After it changes, run `node tools/render.cjs` there.\n\n'
-    + read('core/AGENTS.md') + localNotes()
+    + read('core/AGENTS.md') + localNotes(home)
     + '\n\n# Tool adapters\n\nUse the available skill loader or read the named SKILL.md directly. Use the native agent tool for delegation. Claude slash commands are compatibility entry points; Codex uses the equivalent source-command skills.\n';
   return { claude: text, codex: text };
 }
 function instructionText() { return instructionTexts().codex; }
 function isClaudeInstructionFile(file) { return /[\\/]\.claude[\\/]CLAUDE\.md$/i.test(file); }
-function render() {
+function render(home) {
   require('./propagation-state.cjs').recover(root);
-  const texts = instructionTexts();
+  const texts = instructionTexts(home);
   writeChanged(path.join(root, 'generated', 'INSTRUCTIONS.md'), texts.codex);
   writeChanged(path.join(root, 'generated', 'CLAUDE.md'), texts.claude);
   for (const name of fs.readdirSync(path.join(root, 'agents')).filter(n => n.endsWith('.md'))) {

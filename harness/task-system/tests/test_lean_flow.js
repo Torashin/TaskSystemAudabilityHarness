@@ -51,6 +51,74 @@ test('begin refuses while another task is open, and needs --files', t => {
   assert.notEqual(cli(repo(t), 'begin', 'No files').status, 0);
 });
 
+test('a lean option that lacks its value leaves the board alone', t => {
+  const root = repo(t);
+  const r = cli(root, 'begin', 'Missing value', '--files', '--goal', 'Change x');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /--files needs a value/);
+  assert.ok(!fs.existsSync(path.join(root, 'task_list/open')));
+});
+
+test('task records preserve dollar signs and template markers in arguments', t => {
+  const root = repo(t);
+  const title = 'Handle $& and {{PLAN}}';
+  const goal = 'Keep $1 and {{FILES}}';
+  const plan = 'Use $& and $$ as written';
+  const first = cli(root, 'begin', title, '--files', 'pkg/$&.py', '--goal', goal, '--plan', plan);
+  assert.equal(first.status, 0, first.stderr);
+  const added = cli(root, 'files', 'add', 'pkg/$$.py');
+  assert.equal(added.status, 0, added.stderr);
+  const text = read(root, 'open', open(root)[0]);
+  assert.ok(text.includes('title: ' + title + '\n'));
+  assert.ok(text.includes('files:\n  - pkg/$&.py\n  - pkg/$$.py\n'));
+  assert.ok(text.includes('## Goal\n\n' + goal + '\n'));
+  assert.ok(text.includes('## Plan\n\n' + plan + '\n'));
+  const checked = 'node verify.js -> $1 printed';
+  const left = 'Leave $& as text';
+  const done = cli(root, 'finish', '--checked', checked, '--left', left);
+  assert.equal(done.status, 0, done.stderr);
+  const record = read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]);
+  assert.ok(record.includes(checked));
+  assert.ok(record.includes('## Left over\n\n' + left + '\n'));
+});
+
+const doneRecord = root => read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]);
+const filesOfRecord = text => text.match(/## Files\n\n([\s\S]*?)\n\n## /)[1];
+
+test('finish compares with the checkout at begin: a commit during the task counts, an earlier change does not', t => {
+  const root = repo(t);
+  fs.writeFileSync(path.join(root, 'pkg/old.py'), 'x = 1\n');
+  assert.equal(cli(root, 'begin', 'Edit core', '--files', 'pkg/core.py').status, 0);
+  fs.writeFileSync(path.join(root, 'pkg/core.py'), 'def add(a, b):\n    return b + a\n');
+  git(root, 'add', 'pkg/core.py'); git(root, 'commit', '-qm', 'mid-task');
+  const r = cli(root, 'finish', '--checked', 'x -> y');
+  assert.equal(r.status, 0, r.stderr);
+  const record = doneRecord(root);
+  assert.match(filesOfRecord(record), /pkg\/core\.py \(\+1 -1/);
+  assert.doesNotMatch(filesOfRecord(record), /old\.py/);
+  assert.match(record, /repo structure, begin → now/);
+  assert.ok(!fs.existsSync(path.join(root, '.git/harness-task-baselines/00.json')), 'finish removes the baseline');
+});
+
+test('finish: moving a block into a new module passes; copying it from an untouched file is refused', t => {
+  const root = repo(t);
+  const body = Array.from({ length: 7 }, (_, i) => '    total = total + values[' + i + '] * ' + (i + 3));
+  const module = name => ['def ' + name + '(values):', '    total = 0', ...body, '    return total', ''].join('\n');
+  fs.writeFileSync(path.join(root, 'pkg/sums.py'), module('total_of'));
+  git(root, 'add', '.'); git(root, 'commit', '-qm', 'sums');
+  cli(root, 'begin', 'Extract', '--files', 'pkg/sums.py,pkg/helpers.py');
+  fs.writeFileSync(path.join(root, 'pkg/sums.py'), 'from pkg.helpers import add_up\n\ndef total_of(values):\n    return add_up(values)\n');
+  fs.writeFileSync(path.join(root, 'pkg/helpers.py'), module('add_up'));
+  const moved = cli(root, 'finish', '--checked', 'x -> y');
+  assert.equal(moved.status, 0, moved.stderr);
+  git(root, 'add', '.'); git(root, 'commit', '-qm', 'extract');
+  cli(root, 'begin', 'Copy', '--files', 'pkg/again.py');
+  fs.writeFileSync(path.join(root, 'pkg/again.py'), module('again'));
+  const copied = cli(root, 'finish', '--checked', 'x -> y');
+  assert.equal(copied.status, 1);
+  assert.match(copied.stderr, /1 new duplicate block\(s\), e\.g\. pkg\/again\.py/);
+});
+
 const board = require('../board-page.js');
 const page = root => fs.readFileSync(path.join(root, 'task_list', 'README.md'), 'utf8');
 const listed = text => text.slice(text.indexOf(board.START), text.indexOf(board.END));
@@ -121,7 +189,7 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.match(text, /complexity share \(functions over 10\): 0 \(was 0\)/);
   assert.match(text, /dead code on added lines: /);
   assert.match(text, /prose patterns: /);
-  const [, before, after] = text.match(/^- repo structure, last commit → now: code files \d+; lines (\d+) → (\d+); /m);
+  const [, before, after] = text.match(/^- repo structure, begin → now: code files \d+; lines (\d+) → (\d+); /m);
   assert.equal(after - before, 3, 'the whole repository grew by the 3 added lines');
   assert.match(text, /## Left over\n\nDivision \(next session\)\./);
 });
@@ -156,6 +224,15 @@ test('finish refuses a touched code file over 800 lines', t => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /pkg\/core\.py is 80\d lines/);
   assert.equal(open(root).length, 1);
+});
+
+test('finish applies the size gate limit to Svelte files', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Grow view', '--files', 'pkg/view.svelte');
+  fs.writeFileSync(path.join(root, 'pkg/view.svelte'), '\n'.repeat(801));
+  const r = cli(root, 'finish', '--checked', 'x -> y');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /pkg\/view\.svelte is 801 lines/);
 });
 
 test('a file already over 800 lines may be touched without growing; finish reports it and passes', t => {

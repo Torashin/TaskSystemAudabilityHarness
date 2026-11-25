@@ -5,7 +5,9 @@
 
 In progress: none.
 
-Finished, newest first (6 of 6 in done/):
+Finished, newest first (8 of 8 in done/):
+- [24](done/24_verify_and_fix_the_seven_harness_audit_findings.md) Verify and fix the seven harness audit findings (2026-11-24 19:01)
+- [23](done/23_audit_the_shared_harness_and_fix_confirmed_regress.md) Audit the shared harness and fix confirmed regressions (2026-11-24 18:03)
 - [22](done/22_split_the_board_page_s_two_long_functions_under_th.md) Split the board page's two long functions under the complexity limit (2026-11-24 17:19)
 - [21](done/21_keep_the_task_board_page_current_give_each_session.md) Keep the task board page current, give each session one free code file, and route separate requests to their own record (2026-11-24 17:18)
 - [17](done/17_make_the_harness_portable_testable_on_every_os_and.md) Make the harness portable, testable on every OS, and measurable (2026-11-20 10:19)

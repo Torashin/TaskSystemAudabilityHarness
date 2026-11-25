@@ -97,3 +97,48 @@ test('task gate: a commit does not give the session a new free code file; anothe
   assert.equal(write('b.py', 'fresh').status, 0, 'a new session gets its own free file');
   assert.equal(write('b.py', '').status, 0, 'with no session id the gate counts the tree, as before');
 });
+
+test('task gate counts code recognized by the size gate', t => {
+  const root = repo(t);
+  const write = file => hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
+    { tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'export {};\n' } });
+  assert.equal(write('first.cjs').status, 0);
+  for (const file of ['next.mjs', 'component.svelte', 'UPPER.JS']) {
+    const result = write(file);
+    assert.equal(result.status, 2, file);
+    assert.match(result.stderr, /2nd\+ code file this session/);
+  }
+});
+
+test('task gate counts a dirty Unicode path as the same file', t => {
+  const root = repo(t);
+  const file = path.join(root, 'caf\u00e9.py');
+  spawnSync('git', ['config', 'core.quotepath', 'true'], { cwd: root, env });
+  fs.writeFileSync(file, 'x = 1\n');
+  const result = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
+    { tool_name: 'Write', tool_input: { file_path: file, content: 'x = 2\n' } });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('begin run in a subfolder with its own task_list writes the board the gate reads', t => {
+  const root = repo(t);
+  fs.mkdirSync(path.join(root, 'sub/task_list/done'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
+  const begun = cli(path.join(root, 'sub'), 'begin', 'Two files', '--files', 'a.py,b.py');
+  assert.equal(begun.status, 0, begun.stderr);
+  assert.ok(fs.existsSync(path.join(root, 'task_list/open')), 'the record is on the repository-top board');
+  assert.ok(!fs.existsSync(path.join(root, 'sub/task_list/open')));
+  const result = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
+    { tool_name: 'Write', tool_input: { file_path: path.join(root, 'b.py'), content: 'y = 1\n' } });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('task gate counts the destination of a staged rename once', t => {
+  const root = repo(t);
+  const name = 'renamed.py';
+  const renamed = spawnSync('git', ['mv', 'a.py', name], { cwd: root, env });
+  assert.equal(renamed.status, 0, String(renamed.stderr));
+  const result = hook('task-gate.js', root, { ECC_TASK_FLOW: 'lean' },
+    { tool_name: 'Write', tool_input: { file_path: path.join(root, name), content: 'x = 2\n' } });
+  assert.equal(result.status, 0, result.stderr);
+});

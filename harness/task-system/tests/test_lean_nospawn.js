@@ -10,7 +10,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
-const { headFiles, workingFiles } = require(path.join(ROOT, 'checks', 'gitread.cjs'));
+const { headFiles, workingFiles, scannedFiles } = require(path.join(ROOT, 'checks', 'gitread.cjs'));
 const { lineDiff } = require(path.join(ROOT, 'checks', 'linediff.cjs'));
 const { functionComplexity } = require(path.join(ROOT, 'checks', 'complexity.cjs'));
 // finish reads Claude transcripts under the home folder; give every call a scratch home.
@@ -52,14 +52,24 @@ test('a detached HEAD and packed refs are followed', t => {
   assert.equal(headFiles(root).read('a.py'), 'a = 1\n');
 });
 
-test('the working-tree file list follows .gitignore like git does', t => {
+test('the scanner, used where git cannot start, follows .gitignore like git does', t => {
   const root = repo(t);
-  write(root, '.gitignore', '__pycache__/\n*.pyc\n/build\n!keep.pyc\ndocs/*.tmp\n');
+  write(root, '.gitignore', '__pycache__/\n*.pyc\n/build\n!keep.pyc\ndocs/*.tmp\n*.[oa]\nlog[0-9].txt\n');
   write(root, 'src/a.py', 'a\n'); write(root, 'src/__pycache__/a.cpython.pyc', 'x'); write(root, 'src/b.pyc', 'x'); write(root, 'src/keep.pyc', 'x');
   write(root, 'build/out.txt', 'x'); write(root, 'src/build/kept.txt', 'x'); write(root, 'docs/n.tmp', 'x'); write(root, 'docs/deep/n.tmp', 'x');
+  write(root, 'src/x.o', 'x'); write(root, 'lib.a', 'x'); write(root, 'log1.txt', 'x'); write(root, 'logx.txt', 'x');
   write(root, 'tracked.pyc', 'x'); git(root, 'add', '-f', 'tracked.pyc', '.gitignore'); git(root, 'commit', '-qm', 'base');
   const expected = [...git(root, 'ls-files').trim().split('\n'), ...git(root, 'ls-files', '--others', '--exclude-standard').trim().split('\n')].filter(Boolean).sort();
-  assert.deepEqual([...workingFiles(root, new Set(git(root, 'ls-files').trim().split('\n')))].sort(), expected);
+  assert.deepEqual([...scannedFiles(root, new Set(git(root, 'ls-files').trim().split('\n')))].sort(), expected);
+});
+
+test('with git, the working-tree file list also follows rules only git reads (core.excludesFile)', t => {
+  const root = repo(t);
+  write(root, 'a.py', 'a\n'); git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
+  write(root, 'notes.log', 'x'); write(root, 'excludes.txt', '*.log\n');
+  git(root, 'config', 'core.excludesFile', path.join(root, 'excludes.txt'));
+  assert.deepEqual([...workingFiles(root, new Set(['a.py']))].sort(), ['a.py', 'excludes.txt']);
+  assert.ok(scannedFiles(root, new Set(['a.py'])).includes('notes.log'), 'the scanner cannot see that rule');
 });
 
 test('line diff: added runs and removed count', () => {

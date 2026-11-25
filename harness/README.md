@@ -2,7 +2,7 @@
 
 This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
-writing) and `core/policy.json` (five hooks). Notes for one machine go in
+writing) and `core/policy.json` (four hooks). Notes for one machine go in
 `~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
 when that file exists. `skills/`, `agents/`, `commands/`, `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
@@ -31,6 +31,23 @@ already adjusted; finish with that version's own installer, without `--version`:
 `node tools/install.cjs`. (Rerunning `--version` there would reach v1's installer,
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
+
+**Not yet tagged (24 November 2026, tasks 23-24 of the study repository): audit fixes.**
+- `begin` saves the checkout (`checks/baseline.cjs`: the commit and each file that
+  differed from it, in the git folder), and `finish` compares with that. A file
+  committed during the task is listed; a file changed before `begin` is not. A task
+  begun without one is compared with the last commit, as before.
+- The duplicate check counts copies across all code before and after the task, so
+  moving a block into a new module passes and copying untouched code is refused.
+- `finish` lists files with `git ls-files` when git starts; the fallback scanner
+  now reads `[abc]` classes in `.gitignore`.
+- Inside a repository, `task.js` uses only a board at the repository's top folder,
+  where the write gate looks. A board in a subfolder took records the gate never saw.
+- `installation.json` names the backup to restore (`restore`), so a failed install's
+  leftover folder no longer makes `uninstall.cjs` restore the wrong one. Machine
+  notes come from the installed home, not the home of whoever runs the install.
+- Removed: `/harness-audit` (its script was never bundled) and the `docs-snapshot`
+  session-start hook (nothing in v2 read its output).
 
 **Not yet tagged (20 November 2026, task 17 of the study repository): portable and measured.**
 - No machine's paths ship: `core/machine.md` is gone; its notes now come from
@@ -147,7 +164,9 @@ the installer preserves replaced files under `~/.agents/harness-backups/`.
 Run `node tools/uninstall.cjs` to undo it (harness task 27). It removes the links,
 moves the files the harness wrote (such as `settings.json`) into a new
 `<time>-uninstall` backup folder, and moves back what the install replaced, from
-the first backup folder after the last uninstall. It deletes nothing, and it
+the backup folder `installation.json` names as `restore` (the first install's; each
+reinstall carries it forward). A record without `restore` uses the first backup
+folder after the last uninstall. It deletes nothing, and it
 refuses to run without `installation.json`, so it cannot run twice. Codex
 approvals made while installed stay in `rules/default.rules`. Run
 `node --test task-system/tests/test_uninstall.js`.
@@ -363,11 +382,9 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   four task commands (`begin`, `finish`, `files add`, `adopt`; it no longer says both
   "add the file to files:" and "do not edit the record by hand"), and a short style card for code and writing with one
   before/after example and a four-line end message.
-- `core/policy.json`: five hooks. The task gate and the file-size gate as in
+- `core/policy.json`: four hooks. The task gate and the file-size gate as in
   the full setup; `lean-stop-gate.js`, which refuses the end of a session once
-  while a task is open and names the `finish` command; `docs-snapshot.js` (a
-  record of which files were already changed at session start; no lean check
-  reads it yet); and `lean-session-note.js`, which tells a new session about the
+  while a task is open and names the `finish` command; and `lean-session-note.js`, which tells a new session about the
   open task or what the last finished task left over.
   `ECC_TASK_FLOW=lean` makes the task gate's refusal name `task.js begin`.
 - `core/task-template.md` (30 lines): Goal, Plan, Files, Checked, Left over.

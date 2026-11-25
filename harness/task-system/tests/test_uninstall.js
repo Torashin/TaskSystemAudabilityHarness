@@ -63,3 +63,70 @@ test('after two installs into an empty home, uninstall brings none of the harnes
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(listing(home), { '.claude': 'dir', '.codex': 'dir' });
 });
+
+test('uninstall uses the recorded home and refuses a different one', { timeout: 600000 }, () => {
+  const home = path.join(DIR, 'home-recorded'), record = path.join(COPY, 'installation.json');
+  fs.mkdirSync(path.join(SAFE_HOME, '.claude'), { recursive: true });
+  const otherSettings = path.join(SAFE_HOME, '.claude/settings.json');
+  fs.writeFileSync(otherSettings, '{"unrelated":true}');
+  const installed = run('install.cjs', home);
+  assert.equal(installed.status, 0, installed.stderr);
+
+  const refused = run('uninstall.cjs', SAFE_HOME, record);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /recorded home/);
+  assert.equal(fs.readFileSync(otherSettings, 'utf8'), '{"unrelated":true}');
+  assert.ok(fs.existsSync(record));
+
+  const removed = run('uninstall.cjs');
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.ok(!fs.existsSync(path.join(home, '.claude/settings.json')));
+  assert.equal(fs.readFileSync(otherSettings, 'utf8'), '{"unrelated":true}');
+});
+
+test('install replaces a dangling junction and uninstall restores it', { timeout: 600000 }, () => {
+  const home = path.join(DIR, 'home-dangling'), record = path.join(DIR, 'dangling.json');
+  const skills = path.join(home, '.claude/skills');
+  const target = path.join(DIR, 'missing-skills');
+  fs.mkdirSync(path.dirname(skills), { recursive: true });
+  fs.symlinkSync(target, skills, 'junction');
+  assert.ok(!fs.existsSync(skills));
+  const installed = run('install.cjs', home, record);
+  assert.equal(installed.status, 0, installed.stderr);
+  assert.equal(fs.realpathSync(skills), fs.realpathSync(path.join(COPY, 'skills')));
+  const removed = run('uninstall.cjs', home, record);
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.ok(fs.lstatSync(skills).isSymbolicLink());
+  assert.equal(fs.readlinkSync(skills), target);
+});
+
+test('after a failed install and a retry, uninstall restores the home from before the retry', { timeout: 600000 }, () => {
+  const home = path.join(DIR, 'home-retry'), record = path.join(DIR, 'retry.json');
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.claude/CLAUDE.md'), 'mine\n');
+  fs.writeFileSync(path.join(home, '.claude/settings.json'), '{bad json');
+  assert.equal(run('install.cjs', home, record).status, 1, 'settings.json does not parse, so the install stops and rolls back');
+  fs.writeFileSync(path.join(home, '.claude/settings.json'), '{"env":{"OWNER_KEY":"keep"}}');
+  const before = listing(home);
+  let r = run('install.cjs', home, record);
+  assert.equal(r.status, 0, r.stderr);
+  r = run('uninstall.cjs', home, record);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(listing(home), before);
+});
+
+test('an install into another home takes that home\'s machine notes, not the caller\'s', { timeout: 600000 }, () => {
+  const home = path.join(DIR, 'home-notes'), record = path.join(DIR, 'notes.json');
+  const callerNotes = path.join(SAFE_HOME, '.agents/harness-local.md');
+  fs.mkdirSync(path.dirname(callerNotes), { recursive: true });
+  fs.writeFileSync(callerNotes, 'Caller only.\n');
+  fs.mkdirSync(path.join(home, '.agents'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.agents/harness-local.md'), 'Target home.\n');
+  const r = run('install.cjs', home, record);
+  fs.rmSync(callerNotes);
+  assert.equal(r.status, 0, r.stderr);
+  const text = fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8');
+  assert.match(text, /Target home\./);
+  assert.doesNotMatch(text, /Caller only\./);
+  assert.equal(run('uninstall.cjs', home, record).status, 0);
+});

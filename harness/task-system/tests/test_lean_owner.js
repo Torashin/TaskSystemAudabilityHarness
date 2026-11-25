@@ -101,11 +101,12 @@ test('adopt adds the session line to a record from before owners', t => {
   assert.match(fs.readFileSync(file, 'utf8'), /^status: in_progress\nsession: C\nfiles:/m);
 });
 
-test('adopt refuses with no session id, an unknown task, or a task of its own still open', t => {
+test('adopt refuses with a missing session, an invalid task id or a task of its own still open', t => {
   const root = repo(t);
   as('A', root, 'begin', 'E9', '--files', 'a.py');
   assert.match(as('', root, 'adopt', '00').stderr, /no session id/);
   assert.match(as('C', root, 'adopt', '7').stderr, /no open task 7/);
+  assert.match(as('C', root, 'adopt', '00oops').stderr, /numeric task id/);
   as('C', root, 'begin', 'Own', '--files', 'b.py');
   assert.match(as('C', root, 'adopt', '00').stderr, /Task 01 is open in this session/);
   assert.match(fs.readFileSync(path.join(root, 'task_list/open', openFiles(root).find(f => f.startsWith('00_'))), 'utf8'), /^session: A$/m);
