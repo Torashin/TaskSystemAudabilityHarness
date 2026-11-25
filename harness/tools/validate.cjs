@@ -89,12 +89,12 @@ try {
     assert.match(codexRefusal(run('codex', 'PreToolUse', 'apply_patch', stale('third.js')), 'PreToolUse'), /TASK GATE/);
   });
   sameDecision('An open task refuses the end of a session in both runtimes', 'Stop', { tool_name: '', tool_input: {} }, { tool_name: '', tool_input: {} }, 2);
-  check('End-of-session gate refuses once, then allows the next stop in the same session, both runtimes', () => {
+  check('End-of-session gate refuses once per reminder, then allows every later stop with the same one, both runtimes', () => {
     for (const provider of ['claude', 'codex']) {
       const session = { session_id: 'stop-cap-' + provider + '-' + path.basename(fixture) };
       const refused = result => provider === 'claude' ? result.status === 2 : result.status === 0 && /"decision":"block"/.test(result.stdout);
       const outcomes = [1, 2, 3, 4, 5].map(() => refused(run(provider, 'Stop', '', {}, session)));
-      assert.deepEqual(outcomes, [true, false, true, false, true], provider + ': refuse once, allow the 2nd, then a new count');
+      assert.deepEqual(outcomes, [true, false, false, false, false], provider + ': refuse once, then allow the same reminder');
     }
   });
   write('task_list/open/1-harness.md', '---\nid: 1\nstatus: in_progress\nfiles:\n  - huge.js\ndocs: []\n---\n# Test\n');

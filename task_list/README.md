@@ -3,10 +3,10 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress:
-- [26](open/26_merge_every_harness_branch_into_a_dev_branch_and_t.md) Merge every harness branch into a dev branch and test it (session 50514c70, begun 2026-11-25 08:30)
+In progress: none.
 
-Finished, newest first (12 of 12 in done/):
+Finished, newest first (13 of 13 in done/):
+- [26](done/26_merge_every_harness_branch_into_a_dev_branch_and_t.md) Merge every harness branch into a dev branch and test it (2026-11-25 08:33)
 - [24](done/24_verify_and_fix_the_seven_harness_audit_findings.md) Verify and fix the seven harness audit findings (2026-11-24 19:01)
 - [25](done/25_leave_records_git_ignores_off_the_board_page.md) Leave records git ignores off the board page (2026-11-24 18:50)
 - [23](done/23_audit_the_shared_harness_and_fix_confirmed_regress.md) Audit the shared harness and fix confirmed regressions (2026-11-24 18:03)
