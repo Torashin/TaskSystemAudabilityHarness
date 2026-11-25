@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (16 of 16 in done/):
+Finished, newest first (17 of 17 in done/):
+- [30](done/30_queue_review_fixes_finish_lists_only_its_own_files.md) Queue review fixes: finish lists only its own files, no self-accepted proposals, no brief while proposals wait, dependencies that need a result (2026-11-25 11:09)
 - [29](done/29_queue_integrity_one_claim_per_item_finish_closes_o.md) Queue integrity: one claim per item, finish closes only its own item, a retried finish adds no second row, adopt moves the claim (2026-11-25 11:02)
 - [28](done/28_queue_steering_by_message_proposals_from_a_paralle.md) Queue steering by message: proposals from a parallel session, re-ranking, questions; trial compaction against a fresh worker per item (2026-11-25 10:57)
 - [27](done/27_queue_sessions_never_wait_on_the_owner_for_an_answ.md) Queue sessions never wait on the owner for an answer (2026-11-25 08:41)

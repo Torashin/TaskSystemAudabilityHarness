@@ -48,12 +48,13 @@ function items(taskRoot) {
   return fs.readdirSync(dir).filter(f => f.endsWith(".md") && f !== "RULES.md").map(f => {
     const text = readText(path.join(dir, f));
     const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
+    const deps = waits.filter(w => !/^owner\b/i.test(w)).map(w => w.split(":").map(s => s.trim()));
     return {
       id: field(text, "id") || f.replace(/\.md$/, ""), path: path.join(dir, f), text, title: field(text, "title"),
       status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
       verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
       owner: waits.filter(w => /^owner\b/i.test(w)).map(w => w.replace(/^owner:?\s*/i, "")),
-      after: waits.filter(w => !/^owner\b/i.test(w)),
+      after: deps.map(d => d[0]), needs: Object.fromEntries(deps.map(([id, need]) => [id.toLowerCase(), need || "done"])),
     };
   }).sort((x, y) => x.rank - y.rank || x.id.localeCompare(y.id, undefined, { numeric: true }));
 }
@@ -64,9 +65,20 @@ function blocker(item, all) {
   if (item.status === "proposed") return "proposed: accept it with task.js queue rank " + item.id + " <n>, or reject it with task.js queue skip " + item.id + ' "<why>"';
   if (item.status !== "queued") return item.status + (item.task ? " by task " + item.task : "");
   if (item.owner.length) return "waits on the owner: " + item.owner.join("; ");
-  const pending = item.after.filter(id => all.find(i => i.id.toLowerCase() === id.toLowerCase())?.status !== "done");
-  return pending.length ? "waits on " + pending.join(", ") : "";
+  const pending = item.after.filter(id => !met(all.find(i => i.id.toLowerCase() === id.toLowerCase()), item.needs[id.toLowerCase()]));
+  return pending.length ? "waits on " + pending.map(id => id + (item.needs[id.toLowerCase()] !== "done" ? " (needs " + (item.needs[id.toLowerCase()] === "result" ? "a result" : "adopted") + ")" : "")).join(", ") : "";
 }
+
+/** Whether a dependency is met. "done" (a plain id) is met by any finished item, failed included, so
+ *  an item can run after a failure (Study 3's E7 after E3). "result" needs a results file and a verdict
+ *  other than failed; "adopted" needs an adopted verdict. */
+function met(dep, need = "done") {
+  if (dep?.status !== "done") return false;
+  if (need === "adopted") return dep.verdict === "adopted";
+  if (need === "result") return dep.verdict !== "failed" && rows(path.dirname(path.dirname(dep.path))).some(r => r.item === dep.id && r.result);
+  return true;
+}
+const NEEDS = ["done", "result", "adopted"];
 
 function setFields(item, fields) {
   let text = item.text;
@@ -82,6 +94,8 @@ function add(a, { taskRoot }) {
   if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
+  const odd = String(a["waits-on"] || "").split(",").map(s => s.trim()).filter(w => w && !/^owner\b/i.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
+  if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const all = items(taskRoot);
   const rank = a.rank || String(all.length ? Math.max(...all.map(i => i.rank)) + 1 : 1);
   const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
@@ -110,6 +124,7 @@ function rank(a, { taskRoot }) {
   const item = id && find(taskRoot, id);
   if (!item || !/^-?\d+(\.\d+)?$/.test(n || "")) die("usage:  task.js queue rank <id> <n>   (accepts a proposed item or moves a queued one; the lowest rank runs first)");
   if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be ranked. Nothing was changed.");
+  if (item.status === "proposed" && field(item.text, "proposed_by") === sessionId()) die("this session proposed " + item.id + "; the queue session decides whether it runs. Nothing was changed.");
   setFields(item, { status: "queued", rank: n });
   writePage(taskRoot);
   const order = items(taskRoot).filter(i => i.status === "queued").map(i => i.id);
@@ -155,6 +170,8 @@ function next(a, { taskRoot }) {
     for (const i of all.filter(i => !["done", "skipped", "proposed"].includes(i.status))) say("  " + i.id + ": " + blocker(i, all));
     return say(counts(all));
   }
+  // A dispatcher hands the brief to a worker unread, so proposals are decided before any worker starts.
+  if (a.brief && proposals) return say(proposals + "\nDecide these before the next worker starts, then run task.js next --brief again.");
   if (a.brief) return say(brief(taskRoot, item));
   const others = ready.filter(i => i !== item).map(i => i.id);
   if (proposals) say(proposals + "\n\n");
@@ -322,10 +339,14 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
  *  committed with the next item (Study 3b: a dispatcher's RULES.md edit stayed uncommitted). Without
  *  a git program (Codex's sandbox), only the known files. */
 function boardChanges(root, taskRoot, known) {
+  const mine = known.map(p => path.resolve(p));
   const r = spawnSync("git", ["-c", "core.quotepath=off", "status", "--porcelain", "-uall", "--", path.relative(root, taskRoot) || "."], { cwd: root, encoding: "utf8", windowsHide: true });
-  if (r.error || r.status !== 0) return known;
-  const changed = r.stdout.split("\n").filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, "")).filter(p => !/(^|\/)\.journal\.log$/.test(p)).map(p => path.join(root, p));
-  return [...new Set([...known.map(p => path.resolve(p)), ...changed])];
+  if (r.error || r.status !== 0) return { mine: mine.filter(p => fs.existsSync(p)), others: [] };
+  const changed = r.stdout.split("\n").filter(Boolean).map(l => path.resolve(root, l.slice(3).replace(/^"|"$/g, ""))).filter(p => !/[\\/]\.journal\.log$/.test(p));
+  // This attempt's files, a removed open record included once git tracks it; everything else changed
+  // on the board is named apart, since it may be another session's (the review saw finish sweep in
+  // the board page a project reserves) or a rule or proposal change that deserves its own commit.
+  return { mine: mine.filter(p => fs.existsSync(p) || changed.includes(p)), others: changed.filter(p => !mine.includes(p)) };
 }
 
 function run(cmd, a, board) {

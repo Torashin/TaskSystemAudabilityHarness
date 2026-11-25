@@ -24,7 +24,7 @@ Say which you chose in one line, then go on.
 
 - One item per experiment: `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
 - Use the owner's ids if they gave any. Order: `--rank 1, 2, 3 ...` by their priority.
-- Dependencies: `--waits-on <id>,<id>`. Something only the owner can unblock: `--waits-on "owner: <what>"`.
+- Dependencies: `--waits-on <id>,<id>` waits for those items to finish, even as failed. `<id>:result` needs a results file and a verdict other than failed; `<id>:adopted` needs it adopted. Something only the owner can unblock: `--waits-on "owner: <what>"`.
 - Standing rules the owner gave go in `task_list/queue/RULES.md`, one line each.
 - Show the order in one short list (`T queue`), then start. The owner corrects by message.
 
@@ -36,7 +36,7 @@ Loop until the queue is done:
 2. `T begin --from <id> --files <files you will change>`.
 3. Do the work. Follow `RULES.md`. Never write numbers you did not measure.
 4. `T finish --checked "<command> -> <result>" --verdict <adopted|not-adopted|measured|inconclusive|failed> --result <results file> --summary "<two or three plain sentences>" --left "<what is left, or none>"`. failed and inconclusive are allowed results.
-5. Commit the work and the board files `finish` names, with `git add` of named files.
+5. Commit the work and the board files `finish` names, with `git add` of named files. Files it lists as "also changed" are not this item's: commit a rule or proposal change of yours on its own, and leave other sessions' files alone.
 
 When `T next` prints "No item is ready" with no proposal waiting, quote that line in your last message and stop.
 

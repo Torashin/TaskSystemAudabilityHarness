@@ -32,6 +32,18 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (25 November 2026, task 30 of the study repository): the review's other queue findings.**
+- `finish` names only the board files this attempt wrote (its record, the removed
+  open record, `results.jsonl`, the item, `SESSION.md`). Other changed board files
+  are listed apart as "Also changed on the board, not by this finish".
+- `queue rank` refuses to accept a proposal in the session that proposed it.
+- `next --brief` prints the waiting proposals and no brief, so a dispatcher decides
+  them before the next worker starts.
+- `--waits-on <id>:result` needs a results file and a verdict other than failed;
+  `<id>:adopted` needs an adopted verdict. A plain id still waits only for the item
+  to finish, so an item can run after a failure.
+- Tests: `test_queue_claims.js` (tests 6-9).
+
 **Not yet tagged (25 November 2026, task 29 of the study repository): queue integrity.**
 - One claim per item: `begin --from` (and `finish --item` on an unclaimed item)
   creates `task_list/.ids/item-<id>`, which only one caller can create, so two

@@ -86,3 +86,44 @@ test('adopt moves the item with the task, so queue mode follows the session that
   assert.ok(queue.inQueue(path.join(root, 'task_list'), 'new-lane'), 'the adopting session is in queue mode');
   assert.ok(!queue.inQueue(path.join(root, 'task_list'), 'old-lane'), 'the ended session is not');
 });
+
+test('finish names only its own board files; another session\'s proposal and a rule edit are listed apart', t => {
+  const root = board(t);
+  ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
+  ok(as(root, 'research', 'queue', 'add', 'Threshold 0.45', '--id', 'R1', '--proposed'));
+  fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'End every README with "Reviewed: no".\n');
+  const out = ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured'));
+  const [mine, others] = ['Commit these task board files with the work: ', 'Also changed on the board, not by this finish'].map(p => out.split('\n').find(l => l.startsWith(p)) || '');
+  assert.match(mine, /task_list\/done\/00_\S+\.md, task_list\/results\.jsonl, task_list\/queue\/E1\.md, task_list\/SESSION\.md$/);
+  assert.match(others, /task_list\/queue\/R1\.md/);
+  assert.match(others, /task_list\/queue\/RULES\.md/);
+});
+
+test('a session cannot accept its own proposal; the queue session can', t => {
+  const root = board(t);
+  ok(as(root, 'research', 'queue', 'add', 'Threshold 0.45', '--id', 'R1', '--proposed'));
+  assert.match(as(root, 'research', 'queue', 'rank', 'R1', '0').stderr, /this session proposed R1; the queue session decides whether it runs/);
+  assert.match(ok(as(root, 'lane', 'queue', 'rank', 'R1', '0')), /^Accepted R1/);
+});
+
+test('next --brief gives no brief while a proposal waits', t => {
+  const root = board(t);
+  ok(as(root, 'research', 'queue', 'add', 'Threshold 0.45', '--id', 'R1', '--proposed'));
+  const out = ok(as(root, 'lane', 'next', '--brief'));
+  assert.doesNotMatch(out, /You are doing one queue item/);
+  assert.match(out, /R1 Threshold 0\.45[\s\S]*Decide these before the next worker starts/);
+});
+
+test('a dependency can need a result or an adoption; a plain id still runs after a failure', t => {
+  const root = board(t);
+  ok(as(root, 'owner', 'queue', 'add', 'Needs a result', '--id', 'E3', '--waits-on', 'E1:result'));
+  ok(as(root, 'owner', 'queue', 'add', 'Needs adoption', '--id', 'E4', '--waits-on', 'E1:adopted'));
+  ok(as(root, 'owner', 'queue', 'add', 'After any outcome', '--id', 'E5', '--waits-on', 'E1'));
+  assert.match(as(root, 'owner', 'queue', 'add', 'Odd', '--id', 'E6', '--waits-on', 'E1:soon').stderr, /after the colon put result/);
+  ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> crashed', '--verdict', 'failed'));
+  const list = ok(as(root, 'lane', 'queue'));
+  assert.match(list, /E3 {2}\| {2}queued {2}\| {2}waits on E1 \(needs a result\)/);
+  assert.match(list, /E4 {2}\| {2}queued {2}\| {2}waits on E1 \(needs adopted\)/);
+  assert.match(list, /E5 {2}\| {2}queued {2}\| {2}ready/);
+});

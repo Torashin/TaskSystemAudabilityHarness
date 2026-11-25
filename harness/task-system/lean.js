@@ -168,7 +168,11 @@ function finish(a, { root, taskRoot }) {
   journal(taskRoot, "finish " + t.id + " done/" + t.file);
   const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
   say("Task " + t.id + " done: " + rel(dest));
-  if (result) say("Commit these task board files with the work: " + queue.boardChanges(root, taskRoot, [dest, ...result.files]).map(rel).join(", "));
+  if (result) {
+    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files]);
+    say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
+    if (board.others.length) say("Also changed on the board, not by this finish (another session's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
+  }
   say(checkedBody.slice(1).join("\n"));
 }
 
