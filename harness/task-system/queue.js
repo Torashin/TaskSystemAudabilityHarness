@@ -1,0 +1,280 @@
+"use strict";
+// A queue of work items, one file per item in task_list/queue/<id>.md, so a session asks for the next
+// ready item instead of reading a long queue document, and parallel sessions never edit one file.
+//   queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal ..] [--plan ..] [--rank n]
+//   queue                    lists every item with its status and verdict (for the owner)
+//   queue skip <id> "<why>"  takes an item off the queue without running it
+//   queue page               rewrites task_list/SESSION.md
+//   next [<id>] [--brief]    prints the first ready item (or the ready item named) and the two commands that
+//                            run it, or why none is ready; --brief prints it as a whole brief for a fresh
+//                            worker (one subagent per item)
+// begin --from <id> takes an item (lean.js); finish --verdict closes it and appends one row to
+// task_list/results.jsonl, written from the results file rather than typed by the model.
+// An item waits on other items until they are done, and on the owner ("owner: <reason>") until the
+// owner removes that entry. Status: queued, then taken (by a task), then done or skipped.
+// task_list/queue/RULES.md holds the owner's standing rules; every brief carries them, so a rule given
+// once in conversation survives compaction and reaches every worker. task_list/SESSION.md, the live
+// session page, is rewritten from the item files and results.jsonl, so it never drifts from them.
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const { spawnSync } = require("child_process");
+const { readText, section, frontOf, sessionId, openIn } = require("./lean-board.js");
+
+const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
+const TASK = 'node "$HOME/.claude/task-system/task.js"';
+const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
+const queueDir = taskRoot => path.join(taskRoot, "queue");
+const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
+const pageFile = taskRoot => path.join(taskRoot, "SESSION.md");
+const field = (text, name) => (frontOf(text).match(new RegExp("^" + name + ":[ \\t]*(.*)$", "m")) || [])[1]?.trim() || "";
+const local = iso => new Date(iso).toLocaleString("sv-SE").slice(0, 16);
+function rows(taskRoot) {
+  try { return fs.readFileSync(path.join(taskRoot, "results.jsonl"), "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)); }
+  catch (e) { if (e.code === "ENOENT") return []; throw e; }
+}
+
+function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
+function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
+
+/** Every item, in rank order (then id), with its parsed fields. */
+function items(taskRoot) {
+  const dir = queueDir(taskRoot);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => f.endsWith(".md") && f !== "RULES.md").map(f => {
+    const text = readText(path.join(dir, f));
+    const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
+    return {
+      id: field(text, "id") || f.replace(/\.md$/, ""), path: path.join(dir, f), text, title: field(text, "title"),
+      status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
+      verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
+      owner: waits.filter(w => /^owner\b/i.test(w)).map(w => w.replace(/^owner:?\s*/i, "")),
+      after: waits.filter(w => !/^owner\b/i.test(w)),
+    };
+  }).sort((x, y) => x.rank - y.rank || x.id.localeCompare(y.id, undefined, { numeric: true }));
+}
+const find = (taskRoot, id) => items(taskRoot).find(i => i.id.toLowerCase() === String(id).toLowerCase());
+
+/** Why an item cannot start yet, or "" when it is ready. */
+function blocker(item, all) {
+  if (item.status !== "queued") return item.status + (item.task ? " by task " + item.task : "");
+  if (item.owner.length) return "waits on the owner: " + item.owner.join("; ");
+  const pending = item.after.filter(id => all.find(i => i.id.toLowerCase() === id.toLowerCase())?.status !== "done");
+  return pending.length ? "waits on " + pending.join(", ") : "";
+}
+
+function setFields(item, fields) {
+  let text = item.text;
+  for (const [name, value] of Object.entries(fields)) {
+    const line = name + ": " + value;
+    text = new RegExp("^" + name + ":.*$", "m").test(frontOf(text)) ? text.replace(new RegExp("^" + name + ":.*$", "m"), line) : text.replace(/^---\n/, "---\n" + line + "\n");
+  }
+  fs.writeFileSync(item.path, text);
+}
+
+function add(a, { taskRoot }) {
+  const title = a._[1];
+  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>]');
+  if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
+  if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
+  const all = items(taskRoot);
+  const rank = a.rank || String(all.length ? Math.max(...all.map(i => i.rank)) + 1 : 1);
+  const front = ["id: " + a.id, "title: " + title, "status: queued", "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || "")];
+  fs.mkdirSync(queueDir(taskRoot), { recursive: true });
+  fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), "---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", { flag: "wx" });
+  writePage(taskRoot);
+  say("Queued " + a.id + " at rank " + rank + ": " + title);
+}
+
+function skip(a, { taskRoot }) {
+  const [, id, ...why] = a._;
+  const item = id && find(taskRoot, id);
+  if (!item || !why.length) die('usage:  task.js queue skip <id> "<why>"   (an item that is still queued)');
+  if (item.status !== "queued") die("item " + item.id + " is " + item.status + ", so it cannot be skipped. Nothing was changed.");
+  setFields(item, { status: "skipped", skipped_because: why.join(" ") });
+  writePage(taskRoot);
+  say("Skipped " + item.id + ": " + why.join(" "));
+}
+
+function list({ taskRoot }) {
+  const all = items(taskRoot);
+  if (!all.length) return say("The queue is empty (no files in " + path.relative(process.cwd(), queueDir(taskRoot)).replace(/\\/g, "/") + "/).");
+  for (const i of all) say([i.id, i.status, i.verdict || blocker(i, all) || "ready", i.title].join("  |  "));
+}
+
+/** "Queue: 2 ready, 1 taken, 3 waiting, 5 done." */
+function counts(all) {
+  const state = i => (i.status !== "queued" ? i.status : blocker(i, all) ? "waiting" : "ready");
+  return "Queue: " + ["ready", "taken", "waiting", "done"].map(k => all.filter(i => state(i) === k).length + " " + k).join(", ") + ".";
+}
+
+function next(a, { taskRoot }) {
+  const held = openIn(taskRoot, sessionId());
+  if (held && !a.brief) return say("Task " + held.id + " is still open in this session. Finish it before taking the next item:\n  " + FINISH);
+  const all = items(taskRoot);
+  const ready = all.filter(i => !blocker(i, all));
+  // next <id> names one ready item, for a session that must pass over the first one (the owner said
+  // not to run it, or skipping it was refused): Study 3b sessions stopped there with others ready.
+  const asked = a._[0] && all.find(i => i.id.toLowerCase() === a._[0].toLowerCase());
+  if (a._[0] && !asked) die("no item " + a._[0] + " in the queue. Run task.js next to see what is ready.");
+  if (asked && blocker(asked, all)) die("item " + asked.id + " is not ready: " + blocker(asked, all) + ".");
+  const item = asked || ready[0];
+  if (!item) {
+    say("No item is ready. Stop here unless the user said otherwise.");
+    for (const i of all.filter(i => !["done", "skipped"].includes(i.status))) say("  " + i.id + ": " + blocker(i, all));
+    return say(counts(all));
+  }
+  if (a.brief) return say(brief(taskRoot, item));
+  const others = ready.filter(i => i !== item).map(i => i.id);
+  say("Next: " + item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\nGoal: " + section(item.text, "Goal") + "\n\nPlan:\n" + section(item.text, "Plan"));
+  say("\nStart it with:\n  " + TASK + " begin --from " + item.id + " --files <the files you will change>");
+  say("When it is done (failed and inconclusive are allowed results; never write numbers you did not measure):\n  " + FINISH);
+  say("Then run task.js next again.\n" + counts(all) + (others.length ? " Also ready: " + others.join(", ") + " (task.js next <id> shows one)." : ""));
+}
+
+/** Everything a fresh worker needs for one item, so it starts from a small context: the item, the
+ *  owner's standing rules, the results it builds on, the commands and the reply wanted. */
+function brief(taskRoot, item) {
+  const rules = fs.existsSync(rulesFile(taskRoot)) ? readText(rulesFile(taskRoot)).trim() : "";
+  const done = rows(taskRoot);
+  const builds = item.after.map(id => done.filter(r => r.item.toLowerCase() === id.toLowerCase()).pop()).filter(Boolean)
+    .map(r => "- " + r.item + " " + r.verdict + ": " + (r.summary || JSON.stringify(r.result?.data ?? null).slice(0, 300)) + (r.result?.path ? " (results: " + r.result.path + ")" : ""));
+  return [
+    "You are doing one queue item in this repository, start to finish, in this one turn. Work in the current folder.",
+    "", "Item " + item.id + ": " + item.title, ...(item.adoptIf ? ["Adopt if: " + item.adoptIf] : []),
+    "", "Goal: " + section(item.text, "Goal"), "", "Plan:", section(item.text, "Plan"),
+    ...(rules ? ["", "Standing rules from the owner (task_list/queue/RULES.md):", rules] : []),
+    ...(builds.length ? ["", "Results this item builds on:", ...builds] : []),
+    "", "Steps:",
+    "1. " + TASK + " begin --from " + item.id + " --files <the files you will change>",
+    "2. Do the work. Run every command in the foreground: give a long command a Bash timeout of up to 600000 ms, and wait for longer jobs in steps of up to 10 minutes. Never start a background job: you stop when you reply, and nothing would watch it.",
+    "3. " + FINISH,
+    "   failed and inconclusive are allowed results; never write numbers you did not measure.",
+    "4. Commit your files and the task board files finish names, with git add of named files.",
+    "5. Reply in at most five lines: the item and its verdict; the headline numbers; the files changed; any problem; anything the owner must decide.",
+  ].join("\n");
+}
+
+/** task_list/SESSION.md, the live session page: rewritten from the item files and results.jsonl after
+ *  every add, skip, begin --from and finish, so it is current without the model writing it. */
+function writePage(taskRoot) {
+  const all = items(taskRoot);
+  if (!all.length) return null;
+  const list = (lines, none) => (lines.length ? lines.join("\n") : none);
+  const done = rows(taskRoot).filter(r => r.item).reverse();
+  const when = r => [r.finished && local(r.finished), r.task && "task " + r.task, ...spentText(r.metrics)].filter(Boolean).join(", ");
+  const page = [
+    "# Queue session", "", "Written by task.js after every change to the queue; do not edit it. Updated " + local(new Date().toISOString()) + ". " + counts(all) + spentSoFar(done),
+    "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + " (task " + i.task + ")"), "- nothing running"),
+    "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary : "") + (r.result?.path ? " Results: " + r.result.path + "." : "")), "- nothing yet")
+      + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
+    "", "## Next", "", list(all.filter(i => !blocker(i, all)).map((i, n) => (n + 1) + ". " + i.id + " " + i.title), "- nothing ready"),
+    "", "## Waiting on you", "", list(all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; ")), "- nothing"),
+    "", "## Waiting on other items", "", list(all.filter(i => i.status === "queued" && !i.owner.length && blocker(i, all)).map(i => "- " + i.id + " " + i.title + ": " + blocker(i, all)), "- nothing"),
+    ...(all.some(i => i.status === "skipped") ? ["", "## Skipped", "", all.filter(i => i.status === "skipped").map(i => "- " + i.id + " " + i.title + ": " + field(i.text, "skipped_because")).join("\n")] : []),
+  ];
+  fs.writeFileSync(pageFile(taskRoot), page.join("\n") + "\n");
+  return pageFile(taskRoot);
+}
+
+const fmt = x => Math.round(x).toLocaleString("en-US");
+/** An item's cost and what finish refused, from its row's metrics: ["12 min", "1,234,567 priced tokens", "refused once"]. */
+function spentText(m) {
+  if (!m) return [];
+  return [m.minutes !== null && m.minutes !== undefined && m.minutes + " min", m.priced && fmt(m.priced) + " priced tokens",
+    m.finishRefusals && "finish refused " + m.finishRefusals + " time" + (m.finishRefusals === 1 ? "" : "s")].filter(Boolean);
+}
+/** " So far: 4 items, 31 min, 5,012,345 priced tokens." over the rows that carry metrics. */
+function spentSoFar(done) {
+  const measured = done.filter(r => r.metrics);
+  if (!measured.length) return "";
+  const sum = key => measured.reduce((s, r) => s + (r.metrics[key] || 0), 0);
+  return " So far: " + measured.length + " item" + (measured.length === 1 ? "" : "s") + ", " + fmt(sum("minutes")) + " min, " + fmt(sum("priced")) + " priced tokens.";
+}
+
+/** One line for the session-start note: where the queue stands and where its rules and page are. */
+function stateLine(taskRoot) {
+  const all = items(taskRoot);
+  if (!all.length) return "";
+  const item = all.find(i => !blocker(i, all));
+  return counts(all) + (item ? " Next ready: " + item.id + " " + item.title + "." : " Nothing is ready.") + (fs.existsSync(rulesFile(taskRoot)) ? " The owner's standing rules: task_list/queue/RULES.md." : "")
+    + " Live page: task_list/SESSION.md. Run task.js next to carry on.";
+}
+
+/** begin --from: the item to take, refused unless it is ready. */
+function itemToTake(taskRoot, id) {
+  const all = items(taskRoot);
+  const item = all.find(i => i.id.toLowerCase() === String(id).toLowerCase());
+  if (!item) die("no item " + id + " in the queue. Run task.js next to see what is ready. Nothing was changed.");
+  const why = blocker(item, all);
+  if (why) die("item " + item.id + " cannot start: " + why + ". Run task.js next to see what is ready. Nothing was changed.");
+  return { ...item, goal: section(item.text, "Goal"), plan: section(item.text, "Plan") };
+}
+function take(item, taskId, taskRoot) {
+  setFields(item, { status: "taken", task: taskId, session: sessionId() });
+  writePage(taskRoot);
+}
+
+/** finish: refuses a missing or unknown verdict for a queue item, or a results file that is not there.
+ *  A verdict on a task with no item, on a board with a queue, is refused too: the item it ran would
+ *  stay queued (Study 3b: a Haiku worker began with a title instead of --from, and its item never
+ *  closed). --item <id> ties the task to its item at finish. */
+function checkVerdict(a, record, taskRoot) {
+  const itemId = field(record, "item") || a.item || "";
+  if (!itemId && !a.verdict) return null;
+  if (a.item && !find(taskRoot, a.item)) die("no item " + a.item + " in the queue. Run task.js queue to see the items. Nothing was changed.");
+  const all = items(taskRoot);
+  if (!itemId && all.length) {
+    const title = field(record, "title"), named = all.find(i => i.status !== "done" && (new RegExp("\\b" + i.id + "\\b", "i").test(title) || title.toLowerCase().includes(i.title.toLowerCase())));
+    die("This task has no queue item, so --verdict would close none" + (named ? " (its title names " + named.id + ")" : "") + ". Add --item <id> for the item it ran, or leave --verdict out if it ran none.");
+  }
+  if (!VERDICTS.includes(a.verdict)) die("finish needs --verdict " + VERDICTS.join(", ") + (itemId ? " for queue item " + itemId : "") + ". failed and inconclusive are allowed; never write numbers you did not measure.");
+  if (a.result && !fs.existsSync(path.resolve(a.result))) die("--result " + a.result + " does not exist. Point it at the file the run wrote, or leave it out for a failed run.");
+  return itemId;
+}
+
+/** finish: one results row, built from the results file itself, and the item marked done. Returns the
+ *  record's line and the board files finish changed, which the session commits with its work (Haiku
+ *  runs left them uncommitted in 3 of 6 runs when finish did not name them). */
+function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = null) {
+  let result = null;
+  if (a.result) {
+    const file = path.resolve(a.result), bytes = fs.readFileSync(file);
+    let data = null;
+    try { if (bytes.length <= 20000) data = JSON.parse(bytes.toString("utf8")); } catch { /* not JSON: path and hash only */ }
+    result = { path: path.relative(root, file).replace(/\\/g, "/"), sha256: crypto.createHash("sha256").update(bytes).digest("hex"), data };
+  }
+  let commit = "";
+  try { commit = require(path.join(__dirname, "..", "checks", "gitread.cjs")).headFiles(root).sha; } catch { /* no commit yet */ }
+  const item = itemId ? find(taskRoot, itemId) : null;
+  const row = { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", result, commit, finished: new Date().toISOString(), metrics };
+  fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
+  if (item) setFields(item, { status: "done", verdict: a.verdict });
+  const page = writePage(taskRoot);
+  return {
+    line: "- verdict: " + a.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (result ? "; result " + result.path + " sha256 " + result.sha256.slice(0, 12) : "; no results file") + "; row in task_list/results.jsonl",
+    files: [path.join(taskRoot, "results.jsonl"), ...(item ? [item.path] : []), ...(page ? [page] : [])],
+  };
+}
+
+/** Every task board file that differs from the last commit, the journal aside (a local log), after
+ *  the known ones: a rule added to RULES.md or an item added or skipped between items is then
+ *  committed with the next item (Study 3b: a dispatcher's RULES.md edit stayed uncommitted). Without
+ *  a git program (Codex's sandbox), only the known files. */
+function boardChanges(root, taskRoot, known) {
+  const r = spawnSync("git", ["-c", "core.quotepath=off", "status", "--porcelain", "-uall", "--", path.relative(root, taskRoot) || "."], { cwd: root, encoding: "utf8", windowsHide: true });
+  if (r.error || r.status !== 0) return known;
+  const changed = r.stdout.split("\n").filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, "")).filter(p => !/(^|\/)\.journal\.log$/.test(p)).map(p => path.join(root, p));
+  return [...new Set([...known.map(p => path.resolve(p)), ...changed])];
+}
+
+function run(cmd, a, board) {
+  if (cmd === "next") return next(a, board);
+  if (a._[0] === "add") return add(a, board);
+  if (a._[0] === "skip") return skip(a, board);
+  if (a._[0] === "page") return say("Wrote " + (writePage(board.taskRoot) || "nothing (the queue is empty)"));
+  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"]\n        task.js queue skip <id> "<why>"\n        task.js queue page');
+  return list(board);
+}
+
+module.exports = { run, items, rows, blocker, itemToTake, take, checkVerdict, recordResult, boardChanges, stateLine, VERDICTS };

@@ -13,6 +13,8 @@
 //       moves an open task to this session, for when the session that began it has ended.
 //   report [--days <n>] [--history] [--json]
 //       what the harness cost and caught in this repository (report.js); for the owner, not the model.
+//   next [--brief], queue [add|skip|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
+//       a queue of work items in task_list/queue/ (queue.js); finish then appends task_list/results.jsonl.
 // A record belongs to the session that began it (session:, lean-board.js). Every command acts on
 // this session's task only, so parallel sessions on one board never block or finish each other.
 // Called from task.js, which passes the board it located (never above the repository; locate.js).
@@ -22,10 +24,13 @@ const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
-const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, title: titleOf, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
-const { structureLine } = require(path.join(HARNESS, "checks", "structure.cjs"));
-const FLAGS = { begin: ["--files", "--goal", "--plan"], finish: ["--checked", "--left"], files: [], adopt: [] };
+const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
+const queue = require("./queue.js");
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item"], files: [], adopt: [], next: ["--brief"],
+  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank"] };
+const SWITCHES = ["--brief"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -35,8 +40,8 @@ function parse(cmd, argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (FLAGS[cmd].includes(arg)) {
-      const value = argv[++i];
-      if (value === undefined || value.startsWith("--")) die(arg + " needs a value.");
+      const value = SWITCHES.includes(arg) || argv[++i];
+      if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");
       a[arg.slice(2)] = value;
     } else if (arg.startsWith("--")) die("unknown flag " + arg + " for " + cmd + " — nothing was changed.");
     else a._.push(arg);
@@ -47,8 +52,10 @@ function parse(cmd, argv) {
 const journal = (taskRoot, line) => fs.appendFileSync(path.join(taskRoot, ".journal.log"), new Date().toLocaleString("sv-SE") + " " + line + "\n");
 
 function begin(a, { root, taskRoot }) {
-  const title = a._[0];
+  const item = a.from ? queue.itemToTake(taskRoot, a.from) : null;
+  const title = a._[0] || item?.title;
   if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
+  if (item) { a.goal = a.goal || item.goal + (item.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""); a.plan = a.plan || item.plan; }
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
@@ -63,9 +70,10 @@ function begin(a, { root, taskRoot }) {
   const text = readText(TEMPLATE).replace(/{{([A-Z]+)}}/g, (marker, field) => fields[field] ?? marker);
   const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, text, { flag: "wx" });
-  journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : ""));
-  say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")");
+  fs.writeFileSync(dest, item ? text.replace(/^files:/m, "item: " + item.id + "\nfiles:") : text, { flag: "wx" });
+  if (item) queue.take(item, id, taskRoot);
+  journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
+  say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
@@ -133,6 +141,8 @@ function finish(a, { root, taskRoot }) {
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
   let text = readText(t.path);
+  const itemId = queue.checkVerdict(a, text, taskRoot);
+  if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   // Another session's files are that session's work: they are neither listed nor judged here.
   const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
   const c = runChecks({ root, taskText: text, skip, baseline: baseline.load(root, t.id) });
@@ -141,7 +151,10 @@ function finish(a, { root, taskRoot }) {
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
   const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
   const checkedBody = checkedLines(shown, c);
-  checkedBody.splice(1, 0, costLine(taskRoot, t.id));
+  const spent = cost(taskRoot, t.id);
+  checkedBody.splice(1, 0, spent.line);
+  const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, measures(taskRoot, t.id, spent, c)) : null;
+  if (result) checkedBody.splice(1, 0, result.line);
   text = replaceSection(text, "Files", files);
   text = replaceSection(text, "Checked", checkedBody.join("\n"));
   text = replaceSection(text, "Left over", a.left || "None.");
@@ -152,25 +165,26 @@ function finish(a, { root, taskRoot }) {
   fs.unlinkSync(t.path);
   baseline.drop(root, t.id);
   journal(taskRoot, "finish " + t.id + " done/" + t.file);
-  say("Task " + t.id + " done: " + path.relative(process.cwd(), dest).replace(/\\/g, "/"));
+  const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
+  say("Task " + t.id + " done: " + rel(dest));
+  if (result) say("Commit these task board files with the work: " + queue.boardChanges(root, taskRoot, [dest, ...result.files]).map(rel).join(", "));
   say(checkedBody.slice(1).join("\n"));
 }
 
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so
 // the model takes no extra step: each step re-sends the whole conversation (Study 2), so asking the
 // model to measure would cost far more than this one line. Codex keeps no transcript Node can read.
-// Only the sessions that owned the task are counted (usage.forTask).
-function costLine(taskRoot, id) {
-  let journalText = "";
-  try { journalText = fs.readFileSync(path.join(taskRoot, ".journal.log"), "utf8"); }
-  catch (e) { if (e.code !== "ENOENT") throw e; }
-  const windows = usage.taskWindows(journalText, id);
-  const minutes = windows.reduce((sum, w) => sum + (w.to - w.from), 0) / 60000;
-  const time = windows.length ? Math.round(minutes) + " min from begin to finish" : "time not measured (no begin in the journal)";
-  let tokens;
+// Only the sessions that owned the task are counted (usage.forTask). Returns the record's line and
+// the numbers behind it (null when not measured), which a queue item's results row also keeps.
+function cost(taskRoot, id) {
+  const windows = usage.taskWindows(journalText(taskRoot), id);
+  const minutes = windows.length ? Math.round(windows.reduce((sum, w) => sum + (w.to - w.from), 0) / 60000) : null;
+  const time = minutes !== null ? minutes + " min from begin to finish" : "time not measured (no begin in the journal)";
+  let tokens, priced = null, sessions = null;
   try {
     const r = usage.forTask(taskRoot, id);
     const all = r.total;
+    if (all.messages) { priced = usage.priced(all); sessions = r.sessions.length; }
     tokens = all.messages
       ? "Claude tokens " + usage.pricedText(all) + "; " + r.sessions.length + " session" + (r.sessions.length === 1 ? "" : "s")
       : "Claude tokens: none found (Codex sessions are not read)";
@@ -178,7 +192,19 @@ function costLine(taskRoot, id) {
     if (!["EPERM", "EACCES", "ENOENT"].includes(e.code)) throw e;
     tokens = "Claude tokens not measured: " + e.code + " reading the transcripts";
   }
-  return "- cost: " + time + "; " + tokens;
+  return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions };
+}
+const journalText = taskRoot => { try { return fs.readFileSync(path.join(taskRoot, ".journal.log"), "utf8"); } catch (e) { if (e.code === "ENOENT") return ""; throw e; } };
+
+/** The measures task.js report and the session page read for a queue item: what it cost, what finish
+ *  refused before accepting it, what the checks found, and how it changed the repository's structure. */
+function measures(taskRoot, id, spent, c) {
+  const refused = journalText(taskRoot).split(/\r?\n/).filter(l => new RegExp(" finish-(refused|unchecked) " + id + "(\\s|$)").test(l)).length;
+  const { before, after } = c.structure || {};
+  const structure = before && after ? Object.fromEntries(FIELDS.map(([k]) => [k, after[k] - before[k]])) : null;
+  return { minutes: spent.minutes, priced: spent.priced, sessions: spent.sessions, finishRefusals: refused,
+    files: c.files.length, added: c.files.reduce((s, f) => s + f.added, 0), removed: c.files.reduce((s, f) => s + f.removed, 0),
+    duplicates: c.duplicates?.count ?? null, complexityShare: c.complexity?.after ?? null, prosePatterns: c.prose?.hits.length ?? null, structure };
 }
 
 // --checked must name a check that ran ("<command> -> <result>", any ;-separated part) or say
@@ -248,6 +274,7 @@ function elsewhereNote(taskRoot, session) {
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
   const a = parse(cmd, argv);
+  if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
   if (cmd === "adopt") adopt(a, board);
   else if (cmd === "begin") begin(a, board);

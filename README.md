@@ -162,6 +162,30 @@ Not built yet. Today the report runs only when someone calls it. The plan is to 
 3. **Prices are kept in the file.** In a repository with 44 finished tasks, the report took 26.5 seconds on 20 November 2026. Timed separately, pricing old tasks from Claude's transcripts took 23.9 seconds, reading the code files 4.8 and the structure measure 0.15. Once the file holds each task's price, each transcript is read once, ever. `finish` already reads the code files for its own checks, so if the report reuses that read, `finish` slows by about the structure measure plus writing the file. The kept prices also outlive the transcripts, which Claude Code deletes after 30 days by default.
 4. **Committed, it shows the trend.** `git log -p task_list/REPORT.md` then shows tokens per task, code files, lines and import cycles over time.
 
+## Run an experiment queue (being tested, not installed)
+
+The branch `queue-runner` adds a queue for long unattended sessions that work down a list of experiments while the owner is away and steers them by message.
+
+- **Items.** Each item is a file in `task_list/queue/`.
+  - `task.js next` names the next ready item, with the two commands that run it.
+  - `next --brief` prints a whole brief for a fresh subagent.
+  - `begin --from <id>` opens the item.
+  - `finish --verdict adopted|not-adopted|measured|inconclusive|failed --result <file> --summary "..."` closes it and appends one row to `task_list/results.jsonl`.
+  - An item can wait on other items, or on the owner.
+- **Rules and the live page.** The owner's standing rules live in `task_list/queue/RULES.md`, so they survive compaction and reach every worker. `task_list/SESSION.md` is a live session page written by `task.js` on every change, never by the model.
+- **Measures.** Each item is measured like any task, and the numbers land in three places:
+  - **Results row:** minutes, priced tokens, refusals before `finish` accepted it, files and lines changed, checks, and the structure change.
+  - **Session page:** each item's minutes and tokens, with a running total.
+  - **`task.js report`:** a Queue section with items by state and verdict, cost per item, items an hour, refusals and the structure change.
+- **After a compaction,** the session-start note says where the queue stands and what to re-read.
+
+Claude Haiku ran an 11-item queue in which the owner added an item, gave a new rule and cancelled an item mid-run:
+- **Today's way** (a markdown queue file and a hand-kept status page) passed every check in 0 of 4 runs.
+- **One session using these commands** passed every check in 5 of 5.
+- **A dispatcher handing each item to a fresh subagent** passed every check in 4 of 5 runs, but used 27-96% more tokens at the context sizes tested.
+
+The report, with timelines, example session pages and every number: [docs/study-3.md](docs/study-3.md).
+
 ## Change the harness
 
 Skip this if you only use the harness.

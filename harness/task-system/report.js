@@ -1,6 +1,7 @@
 "use strict";
 // task.js report: what the harness cost and caught in this repository, from what is already on disk:
 //   finished records (task_list/done/): minutes, priced tokens, duplicate blocks, repo structure lines;
+//   a queue (task_list/queue/ and results.jsonl): items by state and verdict, each item's measures;
 //   the board journal: when each task finished, and each time finish refused (finish-refused lines);
 //   the harness hook log (state/hook-runs.jsonl): gate refusals and the size of hook messages;
 //   the harness folders: the size of the instructions and listings every session starts with.
@@ -11,6 +12,7 @@ const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
 const { readText, section } = require("./lean-board.js");
 const usage = require("./usage.js");
+const queue = require("./queue.js");
 const { snapshot, snapshotAt, parseStructureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const { changes, CODE } = require(path.join(HARNESS, "checks", "run.cjs"));
 const { instructionTexts } = require(path.join(HARNESS, "tools", "render.cjs"));
@@ -88,7 +90,8 @@ function gates(root, entries, since, lines) {
   return {
     taskGate: { refusals: taskGate.length, sessions: firstRefusal.size, sessionsThatBeganATask: beganAfter },
     sizeGate: { refusals: refusedBy("file-size-gate").length, sessions: sessionsOf(refusedBy("file-size-gate")).size },
-    stopReminder: { shown: refusedBy("lean-stop-gate").length, endedWithTaskOpen: log.filter(e => e.gaveUp).length },
+    // Sessions, not give-ups: a long session ends many turns with its task open (one per wait on a job).
+    stopReminder: { shown: refusedBy("lean-stop-gate").length, endedWithTaskOpen: sessionsOf(log.filter(e => e.gaveUp)).size },
     hookMessages: { characters: measured.reduce((sum, e) => sum + e.contextChars, 0), sessions: sessionsOf(measured).size, since: measured.length ? day(new Date(measured[0].time)) : null },
   };
 }
@@ -107,6 +110,38 @@ function overhead() {
   };
   const counts = Object.fromEntries(Object.entries(groups).map(([k, files]) => [k, files.length]));
   return { instructions: instructionTexts().claude.length, listings: Object.values(groups).flat().reduce((sum, f) => sum + described(f), 0), counts };
+}
+
+/** The queue's items by state, and the measures finish kept for each item finished since `since`
+ *  (results.jsonl rows' metrics): verdicts, minutes, priced tokens, pace, refusals, structure change. */
+function queueStats(taskRoot, since) {
+  const all = queue.items(taskRoot);
+  if (!all.length) return null;
+  const state = i => (i.status !== "queued" ? i.status : !queue.blocker(i, all) ? "ready" : i.owner.length ? "waiting on the owner" : "waiting on other items");
+  const tally = list => list.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {});
+  const finished = queue.rows(taskRoot).filter(r => r.item && r.finished && new Date(r.finished) >= since);
+  const measured = finished.filter(r => r.metrics);
+  const values = key => measured.map(r => r.metrics[key]).filter(x => typeof x === "number");
+  const times = finished.map(r => new Date(r.finished).getTime()).sort((x, y) => x - y);
+  const hours = times.length > 1 ? (times[times.length - 1] - times[0]) / 3600000 : 0;
+  return {
+    items: all.length, states: tally(all.map(state)), finished: finished.length, verdicts: tally(finished.map(r => r.verdict)), measured: measured.length,
+    minutes: { median: median(values("minutes")), total: values("minutes").reduce((s, x) => s + x, 0) },
+    priced: { median: median(values("priced")), total: values("priced").reduce((s, x) => s + x, 0) },
+    perHour: hours ? (finished.length - 1) / hours : null, finishRefusals: values("finishRefusals").reduce((s, x) => s + x, 0),
+    structure: Object.fromEntries(FIELDS.filter(([k]) => !["median", "p90", "depth"].includes(k)).map(([k]) => [k, measured.reduce((s, r) => s + (r.metrics.structure?.[k] || 0), 0)])),
+  };
+}
+
+function queueLines(q) {
+  const list = obj => Object.entries(obj).map(([k, v]) => k + " " + v).join(", ");
+  return ["Queue (task_list/queue/)",
+    "  items: " + q.items + " (" + list(q.states) + ")",
+    "  finished in this period: " + q.finished + (q.finished ? " (" + list(q.verdicts) + ")" : ""),
+    "  per item: " + (q.measured ? "median " + n(q.minutes.median) + " min and " + n(q.priced.median) + " priced tokens; total " + n(q.minutes.total) + " min and " + n(q.priced.total) + " priced tokens ("
+      + q.measured + " of " + q.finished + " items measured)" : "not measured (their rows were written before finish kept each item's measures)"),
+    "  pace: " + (q.perHour === null ? "needs two finished items" : q.perHour.toFixed(1) + " items an hour, first to last finish") + "; finish refused " + q.finishRefusals + " time(s) on queue items",
+    "  structure change from queue items: " + Object.entries(q.structure).map(([k, v]) => FIELDS.find(f => f[0] === k)[1] + " " + signed(v)).join("; "), ""];
 }
 
 /** The newest first-parent commit of each week (weeks start on Monday), oldest week first. */
@@ -141,7 +176,7 @@ function build(a, { root, taskRoot }) {
     repository: root.replace(/\\/g, "/"), days: a.days, since: day(since), tasks,
     finishRefusals: { total: refused.length, duplicateBlocks: refused.filter(e => /duplicate block/.test(e.rest)).length, longFiles: refused.filter(e => /lines \(limit/.test(e.rest)).length },
     structure: { now: now.ok ? snapshot(now.code.after) : null, changeByRecordedTasks: change, recordedTasks: recorded.length },
-    gates: gates(root, entries, since, hookLines), overhead: overhead(), history: a.history ? weeklyStructure(root, since) : null,
+    queue: queueStats(taskRoot, since), gates: gates(root, entries, since, hookLines), overhead: overhead(), history: a.history ? weeklyStructure(root, since) : null,
   };
 }
 
@@ -156,13 +191,14 @@ function print(r) {
       + priced.filter(x => x.pricedFrom === "transcripts").length + " priced again from Claude transcripts; the rest had no Claude transcript here)",
     "  finish refused " + r.finishRefusals.total + " time(s) before accepting the work: " + r.finishRefusals.duplicateBlocks + " for new duplicate blocks, " + r.finishRefusals.longFiles + " for a file over 800 lines",
     "  new duplicate blocks left at finish: " + n(t.reduce((a, x) => a + (x.duplicates || 0), 0)), "",
+    ...(r.queue ? queueLines(r.queue) : []),
     "Structure",
     "  now: " + (s.now ? FIELDS.map(([k, label]) => label + " " + n(s.now[k])).join("; ") : "not measured (the last commit could not be read)"),
     "  changed by the " + s.recordedTasks + " task(s) whose record has a structure line: " + Object.entries(s.changeByRecordedTasks).map(([k, v]) => FIELDS.find(f => f[0] === k)[1] + " " + signed(v)).join("; "), "",
     "Gates (hook log, sessions in this repository)",
     "  task gate: " + g.taskGate.refusals + " refused write(s) in " + g.taskGate.sessions + " session(s); " + g.taskGate.sessionsThatBeganATask + " of those sessions began a task afterwards",
     "  file-size gate: " + g.sizeGate.refusals + " refused write(s) in " + g.sizeGate.sessions + " session(s)",
-    "  end-of-session reminder: shown " + g.stopReminder.shown + " time(s); " + g.stopReminder.endedWithTaskOpen + " session(s) then ended with the task still open",
+    "  end-of-session reminder: shown " + g.stopReminder.shown + " time(s); " + g.stopReminder.endedWithTaskOpen + " session(s) then ended a turn with the task still open",
     "  hook messages added to sessions: " + (g.hookMessages.since ? n(g.hookMessages.characters) + " characters in " + g.hookMessages.sessions + " session(s), since " + g.hookMessages.since : "not recorded yet"), "",
     "Start-up text per Claude session (characters; about 4 make a token)",
     "  instructions: " + n(o.instructions) + " (about " + n(o.instructions / 4) + " tokens)",
@@ -179,4 +215,4 @@ function run(argv, board) {
   if (a.json) console.log(JSON.stringify(r, null, 2));
   else print(r);
 }
-module.exports = { run, build, taskFrom, gates };
+module.exports = { run, build, taskFrom, gates, queueStats, queueLines };

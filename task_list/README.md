@@ -3,14 +3,18 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [26](open/26_merge_every_harness_branch_into_a_dev_branch_and_t.md) Merge every harness branch into a dev branch and test it (session 50514c70, begun 2026-11-25 08:30)
 
-Finished, newest first (9 of 9 in done/):
+Finished, newest first (12 of 12 in done/):
 - [24](done/24_verify_and_fix_the_seven_harness_audit_findings.md) Verify and fix the seven harness audit findings (2026-11-24 19:01)
 - [25](done/25_leave_records_git_ignores_off_the_board_page.md) Leave records git ignores off the board page (2026-11-24 18:50)
 - [23](done/23_audit_the_shared_harness_and_fix_confirmed_regress.md) Audit the shared harness and fix confirmed regressions (2026-11-24 18:03)
 - [22](done/22_split_the_board_page_s_two_long_functions_under_th.md) Split the board page's two long functions under the complexity limit (2026-11-24 17:19)
 - [21](done/21_keep_the_task_board_page_current_give_each_session.md) Keep the task board page current, give each session one free code file, and route separate requests to their own record (2026-11-24 17:18)
+- [20](done/20_queue_items_carry_the_harness_s_measures_merge_que.md) Queue items carry the harness's measures; merge queue-runner into harness-portable-measurable (2026-11-24 15:41)
+- [19](done/19_fresh_context_per_queue_item_queue_state_after_com.md) Fresh context per queue item, queue state after compaction, and a live session page (2026-11-24 15:33)
+- [18](done/18_queue_items_one_stop_reminder_per_task_and_a_resul.md) Queue items, one stop reminder per task, and a results row per experiment (2026-11-24 12:31)
 - [17](done/17_make_the_harness_portable_testable_on_every_os_and.md) Make the harness portable, testable on every OS, and measurable (2026-11-20 10:19)
 - [16](done/16_add_a_deploy_script_that_moves_committed_harness_c.md) Add a deploy script that moves committed harness changes from here to the PC copy (2026-11-13 08:45)
 - [15](done/15_bring_the_harness_snapshot_up_to_date_and_start_ha.md) Bring the harness snapshot up to date and start harness changes in this repository (2026-11-13 08:36)

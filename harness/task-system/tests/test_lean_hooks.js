@@ -57,6 +57,16 @@ test('session note: names the open task, else what the last task left over; quie
   assert.match(JSON.parse(hook('lean-session-note.js', root).stdout).hookSpecificOutput.additionalContext, /Last finished task 00 "Part one" left over: Part two: timestamps\./);
 });
 
+test('session note: says where a queue stands, and after a compaction what to re-read', t => {
+  const root = repo(t);
+  cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
+  fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'Commit after each item.\n');
+  const note = input => JSON.parse(hook('lean-session-note.js', root, {}, input).stdout).hookSpecificOutput.additionalContext;
+  assert.match(note({ source: 'startup' }), /Queue: 1 ready, 0 taken, 0 waiting, 0 done\. Next ready: E1 Wider window\. The owner's standing rules: task_list\/queue\/RULES\.md\. Live page: task_list\/SESSION\.md\./);
+  assert.doesNotMatch(note({ source: 'startup' }), /compacted/);
+  assert.match(note({ source: 'compact' }), /just compacted: before acting, re-read task_list\/queue\/RULES\.md and task_list\/SESSION\.md\./);
+});
+
 test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged', t => {
   const root = repo(t);
   fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');

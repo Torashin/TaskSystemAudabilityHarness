@@ -41,17 +41,33 @@ test('the refusal is one line that names the exact command', t => {
   assert.match(lines[0], /node ~\/\.claude\/task-system\/task\.js move 01 pending_review/);
 });
 
-test('each runtime refuses once, then allows the next stop and logs what was missing', t => {
+test('each runtime refuses once per open task, then allows every later stop and logs what was missing', t => {
   for (const provider of ['claude', 'codex']) {
     const dir = repo(t, '(fill in)');
     const session = 'stop-once-' + provider + '-' + path.basename(dir);
     const outcomes = [1, 2, 3, 4].map(() => refused(provider, stop(provider, dir, session)));
-    assert.deepEqual(outcomes, [true, false, true, false], provider);
+    assert.deepEqual(outcomes, [true, false, false, false], provider);
     const log = fs.readFileSync(path.join(ROOT, 'state/hook-runs.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
     const gaveUp = log.filter(e => e.session === session && e.gaveUp);
-    assert.equal(gaveUp.length, 2, provider);
+    assert.equal(gaveUp.length, 3, provider);
     assert.match(gaveUp[0].missing, /Task 01 is still open. Run: .*task.js" finish --checked/);  // v2: the lean stop gate
   }
+});
+
+test('another open task gets its own reminder, and a stop with no open task starts over', t => {
+  const dir = repo(t, '(fill in)');
+  const session = 'stop-next-' + path.basename(dir);
+  const open = path.join(dir, 'task_list/open');
+  const outcomes = [];
+  const step = () => outcomes.push(refused('claude', stop('claude', dir, session)));
+  step(); step();
+  fs.renameSync(path.join(open, '01_t.md'), path.join(open, '02_t.md'));
+  step(); step();
+  fs.renameSync(path.join(open, '02_t.md'), path.join(dir, 'task_list/02_t.md'));
+  step();
+  fs.renameSync(path.join(dir, 'task_list/02_t.md'), path.join(open, '02_t.md'));
+  step();
+  assert.deepEqual(outcomes, [true, false, true, false, false, true]);
 });
 
 test('a finished task is allowed at the first stop', t => {

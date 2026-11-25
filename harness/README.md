@@ -49,6 +49,58 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
 - Removed: `/harness-audit` (its script was never bundled) and the `docs-snapshot`
   session-start hook (nothing in v2 read its output).
 
+**Not yet tagged (24 November 2026, task 20 of the study repository): queue items carry the measures.**
+- Each queue item's row in `task_list/results.jsonl` keeps the measures `finish` takes for any task:
+  minutes, priced Claude tokens and sessions (the cost line's numbers), how often `finish` refused before
+  accepting it, files and lines changed, new duplicate blocks, complexity share, prose patterns, and the
+  change in each repo structure measure. `lean.js` `cost()` returns the numbers beside the record's line.
+- `task_list/SESSION.md` shows each finished item's minutes, priced tokens and refusals, and a running
+  total ("So far: 4 items, 31 min, 5,012,345 priced tokens").
+- `task.js report` gains a Queue section: items by state, verdicts, median and total minutes and
+  priced tokens per item, items an hour from first to last finish, refusals on queue items, and the
+  structure change from queue items. `--json` carries the same as `queue`.
+
+**Not yet tagged (24 November 2026, task 19 of the study repository): fresh workers, compaction and a live page.**
+- `task.js next --brief` prints a whole brief for a fresh subagent: the item, the owner's standing
+  rules (`task_list/queue/RULES.md`), the results the item builds on, the commands, and the reply
+  wanted. A dispatcher session hands one brief to one subagent per item.
+- `next <id>` names one ready item, and `next` lists the others, so a session can pass over an item
+  it must not run. Haiku sessions stopped there when Claude Code's safety check refused to skip it.
+- `task.js queue skip <id> "<why>"` takes an item off the queue. It was named `drop`, until the safety
+  check refused that as destructive. `queue page` rewrites the page.
+- `task_list/SESSION.md`, the live session page (Now, Done with each summary, Next, Waiting on you,
+  Waiting on other items, Skipped), is rewritten by `task.js` after every add, skip, `begin --from`
+  and `finish`. `finish --summary "<text>"` puts two or three plain sentences in the row and on the page.
+- `finish --verdict` on a queue board refuses a task with no item and names the likely one;
+  `--item <id>` ties it. A Haiku worker began with a title instead of `--from`, and its item never closed.
+- `finish` names every changed board file to commit (git status of `task_list/`, the journal
+  aside), so a rule or item changed between items is committed with the next one.
+- The session-start note (`lean-session-note.js`) adds the queue's state and the rules and page paths.
+  After a compaction (`source: compact`), it says to re-read RULES.md and SESSION.md. With compaction
+  forced every two or three items, Haiku sessions passed every check in 2 of 3 runs with the note and
+  0 of 3 without it.
+- The duplicate check (`checks/duplicates.cjs`) counts copies before and after the change: a block
+  is new only for the copies it adds. Code moved into a new function is no longer refused; it was in
+  FYLD task 316, and in this task's own refactor. A paste is still refused.
+- Evidence: `docs/study-3.md` (report) and `follow-up/study-003/` (Part 3).
+
+**Not yet tagged (24 November 2026, task 18 of the study repository): queues for long unattended sessions.**
+- The end-of-session reminder shows once per open task. `tools/dispatch.cjs` keeps the refusal's
+  text in `state/stop-refusals/`, so the same reminder is not repeated; another task, or a turn end
+  with no open task, starts over. Before, the count reset after every give-up, so a session that
+  waits on jobs was refused at every other turn end: FYLD's two long lanes, 292 forced turns, 286 of
+  them answered "stays open on purpose". Replayed through both versions, the same turn ends give
+  25 and 13 refusals instead of 150 and 142. `task.js report` now counts sessions, not give-ups.
+- A queue of work items (`task-system/queue.js`), one file per item in `task_list/queue/<id>.md`:
+  `task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"]`,
+  `task.js queue` (list), `task.js next` (the first ready item and the two commands that run it, or
+  why none is ready), `begin --from <id>` (takes it; the record gets `item:`, the goal its adopt
+  rule) and `finish --verdict adopted|not-adopted|measured|inconclusive|failed [--result <file>]`,
+  which appends one row to `task_list/results.jsonl` with the results file's hash and contents.
+  An item waits on other items until they are done, and on the owner until the owner removes the
+  entry. `core/AGENTS.md` is unchanged: a queue is opt-in, named by the session's prompt.
+- Evidence: `follow-up/study-003/` (the replay, and Claude Haiku runs of a toy queue both ways).
+
 **Not yet tagged (20 November 2026, task 17 of the study repository): portable and measured.**
 - No machine's paths ship: `core/machine.md` is gone; its notes now come from
   `~/.agents/harness-local.md`. The instruction header upper-cases the drive letter,

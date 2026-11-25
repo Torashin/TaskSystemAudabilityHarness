@@ -51,7 +51,6 @@ test('duplicates: copies are counted across the whole tree, not only the changed
   assert.equal(newDuplicateBlocks([{ path: 'n.py', before: '', after: text(Array(7).fill('x = 1')), addedRuns: [Array(7).fill('x = 1')] }]).count, 0, '7 identical lines overlap themselves: one copy');
 });
 
-
 test('complexity: python functions get McCabe-style scores; share counts only those over 10', () => {
   const branches = Array.from({ length: 11 }, (_, i) => '    if x == ' + i + ':\n        return ' + i).join('\n');
   const source = 'def simple(x):\n    return x\n\ndef branchy(x):\n' + branches + '\n    return -1\n';

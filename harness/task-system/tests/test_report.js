@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const { taskFrom, gates } = require(path.join(ROOT, 'task-system', 'report.js'));
+const { taskFrom, gates, queueStats, queueLines } = require(path.join(ROOT, 'task-system', 'report.js'));
 const { snapshot, structureLine } = require(path.join(ROOT, 'checks', 'structure.cjs'));
 
 const record = checked => '---\nid: "01"\ntitle: T\nstatus: done\n---\n# T\n\n## Goal\n\ng\n\n## Checked\n\n' + checked.join('\n') + '\n\n## Left over\n\nNone.\n';
@@ -53,6 +53,30 @@ test('gates: refusals of this repository only, the sessions that then began a ta
   assert.deepEqual(g.sizeGate, { refusals: 1, sessions: 1 });
   assert.deepEqual(g.stopReminder, { shown: 1, endedWithTaskOpen: 1 });
   assert.deepEqual({ characters: g.hookMessages.characters, sessions: g.hookMessages.sessions }, { characters: 200, sessions: 2 });
+});
+
+test('queue: items by state, and the verdicts, cost, pace, refusals and structure change finish kept per item', t => {
+  const board = fs.mkdtempSync(path.join(os.tmpdir(), 'report-queue-'));
+  t.after(() => fs.rmSync(board, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(board, 'queue'));
+  const item = (id, status, waits = '') => fs.writeFileSync(path.join(board, 'queue', id + '.md'), '---\nid: ' + id + '\ntitle: ' + id + '\nstatus: ' + status + '\nrank: 1\nwaits_on: ' + waits + '\n---\n# ' + id + '\n');
+  item('E1', 'done'); item('E2', 'done'); item('E3', 'queued', 'owner: data'); item('E4', 'queued');
+  const metrics = (minutes, priced, refusals, lines) => ({ minutes, priced, sessions: 1, finishRefusals: refusals, files: 2, added: 10, removed: 1, duplicates: 0, complexityShare: 0, prosePatterns: 0,
+    structure: { codeFiles: 1, lines, median: 0, p90: 0, over400: 0, over800: 0, depth: 0, repeatedLines: 0, imports: 1, cycles: 0 } });
+  fs.writeFileSync(path.join(board, 'results.jsonl'), [
+    { item: 'E1', verdict: 'adopted', finished: '2026-11-24T10:00:00Z', metrics: metrics(10, 1000, 0, 20) },
+    { item: 'E2', verdict: 'failed', finished: '2026-11-24T12:00:00Z', metrics: metrics(30, 3000, 2, 5) },
+    { item: 'D1', verdict: 'measured', finished: '2026-11-01T00:00:00Z' },  // before the period
+  ].map(r => JSON.stringify(r)).join('\n') + '\n');
+  const q = queueStats(board, new Date('2026-11-20T00:00:00Z'));
+  assert.deepEqual(q.states, { done: 2, 'waiting on the owner': 1, ready: 1 });
+  assert.deepEqual({ finished: q.finished, verdicts: q.verdicts, measured: q.measured }, { finished: 2, verdicts: { adopted: 1, failed: 1 }, measured: 2 });
+  assert.deepEqual({ minutes: q.minutes, priced: q.priced, perHour: q.perHour, refusals: q.finishRefusals }, { minutes: { median: 10, total: 40 }, priced: { median: 1000, total: 4000 }, perHour: 0.5, refusals: 2 });
+  assert.deepEqual({ codeFiles: q.structure.codeFiles, lines: q.structure.lines }, { codeFiles: 2, lines: 25 });
+  const text = queueLines(q).join('\n');
+  assert.match(text, /per item: median 10 min and 1,000 priced tokens; total 40 min and 4,000 priced tokens \(2 of 2 items measured\)/);
+  assert.match(text, /pace: 0\.5 items an hour, first to last finish; finish refused 2 time\(s\) on queue items/);
+  assert.equal(queueStats(fs.mkdtempSync(path.join(os.tmpdir(), 'report-noqueue-')), new Date(0)), null, 'no queue, no section');
 });
 
 test('task.js report: finished tasks, finish refusals and structure for the repository it runs in', t => {
