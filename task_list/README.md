@@ -3,7 +3,8 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [27](open/27_queue_sessions_never_wait_on_the_owner_for_an_answ.md) Queue sessions never wait on the owner for an answer (session 50514c70, begun 2026-11-25 08:34)
 
 Finished, newest first (13 of 13 in done/):
 - [26](done/26_merge_every_harness_branch_into_a_dev_branch_and_t.md) Merge every harness branch into a dev branch and test it (2026-11-25 08:33)

@@ -13,6 +13,8 @@ This repository holds the harness (in [`harness/`](harness/)) and the studies th
 - `task.js report` adds these up for a repository, with what `finish` and the gates refused. See [Measure it on your own work](#measure-it-on-your-own-work).
 - A new session is told about its open task, or what the last task left over. A session that ends with its task still open gets one reminder.
 - Each record names the session that began it, so two sessions in one repository each work on their own task.
+- `begin`, `finish` and `adopt` rewrite a list of records at the top of `task_list/README.md`, so the page people open stays current while parallel sessions work.
+- A queue lets one long session work down a list of experiments while you are away. Once a session has taken a queue item, it is not allowed to stop and wait for your answer. See [Run an experiment queue](#run-an-experiment-queue).
 
 A finished record, shortened (task 27 of the harness itself):
 
@@ -45,8 +47,8 @@ One source folder serves both assistants. The installer links it into `~/.claude
 | Part | Where | What it does |
 |---|---|---|
 | Instructions | `core/AGENTS.md` | 53 lines that every session loads: the rules above, the four task commands, and a short style card for code and writing. A machine's own notes follow them, from `~/.agents/harness-local.md` if that file exists |
-| Hooks | `core/policy.json` | 4 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder. Each hook run is logged in `state/hook-runs.jsonl` |
-| Task commands | `task-system/task.js` | `begin`, `finish`, `files add` (add a file to the open task), `adopt` (take over a task a finished session left open) and `report` (for you, not the assistant) |
+| Hooks | `core/policy.json` | 5 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder; in queue mode only, a gate that refuses questions to the owner. Each hook run is logged in `state/hook-runs.jsonl` |
+| Task commands | `task-system/task.js` | `begin`, `finish`, `files add` (add a file to the open task), `adopt` (take over a task a finished session left open), `next` and `queue` (the experiment queue) and `report` (for you, not the assistant) |
 | End-of-task checks | `checks/` | Run once by `finish`, comparing the working tree with the checkout `begin` saved. `checks/structure.cjs` measures the whole repository's structure |
 | Install and uninstall | `tools/install.cjs`, `tools/uninstall.cjs` | Build each assistant's instruction file and hook settings from `core/`, then link them in |
 
@@ -67,7 +69,7 @@ The harness was measured with Codex (gpt-6-luna, high reasoning) on six coding t
 
 On one task the harness did worse: it passed 44.9% of the target tests against 72.1%. With one run per task, any single difference could be chance. The reviewer could tell which runs used the harness, because the records give it away.
 
-An earlier, larger version (v1: 64 KB of instructions and 42 hooks) was tested first, on three small tasks (Study 1). Every setup passed every graded check, and v1 used a median 185% more tokens than no harness. That result is why v2 is 53 lines of instructions and 4 hooks.
+An earlier, larger version (v1: 64 KB of instructions and 42 hooks) was tested first, on three small tasks (Study 1). Every setup passed every graded check, and v1 used a median 185% more tokens than no harness. That result is why v2 is 53 lines of instructions and 4 hooks. A fifth hook, which applies only to queue sessions, came later.
 
 Full results, methods and limits: [FINDINGS.md](FINDINGS.md).
 
@@ -155,16 +157,16 @@ Limits: Codex keeps no transcript Node can read, so Codex tokens are not counted
 
 ### Planned: a report file that updates itself
 
-Not built yet. Today the report runs only when someone calls it. The plan is to merge this with a documentation watcher (a background job that keeps a repository's docs current while other sessions work), which is not in this repository yet:
+Not built yet. Today the report runs only when someone calls it. The board page (the record list in `task_list/README.md`) is the part of a documentation watcher built so far. A documentation watcher here means something that keeps a repository's docs current while other sessions work. The board page has no background job: `task.js` rewrites it inside `begin`, `finish` and `adopt`. The report file would follow the same rules:
 
 1. **Its own file.** `task.js finish` writes the report to `task_list/REPORT.md` in each repository, and the README links to it once. Numbers kept inside a README would clash when parallel sessions edit it, and the harness should not edit a project's README.
 2. **A script writes it, not a Claude session.** The numbers already come from `report.js`. A session would spend tokens copying them and could copy them wrong. A documentation watcher should link to the file, not restate it.
 3. **Prices are kept in the file.** In a repository with 44 finished tasks, the report took 26.5 seconds on 20 November 2026. Timed separately, pricing old tasks from Claude's transcripts took 23.9 seconds, reading the code files 4.8 and the structure measure 0.15. Once the file holds each task's price, each transcript is read once, ever. `finish` already reads the code files for its own checks, so if the report reuses that read, `finish` slows by about the structure measure plus writing the file. The kept prices also outlive the transcripts, which Claude Code deletes after 30 days by default.
 4. **Committed, it shows the trend.** `git log -p task_list/REPORT.md` then shows tokens per task, code files, lines and import cycles over time.
 
-## Run an experiment queue (being tested, not installed)
+## Run an experiment queue
 
-The branch `queue-runner` adds a queue for long unattended sessions that work down a list of experiments while the owner is away and steers them by message.
+A queue lets one long session work down a list of experiments while the owner is away. The owner steers it by message.
 
 - **Items.** Each item is a file in `task_list/queue/`.
   - `task.js next` names the next ready item, with the two commands that run it.
@@ -178,6 +180,10 @@ The branch `queue-runner` adds a queue for long unattended sessions that work do
   - **Session page:** each item's minutes and tokens, with a running total.
   - **`task.js report`:** a Queue section with items by state and verdict, cost per item, items an hour, refusals and the structure change.
 - **After a compaction,** the session-start note says where the queue stands and what to re-read.
+- **Queue mode: no questions.** A session is in queue mode once it has taken an item with `begin --from` in this repository. Nobody is there to answer, so a question would stop the queue until the owner returns.
+  - The `AskUserQuestion` tool is refused. The refusal says to decide (the safer choice when unsure) and write the question and the choice in `finish --left`. An item that cannot go on without the owner finishes as `inconclusive`, with the question in `--left`.
+  - A turn that ends while an item is ready is refused once per item, with the same note and `task.js next`. The next stop is allowed, so a session the owner told to stop can still stop.
+  - A session that never took an item is not in queue mode, and works as before.
 
 Claude Haiku ran an 11-item queue in which the owner added an item, gave a new rule and cancelled an item mid-run:
 - **Today's way** (a markdown queue file and a hand-kept status page) passed every check in 0 of 4 runs.
@@ -186,9 +192,42 @@ Claude Haiku ran an 11-item queue in which the owner added an item, gave a new r
 
 The report, with timelines, example session pages and every number: [docs/study-3.md](docs/study-3.md).
 
+### The board page and the queue with parallel sessions
+
+Two pages are written by `task.js`, never by a session, so they stay current when several sessions share a machine:
+
+- **Board page:** the section of `task_list/README.md` between the two `task.js board` marker lines. It lists the records in progress and the 25 most recently finished, from the record folders and the journal. Text outside the markers is kept. Records git ignores are left off.
+- **Session page:** `task_list/SESSION.md`, rewritten from the queue's item files and `task_list/results.jsonl`.
+
+They meet in two commands. `begin --from <id>` takes the item, writes the record and rewrites both pages. `finish --verdict` closes the item, adds its results row, rewrites both pages and names every board file to commit with the work. Each record and each taken item names its session, and a session holds one task at a time. So parallel sessions see only their own work.
+
+| Part | Starts | Ends |
+|---|---|---|
+| Board page | The first `begin`, `finish` or `adopt` in a repository. A board with no page gets one | Never: every task command rewrites it |
+| Queue | The owner adds items with `task.js queue add` and tells a session to work the queue | When no item is ready |
+| Queue mode | The session's first `begin --from` | When the session ends |
+
+Why they leave normal work alone:
+
+- Nothing runs in the background. Each part runs inside a command a session already calls, or inside a hook that checks its condition first.
+- The queue-mode checks compare the session's id with the `session:` field of the queue's items. A session that never ran `begin --from` passes as before. `test_lean_hooks.js` tests this: on the same board, a second session can still ask and stop.
+- The stop reminder is capped. Each reminder text refuses once, then the stop is allowed (`tools/dispatch.cjs`).
+- The full harness suite (266 tests) and `tools/validate.cjs` pass on branch `dev`.
+
+### How context use is measured
+
+- **Per task:** `finish` reads Claude's transcripts for the time between `begin` and `finish`. It counts only the sessions that began or adopted the task, subagents included. Tokens are priced as input tokens: input ×1, cache write ×1.25 or ×2, cache read ×0.1, output ×5.
+- **Per queue item:** the same numbers go into the item's results row, and onto the session page with a running total.
+- **Hook text:** the dispatcher logs the characters each hook call adds to the conversation (`contextChars` in `state/hook-runs.jsonl`). `task.js report` adds them up.
+- **Start-up text:** `task.js report` measures the instructions and listings every session starts with.
+- **Per step (Study 3 only, not installed):** `follow-up/study-003/e2e/context.cjs` reads one session's transcript. It reports the context re-sent at each model step (median and largest) and the number of compactions. FYLD's lane sessions re-sent a median of about 405k tokens per step; the Study 3 tests reached 113k.
+- **Limits:** Codex sessions are not read. A session counts toward a repository only if it started there, so a session started in another worktree shows "none found".
+
 ## Change the harness
 
 Skip this if you only use the harness.
+
+Branches: every change, upgrade and skill merges into `dev` first. On the owner's PC the live harness runs `dev`, so it is tested there in real sessions. Only then does `dev` merge into `main` and get pushed to origin.
 
 The hooks and task commands run from the folder the harness was installed from. An edit there changes every running session at once, before any test has run. So the copy you edit and the copy you install are kept apart:
 

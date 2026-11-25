@@ -201,6 +201,12 @@ function stateLine(taskRoot) {
     + " Live page: task_list/SESSION.md. Run task.js next to carry on.";
 }
 
+/** Queue mode: this session took an item on this board (begin --from), so it works while the owner is
+ *  away and nobody answers a question; it would wait until the owner returns (owner, 25 November 2026).
+ *  A session that never took an item is not in queue mode. Read by the ask gate and the stop gate. */
+const inQueue = (taskRoot, session) => Boolean(session) && items(taskRoot).some(i => field(i.text, "session") === session);
+const AWAY = "Queue mode: the owner is away, so a question stops the queue until they return. Do not ask: decide it yourself (the safer choice when unsure) and write the question and your choice in finish --left.";
+
 /** begin --from: the item to take, refused unless it is ready. */
 function itemToTake(taskRoot, id) {
   const all = items(taskRoot);
@@ -277,4 +283,4 @@ function run(cmd, a, board) {
   return list(board);
 }
 
-module.exports = { run, items, rows, blocker, itemToTake, take, checkVerdict, recordResult, boardChanges, stateLine, VERDICTS };
+module.exports = { run, items, rows, blocker, itemToTake, take, checkVerdict, recordResult, boardChanges, stateLine, inQueue, AWAY, VERDICTS };

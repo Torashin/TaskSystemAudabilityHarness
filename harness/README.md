@@ -2,7 +2,7 @@
 
 This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
 (what is enforced, the four task commands, a short style card for code and
-writing) and `core/policy.json` (four hooks). Notes for one machine go in
+writing) and `core/policy.json` (five hooks). Notes for one machine go in
 `~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
 when that file exists. `skills/`, `agents/`, `commands/`, `scripts/` and `task-system/` are the
 rest of the maintained source. Authentication, permissions, sessions and project
@@ -31,6 +31,21 @@ already adjusted; finish with that version's own installer, without `--version`:
 `node tools/install.cjs`. (Rerunning `--version` there would reach v1's installer,
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
+
+**Not yet tagged (25 November 2026, tasks 26-27 of the study repository): one dev branch; queue sessions never wait on the owner.**
+- Branches `audit-fixes`, `board-ignored` and `queue-runner` are merged into
+  `dev`, which the live checkout on the owner's PC runs. `board-ignored`'s record
+  23 became 25. `tools/validate.cjs` now expects one stop refusal per reminder
+  text, the rule task 18 set.
+- Queue mode: a session that took a queue item (`begin --from`) on a board.
+  `queue.js` `inQueue()` checks the items' `session:` field. In queue mode the new
+  hook `scripts/hooks/queue-ask-gate.js` (PreToolUse, `AskUserQuestion`)
+  refuses the question, and `lean-stop-gate.js` adds the same note to the open
+  task's reminder and, with no task open, refuses a stop once while an item is
+  ready (the reason names the item, so once per item). The note: decide, write
+  the question and the choice in `finish --left`, carry on; an item that cannot
+  go on finishes `inconclusive`. Sessions that took no item are unchanged.
+  Test: `test_lean_hooks.js` "queue mode".
 
 **Not yet tagged (24 November 2026, tasks 23-24 of the study repository): audit fixes.**
 - `begin` saves the checkout (`checks/baseline.cjs`: the commit and each file that
@@ -434,10 +449,11 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   four task commands (`begin`, `finish`, `files add`, `adopt`; it no longer says both
   "add the file to files:" and "do not edit the record by hand"), and a short style card for code and writing with one
   before/after example and a four-line end message.
-- `core/policy.json`: four hooks. The task gate and the file-size gate as in
+- `core/policy.json`: five hooks. The task gate and the file-size gate as in
   the full setup; `lean-stop-gate.js`, which refuses the end of a session once
-  while a task is open and names the `finish` command; and `lean-session-note.js`, which tells a new session about the
-  open task or what the last finished task left over.
+  while a task is open and names the `finish` command; `lean-session-note.js`, which tells a new session about the
+  open task or what the last finished task left over; and `queue-ask-gate.js`,
+  which refuses `AskUserQuestion` in queue mode only.
   `ECC_TASK_FLOW=lean` makes the task gate's refusal name `task.js begin`.
 - `core/task-template.md` (30 lines): Goal, Plan, Files, Checked, Left over.
 - `task.js begin "<title>" --files a,b --goal ".." --plan ".."` writes the

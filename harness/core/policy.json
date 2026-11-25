@@ -27,6 +27,16 @@
       "timeout": 30
     },
     {
+      "id": "queue-ask-gate",
+      "event": "PreToolUse",
+      "matcher": "AskUserQuestion",
+      "args": [
+        "node",
+        "scripts/hooks/queue-ask-gate.js"
+      ],
+      "timeout": 30
+    },
+    {
       "id": "lean-stop-gate",
       "event": "Stop",
       "matcher": "*",

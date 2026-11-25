@@ -13,6 +13,15 @@ Notes for the owner. To install or remove the harness, see the [README](../READM
 
 After each deploy, `harness/` holds exactly the live harness's tracked files, and the bundle holds its history.
 
+## Branches
+
+Every change, upgrade and skill merges into `dev` first. On the owner's PC, `~/.claude` links into this repository's own `harness/`, and the main checkout has `dev` checked out, so `dev` is the live harness there.
+
+1. Work on a feature branch in its own worktree, so nothing goes live mid-change.
+2. When its tests pass, merge it into `dev` in a `dev` worktree, and run the harness tests and `node tools/validate.cjs` on the merge.
+3. Check out the new `dev` in the main checkout and run `node tools/render.cjs` in `harness/`. Running sessions pick it up on their next hook call, so do this while no lane is mid-item.
+4. After `dev` has run in real sessions, merge it into `main` and push to origin.
+
 ## Change the harness
 
 1. Begin a task in this repository with `task.js begin`, listing paths under `harness/`.

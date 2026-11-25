@@ -67,6 +67,31 @@ test('session note: says where a queue stands, and after a compaction what to re
   assert.match(note({ source: 'compact' }), /just compacted: before acting, re-read task_list\/queue\/RULES\.md and task_list\/SESSION\.md\./);
 });
 
+test('queue mode: a session that took an item is not asked to wait on the owner; other sessions are unchanged', t => {
+  const root = repo(t);
+  const as = (session, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, encoding: 'utf8', windowsHide: true });
+  const ask = session => hook('queue-ask-gate.js', root, {}, { session_id: session, tool_name: 'AskUserQuestion', tool_input: {} });
+  const stop = session => hook('lean-stop-gate.js', root, {}, { session_id: session });
+  assert.equal(ask('lean-hooks').status, 0, 'no queue: the question goes ahead');
+  cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
+  cli(root, 'queue', 'add', 'Longer run', '--id', 'E2');
+  assert.equal(ask('lean-hooks').status, 0, 'a queue this session took nothing from');
+  assert.equal(stop('lean-hooks').status, 0);
+  assert.equal(as('lean-hooks', 'begin', '--from', 'E1', '--files', 'a.py').status, 0);
+  const refused = ask('lean-hooks');
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /Queue mode: the owner is away.*--verdict inconclusive/);
+  assert.match(stop('lean-hooks').stderr, /Task 00 is still open\..*Queue mode: the owner is away/);
+  assert.equal(ask('other').status, 0, 'another session on the same board still asks');
+  assert.equal(stop('other').status, 0);
+  as('lean-hooks', 'finish', '--checked', 'no test exists: example', '--verdict', 'measured');
+  const between = stop('lean-hooks');
+  assert.equal(between.status, 2, 'no task open and E2 ready');
+  assert.match(between.stderr, /Item E2 is ready\. Queue mode.*task\.js" next\. If the owner told you to stop, stop again\./);
+  cli(root, 'queue', 'skip', 'E2', 'owner said no');
+  assert.equal(stop('lean-hooks').status, 0, 'nothing ready: the session may stop');
+});
+
 test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the default message is unchanged', t => {
   const root = repo(t);
   fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n');
