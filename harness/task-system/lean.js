@@ -61,6 +61,7 @@ function begin(a, { root, taskRoot }) {
   const session = sessionId();
   const held = openIn(taskRoot, session);
   if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --checked \"<command> -> <result>\" --left \"<what is left>\"");
+  if (item) queue.claim(taskRoot, item);
   const id = claimId(taskRoot);
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
   const fields = {
@@ -141,7 +142,7 @@ function finish(a, { root, taskRoot }) {
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
   let text = readText(t.path);
-  const itemId = queue.checkVerdict(a, text, taskRoot);
+  const itemId = queue.checkVerdict(a, text, taskRoot, t.id);
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   // Another session's files are that session's work: they are neither listed nor judged here.
   const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
@@ -260,6 +261,8 @@ function adopt(a, { taskRoot }) {
   if (held && held.path !== t.path) die("Task " + held.id + " is open in this session. Finish it first; a session works on one task at a time. Nothing was changed.");
   const stamped = was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session);
   fs.writeFileSync(t.path, stamped);
+  const item = (stamped.match(/^item:\s*(\S+)/m) || [])[1];
+  if (item) queue.reassign(taskRoot, item, session);
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
   say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", "));
 }

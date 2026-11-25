@@ -32,6 +32,18 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (25 November 2026, task 29 of the study repository): queue integrity.**
+- One claim per item: `begin --from` (and `finish --item` on an unclaimed item)
+  creates `task_list/.ids/item-<id>`, which only one caller can create, so two
+  sessions beginning the same item at once cannot both take it. Before, a parallel
+  review saw double claims in 6 of 6 simultaneous tries.
+- `finish` refuses to close an item another task holds, or a skipped one.
+- A retried `finish` (the first attempt stopped after writing the results row)
+  keeps that row instead of appending a second.
+- `adopt` moves the item's `session:` with the task, so queue mode follows the
+  session that now holds it.
+- Test: `test_queue_claims.js` (each case fails on the code before this change).
+
 **Not yet tagged (25 November 2026, task 28 of the study repository): proposals and re-ranking; lanes start with `/goal`.**
 - `task.js queue add ... --proposed` adds an item another session proposes (status
   `proposed`, field `proposed_by: <session>`). It never runs until the queue session

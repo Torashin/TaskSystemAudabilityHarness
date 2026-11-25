@@ -1,0 +1,88 @@
+'use strict';
+// Queue integrity (task 29): one claim per item, a task closes only its own item, a retried finish
+// adds no second results row, and adopt moves the item's queue-mode claim. Each test reproduces a
+// failure a parallel review found on dev.
+// Run: node --test task-system/tests/test_queue_claims.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const CLI = path.resolve(__dirname, '..', 'task.js');
+const queue = require('../queue.js');
+// finish reads Claude transcripts under the home folder; give every call a scratch home.
+const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-claims-home-'));
+test.after(() => fs.rmSync(HOME, { recursive: true, force: true }));
+const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|CLAUDE_CODE_SESSION_ID$|CODEX_SESSION_ID$|CODEX_THREAD_ID$)/i.test(k) && k !== 'CLAUDE_PROJECT_DIR')), USERPROFILE: HOME, HOME };
+const as = (root, session, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, encoding: 'utf8', windowsHide: true });
+const ok = r => { assert.equal(r.status, 0, r.stderr); return r.stdout; };
+
+function board(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-claims-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const args of [['init', '-q'], ['config', 'user.name', 'T'], ['config', 'user.email', 't@example.invalid']]) spawnSync('git', args, { cwd: root, env });
+  fs.writeFileSync(path.join(root, 'a.py'), 'x = 1\n');
+  spawnSync('git', ['add', '.'], { cwd: root, env });
+  spawnSync('git', ['commit', '-qm', 'base'], { cwd: root, env });
+  ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
+  ok(as(root, 'owner', 'queue', 'add', 'Longer run', '--id', 'E2'));
+  return root;
+}
+const rows = root => fs.readFileSync(path.join(root, 'task_list/results.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+const begin = (root, session) => new Promise(resolve => {
+  const child = spawn(process.execPath, [CLI, 'begin', '--from', 'E1', '--files', 'a.py'], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, windowsHide: true });
+  child.on('exit', resolve);
+});
+
+test('two sessions that begin the same item at once: exactly one takes it', async t => {
+  for (let n = 0; n < 5; n++) {
+    const root = board(t);
+    const codes = await Promise.all([begin(root, 'lane-a'), begin(root, 'lane-b')]);
+    assert.equal(codes.filter(c => c === 0).length, 1, 'try ' + n + ': exit codes ' + codes);
+    assert.equal(fs.readdirSync(path.join(root, 'task_list/open')).length, 1, 'one task record');
+  }
+});
+
+test('a task cannot close an item another task holds', t => {
+  const root = board(t);
+  ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
+  ok(as(root, 'other', 'begin', 'Unrelated work', '--files', 'b.py'));
+  const refused = as(root, 'other', 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'measured', '--item', 'E1');
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /item E1 belongs to task 00, not task 01/);
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured'));
+  assert.deepEqual(rows(root).map(r => [r.item, r.task]), [['E1', '00']]);
+});
+
+test('--item claims an unclaimed item, so begin --from cannot take it afterwards', t => {
+  const root = board(t);
+  ok(as(root, 'lane', 'begin', 'E2 by hand', '--files', 'a.py'));
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'measured', '--item', 'E2'));
+  assert.match(as(root, 'other', 'begin', '--from', 'E2', '--files', 'a.py').stderr, /item E2 cannot start: done by task 00/);
+});
+
+test('a finish that fails after writing the results row can be retried without a second row', t => {
+  const root = board(t);
+  ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
+  const [file] = fs.readdirSync(path.join(root, 'task_list/open'));
+  // A folder where the finished record goes makes that write fail after the row is written.
+  fs.mkdirSync(path.join(root, 'task_list/done', file), { recursive: true });
+  const crashed = as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured');
+  assert.notEqual(crashed.status, 0);
+  assert.equal(rows(root).length, 1);
+  fs.rmdirSync(path.join(root, 'task_list/done', file));
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured'));
+  assert.deepEqual(rows(root).map(r => [r.item, r.task, r.verdict]), [['E1', '00', 'measured']]);
+  assert.ok(fs.existsSync(path.join(root, 'task_list/done', file)), 'the record is finished');
+  assert.match(fs.readFileSync(path.join(root, 'task_list/queue/E1.md'), 'utf8'), /^status: done$/m);
+});
+
+test('adopt moves the item with the task, so queue mode follows the session that holds it', t => {
+  const root = board(t);
+  ok(as(root, 'old-lane', 'begin', '--from', 'E1', '--files', 'a.py'));
+  assert.ok(queue.inQueue(path.join(root, 'task_list'), 'old-lane'));
+  ok(as(root, 'new-lane', 'adopt', '00'));
+  assert.ok(queue.inQueue(path.join(root, 'task_list'), 'new-lane'), 'the adopting session is in queue mode');
+  assert.ok(!queue.inQueue(path.join(root, 'task_list'), 'old-lane'), 'the ended session is not');
+});

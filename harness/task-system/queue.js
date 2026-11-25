@@ -240,6 +240,19 @@ function stateLine(taskRoot) {
 const inQueue = (taskRoot, session) => Boolean(session) && items(taskRoot).some(i => field(i.text, "session") === session);
 const AWAY = "Queue mode: the owner is away, so a question stops the queue until they return. Do not ask: decide it yourself (the safer choice when unsure) and write the question and your choice in finish --left.";
 
+/** Claims an item for one task. Creating its claim folder succeeds for one caller only, so two
+ *  sessions that both saw the item ready cannot both take it (the review reproduced double claims in
+ *  6 of 6 simultaneous begins when the ready check and the claim were separate writes). The folder
+ *  is empty, so git never lists it. */
+function claim(taskRoot, item) {
+  fs.mkdirSync(path.join(taskRoot, ".ids"), { recursive: true });
+  try { fs.mkdirSync(path.join(taskRoot, ".ids", "item-" + item.id.toLowerCase())); }
+  catch (e) {
+    if (e.code === "EEXIST") die("item " + item.id + " was just taken by another task. Nothing was changed. Run task.js next for another item.");
+    throw e;
+  }
+}
+
 /** begin --from: the item to take, refused unless it is ready. */
 function itemToTake(taskRoot, id) {
   const all = items(taskRoot);
@@ -258,10 +271,15 @@ function take(item, taskId, taskRoot) {
  *  A verdict on a task with no item, on a board with a queue, is refused too: the item it ran would
  *  stay queued (Study 3b: a Haiku worker began with a title instead of --from, and its item never
  *  closed). --item <id> ties the task to its item at finish. */
-function checkVerdict(a, record, taskRoot) {
+function checkVerdict(a, record, taskRoot, taskId) {
   const itemId = field(record, "item") || a.item || "";
   if (!itemId && !a.verdict) return null;
   if (a.item && !find(taskRoot, a.item)) die("no item " + a.item + " in the queue. Run task.js queue to see the items. Nothing was changed.");
+  // A task closes only the item it holds, or an unclaimed one; a done item of its own is a retried
+  // finish (the first attempt stopped after writing the row), which recordResult does not repeat.
+  const item = itemId ? find(taskRoot, itemId) : null;
+  if (item && item.task && item.task !== taskId) die("item " + item.id + " belongs to task " + item.task + ", not task " + taskId + ". Nothing was changed.");
+  if (item && !item.task && !["queued", "taken"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so no task can close it. Nothing was changed.");
   const all = items(taskRoot);
   if (!itemId && all.length) {
     const title = field(record, "title"), named = all.find(i => i.status !== "done" && (new RegExp("\\b" + i.id + "\\b", "i").test(title) || title.toLowerCase().includes(i.title.toLowerCase())));
@@ -286,12 +304,15 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   let commit = "";
   try { commit = require(path.join(__dirname, "..", "checks", "gitread.cjs")).headFiles(root).sha; } catch { /* no commit yet */ }
   const item = itemId ? find(taskRoot, itemId) : null;
-  const row = { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", result, commit, finished: new Date().toISOString(), metrics };
-  fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
-  if (item) setFields(item, { status: "done", verdict: a.verdict });
+  if (item && item.status === "queued") claim(taskRoot, item);
+  // One row per task: a retried finish keeps the row its first attempt wrote.
+  const earlier = rows(taskRoot).find(r => r.task === taskId && r.item === (itemId || ""));
+  const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", result, commit, finished: new Date().toISOString(), metrics };
+  if (!earlier) fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
+  if (item) setFields(item, { status: "done", verdict: row.verdict, task: taskId });
   const page = writePage(taskRoot);
   return {
-    line: "- verdict: " + a.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (result ? "; result " + result.path + " sha256 " + result.sha256.slice(0, 12) : "; no results file") + "; row in task_list/results.jsonl",
+    line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in task_list/results.jsonl",
     files: [path.join(taskRoot, "results.jsonl"), ...(item ? [item.path] : []), ...(page ? [page] : [])],
   };
 }
@@ -317,4 +338,10 @@ function run(cmd, a, board) {
   return list(board);
 }
 
-module.exports = { run, items, rows, blocker, itemToTake, take, checkVerdict, recordResult, boardChanges, stateLine, inQueue, AWAY, VERDICTS };
+/** adopt: the item a task holds moves to the adopting session, so queue mode follows the task. */
+function reassign(taskRoot, itemId, session) {
+  const item = find(taskRoot, itemId);
+  if (item) setFields(item, { session });
+}
+
+module.exports = { run, items, rows, blocker, claim, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, AWAY, VERDICTS };
