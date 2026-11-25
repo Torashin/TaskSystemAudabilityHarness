@@ -413,7 +413,10 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   other folders. Text outside the two marker lines is kept as it is, line
   endings included; a board with no page gets one. FYLD's hand-kept page had
   stopped on 23 November 2026 while its lanes wrote 82 records, and the owner
-  read that as no records being made.
+  read that as no records being made. A record git ignores (`git
+  check-ignore`) is neither listed nor counted (task 25): the page is
+  committed, and FYLD_research, a public repository, keeps one record out of
+  git on purpose.
 - The free first code file is one per session. The task gate keeps the code
   files each session has written in the repository's git folder
   (`harness-session-files/<session>.txt`; each worktree has its own), so a

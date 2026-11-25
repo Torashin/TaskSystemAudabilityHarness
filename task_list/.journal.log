@@ -71,6 +71,8 @@
 2026-11-24 17:54:56 begin 23 open/23_audit_the_shared_harness_and_fix_confirmed_regress.md session 01a20ead-5e9f-75a2-8871-8415d4ea1718
 2026-11-24 18:01:44 files add 23 harness/task-system/tests/test_lean_owner.js
 2026-11-24 18:03:48 finish 23 done/23_audit_the_shared_harness_and_fix_confirmed_regress.md
+2026-11-24 18:47:08 begin 25 open/25_leave_records_git_ignores_off_the_board_page.md session f13d1ec8-c565-4695-b268-53bec27df25c
 2026-11-24 18:47:59 begin 24 open/24_verify_and_fix_the_seven_harness_audit_findings.md session d98e8810-9947-4977-988c-73b91e902c47
+2026-11-24 18:50:15 finish 25 done/25_leave_records_git_ignores_off_the_board_page.md
 2026-11-24 18:59:35 files add 24 harness/task-system/report.js
 2026-11-24 19:01:45 finish 24 done/24_verify_and_fix_the_seven_harness_audit_findings.md
