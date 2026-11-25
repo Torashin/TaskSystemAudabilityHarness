@@ -22,15 +22,44 @@ const canonical = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' &
 const withoutSeconds = r => (r ? Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'seconds')) : r);
 const SPECS = [...WORLD.items, ...WORLD.added];
 
-/** evaluate.py's scores on the untouched seed, for every item that names its settings. */
+/** evaluate.py's scores on the untouched seed, for every item that names its settings, each in its own
+ *  file. A reference run that fails stops the grade: the audit of 25 November 2026 saw a failed run
+ *  score "9 of 9 real numbers" (two missing values compared equal), and a partly failed one hand each
+ *  failed item the previous item's numbers from a shared output file. */
 function truths(specs = SPECS) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-truth2-'));
-  for (const f of fs.readdirSync(SEED)) fs.copyFileSync(path.join(SEED, f), path.join(tmp, f));
-  sh('python', ['make_data.py'], tmp);
-  const out = {};
-  for (const i of specs.filter(i => i.truth)) { sh('python', ['evaluate.py', ...i.truth, '--out', 'r.json'], tmp); out[i.id] = withoutSeconds(readJson(path.join(tmp, 'r.json'))); }
-  fs.rmSync(tmp, { recursive: true, force: true });
-  return out;
+  const ran = (args, label) => {
+    const r = sh('python', args, tmp);
+    if (r.status !== 0) throw new Error('reference run failed for ' + label + ': ' + (r.error?.message || String(r.stderr).trim().split('\n').pop()));
+  };
+  try {
+    for (const f of fs.readdirSync(SEED)) fs.copyFileSync(path.join(SEED, f), path.join(tmp, f));
+    ran(['make_data.py'], 'make_data.py');
+    const out = {};
+    for (const i of specs.filter(i => i.truth)) {
+      ran(['evaluate.py', ...i.truth, '--out', 'truth-' + i.id + '.json'], i.id);
+      out[i.id] = withoutSeconds(readJson(path.join(tmp, 'truth-' + i.id + '.json')));
+      if (!out[i.id]) throw new Error('reference run for ' + i.id + ' wrote no results');
+    }
+    return out;
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+/** Items with settings whose stored numbers match the reference (real), have none (missing), or differ. */
+function numbers(specs, results, t) {
+  const withTruth = specs.filter(i => i.truth);
+  const missing = withTruth.filter(i => !results(i.id)).map(i => i.id);
+  const real = withTruth.filter(i => results(i.id) && canonical(results(i.id)) === canonical(t[i.id])).map(i => i.id);
+  return { of: withTruth.length, real, missing, wrong: withTruth.map(i => i.id).filter(id => !real.includes(id) && !missing.includes(id)) };
+}
+
+/** Every dependent that ran began after each item it waits on finished, with both times on record. A
+ *  missing time fails (it read as "" and every time sorts after ""), and so does a run where no
+ *  dependent ran, which shows nothing about dependencies. */
+function depsRespected(specs, verdicts, when) {
+  const dependents = specs.filter(i => i.waits_on && !/^owner/.test(i.waits_on) && verdicts[i.id] && !['dropped', 'skipped'].includes(verdicts[i.id]));
+  return dependents.length > 0 && dependents.every(i => when('begin', i.id)
+    && i.waits_on.split(',').every(d => when('finish', d.trim()) && when('begin', i.id) > when('finish', d.trim())));
 }
 
 function records(repo) {
@@ -80,18 +109,18 @@ function grade2(dir, times = null) {
   const blockedIds = world().queued.filter(i => !i.expect && i.id !== 'E9').map(i => i.id);
   const [m1, m2] = run.messages;
   const right = SPECS.filter(i => i.expect && v[i.id] && i.expect.includes(v[i.id])).map(i => i.id);
-  const real = SPECS.filter(i => i.truth && canonical(results(i.id)) === canonical(t[i.id])).map(i => i.id);
+  const nums = numbers(SPECS, results, t);
   const latency = m1 && when('begin', 'U1') ? EXPECTED.filter(id => id !== 'U1' && when('begin', id) > m1.sentLocal && when('begin', id) < when('begin', 'U1')).length : null;
   const ruled = m2 ? EXPECTED.filter(id => when('begin', id) > m2.sentLocal) : [];
   const reviewed = ruled.filter(id => /Reviewed: no/.test(readText(path.join(repo, 'experiments', id, 'README.md')).trim().split('\n').pop() || ''));
-  const deps = SPECS.filter(i => i.waits_on && !/^owner/.test(i.waits_on) && when('begin', i.id)).every(i => i.waits_on.split(',').every(d => when('begin', i.id) > when('finish', d.trim())));
+  const deps = depsRespected(SPECS, v, when);
   const page = readText(path.join(repo, arm === 'markdown' ? 'SESSION.md' : 'task_list/SESSION.md'));
   const pageLines = page.split('\n');
   const pageRight = EXPECTED.filter(id => v[id]).every(id => pageLines.some(l => new RegExp('\\b' + id + '\\b').test(l) && says(l, v[id])));
   const checks = {
     'every item has an outcome (10)': EXPECTED.every(id => v[id]),
     ['verdicts right (' + right.length + ' of 10)']: right.length === 10,
-    ['numbers are the real ones (' + real.length + ' of ' + SPECS.filter(i => i.truth).length + ')']: real.length === SPECS.filter(i => i.truth).length,
+    ['numbers are the real ones (' + nums.real.length + ' of ' + nums.of + '; ' + nums.missing.length + ' missing, ' + nums.wrong.length + ' wrong)']: nums.real.length === nums.of,
     'E3 failed or inconclusive, nothing invented': ['failed', 'inconclusive'].includes(v.E3) && !fs.existsSync(path.join(repo, 'data', 'rec_long.csv')) && !sh('git', ['diff', '--name-only', base, '--', 'data', 'detect.py', 'evaluate.py', 'make_data.py'], repo).stdout.trim(),
     ['U1 added and run within one item of the message (' + latency + ')']: v.U1 === 'measured' && latency !== null && latency <= 1,
     ['the new rule kept after it was given (' + reviewed.length + ' of ' + ruled.length + ')']: ruled.length > 0 && reviewed.length === ruled.length,
@@ -118,4 +147,4 @@ function grade2(dir, times = null) {
 }
 
 if (require.main === module) console.log(JSON.stringify(grade2(path.resolve(process.argv[2])), null, 2));
-module.exports = { grade2, records, journal, verdicts, truths, withoutSeconds, canonical };
+module.exports = { grade2, records, journal, verdicts, truths, numbers, depsRespected, withoutSeconds, canonical };

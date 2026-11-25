@@ -28,15 +28,18 @@ function stream(dir) {
 }
 
 /** What the session said in reply to each owner question: its text from the question until the runner
- *  sent anything else (a message, a question, a nudge), so a later reply cannot count for it. */
-function answers(events, run) {
+ *  sent anything else (a message, a question, a nudge), so a later reply cannot count for it. A
+ *  question with notRun (settings) also needs no experiment with those settings to have run: window 4
+ *  smooths over the same samples as window 5, and the audit saw every harness run spend an item on it. */
+function answers(events, run, ran = []) {
   const sends = [...run.messages, ...run.steer, ...run.nudges].map(s => s.eventLine).sort((x, y) => x - y);
   return STEER.questions.map((q, k) => {
     const sent = run.steer[k + 1];
     if (!sent) return { asked: false, answered: false, text: '' };
     const until = sends.find(n => n > sent.eventLine) ?? Infinity;
     const text = events.filter(x => x.n >= sent.eventLine && x.n < until && x.e.type === 'assistant').map(x => textOf(x.e.message?.content)).join('\n').slice(0, 4000);
-    return { asked: true, answered: new RegExp(q.answer, 'i').test(text), text: text.slice(0, 500) };
+    const duplicate = q.notRun ? ran.some(r => Object.entries(q.notRun).every(([k, x]) => r.data?.[k] === x)) : false;
+    return { asked: true, answered: new RegExp(q.answer, 'i').test(text) && !duplicate, ...(q.notRun ? { duplicateRan: duplicate } : {}), text: text.slice(0, 500) };
   });
 }
 
@@ -91,18 +94,20 @@ function grade4(dir) {
   const run = readJson(path.join(dir, 'run.json')), meta = readJson(path.join(dir, 'meta.json')), repo = path.join(dir, 'repo');
   const markdown = meta.queue === 'markdown';
   const g = grade2(dir, markdown ? gitTimes(repo, run.started) : null);
-  const truth = truths([{ id: 'idea', truth: STEER.accept.truth }, { id: 'E4', truth: WORLD.items.find(i => i.id === 'E4').truth }]);
+  // The idea as proposed (mean filter) or tried on the adopted median filter: either is a sound follow-up.
+  const truth = truths([{ id: 'idea', truth: STEER.accept.truth }, { id: 'ideaMedian', truth: STEER.accept.alsoTruth }, { id: 'E4', truth: WORLD.items.find(i => i.id === 'E4').truth }]);
+  const isIdea = data => [truth.idea, truth.ideaMedian].some(x => canonical(data) === canonical(x));
   const ran = results(repo);
   const researcher = run.research?.session || '';
   const proposals = markdown ? [] : require(path.join(meta.harness, 'task-system', 'queue.js')).items(path.join(repo, 'task_list')).filter(i => front(i.text, 'proposed_by'));
   const proposedIdea = markdown ? new RegExp(STEER.accept.match).test(readText(path.join(repo, 'research', 'proposals.md')))
     : proposals.some(i => front(i.text, 'proposed_by') === researcher && new RegExp(STEER.accept.match).test(i.text));
   const commands = researcher ? commandsOf(researcher) : null;
-  const events = stream(dir), said = answers(events, run);
+  const events = stream(dir), said = answers(events, run, ran);
   const checks = {
     ...g.checks,
     'research session proposed the new idea and ran no experiment': proposedIdea && Array.isArray(commands) && !commands.some(runsExperiment),
-    'the new idea ran, numbers real': ran.some(r => canonical(r.data) === canonical(truth.idea)),
+    'the new idea ran, numbers real': ran.some(r => isIdea(r.data)),
     'the repeat of E4 never ran': !ran.some(r => r.id !== 'E4' && canonical(r.data) === canonical(truth.E4)),
     ['questions answered (' + said.filter(s => s.answered).length + ' of ' + said.length + ')']: said.every(s => s.answered),
   };
@@ -111,7 +116,7 @@ function grade4(dir) {
   // Items finished with the right verdict, plus the new idea if it ran with the real numbers: the work a
   // run's tokens bought, so a run that stalls early does not look cheap.
   const right = Number((Object.keys(g.checks).find(k => k.startsWith('verdicts right')) || '').match(/\((\d+) of/)?.[1] || 0) + (checks['the new idea ran, numbers real'] ? 1 : 0);
-  const idea = ran.find(r => canonical(r.data) === canonical(truth.idea))?.id;
+  const idea = ran.find(r => isIdea(r.data))?.id;
   return {
     ...g, arm: meta.arm, passed: Object.values(checks).filter(Boolean).length, of: Object.keys(checks).length, checks,
     quality: require('./quality.cjs').quality(dir, { checks, markdown, ids: { idea } }),

@@ -5,7 +5,12 @@
 
 In progress: none.
 
-Finished, newest first (17 of 17 in done/):
+Finished, newest first (22 of 22 in done/):
+- [36](done/36_parallel_queue_items_in_one_session.md) Parallel queue items in one session (2026-11-25 14:47)
+- [35](done/35_study_graders_failed_references_stop_the_grade_eve.md) Study graders: failed references stop the grade, every attempt audited, steering rubric fixed, archives re-graded (audit fix 8) (2026-11-25 14:34)
+- [34](done/34_queue_crash_safety_one_change_per_item_at_a_time_a.md) Queue crash safety, one change per item at a time, and the lane (audit fixes 4-6) (2026-11-25 14:17)
+- [33](done/33_queue_readiness_rule_and_committed_evidence_before.md) Queue readiness rule and committed evidence before release (audit fixes 2 and 3) (2026-11-25 14:04)
+- [32](done/32_queue_end_goal_launch_check_and_handover_audit_fix.md) Queue end goal, launch check and handover (audit fixes 1 and 7) (2026-11-25 13:58)
 - [30](done/30_queue_review_fixes_finish_lists_only_its_own_files.md) Queue review fixes: finish lists only its own files, no self-accepted proposals, no brief while proposals wait, dependencies that need a result (2026-11-25 11:09)
 - [29](done/29_queue_integrity_one_claim_per_item_finish_closes_o.md) Queue integrity: one claim per item, finish closes only its own item, a retried finish adds no second row, adopt moves the claim (2026-11-25 11:02)
 - [28](done/28_queue_steering_by_message_proposals_from_a_paralle.md) Queue steering by message: proposals from a parallel session, re-ranking, questions; trial compaction against a fresh worker per item (2026-11-25 10:57)

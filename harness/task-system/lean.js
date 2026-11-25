@@ -3,20 +3,20 @@
 //   begin "<title>" --files a,b [--goal "<text>"] [--plan "<text>"]
 //       writes task_list/open/<id>_<slug>.md from core/task-template.md as the in_progress task,
 //       and prints what the last finished task left over.
-//   finish --checked "<command> -> <result>" [--left "<text>"]
+//   finish --checked "<command> -> <result>" [--left "<text>"] [--task <id>]
 //       runs checks/run.cjs once, writes Files, Checked and Left over, sets status: done and moves
 //       the file to task_list/done/. Refuses (task stays open) only for a new duplicate block or a
 //       code file over 800 lines.
-//   files add <path>[,<path>...]
+//   files add <path>[,<path>...] [--task <id>]
 //       adds each path not yet listed to the open task's files: list, so widening scope is one call.
 //   adopt <id>
 //       moves an open task to this session, for when the session that began it has ended.
 //   report [--days <n>] [--history] [--json]
 //       what the harness cost and caught in this repository (report.js); for the owner, not the model.
-//   next [--brief], queue [add|skip|rank|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
+//   next [--brief], queue [add|skip|rank|steer|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
 //       a queue of work items in task_list/queue/ (queue.js); finish then appends task_list/results.jsonl.
-// A record belongs to the session that began it (session:, lean-board.js). Every command acts on
-// this session's task only, so parallel sessions on one board never block or finish each other.
+// A session can hold one ordinary task and one record for each queue item it takes. When several
+// records are open, finish and files add require an explicit choice.
 // Called from task.js, which passes the board it located (never above the repository; locate.js).
 const fs = require("fs");
 const path = require("path");
@@ -24,12 +24,13 @@ const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
-const { readText, section, title: titleOf, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const queue = require("./queue.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item"], files: [], adopt: [], next: ["--brief"],
-  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed"] };
+const { withBoardLock } = require("./queue-claim.js");
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
+  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change"] };
 const SWITCHES = ["--brief", "--proposed"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
@@ -59,26 +60,38 @@ function begin(a, { root, taskRoot }) {
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
-  const held = openIn(taskRoot, session);
-  if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --checked \"<command> -> <result>\" --left \"<what is left>\"");
-  if (item) queue.claim(taskRoot, item);
-  const id = claimId(taskRoot);
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
-  const fields = {
-    ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
-    FILES: files.map(f => "  - " + f).join("\n"), GOAL: a.goal || title, PLAN: a.plan || "1. " + title,
+  const start = () => {
+    const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
+    if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
+    const id = claimId(taskRoot);
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
+    const fields = {
+      ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
+      FILES: files.map(f => "  - " + f).join("\n"), GOAL: a.goal || title, PLAN: a.plan || "1. " + title,
+    };
+    const text = readText(TEMPLATE).replace(/{{([A-Z]+)}}/g, (marker, key) => fields[key] ?? marker);
+    const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
+    const writeRecord = () => {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, item ? text.replace(/^files:/m, "item: " + item.id + "\nfiles:") : text, { flag: "wx" });
+    };
+    if (item) queue.claim(taskRoot, item, id, writeRecord);
+    else writeRecord();
+    return { id, dest };
   };
-  const text = readText(TEMPLATE).replace(/{{([A-Z]+)}}/g, (marker, field) => fields[field] ?? marker);
-  const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, item ? text.replace(/^files:/m, "item: " + item.id + "\nfiles:") : text, { flag: "wx" });
-  if (item) queue.take(item, id, taskRoot);
+  const { id, dest } = item ? start() : withBoardLock(taskRoot, "begin", start);
+  const gone = item ? queue.take(item, id, taskRoot) : "";
+  if (gone) {
+    fs.unlinkSync(dest);
+    queue.release(taskRoot, item, id);
+    die("item " + item.id + " was " + gone + " while this begin ran, so it was not taken. Nothing was changed. Run task.js next for another item.");
+  }
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
-  warnShared(taskRoot, session, files);
+  warnShared(taskRoot, id, session, files);
   const last = lastDoneIn(taskRoot);
   const left = last && section(readText(last.path), "Left over");
   if (left && !/^none\.?$/i.test(left)) say("Left over from task " + last.id + ": " + left);
@@ -96,13 +109,44 @@ function claimId(taskRoot) {
   }
 }
 
-// Files another session's open task also lists: say so once per task, so the two sessions agree an order.
-function warnShared(taskRoot, session, files) {
-  for (const other of othersIn(taskRoot, session)) {
-    const listed = filesOf(readText(other.path));
+// Surface overlapping file scopes before either task writes to them.
+function warnShared(taskRoot, id, session, files) {
+  for (const other of openTasks(taskRoot).filter(t => t.id !== id)) {
+    const listed = filesOf(other.text);
     const shared = files.filter(f => listed.some(g => globMatch(g, f) || globMatch(f, g)));
-    if (shared.length) say("Note: open task " + other.id + " in another session also lists " + shared.join(", ") + ". Edits there can collide: ask the user which session goes first, or use a worktree.");
+    if (!shared.length) continue;
+    const same = owns(session, ownerOf(other.text));
+    say("Note: open task " + other.id + (same ? " in this session" : " in another session") + " also lists " + shared.join(", ") + ". "
+      + (same ? "Agree which task edits the shared files first." : "Edits there can collide: ask the user which session goes first, or use a worktree."));
   }
+}
+
+function selectedTask(a, active, canSelectItem = false) {
+  if (a.task) {
+    if (!/^\d+$/.test(a.task)) die("--task needs a numeric task id. Nothing was changed.");
+    const t = active.find(o => Number(o.id) === Number(a.task));
+    if (!t) die("no open task " + a.task + " in this session. Nothing was changed.");
+    return t;
+  }
+  if (canSelectItem && a.item) {
+    const t = active.find(o => field(o.text, "item").toLowerCase() === a.item.toLowerCase());
+    if (t) return t;
+  }
+  if (active.length > 1) {
+    const ids = active.map(t => t.id + (field(t.text, "item") ? " (item " + field(t.text, "item") + ")" : ""));
+    die("Open tasks in this session: " + ids.join(", ") + ". Choose --task <id>" + (canSelectItem ? " or --item <id> for a queue item" : "") + ". Nothing was changed.");
+  }
+  return active[0];
+}
+
+/** A peer's work can still be in the checkout after the peer finishes. */
+function otherTaskFiles(taskRoot, id) {
+  const open = openTasks(taskRoot);
+  const log = journalText(taskRoot).split("\n");
+  const began = log.findIndex(line => line.includes(" begin " + id + " open/"));
+  const ended = new Set(began < 0 ? [] : log.slice(began + 1).map(line => line.match(/^\S+ \S+ finish (\S+) /)?.[1]).filter(Boolean));
+  const done = ended.size ? tasks(taskRoot).filter(t => t.folder === "done" && ended.has(t.id)).map(readRecord).filter(Boolean) : [];
+  return [...open, ...done].filter(t => t.id !== id).flatMap(t => filesOf(t.text));
 }
 
 const share = value => (value === null || value === undefined ? "n/a (no functions)" : String(Math.round(value * 100) / 100));
@@ -121,15 +165,9 @@ function checkedLines(checked, c) {
     ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
   ];
 }
-function replaceSection(text, name, body) {
-  const pattern = new RegExp("(^## " + name + ")[ \\t]*\\n[\\s\\S]*?(?=^## |(?![\\s\\S]))", "m");
-  if (pattern.test(text)) return text.replace(pattern, (_, heading) => heading + "\n\n" + body + "\n\n");
-  return text.replace(/\n*$/, "") + "\n\n## " + name + "\n\n" + body + "\n";
-}
-
 function finish(a, { root, taskRoot }) {
   const session = sessionId();
-  const t = openIn(taskRoot, session);
+  const t = selectedTask(a, openIn(taskRoot, session), true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
   const named = namesACheck(a.checked);
@@ -141,11 +179,12 @@ function finish(a, { root, taskRoot }) {
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
-  let text = readText(t.path);
+  let text = t.text;
   const itemId = queue.checkVerdict(a, text, taskRoot, t.id);
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
-  // Another session's files are that session's work: they are neither listed nor judged here.
-  const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
+  const scope = filesOf(text);
+  if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
+  const skip = claimedElsewhere(otherTaskFiles(taskRoot, t.id), scope);
   const c = runChecks({ root, taskText: text, skip, baseline: baseline.load(root, t.id) });
   // Journaled so `task.js report` can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
@@ -163,15 +202,18 @@ function finish(a, { root, taskRoot }) {
   const dest = path.join(taskRoot, "done", t.file);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, text);
+  if (result) result.publish();
+  // A concurrent finish must see the peer either open or logged as complete.
+  const entry = "finish " + t.id + " done/" + t.file;
+  if (!journaled(taskRoot, entry)) journal(taskRoot, entry);
   fs.unlinkSync(t.path);
   baseline.drop(root, t.id);
-  journal(taskRoot, "finish " + t.id + " done/" + t.file);
   const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
   say("Task " + t.id + " done: " + rel(dest));
   if (result) {
     const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files]);
     say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
-    if (board.others.length) say("Also changed on the board, not by this finish (another session's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
+    if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   }
   say(checkedBody.slice(1).join("\n"));
 }
@@ -236,9 +278,9 @@ function filesAdd(a, { taskRoot }) {
   const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean);
   if (!paths.length) die('files add needs a path:  task.js files add tests/test_a.py');
   const session = sessionId();
-  const t = openIn(taskRoot, session);
+  const t = selectedTask(a, openIn(taskRoot, session));
   if (!t) die("no open task in this session. Start one with:  task.js begin \"<title>\" --files " + paths.join(",") + " --goal \"<one line>\" --plan \"<steps>\"" + elsewhereNote(taskRoot, session));
-  const text = readText(t.path);
+  const text = t.text;
   const block = text.match(FILES_BLOCK);
   if (!block) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
   const listed = filesOf(text);
@@ -246,7 +288,7 @@ function filesAdd(a, { taskRoot }) {
   fs.writeFileSync(t.path, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
   journal(taskRoot, "files add " + t.id + " " + (added.join(",") || "(none new)"));
   say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
-  warnShared(taskRoot, session, added);
+  warnShared(taskRoot, t.id, session, added);
 }
 
 // One task, one session at a time: a task may pass to a later session (the first one ended, or its
@@ -257,16 +299,15 @@ function adopt(a, { taskRoot }) {
   if (!/^\d+$/.test(id)) die("adopt needs a numeric task id. Nothing was changed.");
   const session = sessionId();
   if (!session) die("this shell has no session id (CLAUDE_CODE_SESSION_ID, CODEX_SESSION_ID or CODEX_THREAD_ID), so task " + id + " has no session to move to. Nothing was changed.");
-  const t = tasks(taskRoot).find(x => x.folder === "open" && parseInt(x.id, 10) === parseInt(id, 10) && /^status:\s*in_progress/m.test(readText(x.path)));
+  const t = openTasks(taskRoot).find(x => Number(x.id) === Number(id));
   if (!t) die("no open task " + id + " on this board. Nothing was changed.");
-  const text = readText(t.path), was = ownerOf(text);
+  const text = t.text, was = ownerOf(text), item = field(text, "item");
   if (was === session) return say("Task " + t.id + " already belongs to this session.");
-  const held = openIn(taskRoot, session);
-  if (held && held.path !== t.path) die("Task " + held.id + " is open in this session. Finish it first; a session works on one task at a time. Nothing was changed.");
+  const held = openIn(taskRoot, session).find(o => o.id !== t.id && field(o.text, "item").toLowerCase() === item.toLowerCase());
+  if (held) die("Task " + held.id + " is open in this session. Finish it first. Nothing was changed.");
   const stamped = was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session);
   fs.writeFileSync(t.path, stamped);
-  const item = (stamped.match(/^item:\s*(\S+)/m) || [])[1];
-  if (item) queue.reassign(taskRoot, item, session);
+  if (item) queue.reassign(taskRoot, item, session, was);
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
   say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", "));
 }

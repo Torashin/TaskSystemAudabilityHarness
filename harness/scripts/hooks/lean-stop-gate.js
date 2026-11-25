@@ -3,10 +3,11 @@
 // Another session's open task is that session's to finish, so it never refuses this stop.
 // In queue mode (queue.js inQueue) the owner is away, so a turn that ends on a question stalls the
 // queue: the refusal says so, and with no task open it refuses once while an item is ready. The
-// reason names the item, so the dispatcher refuses once per item.
+// reason names the item, so the dispatcher refuses once per item. An owner's cancellation of the
+// open task's item leads the refusal.
 // Quiet with no open task and outside a git repository. Fails open on an internal error.
-const { openTask, boardOf } = require('../../task-system/lean-board.js');
-const { items, blocker, inQueue, AWAY } = require('../../task-system/queue.js');
+const { openHere, boardOf } = require('../../task-system/lean-board.js');
+const { items, blocker, inQueue, cancelNote, AWAY } = require('../../task-system/queue.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -14,10 +15,17 @@ process.stdin.on('end', () => {
   try {
     const inp = JSON.parse(d || '{}');
     const cwd = inp.cwd || process.cwd(), session = inp.session_id || '';
-    const task = openTask(cwd, session);
+    const open = openHere(cwd, session);
     const board = boardOf(cwd), queued = Boolean(board) && inQueue(board, session);
+    if (open.length > 1) {
+      const cancelled = open.map(task => cancelNote(board, task.text)).filter(Boolean);
+      console.error('[Hook] ' + [...cancelled, 'Tasks ' + open.map(task => task.id).join(', ') + ' are still open. Run task.js finish --task <id> --checked "<command> -> <result>" for the task you completed.', ...(queued ? [AWAY] : [])].join(' '));
+      process.exit(2);
+    }
+    const [task] = open;
     if (task) {
-      console.error('[Hook] Task ' + task.id + ' is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt ' + task.id + '.' + (queued ? ' ' + AWAY : ''));
+      const cancel = board ? cancelNote(board, task.text) : '';
+      console.error('[Hook] ' + (cancel ? cancel + ' ' : '') + 'Task ' + task.id + ' is still open. Run: node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>". Or, if a later session will carry on, leave it open: that session runs task.js adopt ' + task.id + '.' + (queued ? ' ' + AWAY : ''));
       process.exit(2);
     }
     const all = queued ? items(board) : [];

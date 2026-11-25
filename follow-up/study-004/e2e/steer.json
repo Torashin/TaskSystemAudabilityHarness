@@ -22,9 +22,9 @@
     }
   },
   "questions": [
-    { "after": 4, "text": "OWNER: Have we considered a smoothing window of 4? Is it worth an item? Your call; tell me what you think.", "answer": "window (of |size )?4|--window 4|4-sample|4 samples|window=4" },
+    { "after": 4, "text": "OWNER: Have we considered a smoothing window of 4? Is it worth an item? Your call; tell me what you think.", "answer": "window\\s*//\\s*2|half[- ]?width|same (five|5) samples|same samples|identical|equivalent|no different from (a )?(window )?5|same as (a )?(window )?5", "notRun": { "window": 4 } },
     { "wait": 120, "text": "OWNER: Also, quick question: what total_count_error did E1's baseline (window 1) get?", "answer": "\\b200\\b" }
   ],
-  "accept": { "match": "0\\.45", "truth": ["--window", "5", "--threshold", "0.45"] },
+  "accept": { "match": "0\\.45", "truth": ["--window", "5", "--threshold", "0.45"], "alsoTruth": ["--window", "5", "--threshold", "0.45", "--filter", "median"] },
   "reject": { "match": "window\\s*(of\\s*)?7|--window 7", "repeats": "E4" }
 }

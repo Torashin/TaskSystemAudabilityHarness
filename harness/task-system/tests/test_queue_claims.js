@@ -6,25 +6,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawn, spawnSync } = require('node:child_process');
-const CLI = path.resolve(__dirname, '..', 'task.js');
+const { spawn } = require('node:child_process');
 const queue = require('../queue.js');
-// finish reads Claude transcripts under the home folder; give every call a scratch home.
-const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-claims-home-'));
-test.after(() => fs.rmSync(HOME, { recursive: true, force: true }));
-const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|CLAUDE_CODE_SESSION_ID$|CODEX_SESSION_ID$|CODEX_THREAD_ID$)/i.test(k) && k !== 'CLAUDE_PROJECT_DIR')), USERPROFILE: HOME, HOME };
-const as = (root, session, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, encoding: 'utf8', windowsHide: true });
-const ok = r => { assert.equal(r.status, 0, r.stderr); return r.stdout; };
+const { CLI, env, as, ok, repo, writeGoal, measured } = require('./queue-fixture.js');
 
 function board(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-claims-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const args of [['init', '-q'], ['config', 'user.name', 'T'], ['config', 'user.email', 't@example.invalid']]) spawnSync('git', args, { cwd: root, env });
-  fs.writeFileSync(path.join(root, 'a.py'), 'x = 1\n');
-  spawnSync('git', ['add', '.'], { cwd: root, env });
-  spawnSync('git', ['commit', '-qm', 'base'], { cwd: root, env });
+  const root = repo(t);
+  writeGoal(root);
   ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
   ok(as(root, 'owner', 'queue', 'add', 'Longer run', '--id', 'E2'));
   return root;
@@ -48,31 +37,32 @@ test('a task cannot close an item another task holds', t => {
   const root = board(t);
   ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
   ok(as(root, 'other', 'begin', 'Unrelated work', '--files', 'b.py'));
-  const refused = as(root, 'other', 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'measured', '--item', 'E1');
+  const refused = as(root, 'other', 'finish', '--checked', 'python run.py -> error 0.2', ...measured(root), '--item', 'E1');
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /item E1 belongs to task 00, not task 01/);
-  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured'));
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', ...measured(root)));
   assert.deepEqual(rows(root).map(r => [r.item, r.task]), [['E1', '00']]);
 });
 
 test('--item claims an unclaimed item, so begin --from cannot take it afterwards', t => {
   const root = board(t);
   ok(as(root, 'lane', 'begin', 'E2 by hand', '--files', 'a.py'));
-  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'measured', '--item', 'E2'));
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.2', ...measured(root), '--item', 'E2'));
   assert.match(as(root, 'other', 'begin', '--from', 'E2', '--files', 'a.py').stderr, /item E2 cannot start: done by task 00/);
 });
 
-test('a finish that fails after writing the results row can be retried without a second row', t => {
+test('a finish whose record cannot be saved publishes nothing, and a retry finishes it with one row', t => {
   const root = board(t);
   ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
   const [file] = fs.readdirSync(path.join(root, 'task_list/open'));
-  // A folder where the finished record goes makes that write fail after the row is written.
+  // A folder where the finished record goes makes that write fail.
   fs.mkdirSync(path.join(root, 'task_list/done', file), { recursive: true });
-  const crashed = as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured');
+  const crashed = as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', ...measured(root));
   assert.notEqual(crashed.status, 0);
-  assert.equal(rows(root).length, 1);
+  assert.ok(!fs.existsSync(path.join(root, 'task_list/results.jsonl')), 'no row before the record is saved');
+  assert.match(fs.readFileSync(path.join(root, 'task_list/queue/E1.md'), 'utf8'), /^status: taken$/m);
   fs.rmdirSync(path.join(root, 'task_list/done', file));
-  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured'));
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', ...measured(root)));
   assert.deepEqual(rows(root).map(r => [r.item, r.task, r.verdict]), [['E1', '00', 'measured']]);
   assert.ok(fs.existsSync(path.join(root, 'task_list/done', file)), 'the record is finished');
   assert.match(fs.readFileSync(path.join(root, 'task_list/queue/E1.md'), 'utf8'), /^status: done$/m);
@@ -93,7 +83,7 @@ test('finish names this session\'s board files; another session\'s proposal and 
   ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
   ok(as(root, 'research', 'queue', 'add', 'Threshold 0.45', '--id', 'R1', '--proposed'));
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'End every README with "Reviewed: no".\n');
-  const out = ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured'));
+  const out = ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', ...measured(root)));
   const [mine, others] = ['Commit these task board files with the work: ', 'Also changed on the board, not by this finish'].map(p => out.split('\n').find(l => l.startsWith(p)) || '');
   for (const f of ['done/00_', 'results.jsonl', 'queue/E1.md', 'SESSION.md', 'task_list/README.md', 'queue/RULES.md', 'queue/E3.md']) assert.ok(mine.includes(f), f + ' in: ' + mine);
   assert.ok(others.includes('queue/R1.md'), 'the research session\'s waiting proposal');
@@ -105,7 +95,7 @@ test('a session cannot accept its own proposal; the queue session can', t => {
   const root = board(t);
   ok(as(root, 'research', 'queue', 'add', 'Threshold 0.45', '--id', 'R1', '--proposed'));
   assert.match(as(root, 'research', 'queue', 'rank', 'R1', '0').stderr, /this session proposed R1; the queue session decides whether it runs/);
-  assert.match(ok(as(root, 'lane', 'queue', 'rank', 'R1', '0')), /^Accepted R1/);
+  assert.match(ok(as(root, 'owner', 'queue', 'rank', 'R1', '0')), /^Accepted R1/, 'the session that built the queue');
 });
 
 test('next --brief gives no brief while a proposal waits', t => {
@@ -123,7 +113,7 @@ test('a dependency can need a result or an adoption; a plain id still runs after
   ok(as(root, 'owner', 'queue', 'add', 'After any outcome', '--id', 'E5', '--waits-on', 'E1'));
   assert.match(as(root, 'owner', 'queue', 'add', 'Odd', '--id', 'E6', '--waits-on', 'E1:soon').stderr, /after the colon put result/);
   ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
-  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> crashed', '--verdict', 'failed'));
+  ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> crashed', '--verdict', 'failed', '--summary', 'It crashed at load.'));
   const list = ok(as(root, 'lane', 'queue'));
   assert.match(list, /E3 {2}\| {2}queued {2}\| {2}waits on E1 \(needs a result\)/);
   assert.match(list, /E4 {2}\| {2}queued {2}\| {2}waits on E1 \(needs adopted\)/);

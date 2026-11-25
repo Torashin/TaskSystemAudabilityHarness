@@ -2,7 +2,7 @@
 
 ## What is enforced
 
-- From the second code file you change in a session, each code write must be listed in your session's open task's `files:`. Committing does not reset the count. A refused write is on purpose: start a task with `begin`, or add the file with `files add` (below), then retry. Never retry it unchanged.
+- From the second code file you change in a session, at least one open task in that session must list the file under `files:`. Committing does not reset the count. If a write is refused, start a task with `begin` or add the file with `files add` before retrying.
 - No code file may grow past 800 lines. Put new code in a new module.
 - If you end a session with your task still open, you get one reminder to finish it or leave it for a later session.
 - `task.js finish` refuses a new duplicate block (6 or more repeated lines) or a changed code file over 800 lines. Fix it and run `finish` again.
@@ -18,9 +18,9 @@ One record per piece of work, in `task_list/` at the repository's top folder: `o
 
     node "$HOME/.claude/task-system/task.js" files add b.py
 
-A separate request the user makes mid-task, such as a chore or a fix to earlier work, is a new piece of work: finish the open record first (what is left goes in `--left`), then begin one for the request. `begin`, `finish` and `adopt` keep the record list at the top of `task_list/README.md` current; do not edit inside it.
+A separate request the user makes mid-task, such as a chore or a fix to earlier work, is a new piece of work. Finish your record first, with what is left in `--left`, then begin one for the request. Use `begin`, `finish` and `adopt` to keep the record list at the top of `task_list/README.md` current.
 
-A record belongs to the session that began it, and a session works on one task at a time. Tasks open in other sessions do not block you; do not finish, edit or add files to them. If `begin` says another open task lists one of your files, ask the user which session goes first.
+A record belongs to the session that began it. A session can hold one ordinary task and a separate record for each queue item started with `begin --from <item>`. With several open records, use `finish --item <item>` for a queue item or `finish --task <id>` for a task record. Use `files add <path> --task <id>` to widen one record's scope. Leave another session's records to that session. If `begin` says another session's open task lists one of your files, ask the user which goes first.
 
 If the work continues in a later session, either `finish` with what is left in `--left`, or leave the task open. When the user says the earlier session has ended, the later session takes the task over:
 

@@ -1,18 +1,16 @@
 // PreToolUse gate for Write|Edit on code files (task-management system).
-// LINKAGE model: a code write must belong to the single in_progress task's declared `files:`.
+// A code write must belong to the `files:` of an open task in this session.
 //
 //   pass  - non-code file, or a file outside any git repository (scratch, temp)
 //   NOTE  - every check below uses the repository that owns the target file, not the
 //           session's working folder, so a session in repo A cannot be blocked by repo B's task.
 //   pass  - first code file in the session (single-file trivial escape)
 //   block - 2nd+ code file and NO task is in_progress         -> open a task
-//   block - >1 task in_progress                               -> exactly one active task
-//   block - in_progress task has no `files:` declared          -> declare scope
-//   block - this file not matched by the in_progress task's `files:` globs -> add it / right task
-//   pass  - this file matches the in_progress task's `files:`
-//   NOTE  - "the task" means this session's task: one whose session: is this hook's session_id,
-//           or that names no session. Another session's open task never blocks this write, and
-//           the files it lists do not count toward this session's free first file.
+//   block - no open task in this session lists the file        -> add it to the right task
+//   pass  - this file matches any open task's `files:` in this session
+//   NOTE  - a record belongs to this session when its session: is the hook's session_id,
+//           or it names no session. Files listed only by another session's task do not count
+//           toward this session's free first file.
 //   block - this file is listed by another session's open task and not by this session's
 //           -> ask the user, then `files add` it to this session's task
 //
@@ -77,8 +75,9 @@ process.stdin.on('end', () => {
     const elsewhere = claimedElsewhere(others.flatMap(a => a.files), active.flatMap(a => a.files));
     // A task is held by one session at a time, so even a free first-file edit may not touch its files.
     if (elsewhere(rel)) {
+      const select = active.length > 1 ? ' --task <id>' : '';
       block(['This write (' + rel + ') is listed by open task ' + others.find(a => a.files.some(g => globMatch(g, rel))).id + ', which belongs to another session. Ask the user first.',
-        'If the user agrees, list it in your own task (task.js files add ' + rel + ', or begin one with --files ' + rel + '), then re-issue the write.']);
+        'If the user agrees, list it in your own task (task.js files add ' + rel + select + ', or begin one with --files ' + rel + '), then re-issue the write.']);
     }
     // The free first file is one per session, not one per commit. A long session commits after each
     // task, and the clean tree made its next code file free again (FYLD, 24 November 2026).
@@ -100,14 +99,18 @@ process.stdin.on('end', () => {
         'Your NEXT action must be opening a task — not retrying this write.',
       ]);
     }
-    if (active.length > 1) {
+    const matching = active.find(a => a.files.some(g => globMatch(g, rel)));
+    if (active.length > 1 && !matching) {
+      const change = process.env.ECC_TASK_FLOW === 'lean'
+        ? 'Run: node "$HOME/.claude/task-system/task.js" files add ' + rel + ' --task <id>'
+        : 'Add the path to the correct task\'s "files:" list.';
       block([
-        'More than one task is in_progress (' + active.map(a => a.id).join(', ') + ').',
-        'Exactly one task may be active. Move the others back to "status: open", then re-issue.',
+        'This write (' + rel + ') is outside the open tasks in this session (' + active.map(a => a.id).join(', ') + ').',
+        change,
       ]);
     }
-    const task = active[0];
-    if (process.env.ECC_TASK_FLOW === 'lean' && !task.files.some(g => globMatch(g, rel))) {
+    const task = matching || active[0];
+    if (process.env.ECC_TASK_FLOW === 'lean' && !matching) {
       block(['This write (' + rel + ') is not in open task ' + task.id + "'s files. If it belongs to this work, add it, then re-issue the write:",
         '  node "$HOME/.claude/task-system/task.js" files add ' + rel,
         'If it is a separate request (a chore, a fix to earlier work), it gets its own record: finish task ' + task.id + ' first, then begin one.']);
@@ -121,7 +124,7 @@ process.stdin.on('end', () => {
         'Then re-issue the write.',
       ]);
     }
-    if (!task.files.some(g => globMatch(g, rel))) {
+    if (!matching) {
       block([
         'This write (' + rel + ') is NOT in the scope of in_progress task ' + task.id + '.',
         'Task ' + task.id + ' files: [' + task.files.join(', ') + '].',
@@ -129,7 +132,7 @@ process.stdin.on('end', () => {
         'Do not retry this write until the file is claimed by an in_progress task.',
       ]);
     }
-    // File is claimed by the single in_progress task -> allow.
+    // A task in this session lists the file.
     remember(seen, rel);
     console.log(d);
     process.exit(0);

@@ -57,14 +57,15 @@ test('session note: names the open task, else what the last task left over; quie
   assert.match(JSON.parse(hook('lean-session-note.js', root).stdout).hookSpecificOutput.additionalContext, /Last finished task 00 "Part one" left over: Part two: timestamps\./);
 });
 
-test('session note: says where a queue stands, and after a compaction what to re-read', t => {
+test('session note: says where a queue stands, and carries the end goal and rules as text', t => {
   const root = repo(t);
   cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'Commit after each item.\n');
   const note = input => JSON.parse(hook('lean-session-note.js', root, {}, input).stdout).hookSpecificOutput.additionalContext;
   assert.match(note({ source: 'startup' }), /Queue: 1 ready, 0 taken, 0 waiting, 0 done\. Next ready: E1 Wider window\. The owner's standing rules: task_list\/queue\/RULES\.md\. Live page: task_list\/SESSION\.md\./);
   assert.doesNotMatch(note({ source: 'startup' }), /compacted/);
-  assert.match(note({ source: 'compact' }), /just compacted: before acting, re-read task_list\/queue\/RULES\.md and task_list\/SESSION\.md\./);
+  assert.match(note({ source: 'compact' }), /The owner's end goal is not written yet \(task_list\/queue\/GOAL\.md\)/);
+  assert.match(note({ source: 'compact' }), /Standing rules \(task_list\/queue\/RULES\.md\):\nCommit after each item\./);
 });
 
 test('queue mode: a session that took an item is not asked to wait on the owner; other sessions are unchanged', t => {
@@ -73,6 +74,7 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
   const ask = session => hook('queue-ask-gate.js', root, {}, { session_id: session, tool_name: 'AskUserQuestion', tool_input: {} });
   const stop = session => hook('lean-stop-gate.js', root, {}, { session_id: session });
   assert.equal(ask('lean-hooks').status, 0, 'no queue: the question goes ahead');
+  require('./queue-fixture.js').writeGoal(root);
   cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
   cli(root, 'queue', 'add', 'Longer run', '--id', 'E2');
   assert.equal(ask('lean-hooks').status, 0, 'a queue this session took nothing from');
@@ -84,7 +86,7 @@ test('queue mode: a session that took an item is not asked to wait on the owner;
   assert.match(stop('lean-hooks').stderr, /Task 00 is still open\..*Queue mode: the owner is away/);
   assert.equal(ask('other').status, 0, 'another session on the same board still asks');
   assert.equal(stop('other').status, 0);
-  as('lean-hooks', 'finish', '--checked', 'no test exists: example', '--verdict', 'measured');
+  as('lean-hooks', 'finish', '--checked', 'no test exists: example', ...require('./queue-fixture.js').measured(root));
   const between = stop('lean-hooks');
   assert.equal(between.status, 2, 'no task open and E2 ready');
   assert.match(between.stderr, /Item E2 is ready\. Queue mode.*task\.js" next\. If the owner told you to stop, stop again\./);

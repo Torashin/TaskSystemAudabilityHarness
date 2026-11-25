@@ -7,7 +7,8 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { readText, title, ownerOf, tasks } = require("./lean-board.js");
+const { readRecord, title, ownerOf, tasks } = require("./lean-board.js");
+const { withBoardLock } = require("./queue-claim.js");
 
 const START = "<!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->";
 const END = "<!-- task.js board: end -->";
@@ -54,7 +55,7 @@ function visible(taskRoot) {
 }
 
 function sectionLines(taskRoot) {
-  const all = visible(taskRoot).map(t => ({ ...t, text: readText(t.path) }));
+  const all = visible(taskRoot).map(readRecord).filter(Boolean);
   const { begun, finished } = times(taskRoot);
   const working = all.filter(t => t.folder === "open" && /^status:\s*in_progress/m.test(t.text));
   const done = all.filter(t => t.folder === "done").map(t => ({ ...t, at: finished[t.id] || created(t) }))
@@ -81,13 +82,15 @@ function underHeading(old, block, eol) {
 
 /** Rewrites the section in task_list/README.md, creating the page, or the section, if missing. */
 function update(taskRoot) {
-  const file = path.join(taskRoot, "README.md");
-  const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "# Task board\n";
-  const eol = old.includes("\r\n") ? "\r\n" : "\n";
-  const block = [START, ...sectionLines(taskRoot), END].join(eol);
-  const text = SECTION.test(old) ? old.replace(SECTION, () => block) : underHeading(old, block, eol);
-  if (text !== old) fs.writeFileSync(file, text);
-  return file;
+  return withBoardLock(taskRoot, "task-board", () => {
+    const file = path.join(taskRoot, "README.md");
+    const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "# Task board\n";
+    const eol = old.includes("\r\n") ? "\r\n" : "\n";
+    const block = [START, ...sectionLines(taskRoot), END].join(eol);
+    const text = SECTION.test(old) ? old.replace(SECTION, () => block) : underHeading(old, block, eol);
+    if (text !== old) fs.writeFileSync(file, text);
+    return file;
+  });
 }
 
 module.exports = { update, START, END };

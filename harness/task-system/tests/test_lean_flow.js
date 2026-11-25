@@ -358,8 +358,10 @@ test('finish needs --checked and an open task', t => {
 // Queue items (queue.js): `queue add` writes one file per item, `next` names the first ready item (or
 // why none is), `begin --from` takes it, and `finish --verdict` closes it with one row in results.jsonl.
 const ok = r => { assert.equal(r.status, 0, r.stderr); return r.stdout; };
+const { writeGoal, measured } = require('./queue-fixture.js');
 function queued(t) {
   const root = repo(t);
+  writeGoal(root);
   ok(cli(root, 'queue', 'add', 'Try a wider window', '--id', 'E1', '--adopt-if', 'error drops by 0.05'));
   ok(cli(root, 'queue', 'add', 'Confirm on the second walk', '--id', 'E2', '--waits-on', 'E1'));
   ok(cli(root, 'queue', 'add', 'Run on customer videos', '--id', 'E3', '--waits-on', 'owner: customer data allowed'));
@@ -402,7 +404,8 @@ test('begin --from takes the item; finish needs a verdict, then writes the row f
   assert.equal(row.item, 'E1');
   assert.equal(row.verdict, 'not-adopted');
   assert.deepEqual(row.result.data, { error: 0.31 });
-  assert.match(row.commit, /^[0-9a-f]{40}$/);
+  assert.match(row.ran_at, /^[0-9a-f]{40}$/);
+  assert.match(row.result.blob, /^[0-9a-f]{40}$/);
   assert.match(item(root, 'E1'), /^status: done$/m);
   assert.match(ok(cli(root, 'next')), /^Next: E2 /, 'E2 is ready once E1 is done');
 });
@@ -411,13 +414,13 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
   const root = queued(t);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
   fs.appendFileSync(path.join(root, 'pkg/core.py'), '\ndef sub(a, b):\n    return a - b\n');
-  assert.notEqual(cli(root, 'finish', '--checked', 'tests not run', '--verdict', 'measured').status, 0, 'refused once: no check named');
-  ok(cli(root, 'finish', '--checked', 'tests not run', '--verdict', 'measured'));
+  assert.notEqual(cli(root, 'finish', '--checked', 'tests not run', ...measured(root)).status, 0, 'refused once: no check named');
+  ok(cli(root, 'finish', '--checked', 'tests not run', ...measured(root)));
   const { metrics } = rows(root)[0];
   assert.equal(metrics.finishRefusals, 1);
   assert.equal(typeof metrics.minutes, 'number');
   assert.equal(metrics.priced, null, 'no Claude transcript in the scratch home');
-  assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 1, added: 3, duplicates: 0 });
+  assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 2, added: 4, duplicates: 0 }, 'pkg/core.py and the results file');
   assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
   assert.match(page, /So far: 1 item, \d+ min, 0 priced tokens\./);
@@ -427,12 +430,13 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
 test('a failed run closes without a results file, and an empty queue says to stop', t => {
   const root = queued(t);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));
-  ok(cli(root, 'finish', '--checked', 'python run.py -> ValueError at load', '--verdict', 'failed'));
+  assert.match(cli(root, 'finish', '--checked', 'python run.py -> ValueError at load', '--verdict', 'failed').stderr, /--verdict failed needs --summary/);
+  ok(cli(root, 'finish', '--checked', 'python run.py -> ValueError at load', '--verdict', 'failed', '--summary', 'The loader raised ValueError.'));
   ok(cli(root, 'begin', '--from', 'E2', '--files', 'pkg/core.py'));
-  ok(cli(root, 'finish', '--checked', 'python run.py -> crashed again', '--verdict', 'failed'));
+  ok(cli(root, 'finish', '--checked', 'python run.py -> crashed again', '--verdict', 'failed', '--summary', 'It crashed again.'));
   assert.deepEqual(rows(root).map(r => [r.item, r.verdict, r.result]), [['E1', 'failed', null], ['E2', 'failed', null]]);
   const out = ok(cli(root, 'next'));
-  assert.match(out, /^No item is ready\. Stop here/);
+  assert.match(out, /^No item is ready: the rest wait on the owner or on an item still running\. Stop here/);
   assert.match(out, /E3: waits on the owner: customer data allowed/);
   assert.match(ok(cli(root, 'queue')), /E1 {2}\| {2}done {2}\| {2}failed/);
 });
@@ -507,12 +511,13 @@ test('with nothing ready, next says proposals wait instead of saying stop', t =>
 
 test('a verdict on a task begun without --from is refused on a queue board; --item ties it to its item', t => {
   const root = queued(t);
-  ok(cli(root, 'begin', 'E2: confirm on the second walk', '--files', 'pkg/core.py'));
+  ok(cli(root, 'begin', 'E1: try a wider window', '--files', 'pkg/core.py'));
   const refused = cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted');
   assert.notEqual(refused.status, 0);
-  assert.match(refused.stderr, /no queue item, so --verdict would close none \(its title names E2\)\. Add --item <id>/);
-  ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted', '--item', 'E2'));
-  assert.match(item(root, 'E2'), /^status: done$/m);
-  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E2$/m);
-  assert.equal(rows(root)[0].item, 'E2');
+  assert.match(refused.stderr, /no queue item, so --verdict would close none \(its title names E1\)\. Add --item <id>/);
+  fs.writeFileSync(path.join(root, 'result.json'), '{"error": 0.2}');
+  ok(cli(root, 'finish', '--checked', 'python run.py -> error 0.2', '--verdict', 'adopted', '--result', 'result.json', '--item', 'E1'));
+  assert.match(item(root, 'E1'), /^status: done$/m);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^item: E1$/m);
+  assert.equal(rows(root)[0].item, 'E1');
 });

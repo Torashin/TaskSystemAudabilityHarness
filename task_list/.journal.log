@@ -103,3 +103,16 @@
 2026-11-25 11:02:40 finish 29 done/29_queue_integrity_one_claim_per_item_finish_closes_o.md
 2026-11-25 11:06:21 begin 30 open/30_queue_review_fixes_finish_lists_only_its_own_files.md session 6b39dfb9-d76a-41ef-bfb6-041b34c82e89
 2026-11-25 11:09:52 finish 30 done/30_queue_review_fixes_finish_lists_only_its_own_files.md
+2026-11-25 13:50:41 begin 32 open/32_queue_end_goal_launch_check_and_handover_audit_fix.md session f23ea2e8-5bdf-4777-b88e-2ea946a756b0
+2026-11-25 13:51:53 files add 32 harness/task-system/lean-board.js,harness/task-system/tests/queue-fixture.js
+2026-11-25 13:58:46 finish 32 done/32_queue_end_goal_launch_check_and_handover_audit_fix.md
+2026-11-25 13:59:56 begin 33 open/33_queue_readiness_rule_and_committed_evidence_before.md session f23ea2e8-5bdf-4777-b88e-2ea946a756b0
+2026-11-25 14:04:26 finish 33 done/33_queue_readiness_rule_and_committed_evidence_before.md
+2026-11-25 14:07:02 begin 34 open/34_queue_crash_safety_one_change_per_item_at_a_time_a.md session f23ea2e8-5bdf-4777-b88e-2ea946a756b0
+2026-11-25 14:17:03 finish 34 done/34_queue_crash_safety_one_change_per_item_at_a_time_a.md
+2026-11-25 14:18:39 begin 35 open/35_study_graders_failed_references_stop_the_grade_eve.md session f23ea2e8-5bdf-4777-b88e-2ea946a756b0
+2026-11-25 14:26:17 adopt 35 session 01a21319-05ae-7c30-b476-60baf055d6ee (was f23ea2e8-5bdf-4777-b88e-2ea946a756b0)
+2026-11-25 14:27:17 files add 35 follow-up/study-004/e2e/quality.test.cjs
+2026-11-25 14:34:50 finish 35 done/35_study_graders_failed_references_stop_the_grade_eve.md
+2026-11-25 14:36:52 begin 36 open/36_parallel_queue_items_in_one_session.md session 01a21319-05ae-7c30-b476-60baf055d6ee
+2026-11-25 14:47:59 finish 36 done/36_parallel_queue_items_in_one_session.md

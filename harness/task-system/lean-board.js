@@ -1,9 +1,9 @@
 "use strict";
 // Lean task board reads shared by task.js begin/finish and the lean hooks: every task file, the
-// open (in_progress) task and the last finished one. Hooks pass the session folder; only a folder
+// open (in_progress) tasks and the last finished one. Hooks pass the session folder; only a folder
 // inside a git repository has a board (the board never sits above the repository; locate.js).
 // Each record names the session that began it (session:), so parallel sessions on one board see
-// only their own open task. A record with no session, or a caller with no session id, matches
+// only their own open tasks. A record with no session, or a caller with no session id, matches
 // every session, which is how the board behaved before owners were recorded.
 const fs = require("fs");
 const path = require("path");
@@ -11,6 +11,12 @@ const { locate } = require("./locate.js");
 
 const readText = p => fs.readFileSync(p, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
 const section = (text, name) => (text.match(new RegExp("^## " + name + "[ \\t]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))", "m")) || [])[1]?.trim() || "";
+/** The text with section `name` holding `body`, appended at the end when it has no such section. */
+function replaceSection(text, name, body) {
+  const pattern = new RegExp("(^## " + name + ")[ \\t]*\\n[\\s\\S]*?(?=^## |(?![\\s\\S]))", "m");
+  if (pattern.test(text)) return text.replace(pattern, (_, heading) => heading + "\n\n" + body + "\n\n");
+  return text.replace(/\n*$/, "") + "\n\n## " + name + "\n\n" + body + "\n";
+}
 const title = text => (text.match(/^title:\s*(.*)$/m) || [])[1]?.trim().replace(/^["']|["']$/g, "") || "";
 const FILES_BLOCK = /^files:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
 const filesOf = text => ((text.match(FILES_BLOCK) || [])[1] || "").split("\n").map(l => l.replace(/^[ \t]+-[ \t]*/, "").trim()).filter(Boolean);
@@ -21,6 +27,7 @@ const sessionId = (env = process.env) => env.CODEX_SESSION_ID || env.CODEX_THREA
 /** A record's frontmatter without its --- lines. With no closing line it runs to the end, so a damaged
  * record keeps its owner instead of reading as one from before owners, which every session would own. */
 const frontOf = text => (String(text).replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)(?:\n---|$)/) || [])[1] || "";
+const field = (text, name) => (frontOf(text).match(new RegExp("^" + name + ":[ \\t]*(.*)$", "m")) || [])[1]?.trim() || "";
 /** The session a record names in its frontmatter, or "" for a record from before owners. */
 const ownerOf = text => (frontOf(text).match(/^session:[ \t]*["']?([^"'\s]*)/m) || [])[1] || "";
 const owns = (session, owner) => !session || !owner || owner === session;
@@ -39,14 +46,18 @@ function tasks(taskRoot) {
     .flatMap(d => fs.readdirSync(path.join(taskRoot, d.name)).filter(f => /^[0-9A-Za-z].*\.md$/.test(f) && f !== "README.md")
       .map(f => ({ folder: d.name, file: f, path: path.join(taskRoot, d.name, f), id: f.split("_", 1)[0].replace(/\.md$/, "") })));
 }
-const openTasks = taskRoot => tasks(taskRoot).filter(t => t.folder === "open" && /^status:\s*in_progress/m.test(readText(t.path)));
-const openIn = (taskRoot, session = "") => openTasks(taskRoot).find(t => owns(session, ownerOf(readText(t.path))));
-const othersIn = (taskRoot, session = "") => openTasks(taskRoot).filter(t => !owns(session, ownerOf(readText(t.path))));
+function readRecord(task) {
+  try { return { ...task, text: readText(task.path) }; }
+  catch (e) { if (e.code === "ENOENT") return null; throw e; }
+}
+const openTasks = taskRoot => tasks(taskRoot).filter(t => t.folder === "open").map(readRecord).filter(t => t && /^status:\s*in_progress/m.test(t.text));
+const openIn = (taskRoot, session = "") => openTasks(taskRoot).filter(t => owns(session, ownerOf(t.text)));
+const othersIn = (taskRoot, session = "") => openTasks(taskRoot).filter(t => !owns(session, ownerOf(t.text)));
 const lastDoneIn = taskRoot => tasks(taskRoot).filter(t => t.folder === "done").sort((x, y) => parseInt(y.id, 10) - parseInt(x.id, 10))[0];
 
 /** The board of the repository holding cwd, or null outside a repository. */
 function boardOf(cwd) { return repoTop(cwd) ? locate(cwd, "").taskRoot : null; }
-const openTask = (cwd, session = "") => { const b = boardOf(cwd); return b ? openIn(b, session) : undefined; };
+const openHere = (cwd, session = "") => { const b = boardOf(cwd); return b ? openIn(b, session) : []; };
 const openElsewhere = (cwd, session = "") => { const b = boardOf(cwd); return b ? othersIn(b, session) : []; };
 const lastDone = cwd => { const b = boardOf(cwd); return b ? lastDoneIn(b) : undefined; };
 
@@ -56,8 +67,8 @@ function globMatch(glob, file) {
   const re = g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/?|\*/g, m => (m === "*" ? "[^/]*" : ".*"));
   try { return g === f || new RegExp("^" + re + "$", "i").test(f); } catch { return false; }
 }
-/** A test for paths another session's open task lists and this session's task does not. */
+/** A test for paths listed only by other records. */
 const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
 
-module.exports = { readText, section, title, FILES_BLOCK, filesOf, sessionId, frontOf, ownerOf, owns, tasks, openIn, othersIn, lastDoneIn,
-  boardOf, openTask, openElsewhere, lastDone, globMatch, claimedElsewhere };
+module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
+  boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };
