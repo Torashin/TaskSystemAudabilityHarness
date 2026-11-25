@@ -1,0 +1,56 @@
+'use strict';
+// The checkout as it was when a task began, so `task.js finish` judges only the task's own changes:
+// a file committed during the task still counts, and a file already changed before begin does not.
+// Saved by `begin` as the commit HEAD pointed at plus every file that differed from it, in the
+// repository's git folder, so it never shows in git status and each worktree keeps its own.
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { gitDir, headFiles, workingFiles } = require('./gitread.cjs');
+
+const BOARD = /^(task_list|docs\/tasks)\//;
+// Larger or binary files are kept as a hash: finish can tell whether they changed, not how.
+const KEEP_TEXT = 1024 * 1024;
+const fileOf = (root, id) => path.join(gitDir(root), 'harness-task-baselines', id + '.json');
+const sha1 = data => crypto.createHash('sha1').update(data).digest('hex');
+const blobSha = buf => crypto.createHash('sha1').update('blob ' + buf.length + '\0').update(buf).digest('hex');
+const normalised = buf => buf.toString('utf8').replace(/\r\n/g, '\n');
+// A checkout with core.autocrlf has CRLF where the commit has LF; that alone is not a change.
+const unchanged = (buf, sha) => blobSha(buf) === sha || (buf.includes('\r\n') && blobSha(Buffer.from(normalised(buf))) === sha);
+
+/** Saves the baseline for task `id`; returns the commit it names. */
+function capture(root, id) {
+  const head = headFiles(root);
+  const present = workingFiles(root, new Set(head.files.keys())).filter(name => !BOARD.test(name));
+  const changed = {};
+  for (const name of present) {
+    const buf = fs.readFileSync(path.join(root, name));
+    if (head.files.has(name) && unchanged(buf, head.files.get(name))) continue;
+    changed[name] = buf.length > KEEP_TEXT || buf.includes(0) ? { sha1: sha1(normalised(buf)) } : normalised(buf);
+  }
+  const now = new Set(present);
+  for (const name of head.files.keys()) if (!now.has(name) && !BOARD.test(name)) changed[name] = null;
+  const file = fileOf(root, id);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ commit: head.sha, changed }));
+  return head.sha;
+}
+
+/** { commit, changed: { path: text | { sha1 } | null (absent) } }, or null when begin saved none. */
+function load(root, id) {
+  try { return JSON.parse(fs.readFileSync(fileOf(root, id), 'utf8')); }
+  catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+}
+
+function drop(root, id) { fs.rmSync(fileOf(root, id), { force: true }); }
+
+/** The text a file had at begin, given its text now and in the baseline commit ('' when absent). */
+function textAtBegin(baseline, name, now, inCommit) {
+  if (!baseline || !(name in baseline.changed)) return inCommit;
+  const kept = baseline.changed[name];
+  if (kept === null) return '';
+  if (typeof kept === 'string') return kept;
+  return sha1(now) === kept.sha1 ? now : inCommit;
+}
+
+module.exports = { capture, load, drop, textAtBegin, BOARD };

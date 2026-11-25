@@ -7,6 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const { spawnSync } = require('node:child_process');
 
 function gitDir(root) {
   const dot = path.join(root, '.git');
@@ -122,11 +123,11 @@ function walkTree(store, sha, prefix, files) {
   }
 }
 
-/** { sha, files: Map(path -> blob sha), read(path) -> text } for the commit HEAD points at. */
-function headFiles(root) {
+/** { sha, files: Map(path -> blob sha), read(path) -> text } for the commit HEAD points at, or for commit `at`. */
+function headFiles(root, at) {
   const dir = gitDir(root);
   const head = fs.readFileSync(path.join(dir, 'HEAD'), 'utf8').trim();
-  const sha = head.startsWith('ref:') ? resolveRef(dir, head.slice(4).trim()) : head;
+  const sha = at || (head.startsWith('ref:') ? resolveRef(dir, head.slice(4).trim()) : head);
   const store = new ObjectStore(dir);
   const tree = store.read(sha).data.toString('utf8').match(/^tree ([0-9a-f]{40})/)[1];
   const files = new Map();
@@ -144,7 +145,11 @@ function globRegex(glob) {
     if (c === '*' && glob[i + 1] === '*') { re += '.*'; i++; if (glob[i + 1] === '/') i++; }
     else if (c === '*') re += '[^/]*';
     else if (c === '?') re += '[^/]';
-    else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    else if (c === '[' && glob.indexOf(']', i + 2) > 0) {
+      const end = glob.indexOf(']', i + 2);
+      re += '[' + glob.slice(i + 1, end).replace(/^!/, '^').replace(/\\/g, '\\\\') + ']';
+      i = end;
+    } else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
   return re;
 }
@@ -167,11 +172,22 @@ function ignored(rules, rel, isDir) {
 }
 
 /**
- * Tracked files that exist, plus untracked files that .gitignore does not exclude (paths with /).
- * Folders that cannot be read are listed in the result's `skipped` property: inside Codex's sandbox,
- * pytest leaves temporary folders that nothing may open.
+ * Tracked files that exist, plus untracked files that git does not ignore (paths with /). Git's own
+ * list when git starts, so every ignore rule applies (global excludes too); otherwise the scanner.
+ * Folders that cannot be read are listed in the result's `skipped` property: inside Codex's
+ * sandbox, pytest leaves temporary folders that nothing may open.
  */
 function workingFiles(root, tracked = new Set()) {
+  const r = spawnSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    { cwd: root, env: { ...process.env, LC_ALL: 'C' }, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
+  if (r.error || r.status !== 0) return scannedFiles(root, tracked);
+  const out = [...new Set([...r.stdout.split('\0').filter(Boolean), ...tracked])].filter(name => fs.lstatSync(path.join(root, name), { throwIfNoEntry: false })?.isFile());
+  out.skipped = [...r.stderr.matchAll(/could not open directory '(.+?)\/?'/g)].map(m => m[1]);
+  return out;
+}
+
+/** workingFiles without git: reads .gitignore files and .git/info/exclude, not global excludes. */
+function scannedFiles(root, tracked = new Set()) {
   const exclude = path.join(gitDir(root), 'info', 'exclude');
   const out = [];
   out.skipped = [];
@@ -197,4 +213,4 @@ function workingFiles(root, tracked = new Set()) {
   return out;
 }
 
-module.exports = { headFiles, workingFiles, applyDelta, packOffset };
+module.exports = { gitDir, headFiles, workingFiles, scannedFiles, applyDelta, packOffset };

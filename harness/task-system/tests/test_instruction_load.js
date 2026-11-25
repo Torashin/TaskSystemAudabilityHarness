@@ -17,12 +17,10 @@ test('render exposes a Claude text and a Codex text', () => {
   assert.ok(texts.claude.length > 0 && texts.codex.length > 0);
 });
 
-test('this machine\'s notes come from ~/.agents/harness-local.md, and only when it exists', t => {
-  const { spawnSync } = require('child_process');
+test('this machine\'s notes come from the home\'s .agents/harness-local.md, and only when it exists', t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-notes-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  const texts = () => JSON.parse(spawnSync(process.execPath, ['-e', 'console.log(JSON.stringify(require(process.argv[1]).instructionTexts()))', path.join(ROOT, 'tools', 'render.cjs')],
-    { env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: 'utf8' }).stdout);
+  const texts = () => render.instructionTexts(home);
   assert.ok(!texts().claude.includes('# Notes for this machine'));
   fs.mkdirSync(path.join(home, '.agents'));
   fs.writeFileSync(path.join(home, '.agents', 'harness-local.md'), 'Use the D: drive for datasets.\r\n');

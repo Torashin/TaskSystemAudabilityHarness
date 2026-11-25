@@ -21,6 +21,7 @@ const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
+const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
 const { readText, section, FILES_BLOCK, filesOf, sessionId, ownerOf, tasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { structureLine } = require(path.join(HARNESS, "checks", "structure.cjs"));
@@ -32,16 +33,20 @@ function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 function parse(cmd, argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
-    if (FLAGS[cmd].includes(argv[i])) a[argv[i].slice(2)] = argv[++i] ?? "";
-    else if (argv[i].startsWith("--")) die("unknown flag " + argv[i] + " for " + cmd + " — nothing was changed.");
-    else a._.push(argv[i]);
+    const arg = argv[i];
+    if (FLAGS[cmd].includes(arg)) {
+      const value = argv[++i];
+      if (value === undefined || value.startsWith("--")) die(arg + " needs a value.");
+      a[arg.slice(2)] = value;
+    } else if (arg.startsWith("--")) die("unknown flag " + arg + " for " + cmd + " — nothing was changed.");
+    else a._.push(arg);
   }
   return a;
 }
 
 const journal = (taskRoot, line) => fs.appendFileSync(path.join(taskRoot, ".journal.log"), new Date().toLocaleString("sv-SE") + " " + line + "\n");
 
-function begin(a, { taskRoot }) {
+function begin(a, { root, taskRoot }) {
   const title = a._[0];
   if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -51,13 +56,19 @@ function begin(a, { taskRoot }) {
   if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --checked \"<command> -> <result>\" --left \"<what is left>\"");
   const id = claimId(taskRoot);
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 50) || "task";
-  const text = readText(TEMPLATE).replace(/{{ID}}/g, id).replace(/{{TITLE}}/g, title).replace(/{{CREATED}}/g, new Date().toISOString().slice(0, 10))
-    .replace("{{SESSION}}", session).replace("{{FILES}}", files.map(f => "  - " + f).join("\n")).replace("{{GOAL}}", a.goal || title).replace("{{PLAN}}", a.plan || "1. " + title);
+  const fields = {
+    ID: id, TITLE: title, CREATED: new Date().toISOString().slice(0, 10), SESSION: session,
+    FILES: files.map(f => "  - " + f).join("\n"), GOAL: a.goal || title, PLAN: a.plan || "1. " + title,
+  };
+  const text = readText(TEMPLATE).replace(/{{([A-Z]+)}}/g, (marker, field) => fields[field] ?? marker);
   const dest = path.join(taskRoot, "open", id + "_" + slug + ".md");
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, text, { flag: "wx" });
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : ""));
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")");
+  // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
+  try { baseline.capture(root, id); }
+  catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
   warnShared(taskRoot, session, files);
   const last = lastDoneIn(taskRoot);
   const left = last && section(readText(last.path), "Left over");
@@ -98,12 +109,13 @@ function checkedLines(checked, c) {
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
-    ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after)] : []),
+    ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
   ];
 }
 function replaceSection(text, name, body) {
   const pattern = new RegExp("(^## " + name + ")[ \\t]*\\n[\\s\\S]*?(?=^## |(?![\\s\\S]))", "m");
-  return pattern.test(text) ? text.replace(pattern, "$1\n\n" + body + "\n\n") : text.replace(/\n*$/, "\n\n## " + name + "\n\n" + body + "\n");
+  if (pattern.test(text)) return text.replace(pattern, (_, heading) => heading + "\n\n" + body + "\n\n");
+  return text.replace(/\n*$/, "") + "\n\n## " + name + "\n\n" + body + "\n";
 }
 
 function finish(a, { root, taskRoot }) {
@@ -123,7 +135,7 @@ function finish(a, { root, taskRoot }) {
   let text = readText(t.path);
   // Another session's files are that session's work: they are neither listed nor judged here.
   const skip = claimedElsewhere(othersIn(taskRoot, session).flatMap(o => filesOf(readText(o.path))), filesOf(text));
-  const c = runChecks({ root, taskText: text, skip });
+  const c = runChecks({ root, taskText: text, skip, baseline: baseline.load(root, t.id) });
   // Journaled so `task.js report` can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
@@ -138,6 +150,7 @@ function finish(a, { root, taskRoot }) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, text);
   fs.unlinkSync(t.path);
+  baseline.drop(root, t.id);
   journal(taskRoot, "finish " + t.id + " done/" + t.file);
   say("Task " + t.id + " done: " + path.relative(process.cwd(), dest).replace(/\\/g, "/"));
   say(checkedBody.slice(1).join("\n"));
@@ -199,7 +212,7 @@ function filesAdd(a, { taskRoot }) {
   if (!block) die("task " + t.id + " has no files: list to add to (" + t.file + ").");
   const listed = filesOf(text);
   const added = [...new Set(paths)].filter(p => !listed.includes(p));
-  fs.writeFileSync(t.path, text.replace(block[0], block[0] + added.map(p => "  - " + p + "\n").join("")));
+  fs.writeFileSync(t.path, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
   journal(taskRoot, "files add " + t.id + " " + (added.join(",") || "(none new)"));
   say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
   warnShared(taskRoot, session, added);
@@ -210,6 +223,7 @@ function filesAdd(a, { taskRoot }) {
 function adopt(a, { taskRoot }) {
   const id = a._[0];
   if (!id) die("usage:  task.js adopt <id>   (moves an open task to this session once the session that held it has ended)");
+  if (!/^\d+$/.test(id)) die("adopt needs a numeric task id. Nothing was changed.");
   const session = sessionId();
   if (!session) die("this shell has no session id (CLAUDE_CODE_SESSION_ID, CODEX_SESSION_ID or CODEX_THREAD_ID), so task " + id + " has no session to move to. Nothing was changed.");
   const t = tasks(taskRoot).find(x => x.folder === "open" && parseInt(x.id, 10) === parseInt(id, 10) && /^status:\s*in_progress/m.test(readText(x.path)));

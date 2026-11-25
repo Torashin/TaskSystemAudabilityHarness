@@ -1,5 +1,5 @@
-// Board scope: inside a git repository, task.js uses only a board at or below the repository's
-// top folder, creates one there if none exists, and never reads or writes a board above it.
+// Board scope: inside a git repository, task.js uses only a board at the repository's top folder,
+// creates one there if none exists, and never reads or writes a board above it.
 // Outside any repository it keeps searching upward (a plain folder of notes may hold a board).
 // Run: node --test task-system/tests/test_board_scope.js
 const test = require('node:test');

@@ -20,6 +20,7 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { isCode } = require('../../task-system/file-size.js');
 const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../task-system/lean-board.js');
 
 let d = '';
@@ -28,8 +29,7 @@ process.stdin.on('end', () => {
   let inp = {};
   try { inp = JSON.parse(d); } catch { console.log(d); process.exit(0); }
   const target = ((inp.tool_input && inp.tool_input.file_path) || '').replace(/\\/g, '/');
-  const CODE = /\.(ts|tsx|js|jsx|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart)$/;
-  if (!CODE.test(target)) { console.log(d); process.exit(0); }
+  if (!isCode(target)) { console.log(d); process.exit(0); }
   const absTarget = path.resolve(target);
   const root = repoRootOf(path.dirname(absTarget));
   if (!root) { console.log(d); process.exit(0); }
@@ -44,16 +44,12 @@ process.stdin.on('end', () => {
   try {
     const rel = path.relative(root, absTarget).replace(/\\/g, '/');
 
-    const changed = execSync('git status --porcelain -uall', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
-      .split('\n').map(s => s.slice(3).trim()).filter(Boolean)
-      .map(s => s.includes(' -> ') ? s.split(' -> ')[1] : s)
-      .map(s => s.replace(/(^")|("$)/g, ''));
-    const codeFiles = new Set(changed.filter(f => CODE.test(f)));
+    const codeFiles = changedCodeFiles(root);
     // A Codex patch can propose several files before any has landed on disk.
     // Pending paths are relative to the session folder; keep those inside the target's repository.
     for (const pending of JSON.parse(process.env.ECC_PENDING_FILES || '[]')) {
       const pendingRel = path.relative(root, path.resolve(pending)).replace(/\\/g, '/');
-      if (CODE.test(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
+      if (isCode(pendingRel) && !pendingRel.startsWith('..')) codeFiles.add(pendingRel);
     }
     codeFiles.add(rel);
 
@@ -139,6 +135,18 @@ process.stdin.on('end', () => {
     process.exit(0);
   } catch (e) { console.log(d); process.exit(0); }  // never hard-fail on an internal error
 });
+
+function changedCodeFiles(root) {
+  const entries = execSync('git status --porcelain=v1 -z -uall', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).split('\0');
+  const files = new Set();
+  for (let i = 0; i < entries.length - 1; i++) {
+    const file = entries[i].slice(3);
+    if (isCode(file)) files.add(file);
+    // In NUL-delimited status output the source of a rename or copy follows the destination.
+    if (/[RC]/.test(entries[i].slice(0, 2))) i++;
+  }
+  return files;
+}
 
 // The code files a session has written in a repository, one path per line, kept in that repository's
 // git folder so the list never shows in git status and each worktree keeps its own. Recorded when

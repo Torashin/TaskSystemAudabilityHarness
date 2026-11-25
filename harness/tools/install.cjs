@@ -16,7 +16,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else args.push(arg);
 }
 if (args.length > 2) { console.error('Too many arguments.\n' + USAGE); process.exit(1); }
-const home = args[0] || require('node:os').homedir();
+const home = path.resolve(args[0] || require('node:os').homedir());
 const installationFile = args[1] || path.join(root, 'installation.json');
 if (version) process.exit(installVersion({ root, tag: version, home, installationFile, spawnSync }));
 const backup = path.join(home, '.agents', 'harness-backups', new Date().toISOString().replace(/[:.]/g, '-'));
@@ -37,14 +37,14 @@ function snapshotInstructions() {
   }
 }
 function removeBinding(target) {
-  if (!fs.existsSync(target)) return;
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })) return;
   try { fs.unlinkSync(target); } catch (error) {
     if (!fs.lstatSync(target).isSymbolicLink()) throw error;
     fs.rmdirSync(target);
   }
 }
 function preserve(target) {
-  if (!fs.existsSync(target)) { undo.push(() => removeBinding(target)); return; }
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })) { undo.push(() => removeBinding(target)); return; }
   const relative = path.relative(home, target);
   if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Backup target outside home');
   const dest = path.join(backup, relative);
@@ -78,7 +78,7 @@ function saveConfig(file, content) {
 }
 try {
   snapshotInstructions();
-  const revision = render();
+  const revision = render(home);
   preserve(path.join(home, ".claude", "AGENTS.md"));
   for (const dir of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles']) {
     for (const provider of ['claude', 'codex']) if (!(dir === 'rules' && provider === 'claude')) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
@@ -112,9 +112,13 @@ try {
   config = 'project_doc_max_bytes = 131072\n' + config;
   // Existing native plugin integrations and approval settings are preserved.
   saveConfig(configFile, config);
-  // Even an empty folder marks this install, so uninstall.cjs never restores a later reinstall's copies.
   fs.mkdirSync(backup, { recursive: true });
-  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, instructions, env: Object.keys(policyEnv), revision }, null, 2) + '\n');
+  // restore names the backup that holds the home as it was before the harness: this install's, or the
+  // one a reinstall carries forward. A failed install also leaves a folder, so uninstall.cjs cannot pick
+  // by date. A record from before this field has none, and uninstall.cjs then picks by date as before.
+  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
+  const restore = previous && path.resolve(previous.home) === home ? previous.restore : backup;
+  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), revision }, null, 2) + '\n');
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
 } catch (error) {
   for (const restore of undo.reverse()) { try { restore(); } catch (failure) { console.error('Rollback failed:', failure.message); } }

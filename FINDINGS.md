@@ -352,6 +352,22 @@ The owner saw no task records for 24 November in FYLD_research and asked why the
   - The rules and the gate's refusal for a file outside the open record say that a separate request asked for mid-task gets its own record.
 - **Not fixed:** the harness cannot tell a chore's file from the task's own, so a model that calls a chore part of the work can still add it with `files add`. Documentation-only work (the queue file, learning chapters) still needs no record, as in v2 from the start.
 
+## Audit of the shared harness (24 November 2026, tasks 23 and 24)
+
+A Codex session audited the installed harness (task 23). It fixed small faults itself and listed seven findings that needed a decision. Task 24 reproduced each one in a scratch repository or scratch home, then fixed it. The work was done in a separate worktree, because this repository's `harness/` is the live harness and FYLD sessions were running.
+
+| Finding | Reproduced as | Fix |
+|---|---|---|
+| 1. Uninstall restores the wrong backup after a failed install | Install failed on an unparseable `settings.json`; a retry passed; uninstall exited 0 but left no `settings.json` | `installation.json` names the backup to restore (`restore`). Reinstalls carry it forward. Older records still pick by date |
+| 2. `task.js` and the write gate use different boards | `begin` run in a subfolder with its own `task_list/` wrote its record there; the gate then refused the declared file (exit 2) | Inside a repository, `task.js` uses only the board at the top folder, where the gate looks |
+| 3. `finish` compares with the last commit | A file committed during the task: "none changed". A file changed before `begin`: listed as the task's | `begin` saves the commit and every file that differs from it, in the git folder. `finish` compares with that |
+| 4. The duplicate check refuses a move and misses a copy | Moving 9 lines into a new module was refused; copying them from an unchanged file passed | Copies are counted across all code before and after the task |
+| 5. The file list includes files git ignores | With `*.py[cod]` in `.gitignore`, `cache.pyc` was listed | `git ls-files` when git starts; the fallback scanner reads `[abc]` classes |
+| 6. An install into another home copies the caller's notes | The target's `CLAUDE.md` held the caller's `harness-local.md` | Notes come from the installed home |
+| 7. A dead command and an unused hook | `/harness-audit` runs `scripts/harness-audit.js`, which was never bundled. Nothing in v2 reads `docs-snapshot.js`'s output | Both removed; v2 has 4 hooks |
+
+Each fix has a test that fails on the old code: 8 new tests, all 8 failing against task 23's code. The full suite has 254 tests: 252 pass, 0 fail, and 2 skip because they need the tagged history. Two more commands call scripts that are not bundled, `/claw` and `/skill-health`; they were left as they are.
+
 ## The question
 
 The owner wants to know whether the shared harness (the custom instructions, task-tracking system, hooks, skills and review agents used with Claude and Codex) pays for itself. Does it make work easier to audit, leave less technical debt, produce plainer English and plan better, and is that worth the extra time and tokens? This file collects what the two studies have shown so far, what other projects and papers report, and a concrete plan to keep the useful parts at lower cost.

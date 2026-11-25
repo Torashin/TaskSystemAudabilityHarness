@@ -1,6 +1,7 @@
 'use strict';
 // The end-of-task checks, run once by `task.js finish` (lean profile). Compares the working tree
-// with the last commit: the files changed, new duplicate blocks, complexity share before and after,
+// with the checkout at `task.js begin` (baseline.cjs), or with the last commit for a task begun
+// without one: the files changed, new duplicate blocks, complexity share before and after,
 // dead code on added lines, prose patterns in the task record and the docs it changed, and code
 // files over 800 lines. Only a new duplicate block or a code file over 800 lines that grew refuses.
 // The last commit is read straight from .git and the diff is computed here, because inside Codex's
@@ -14,13 +15,12 @@ const { functionComplexity, complexityShare, PYTHON, SCRIPT } = require('./compl
 const { deadCode } = require('./deadcode.cjs');
 const { prosePatterns } = require('./prose.cjs');
 const { headFiles, workingFiles } = require('./gitread.cjs');
+const { textAtBegin, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { snapshot } = require('./structure.cjs');
+const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
 
-const LONG_FILE = Number(process.env.ECC_FILE_SIZE_LIMIT) || 800;
-const CODE = /\.(ts|tsx|js|jsx|cjs|mjs|py|go|rs|java|kt|cpp|c|h|hpp|cs|rb|php|swift|dart)$/i;
 const DOC = /\.(md|rst|txt)$/i;
-const BOARD = /^(task_list|docs\/tasks)\//;
 
 function git(root, args) {
   const r = spawnSync('git', ['-c', 'core.quotepath=off', ...args], { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
@@ -29,57 +29,62 @@ function git(root, args) {
   return { ok: true, out: r.stdout };
 }
 
-/** The last commit's file names and a reader: from .git directly, else from the git program. */
-function lastCommit(root) {
+/** A commit's file names and a reader (HEAD's, or commit `at`): from .git directly, else from the git program. */
+function lastCommit(root, at) {
   try {
-    const head = headFiles(root);
+    const head = headFiles(root, at);
     return { ok: true, names: [...head.files.keys()], read: head.read };
   } catch (error) {
-    const list = git(root, ['ls-tree', '-r', '--name-only', 'HEAD']);
+    const commit = at || 'HEAD';
+    const list = git(root, ['ls-tree', '-r', '--name-only', commit]);
     if (!list.ok) return { ok: false, reason: 'cannot read the last commit (' + error.message + '; ' + list.reason + ')' };
-    return { ok: true, names: list.out.split('\n').filter(Boolean), read: name => git(root, ['show', 'HEAD:' + name]).out || '' };
+    return { ok: true, names: list.out.split('\n').filter(Boolean), read: name => git(root, ['show', commit + ':' + name]).out || '' };
   }
 }
 
 const readText = file => { try { return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'); } catch { return ''; } };
-const lineCount = text => (text ? text.replace(/\n$/, '').split('\n').length : 0);
 
-/** Changed files outside the task board, with their text before and after and their added lines. */
-function changes(root) {
-  const head = lastCommit(root);
+/** Changed files outside the task board, with their text before and after and their added lines.
+ *  baseline is what `begin` saved (baseline.cjs), or null to compare with the last commit. */
+function changes(root, baseline = null) {
+  const head = lastCommit(root, baseline && baseline.commit);
   if (!head.ok) return head;
   const tracked = new Set(head.names);
   const present = workingFiles(root, tracked);
-  const names = [...new Set([...head.names, ...present])].filter(n => !BOARD.test(n)).sort();
+  const atBegin = baseline ? baseline.changed : {};
+  const names = [...new Set([...head.names, ...present, ...Object.keys(atBegin)])].filter(n => !BOARD.test(n)).sort();
   const files = [], now = new Set(present), code = { before: [], after: [] };
   for (const name of names) {
-    const before = tracked.has(name) ? head.read(name).replace(/\r\n/g, '\n') : '';
     const after = readText(path.join(root, name));
-    if (CODE.test(name) && tracked.has(name)) code.before.push({ path: name, text: before });
+    const before = textAtBegin(baseline, name, after, tracked.has(name) ? head.read(name).replace(/\r\n/g, '\n') : '');
+    const existed = name in atBegin ? atBegin[name] !== null : tracked.has(name);
+    if (CODE.test(name) && existed) code.before.push({ path: name, text: before });
     if (CODE.test(name) && now.has(name)) code.after.push({ path: name, text: after });
     if (before === after) continue;
     if ((before + after).includes('\u0000')) { files.push({ path: name, before: '', after: '', addedRuns: [], addedLines: new Set(), added: 0, removed: 0 }); continue; }
     const diff = lineDiff(before, after);
     files.push({ path: name, before, after, addedRuns: diff.addedRuns, addedLines: new Set(diff.addedLines), added: diff.addedLines.length, removed: diff.removed });
   }
-  return { ok: true, files, unreadable: present.skipped, code };
+  return { ok: true, files, unreadable: present.skipped, code, since: baseline ? 'begin' : 'last commit' };
 }
 
 /** Everything `finish` records. taskText is the task file, judged for prose with the changed docs.
  *  skip(path) is true for a changed file that belongs to another session's open task. */
-function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () => false }) {
-  const collected = changes(root);
-  const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [] };
+function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () => false, baseline = null }) {
+  const collected = changes(root, baseline);
+  const result = { git: collected.ok, reason: collected.reason || '', unreadable: collected.unreadable || [], files: [], refusals: [], since: collected.since };
   const record = prosePatterns(taskText);
   if (!collected.ok) return { ...result, duplicates: null, complexity: null, deadCode: null, prose: record, overLimit: [], structure: null };
   result.structure = { before: snapshot(collected.code.before), after: snapshot(collected.code.after) };
   const files = collected.files.filter(f => !skip(f.path));
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = files.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
-  // Same rule as the size gate: a file already over the limit at the last commit may stay or
-  // shrink; only growth past max(limit, its committed size) refuses.
+  // Same rule as the size gate: a file already over the limit before the task may stay or
+  // shrink; only growth past max(limit, its size before) refuses.
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
-  result.duplicates = newDuplicateBlocks(code.map(f => ({ path: f.path, before: f.before, addedRuns: f.addedRuns })));
+  // Deleted code files count too: a block moved out of one is not a new copy.
+  const changedCode = files.filter(f => CODE.test(f.path)).map(f => ({ path: f.path, before: f.before, after: f.after, addedRuns: f.addedRuns }));
+  result.duplicates = newDuplicateBlocks(changedCode, collected.code.before);
   const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
   const after = scored(scorable.map(f => [f.path, f.after]));

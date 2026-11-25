@@ -48,9 +48,9 @@ try {
       if (file.endsWith('.js')) { const p = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8', windowsHide: true }); assert.equal(p.status, 0, p.stderr); }
     }
   });
-  check('v2 policy: exactly the five core hooks, scripts exist and parse, instructions at most 100 lines', () => {
+  check('v2 policy: exactly the four core hooks, scripts exist and parse, instructions at most 100 lines', () => {
     const lean = JSON.parse(fs.readFileSync(path.join(root, 'core/policy.json'), 'utf8'));
-    assert.deepEqual(lean.hooks.map(h => h.id), ['task-gate', 'file-size-gate', 'lean-stop-gate', 'docs-snapshot', 'lean-session-note']);
+    assert.deepEqual(lean.hooks.map(h => h.id), ['task-gate', 'file-size-gate', 'lean-stop-gate', 'lean-session-note']);
     assert.equal(lean.env.ECC_TASK_FLOW, 'lean');
     for (const hook of lean.hooks) {
       const p = spawnSync(process.execPath, ['--check', path.join(root, hook.args[1])], { encoding: 'utf8', windowsHide: true });

@@ -129,12 +129,12 @@ const FIELDS = [['codeFiles', 'code files'], ['lines', 'lines'], ['median', 'med
   ['over400', 'over 400 lines'], ['over800', 'over 800 lines'], ['depth', 'deepest folder level'],
   ['repeatedLines', 'lines in repeated 6-line blocks'], ['imports', 'internal imports'], ['cycles', 'import cycles']];
 const n = x => x.toLocaleString('en-US');
-function structureLine(before, after) {
+function structureLine(before, after, since = 'last commit') {
   const pairs = FIELDS.map(([key, label]) => label + ' ' + (before[key] === after[key] ? n(after[key]) : n(before[key]) + ' → ' + n(after[key])));
   const now = [after.largest && 'largest ' + after.largest.path + ' (' + n(after.largest.lines) + ' lines)',
     after.fullestFolder && 'fullest folder ' + after.fullestFolder.path + ' (' + n(after.fullestFolder.files) + ' code files)',
     after.mostImported && 'most imported ' + after.mostImported.path + ' (by ' + n(after.mostImported.by) + ' files)'];
-  return 'repo structure, last commit → now: ' + [...pairs, ...now.filter(Boolean)].join('; ');
+  return 'repo structure, ' + since + ' → now: ' + [...pairs, ...now.filter(Boolean)].join('; ');
 }
 /** The measures in a structureLine, as { key: { before, after } }. */
 function parseStructureLine(line) {
