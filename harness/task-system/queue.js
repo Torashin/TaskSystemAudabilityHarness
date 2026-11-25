@@ -1,9 +1,10 @@
 "use strict";
 // A queue of work items, one file per item in task_list/queue/<id>.md, so a session asks for the next
 // ready item instead of reading a long queue document, and parallel sessions never edit one file.
-//   queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal ..] [--plan ..] [--rank n]
+//   queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal ..] [--plan ..] [--rank n] [--proposed]
 //   queue                    lists every item with its status and verdict (for the owner)
-//   queue skip <id> "<why>"  takes an item off the queue without running it
+//   queue skip <id> "<why>"  takes an item off the queue without running it, or rejects a proposal
+//   queue rank <id> <n>      accepts a proposal, or moves a queued item; the lowest rank runs first
 //   queue page               rewrites task_list/SESSION.md
 //   next [<id>] [--brief]    prints the first ready item (or the ready item named) and the two commands that
 //                            run it, or why none is ready; --brief prints it as a whole brief for a fresh
@@ -11,7 +12,10 @@
 // begin --from <id> takes an item (lean.js); finish --verdict closes it and appends one row to
 // task_list/results.jsonl, written from the results file rather than typed by the model.
 // An item waits on other items until they are done, and on the owner ("owner: <reason>") until the
-// owner removes that entry. Status: queued, then taken (by a task), then done or skipped.
+// owner removes that entry. Status: queued, then taken (by a task), then done or skipped. An item added
+// with --proposed (by another session, such as a research session working beside the queue session)
+// waits as proposed until the queue session accepts it with queue rank or rejects it with queue skip,
+// so the session that runs the queue keeps deciding what runs and in what order.
 // task_list/queue/RULES.md holds the owner's standing rules; every brief carries them, so a rule given
 // once in conversation survives compaction and reaches every worker. task_list/SESSION.md, the live
 // session page, is rewritten from the item files and results.jsonl, so it never drifts from them.
@@ -57,6 +61,7 @@ const find = (taskRoot, id) => items(taskRoot).find(i => i.id.toLowerCase() === 
 
 /** Why an item cannot start yet, or "" when it is ready. */
 function blocker(item, all) {
+  if (item.status === "proposed") return "proposed: accept it with task.js queue rank " + item.id + " <n>, or reject it with task.js queue skip " + item.id + ' "<why>"';
   if (item.status !== "queued") return item.status + (item.task ? " by task " + item.task : "");
   if (item.owner.length) return "waits on the owner: " + item.owner.join("; ");
   const pending = item.after.filter(id => all.find(i => i.id.toLowerCase() === id.toLowerCase())?.status !== "done");
@@ -74,38 +79,63 @@ function setFields(item, fields) {
 
 function add(a, { taskRoot }) {
   const title = a._[1];
-  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>]');
+  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
   const all = items(taskRoot);
   const rank = a.rank || String(all.length ? Math.max(...all.map(i => i.rank)) + 1 : 1);
-  const front = ["id: " + a.id, "title: " + title, "status: queued", "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || "")];
+  const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
+    ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : [])];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), "---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", { flag: "wx" });
   writePage(taskRoot);
-  say("Queued " + a.id + " at rank " + rank + ": " + title);
+  say(a.proposed ? "Proposed " + a.id + ": " + title + ". It runs only once the queue session accepts it (task.js queue rank " + a.id + " <n>); it may reject it (task.js queue skip)."
+    : "Queued " + a.id + " at rank " + rank + ": " + title);
 }
 
 function skip(a, { taskRoot }) {
   const [, id, ...why] = a._;
   const item = id && find(taskRoot, id);
-  if (!item || !why.length) die('usage:  task.js queue skip <id> "<why>"   (an item that is still queued)');
-  if (item.status !== "queued") die("item " + item.id + " is " + item.status + ", so it cannot be skipped. Nothing was changed.");
+  if (!item || !why.length) die('usage:  task.js queue skip <id> "<why>"   (an item that is queued or proposed)');
+  if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be skipped. Nothing was changed.");
   setFields(item, { status: "skipped", skipped_because: why.join(" ") });
   writePage(taskRoot);
   say("Skipped " + item.id + ": " + why.join(" "));
+}
+
+/** queue rank: the queue session accepts a proposal or moves an item. Ranks need not be whole numbers,
+ *  so 2.5 puts an item between ranks 2 and 3, and 0 runs it before every item ranked 1 or more. */
+function rank(a, { taskRoot }) {
+  const [, id, n] = a._;
+  const item = id && find(taskRoot, id);
+  if (!item || !/^-?\d+(\.\d+)?$/.test(n || "")) die("usage:  task.js queue rank <id> <n>   (accepts a proposed item or moves a queued one; the lowest rank runs first)");
+  if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be ranked. Nothing was changed.");
+  setFields(item, { status: "queued", rank: n });
+  writePage(taskRoot);
+  const order = items(taskRoot).filter(i => i.status === "queued").map(i => i.id);
+  say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queued items in run order: " + order.join(", ") + ".");
+}
+
+/** The proposals waiting on the queue session, as one paragraph, or "". */
+function proposalNote(all) {
+  const waiting = all.filter(i => i.status === "proposed");
+  if (!waiting.length) return "";
+  return "Proposed by another session, for you to accept or reject: " + waiting.map(i => i.id + " " + i.title).join("; ") + ".\n"
+    + "  Accept: " + TASK + " queue rank <id> <n> (the lowest rank runs first; 0 runs it next). Reject: " + TASK + ' queue skip <id> "<why>".';
 }
 
 function list({ taskRoot }) {
   const all = items(taskRoot);
   if (!all.length) return say("The queue is empty (no files in " + path.relative(process.cwd(), queueDir(taskRoot)).replace(/\\/g, "/") + "/).");
   for (const i of all) say([i.id, i.status, i.verdict || blocker(i, all) || "ready", i.title].join("  |  "));
+  if (proposalNote(all)) say(proposalNote(all));
 }
 
-/** "Queue: 2 ready, 1 taken, 3 waiting, 5 done." */
+/** "Queue: 2 ready, 1 taken, 3 waiting, 5 done." with ", 1 proposed" while any proposal waits. */
 function counts(all) {
   const state = i => (i.status !== "queued" ? i.status : blocker(i, all) ? "waiting" : "ready");
-  return "Queue: " + ["ready", "taken", "waiting", "done"].map(k => all.filter(i => state(i) === k).length + " " + k).join(", ") + ".";
+  const kinds = ["ready", "taken", "waiting", "done", ...(all.some(i => i.status === "proposed") ? ["proposed"] : [])];
+  return "Queue: " + kinds.map(k => all.filter(i => state(i) === k).length + " " + k).join(", ") + ".";
 }
 
 function next(a, { taskRoot }) {
@@ -119,13 +149,15 @@ function next(a, { taskRoot }) {
   if (a._[0] && !asked) die("no item " + a._[0] + " in the queue. Run task.js next to see what is ready.");
   if (asked && blocker(asked, all)) die("item " + asked.id + " is not ready: " + blocker(asked, all) + ".");
   const item = asked || ready[0];
+  const proposals = proposalNote(all);
   if (!item) {
-    say("No item is ready. Stop here unless the user said otherwise.");
-    for (const i of all.filter(i => !["done", "skipped"].includes(i.status))) say("  " + i.id + ": " + blocker(i, all));
+    say(proposals ? "No item is ready, but proposals wait for you. Accept or reject each, then run task.js next again.\n" + proposals : "No item is ready. Stop here unless the user said otherwise.");
+    for (const i of all.filter(i => !["done", "skipped", "proposed"].includes(i.status))) say("  " + i.id + ": " + blocker(i, all));
     return say(counts(all));
   }
   if (a.brief) return say(brief(taskRoot, item));
   const others = ready.filter(i => i !== item).map(i => i.id);
+  if (proposals) say(proposals + "\n\n");
   say("Next: " + item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\nGoal: " + section(item.text, "Goal") + "\n\nPlan:\n" + section(item.text, "Plan"));
   say("\nStart it with:\n  " + TASK + " begin --from " + item.id + " --files <the files you will change>");
   say("When it is done (failed and inconclusive are allowed results; never write numbers you did not measure):\n  " + FINISH);
@@ -169,6 +201,7 @@ function writePage(taskRoot) {
     "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary : "") + (r.result?.path ? " Results: " + r.result.path + "." : "")), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(all.filter(i => !blocker(i, all)).map((i, n) => (n + 1) + ". " + i.id + " " + i.title), "- nothing ready"),
+    ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
     "", "## Waiting on you", "", list(all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; ")), "- nothing"),
     "", "## Waiting on other items", "", list(all.filter(i => i.status === "queued" && !i.owner.length && blocker(i, all)).map(i => "- " + i.id + " " + i.title + ": " + blocker(i, all)), "- nothing"),
     ...(all.some(i => i.status === "skipped") ? ["", "## Skipped", "", all.filter(i => i.status === "skipped").map(i => "- " + i.id + " " + i.title + ": " + field(i.text, "skipped_because")).join("\n")] : []),
@@ -278,8 +311,9 @@ function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
   if (a._[0] === "add") return add(a, board);
   if (a._[0] === "skip") return skip(a, board);
+  if (a._[0] === "rank") return rank(a, board);
   if (a._[0] === "page") return say("Wrote " + (writePage(board.taskRoot) || "nothing (the queue is empty)"));
-  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"]\n        task.js queue skip <id> "<why>"\n        task.js queue page');
+  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue page');
   return list(board);
 }
 

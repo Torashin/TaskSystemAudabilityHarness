@@ -13,7 +13,7 @@
 //       moves an open task to this session, for when the session that began it has ended.
 //   report [--days <n>] [--history] [--json]
 //       what the harness cost and caught in this repository (report.js); for the owner, not the model.
-//   next [--brief], queue [add|skip|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
+//   next [--brief], queue [add|skip|rank|page], begin --from <item>, finish --verdict <v> [--result <file>] [--summary <text>] [--item <id>]
 //       a queue of work items in task_list/queue/ (queue.js); finish then appends task_list/results.jsonl.
 // A record belongs to the session that began it (session:, lean-board.js). Every command acts on
 // this session's task only, so parallel sessions on one board never block or finish each other.
@@ -29,8 +29,8 @@ const usage = require("./usage.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const queue = require("./queue.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item"], files: [], adopt: [], next: ["--brief"],
-  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank"] };
-const SWITCHES = ["--brief"];  // flags that take no value
+  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed"] };
+const SWITCHES = ["--brief", "--proposed"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }

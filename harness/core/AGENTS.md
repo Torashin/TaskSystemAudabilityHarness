@@ -28,6 +28,8 @@ If the work continues in a later session, either `finish` with what is left in `
 
 Do not edit the record by hand. These four commands are all you need: the other files in `~/.claude/task-system/` describe a larger task system that does not apply here.
 
+Several experiments or tasks to work through one after another (a list with priorities, or "run through these while I'm away") are a queue: use the `experiment-queue` skill. It decides between a queue and a single record.
+
 ## Code
 
 Before writing code, stop at the first answer that works:

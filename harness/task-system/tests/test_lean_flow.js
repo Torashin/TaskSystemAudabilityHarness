@@ -475,6 +475,36 @@ test('next lists the other ready items, and next <id> names one, so a session ca
   assert.match(cli(root, 'next', 'E2').stderr, /item E2 is not ready: waits on E1\./);
 });
 
+test('a proposal waits until the queue session accepts it with rank or rejects it with skip; rank moves items', t => {
+  const root = queued(t);
+  assert.match(ok(cli(root, 'queue', 'add', 'Threshold 0.45', '--id', 'P1', '--proposed', '--goal', 'A smaller step.')), /^Proposed P1: Threshold 0\.45\. It runs only once the queue session accepts it/);
+  assert.match(item(root, 'P1'), /^status: proposed$/m);
+  assert.match(item(root, 'P1'), /^proposed_by: \S+$/m);
+  ok(cli(root, 'queue', 'add', 'Window 7 again', '--id', 'P2', '--proposed'));
+  const out = ok(cli(root, 'next'));
+  assert.match(out, /^Proposed by another session, for you to accept or reject: P1 Threshold 0\.45; P2 Window 7 again\.\n {2}Accept: .*queue rank <id> <n>.* Reject: .*queue skip <id> "<why>"\.\n\nNext: E1 /);
+  assert.match(out, /Queue: 1 ready, 0 taken, 2 waiting, 0 done, 2 proposed\./);
+  assert.match(cli(root, 'begin', '--from', 'P1', '--files', 'pkg/core.py').stderr, /item P1 cannot start: proposed: accept it with task\.js queue rank P1 <n>/);
+  assert.match(fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8'), /## Proposed, waiting for the queue session\n\n- P1 Threshold 0\.45\n- P2 Window 7 again/);
+  assert.match(ok(cli(root, 'queue', 'rank', 'P1', '0')), /^Accepted P1 to rank 0\. Queued items in run order: P1, E1, E2, E3\./);
+  ok(cli(root, 'queue', 'skip', 'P2', 'repeats E1'));
+  assert.match(ok(cli(root, 'next')), /^Next: P1 Threshold 0\.45/);
+  assert.match(ok(cli(root, 'queue', 'rank', 'P1', '2.5')), /^Moved P1 to rank 2\.5\. Queued items in run order: E1, E2, P1, E3\./);
+  assert.match(ok(cli(root, 'next')), /^Next: E1 /);
+  assert.notEqual(cli(root, 'queue', 'rank', 'P1', 'soon').status, 0, 'a rank is a number');
+  assert.match(cli(root, 'queue', 'rank', 'P2', '1').stderr, /item P2 is skipped, so it cannot be ranked/);
+});
+
+test('with nothing ready, next says proposals wait instead of saying stop', t => {
+  const root = queued(t);
+  ok(cli(root, 'queue', 'skip', 'E1', 'not needed'));
+  ok(cli(root, 'queue', 'add', 'Threshold 0.45', '--id', 'P1', '--proposed'));
+  const out = ok(cli(root, 'next'));
+  assert.match(out, /^No item is ready, but proposals wait for you\. Accept or reject each, then run task\.js next again\.\nProposed by another session/);
+  assert.doesNotMatch(out, /Stop here/);
+  assert.doesNotMatch(out, /P1: proposed/, 'the proposal is listed once, in the note');
+});
+
 test('a verdict on a task begun without --from is refused on a queue board; --item ties it to its item', t => {
   const root = queued(t);
   ok(cli(root, 'begin', 'E2: confirm on the second walk', '--files', 'pkg/core.py'));

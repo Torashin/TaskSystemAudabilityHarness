@@ -159,4 +159,4 @@ if (require.main === module) {
     console.log(JSON.stringify({ dir: run.dir, arm: a.arm, passed: g.passed, of: g.of, nudges: log.nudges.length, cost: g.cost }));
   });
 }
-module.exports = { world, needle, notes, setUp, EXPECTED, WORLD };
+module.exports = { world, needle, notes, setUp, EXPECTED, WORLD, PROMPTS };

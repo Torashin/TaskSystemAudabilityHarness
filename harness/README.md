@@ -32,6 +32,19 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (25 November 2026, task 28 of the study repository): proposals and re-ranking; lanes start with `/goal`.**
+- `task.js queue add ... --proposed` adds an item another session proposes (status
+  `proposed`, field `proposed_by: <session>`). It never runs until the queue session
+  accepts it with the new `task.js queue rank <id> <n>`, which also moves any queued
+  item (the lowest rank runs first; ranks may be decimals). `queue skip` rejects a
+  proposal. `next`, `task.js queue`, the counts line and `SESSION.md` ("Proposed,
+  waiting for the queue session") list waiting proposals; with nothing ready, `next`
+  says proposals wait instead of saying stop. Tests: `test_lean_flow.js` "a proposal
+  waits", "with nothing ready".
+- Keeping a lane going is left to Claude Code's `/goal` (a session-scoped Stop hook
+  judged by a small model). The README's lane prompt is a `/goal` line. The stop
+  gate's once-per-item refusal stays as the free fallback for a lane without one.
+
 **Not yet tagged (25 November 2026, tasks 26-27 of the study repository): one dev branch; queue sessions never wait on the owner.**
 - Branches `audit-fixes`, `board-ignored` and `queue-runner` are merged into
   `dev`, which the live checkout on the owner's PC runs. `board-ignored`'s record

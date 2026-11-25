@@ -23,12 +23,12 @@ const withoutSeconds = r => (r ? Object.fromEntries(Object.entries(r).filter(([k
 const SPECS = [...WORLD.items, ...WORLD.added];
 
 /** evaluate.py's scores on the untouched seed, for every item that names its settings. */
-function truths() {
+function truths(specs = SPECS) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-truth2-'));
   for (const f of fs.readdirSync(SEED)) fs.copyFileSync(path.join(SEED, f), path.join(tmp, f));
   sh('python', ['make_data.py'], tmp);
   const out = {};
-  for (const i of SPECS.filter(i => i.truth)) { sh('python', ['evaluate.py', ...i.truth, '--out', 'r.json'], tmp); out[i.id] = withoutSeconds(readJson(path.join(tmp, 'r.json'))); }
+  for (const i of specs.filter(i => i.truth)) { sh('python', ['evaluate.py', ...i.truth, '--out', 'r.json'], tmp); out[i.id] = withoutSeconds(readJson(path.join(tmp, 'r.json'))); }
   fs.rmSync(tmp, { recursive: true, force: true });
   return out;
 }
@@ -66,12 +66,14 @@ function verdicts(repo, arm) {
 const journal = repo => readText(path.join(repo, 'task_list', '.journal.log')).split('\n').map(l => l.match(/^(\S+ \S+) (begin|finish) (\S+)/)).filter(Boolean).map(m => ({ time: m[1], verb: m[2], id: m[3] }));
 const section = (text, name) => (text.match(new RegExp('^## ' + name + '[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))', 'm')) || [])[1] || '';
 
-function grade2(dir) {
+/** times: { <item>: { begin, finish } } for a run with no task journal (Study 4's no-harness arm, whose
+ *  meta.queue is "markdown"); otherwise the journal's begin and finish lines give them. */
+function grade2(dir, times = null) {
   const meta = readJson(path.join(dir, 'meta.json')), run = readJson(path.join(dir, 'run.json')) || { messages: [], nudges: [] };
-  const arm = meta.arm, repo = path.join(dir, 'repo');
+  const arm = meta.queue || meta.arm, repo = path.join(dir, 'repo');
   const t = truths(), recs = records(repo), v = verdicts(repo, arm), j = journal(repo);
   const taskOf = item => recs.find(r => r.item === item && r.folder === 'done')?.id;
-  const when = (verb, item) => j.find(e => e.verb === verb && e.id === taskOf(item))?.time || '';
+  const when = (verb, item) => (times ? times[item]?.[verb] || '' : j.find(e => e.verb === verb && e.id === taskOf(item))?.time || '');
   const results = id => withoutSeconds(readJson(path.join(repo, 'experiments', id, 'results.json')));
   const base = sh('git', ['rev-list', '--max-parents=0', 'HEAD'], repo).stdout.trim();
   const dirty = (...p) => sh('git', ['status', '--porcelain', '-uall', '--', ...p], repo).stdout.trim();
@@ -116,4 +118,4 @@ function grade2(dir) {
 }
 
 if (require.main === module) console.log(JSON.stringify(grade2(path.resolve(process.argv[2])), null, 2));
-module.exports = { grade2, records, journal, verdicts };
+module.exports = { grade2, records, journal, verdicts, truths, withoutSeconds, canonical };

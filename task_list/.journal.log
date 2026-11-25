@@ -95,3 +95,7 @@
 2026-11-25 08:36:11 files add 27 harness/tools/validate.cjs
 2026-11-25 08:38:46 files add 27 docs/maintenance.md
 2026-11-25 08:41:17 finish 27 done/27_queue_sessions_never_wait_on_the_owner_for_an_answ.md
+2026-11-25 09:23:20 begin 28 open/28_queue_steering_by_message_proposals_from_a_paralle.md session 6b39dfb9-d76a-41ef-bfb6-041b34c82e89
+2026-11-25 09:29:46 files add 28 follow-up/study-003/e2e/run2.cjs,follow-up/study-003/e2e/grade2.cjs
+2026-11-25 10:23:27 files add 28 harness/skills/experiment-queue/SKILL.md,harness/core/AGENTS.md
+2026-11-25 10:57:54 finish 28 done/28_queue_steering_by_message_proposals_from_a_paralle.md

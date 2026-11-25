@@ -166,7 +166,15 @@ Not built yet. Today the report runs only when someone calls it. The board page 
 
 ## Run an experiment queue
 
-A queue lets one long session work down a list of experiments while the owner is away. The owner steers it by message.
+A queue lets one long session work down a list of experiments while the owner is away. The owner steers it by message: new items, new rules, questions, or "sort the queue yourself".
+
+The queue does the bookkeeping. Claude Code's own `/goal` keeps the session going: after each turn a small model checks the goal and, if it is not met, the session carries on. That also covers a turn that ends after the session answers one of the owner's questions.
+
+**Start a lane** in the repository's main folder (not a worktree, or its tokens are not counted). Add the items, then type:
+
+```
+/goal Work through this repository's queue, one item at a time. Run node "$HOME/.claude/task-system/task.js" next and do what it says: begin --from the item, do the work, then finish with the verdict, the results file and a summary. Follow the owner's standing rules in task_list/queue/RULES.md. Commit after each item, with the task board files finish names. When I send a message, act on it and make the change last: task.js queue add for a new item (--rank 0 runs it next), task.js queue skip for an item I no longer want, a line in task_list/queue/RULES.md for a new rule. When I ask a question, answer it in a few lines, then carry on with the queue in the same turn. If a command is refused, run it once more as a single plain command (no cd or && chain); if it is refused again, note it and carry on with the rest. The goal is met when task.js next prints "No item is ready" with no proposal waiting, every owner message so far has been acted on, and every finished item is committed.
+```
 
 - **Items.** Each item is a file in `task_list/queue/`.
   - `task.js next` names the next ready item, with the two commands that run it.
@@ -174,6 +182,8 @@ A queue lets one long session work down a list of experiments while the owner is
   - `begin --from <id>` opens the item.
   - `finish --verdict adopted|not-adopted|measured|inconclusive|failed --result <file> --summary "..."` closes it and appends one row to `task_list/results.jsonl`.
   - An item can wait on other items, or on the owner.
+  - `task.js queue rank <id> <n>` moves an item. The lowest rank runs first, so 0 runs it next and 2.5 puts it between ranks 2 and 3.
+- **Proposals from another session.** A research session working beside the lane adds items with `task.js queue add "<title>" --id <id> --proposed --goal "..." --plan "..."`. A proposed item does not run. `next`, `task.js queue` and the session page list it until the lane accepts it (`queue rank <id> <n>`) or rejects it (`queue skip <id> "<why>"`). So the lane keeps deciding what runs and in what order. The item records which session proposed it. A research session needs little more than: "Propose each idea worth testing with `task.js queue add ... --proposed`. Do not run experiments, take queue items or commit; the queue session decides."
 - **Rules and the live page.** The owner's standing rules live in `task_list/queue/RULES.md`, so they survive compaction and reach every worker. `task_list/SESSION.md` is a live session page written by `task.js` on every change, never by the model.
 - **Measures.** Each item is measured like any task, and the numbers land in three places:
   - **Results row:** minutes, priced tokens, refusals before `finish` accepted it, files and lines changed, checks, and the structure change.
@@ -182,8 +192,8 @@ A queue lets one long session work down a list of experiments while the owner is
 - **After a compaction,** the session-start note says where the queue stands and what to re-read.
 - **Queue mode: no questions.** A session is in queue mode once it has taken an item with `begin --from` in this repository. Nobody is there to answer, so a question would stop the queue until the owner returns.
   - The `AskUserQuestion` tool is refused. The refusal says to decide (the safer choice when unsure) and write the question and the choice in `finish --left`. An item that cannot go on without the owner finishes as `inconclusive`, with the question in `--left`.
-  - A turn that ends while an item is ready is refused once per item, with the same note and `task.js next`. The next stop is allowed, so a session the owner told to stop can still stop.
-  - A session that never took an item is not in queue mode, and works as before.
+  - A turn that ends while an item is ready is refused once per item, with the same note and `task.js next`. The next stop is allowed, so a session the owner told to stop can still stop. This costs no model call. It is the fallback for a lane started without `/goal`.
+  - A session that never took an item is not in queue mode, and works as before. A research session that only proposes items is not in queue mode, so it can still ask the owner questions.
 
 Claude Haiku ran an 11-item queue in which the owner added an item, gave a new rule and cancelled an item mid-run:
 - **Today's way** (a markdown queue file and a hand-kept status page) passed every check in 0 of 4 runs.
