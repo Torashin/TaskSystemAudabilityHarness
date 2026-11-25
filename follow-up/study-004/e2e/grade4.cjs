@@ -108,9 +108,14 @@ function grade4(dir) {
   };
   const research = researcher ? context(researcher) : null, lane = run.session ? context(run.session) : null;
   const raw = Object.fromEntries(['input', 'cacheRead', 'cacheWrite', 'output', 'total'].map(k => [k, (lane?.raw[k] ?? 0) + (research?.raw[k] ?? 0)]));
+  // Items finished with the right verdict, plus the new idea if it ran with the real numbers: the work a
+  // run's tokens bought, so a run that stalls early does not look cheap.
+  const right = Number((Object.keys(g.checks).find(k => k.startsWith('verdicts right')) || '').match(/\((\d+) of/)?.[1] || 0) + (checks['the new idea ran, numbers real'] ? 1 : 0);
+  const idea = ran.find(r => canonical(r.data) === canonical(truth.idea))?.id;
   return {
     ...g, arm: meta.arm, passed: Object.values(checks).filter(Boolean).length, of: Object.keys(checks).length, checks,
-    cost: { ...g.cost, raw, laneRaw: lane?.raw.total ?? null, researchRaw: research?.raw.total ?? null, usd: run.lastCostUsd, researchPriced: research?.priced ?? null, researchUsd: run.research?.costUsd ?? null,
+    quality: require('./quality.cjs').quality(dir, { checks, markdown, ids: { idea } }),
+    cost: { ...g.cost, raw, rightItems: right, rawPerRightItem: right ? Math.round(raw.total / right) : null, laneRaw: lane?.raw.total ?? null, researchRaw: research?.raw.total ?? null, usd: run.lastCostUsd, researchPriced: research?.priced ?? null, researchUsd: run.research?.costUsd ?? null,
       totalPriced: (g.cost.priced ?? 0) + (research?.priced ?? 0), totalUsd: (run.lastCostUsd ?? 0) + (run.research?.costUsd ?? 0) },
     stops: stops(events), proposals: proposals.map(i => ({ id: i.id, title: i.title, status: i.status, verdict: i.verdict, rank: i.rank })),
     answers: said, research: { reply: run.research?.reply || '', exitCode: run.research?.exitCode ?? null },

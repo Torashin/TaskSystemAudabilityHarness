@@ -33,9 +33,13 @@ which does not know the option.) `--version=<tag>` also works; any other option 
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
 **Not yet tagged (25 November 2026, task 30 of the study repository): the review's other queue findings.**
-- `finish` names only the board files this attempt wrote (its record, the removed
-  open record, `results.jsonl`, the item, `SESSION.md`). Other changed board files
-  are listed apart as "Also changed on the board, not by this finish".
+- `finish` names the board files this session wrote: its record, the removed open
+  record, `results.jsonl`, the item, `SESSION.md`, the board page, `RULES.md`, and
+  every queue item this session last changed (`changed_by:`, set by `queue add`,
+  `skip` and `rank`). Other changed board files, such as a research session's
+  waiting proposal, are listed apart as "Also changed on the board, not by this
+  finish". (A first version listed every queue file apart; in Study 4 the lanes then
+  left their own skips and rules uncommitted.)
 - `queue rank` refuses to accept a proposal in the session that proposed it.
 - `next --brief` prints the waiting proposals and no brief, so a dispatcher decides
   them before the next worker starts.

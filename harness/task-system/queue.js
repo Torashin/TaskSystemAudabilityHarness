@@ -99,7 +99,7 @@ function add(a, { taskRoot }) {
   const all = items(taskRoot);
   const rank = a.rank || String(all.length ? Math.max(...all.map(i => i.rank)) + 1 : 1);
   const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
-    ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : [])];
+    ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), "---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", { flag: "wx" });
   writePage(taskRoot);
@@ -112,7 +112,7 @@ function skip(a, { taskRoot }) {
   const item = id && find(taskRoot, id);
   if (!item || !why.length) die('usage:  task.js queue skip <id> "<why>"   (an item that is queued or proposed)');
   if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be skipped. Nothing was changed.");
-  setFields(item, { status: "skipped", skipped_because: why.join(" ") });
+  setFields(item, { status: "skipped", skipped_because: why.join(" "), changed_by: sessionId() || "unknown" });
   writePage(taskRoot);
   say("Skipped " + item.id + ": " + why.join(" "));
 }
@@ -125,7 +125,7 @@ function rank(a, { taskRoot }) {
   if (!item || !/^-?\d+(\.\d+)?$/.test(n || "")) die("usage:  task.js queue rank <id> <n>   (accepts a proposed item or moves a queued one; the lowest rank runs first)");
   if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be ranked. Nothing was changed.");
   if (item.status === "proposed" && field(item.text, "proposed_by") === sessionId()) die("this session proposed " + item.id + "; the queue session decides whether it runs. Nothing was changed.");
-  setFields(item, { status: "queued", rank: n });
+  setFields(item, { status: "queued", rank: n, changed_by: sessionId() || "unknown" });
   writePage(taskRoot);
   const order = items(taskRoot).filter(i => i.status === "queued").map(i => i.id);
   say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queued items in run order: " + order.join(", ") + ".");
@@ -343,10 +343,17 @@ function boardChanges(root, taskRoot, known) {
   const r = spawnSync("git", ["-c", "core.quotepath=off", "status", "--porcelain", "-uall", "--", path.relative(root, taskRoot) || "."], { cwd: root, encoding: "utf8", windowsHide: true });
   if (r.error || r.status !== 0) return { mine: mine.filter(p => fs.existsSync(p)), others: [] };
   const changed = r.stdout.split("\n").filter(Boolean).map(l => path.resolve(root, l.slice(3).replace(/^"|"$/g, ""))).filter(p => !/[\\/]\.journal\.log$/.test(p));
-  // This attempt's files, a removed open record included once git tracks it; everything else changed
-  // on the board is named apart, since it may be another session's (the review saw finish sweep in
-  // the board page a project reserves) or a rule or proposal change that deserves its own commit.
-  return { mine: mine.filter(p => fs.existsSync(p) || changed.includes(p)), others: changed.filter(p => !mine.includes(p)) };
+  // This session's: this attempt's files (a removed open record included once git tracks it), the
+  // board page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
+  // item this session last changed (changed_by: add, skip, rank; session: take). The rest, such as a
+  // research session's waiting proposal or another session's record, is named apart (the review saw
+  // finish sweep those in; Study 4 then saw lanes leave their own skips and rules uncommitted when
+  // every queue file was named apart). A project's rules can still reserve the board page.
+  const session = sessionId(), queueFile = p => path.dirname(p) === path.resolve(queueDir(taskRoot)) && p.endsWith(".md");
+  const ours = p => p === path.resolve(taskRoot, "README.md") || p === path.resolve(rulesFile(taskRoot))
+    || (queueFile(p) && fs.existsSync(p) && [field(readText(p), "changed_by"), field(readText(p), "session")].includes(session || "unknown"));
+  const own = [...mine.filter(p => fs.existsSync(p) || changed.includes(p)), ...changed.filter(p => !mine.includes(p) && ours(p))];
+  return { mine: own, others: changed.filter(p => !own.includes(p)) };
 }
 
 function run(cmd, a, board) {

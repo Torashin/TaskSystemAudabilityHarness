@@ -87,16 +87,18 @@ test('adopt moves the item with the task, so queue mode follows the session that
   assert.ok(!queue.inQueue(path.join(root, 'task_list'), 'old-lane'), 'the ended session is not');
 });
 
-test('finish names only its own board files; another session\'s proposal and a rule edit are listed apart', t => {
+test('finish names this session\'s board files; another session\'s proposal and items are listed apart', t => {
   const root = board(t);
+  ok(as(root, 'lane', 'queue', 'add', 'Owner-blocked run', '--id', 'E3', '--waits-on', 'owner: data allowed'));
   ok(as(root, 'lane', 'begin', '--from', 'E1', '--files', 'a.py'));
   ok(as(root, 'research', 'queue', 'add', 'Threshold 0.45', '--id', 'R1', '--proposed'));
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'End every README with "Reviewed: no".\n');
   const out = ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', '--verdict', 'measured'));
   const [mine, others] = ['Commit these task board files with the work: ', 'Also changed on the board, not by this finish'].map(p => out.split('\n').find(l => l.startsWith(p)) || '');
-  assert.match(mine, /task_list\/done\/00_\S+\.md, task_list\/results\.jsonl, task_list\/queue\/E1\.md, task_list\/SESSION\.md$/);
-  assert.match(others, /task_list\/queue\/R1\.md/);
-  assert.match(others, /task_list\/queue\/RULES\.md/);
+  for (const f of ['done/00_', 'results.jsonl', 'queue/E1.md', 'SESSION.md', 'task_list/README.md', 'queue/RULES.md', 'queue/E3.md']) assert.ok(mine.includes(f), f + ' in: ' + mine);
+  assert.ok(others.includes('queue/R1.md'), 'the research session\'s waiting proposal');
+  assert.ok(others.includes('queue/E2.md'), 'an item another session added');
+  assert.ok(!/R1\.md|E2\.md/.test(mine));
 });
 
 test('a session cannot accept its own proposal; the queue session can', t => {
