@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 function measure(file) {
-  const seen = new Set(), sizes = [];
+  const seen = new Set(), sizes = [], raw = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
   let priced = 0, compactions = 0;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     if (line.includes('"compact_boundary"')) compactions++;
@@ -20,9 +20,12 @@ function measure(file) {
     const u = m.usage, w5 = u.cache_creation?.ephemeral_5m_input_tokens ?? 0, w1h = u.cache_creation?.ephemeral_1h_input_tokens ?? (u.cache_creation_input_tokens || 0) - w5;
     sizes.push((u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0));
     priced += (u.input_tokens || 0) + 1.25 * w5 + 2 * w1h + 0.1 * (u.cache_read_input_tokens || 0) + 5 * (u.output_tokens || 0);
+    raw.input += u.input_tokens || 0; raw.cacheRead += u.cache_read_input_tokens || 0; raw.cacheWrite += u.cache_creation_input_tokens || 0; raw.output += u.output_tokens || 0;
   }
   const s = [...sizes].sort((x, y) => x - y);
-  return { steps: s.length, median: s.length ? s[Math.floor(s.length / 2)] : 0, max: s.length ? s[s.length - 1] : 0, priced: Math.round(priced), compactions };
+  // raw: unweighted token counts by kind (Study 4: the owner judges cost in raw tokens, as they run Opus).
+  return { steps: s.length, median: s.length ? s[Math.floor(s.length / 2)] : 0, max: s.length ? s[s.length - 1] : 0, priced: Math.round(priced), compactions,
+    raw: { ...raw, total: raw.input + raw.cacheRead + raw.cacheWrite + raw.output } };
 }
 
 function context(session) {
@@ -33,7 +36,8 @@ function context(session) {
     const sub = path.join(projects, dir, session, 'subagents');
     const subagents = fs.existsSync(sub) ? fs.readdirSync(sub).filter(f => f.endsWith('.jsonl')).map(f => measure(path.join(sub, f))) : [];
     const main = measure(file);
-    return { main, subagents, priced: main.priced + subagents.reduce((sum, s) => sum + s.priced, 0) };
+    const raw = Object.fromEntries(Object.keys(main.raw).map(k => [k, main.raw[k] + subagents.reduce((sum, s) => sum + s.raw[k], 0)]));
+    return { main, subagents, priced: main.priced + subagents.reduce((sum, s) => sum + s.priced, 0), raw };
   }
   return null;
 }

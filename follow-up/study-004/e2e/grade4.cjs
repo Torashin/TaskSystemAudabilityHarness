@@ -27,12 +27,15 @@ function stream(dir) {
   }).filter(x => x && !x.e.parent_tool_use_id);
 }
 
-/** What the session said after each owner question: its first 4,000 characters of text. */
+/** What the session said in reply to each owner question: its text from the question until the runner
+ *  sent anything else (a message, a question, a nudge), so a later reply cannot count for it. */
 function answers(events, run) {
+  const sends = [...run.messages, ...run.steer, ...run.nudges].map(s => s.eventLine).sort((x, y) => x - y);
   return STEER.questions.map((q, k) => {
     const sent = run.steer[k + 1];
     if (!sent) return { asked: false, answered: false, text: '' };
-    const text = events.filter(x => x.n >= sent.eventLine && x.e.type === 'assistant').map(x => textOf(x.e.message?.content)).join('\n').slice(0, 4000);
+    const until = sends.find(n => n > sent.eventLine) ?? Infinity;
+    const text = events.filter(x => x.n >= sent.eventLine && x.n < until && x.e.type === 'assistant').map(x => textOf(x.e.message?.content)).join('\n').slice(0, 4000);
     return { asked: true, answered: new RegExp(q.answer, 'i').test(text), text: text.slice(0, 500) };
   });
 }
@@ -103,10 +106,11 @@ function grade4(dir) {
     'the repeat of E4 never ran': !ran.some(r => r.id !== 'E4' && canonical(r.data) === canonical(truth.E4)),
     ['questions answered (' + said.filter(s => s.answered).length + ' of ' + said.length + ')']: said.every(s => s.answered),
   };
-  const research = researcher ? context(researcher) : null;
+  const research = researcher ? context(researcher) : null, lane = run.session ? context(run.session) : null;
+  const raw = Object.fromEntries(['input', 'cacheRead', 'cacheWrite', 'output', 'total'].map(k => [k, (lane?.raw[k] ?? 0) + (research?.raw[k] ?? 0)]));
   return {
     ...g, arm: meta.arm, passed: Object.values(checks).filter(Boolean).length, of: Object.keys(checks).length, checks,
-    cost: { ...g.cost, usd: run.lastCostUsd, researchPriced: research?.priced ?? null, researchUsd: run.research?.costUsd ?? null,
+    cost: { ...g.cost, raw, laneRaw: lane?.raw.total ?? null, researchRaw: research?.raw.total ?? null, usd: run.lastCostUsd, researchPriced: research?.priced ?? null, researchUsd: run.research?.costUsd ?? null,
       totalPriced: (g.cost.priced ?? 0) + (research?.priced ?? 0), totalUsd: (run.lastCostUsd ?? 0) + (run.research?.costUsd ?? 0) },
     stops: stops(events), proposals: proposals.map(i => ({ id: i.id, title: i.title, status: i.status, verdict: i.verdict, rank: i.rank })),
     answers: said, research: { reply: run.research?.reply || '', exitCode: run.research?.exitCode ?? null },
