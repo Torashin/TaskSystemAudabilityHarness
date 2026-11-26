@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (24 of 24 in done/):
+Finished, newest first (25 of 25 in done/):
+- [39](done/39_refresh_status_after_an_interrupted_board_publicat.md) Refresh status after an interrupted board publication (2026-11-26 22:50)
 - [38](done/38_update_the_shared_session_page_by_change_and_repor.md) Update the shared session page by change and report only new status (2026-11-26 22:35)
 - [37](done/37_use_the_shared_project_board_for_queue_planning_an.md) Use the shared project board for queue planning and status (2026-11-26 20:55)
 - [36](done/36_parallel_queue_items_in_one_session.md) Parallel queue items in one session (2026-11-25 14:47)

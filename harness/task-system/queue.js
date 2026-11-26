@@ -364,10 +364,10 @@ function brief(taskRoot, item) {
  *  every add, skip, begin --from and finish, so it is current without the model writing it. */
 function writePage(taskRoot) {
   if (!fs.existsSync(queueDir(taskRoot))) return null;
-  return withBoardLock(taskRoot, "queue-page", () => refreshPage(taskRoot));
+  return withBoardLock(taskRoot, "queue-page", () => pageStore.refresh(taskRoot, inputs => refreshPage(taskRoot, inputs)));
 }
 
-function refreshPage(taskRoot) {
+function refreshPage(taskRoot, inputs) {
   const all = items(taskRoot);
   const stages = pageStore.notes(taskRoot);
   if (!all.length && !stages.length && !goalText(taskRoot)) return null;
@@ -396,7 +396,7 @@ function refreshPage(taskRoot) {
     Next: all.filter(i => !blocker(i, all)).slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
     "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
-  pageStore.publish(taskRoot, page.join("\n") + "\n", view);
+  pageStore.publish(taskRoot, page.join("\n") + "\n", view, inputs);
   return pageFile(taskRoot);
 }
 
@@ -581,7 +581,7 @@ function boardChanges(root, taskRoot, known) {
 
 function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
-  if (a._[0] === "status") return say(pageStore.status(board.taskRoot, sessionId(), a.full, () => refreshPage(board.taskRoot)));
+  if (a._[0] === "status") return say(pageStore.status(board.taskRoot, sessionId(), a.full, inputs => refreshPage(board.taskRoot, inputs)));
   if (a._[0] === "goal") { pageStore.setGoal(board.taskRoot, a); writePage(board.taskRoot); return say("Goal saved on the session page."); }
   if (a._[0] === "note") {
     const [, name, text] = a._;
