@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (22 of 22 in done/):
+Finished, newest first (23 of 23 in done/):
+- [37](done/37_use_the_shared_project_board_for_queue_planning_an.md) Use the shared project board for queue planning and status (2026-11-26 20:55)
 - [36](done/36_parallel_queue_items_in_one_session.md) Parallel queue items in one session (2026-11-25 14:47)
 - [35](done/35_study_graders_failed_references_stop_the_grade_eve.md) Study graders: failed references stop the grade, every attempt audited, steering rubric fixed, archives re-graded (audit fix 8) (2026-11-25 14:34)
 - [34](done/34_queue_crash_safety_one_change_per_item_at_a_time_a.md) Queue crash safety, one change per item at a time, and the lane (audit fixes 4-6) (2026-11-25 14:17)
