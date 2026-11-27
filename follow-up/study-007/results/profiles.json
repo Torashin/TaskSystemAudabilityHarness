@@ -1,0 +1,231 @@
+{
+  "unit": "UTF-8 bytes of the serialized system, tools and messages arrays in the first request; HTTP headers and other fields excluded",
+  "cli": "2.1.332 (Claude Code)",
+  "cliSha256": "e6652f9170a07df45f1db3e0520f1df0f7b385181ff74f70f49398a67b5fd320",
+  "model": "claude-haiku-5-5",
+  "effort": "high",
+  "ecc": {
+    "dir": "C:\\tmp\\h7\\ecc",
+    "commit": "c05b2d6614f62f6db0047669aa4eefb223d478f9",
+    "version": "2.2.3",
+    "name": "ecc",
+    "hooksEnabled": "plugin default"
+  },
+  "results": [
+    {
+      "name": "stock",
+      "revision": null,
+      "bytes": {
+        "system": 10033,
+        "tools": 39038,
+        "messages": 10165,
+        "total": 59236
+      },
+      "pathMentions": {
+        "project": 1,
+        "harness": 0,
+        "home": 1
+      },
+      "toolsSha256": "45944df64557b8a64e72f9e95666df8e6228f8514fe724413d0bc9c0b6b756b9",
+      "toolsCount": 13,
+      "model": "claude-haiku-5-5",
+      "rejectedRequests": 8,
+      "startup": {
+        "skills": 17,
+        "slashCommands": 45,
+        "agents": 5,
+        "tools": 19,
+        "plugins": [
+          "cc-plugin-agents-md@?",
+          "cc-plugin-privacy@?",
+          "cc-plugin-plugin-authoring@?"
+        ],
+        "outputStyle": "default",
+        "queueSkill": false,
+        "hooks": []
+      },
+      "contextEstimate": {
+        "System prompt": "3.2k",
+        "System tools": "11.2k",
+        "System tools (deferred)": "5k",
+        "Skills": "2.2k",
+        "Free space": "950.4k",
+        "Autocompact buffer": "33k"
+      }
+    },
+    {
+      "name": "deployed",
+      "revision": "3677d38",
+      "bytes": {
+        "system": 10076,
+        "tools": 39038,
+        "messages": 55190,
+        "total": 104304
+      },
+      "pathMentions": {
+        "project": 1,
+        "harness": 3,
+        "home": 2
+      },
+      "toolsSha256": "45944df64557b8a64e72f9e95666df8e6228f8514fe724413d0bc9c0b6b756b9",
+      "toolsCount": 13,
+      "model": "claude-haiku-5-5",
+      "rejectedRequests": 8,
+      "startup": {
+        "skills": 255,
+        "slashCommands": 361,
+        "agents": 55,
+        "tools": 19,
+        "plugins": [
+          "cc-plugin-agents-md@?",
+          "cc-plugin-privacy@?",
+          "cc-plugin-plugin-authoring@?"
+        ],
+        "outputStyle": "plain-language",
+        "queueSkill": true,
+        "hooks": [
+          {
+            "event": "SessionStart",
+            "exit": 0,
+            "outcome": "success"
+          }
+        ]
+      },
+      "contextEstimate": {
+        "System prompt": "3.2k",
+        "System tools": "3.5k",
+        "System tools (deferred)": "5k",
+        "Custom agents": "3.6k",
+        "Memory files": "1.7k",
+        "Skills": "9.9k",
+        "Messages": "76",
+        "Free space": "945k",
+        "Autocompact buffer": "33k"
+      }
+    },
+    {
+      "name": "candidate",
+      "revision": "2022194",
+      "bytes": {
+        "system": 10077,
+        "tools": 39038,
+        "messages": 17813,
+        "total": 66928
+      },
+      "pathMentions": {
+        "project": 1,
+        "harness": 3,
+        "home": 2
+      },
+      "toolsSha256": "45944df64557b8a64e72f9e95666df8e6228f8514fe724413d0bc9c0b6b756b9",
+      "toolsCount": 13,
+      "model": "claude-haiku-5-5",
+      "rejectedRequests": 8,
+      "startup": {
+        "skills": 255,
+        "slashCommands": 361,
+        "agents": 5,
+        "tools": 19,
+        "plugins": [
+          "cc-plugin-agents-md@?",
+          "cc-plugin-privacy@?",
+          "cc-plugin-plugin-authoring@?"
+        ],
+        "outputStyle": "plain-language",
+        "queueSkill": true,
+        "hooks": [
+          {
+            "event": "SessionStart",
+            "exit": 0,
+            "outcome": "success"
+          }
+        ]
+      },
+      "contextEstimate": {
+        "System prompt": "3.2k",
+        "System tools": "11.4k",
+        "System tools (deferred)": "5k",
+        "Memory files": "1.7k",
+        "Skills": "2k",
+        "Messages": "76",
+        "Free space": "948.6k",
+        "Autocompact buffer": "33k"
+      }
+    },
+    {
+      "name": "ecc",
+      "revision": null,
+      "bytes": {
+        "system": 10031,
+        "tools": 39038,
+        "messages": 52523,
+        "total": 101592
+      },
+      "pathMentions": {
+        "project": 1,
+        "harness": 0,
+        "home": 1
+      },
+      "toolsSha256": "45944df64557b8a64e72f9e95666df8e6228f8514fe724413d0bc9c0b6b756b9",
+      "toolsCount": 13,
+      "model": "claude-haiku-5-5",
+      "rejectedRequests": 8,
+      "startup": {
+        "skills": 313,
+        "slashCommands": 423,
+        "agents": 73,
+        "tools": 19,
+        "plugins": [
+          "ecc@2.2.3",
+          "cc-plugin-agents-md@?",
+          "cc-plugin-privacy@?",
+          "cc-plugin-plugin-authoring@?"
+        ],
+        "outputStyle": "default",
+        "queueSkill": false,
+        "hooks": [
+          {
+            "event": "SessionStart",
+            "exit": 0,
+            "outcome": "success"
+          },
+          {
+            "event": "SessionStart",
+            "exit": 0,
+            "outcome": "success"
+          }
+        ]
+      },
+      "contextEstimate": {
+        "System prompt": "3.2k",
+        "System tools": "3.5k",
+        "System tools (deferred)": "5k",
+        "Custom agents": "5.2k",
+        "Skills": "9.8k",
+        "Free space": "945.2k",
+        "Autocompact buffer": "33k"
+      }
+    }
+  ],
+  "checks": {
+    "toolsIdentical": true,
+    "deployedRepeat": true,
+    "driftFromStudy6": {
+      "stock": -149,
+      "deployed": -239,
+      "candidateVsSmaller": -234
+    },
+    "candidateVsStock": 7692,
+    "candidateVsDeployed": -37376,
+    "eccVsStock": 42356,
+    "retained": {
+      "instructions": true,
+      "outputStyle": true,
+      "taskCli": true,
+      "queueSkill": true,
+      "hooks": true,
+      "hiddenNames": 316,
+      "customAgentsInHome": false
+    }
+  }
+}

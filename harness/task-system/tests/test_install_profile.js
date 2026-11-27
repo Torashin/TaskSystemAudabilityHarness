@@ -3,18 +3,15 @@
 // custom agents to the projects that link them (tools/agents.cjs). Runs from a copy of this folder
 // with scratch homes; HOME and USERPROFILE point at a scratch folder too.
 // Run: node --test task-system/tests/test_install_profile.js
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const ROOT = path.resolve(__dirname, '..', '..');
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-profile-'));
 test.after(() => fs.rmSync(DIR, { recursive: true, force: true }));
 const COPY = path.join(DIR, 'harness'), SAFE_HOME = path.join(DIR, 'safe-home');
-fs.cpSync(ROOT, COPY, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json)$/.test(from) });
-const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'tools', tool), ...args], { env: { ...process.env, USERPROFILE: SAFE_HOME, HOME: SAFE_HOME }, encoding: 'utf8', windowsHide: true, timeout: 300000 });
+fs.cpSync(path.resolve(__dirname, '..', '..'), COPY, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json)$/.test(from) });
+const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'tools', tool), ...args],
+  { env: { ...process.env, USERPROFILE: SAFE_HOME, HOME: SAFE_HOME }, encoding: 'utf8', windowsHide: true, timeout: 300000 });
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 

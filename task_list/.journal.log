@@ -131,3 +131,8 @@
 2026-11-27 13:16:18 begin 51 open/51_organise_the_study_worktrees_and_finalise_the_next.md session 01a21cf8-482a-7361-8726-4f1dd3e881fe
 2026-11-27 13:25:15 files add 51 .gitignore
 2026-11-27 13:33:09 finish 51 done/51_organise_the_study_worktrees_and_finalise_the_next.md
+2026-11-27 14:03:27 begin 52 open/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md session e3176908-dc1a-4cfd-a0fc-987fc3f95ea0 item profile
+2026-11-27 14:05:41 files add 52 harness/tools/uninstall.cjs,harness/task-system/tests/test_install_version.js,harness/task-system/tests/test_uninstall.js
+2026-11-27 14:09:40 files add 52 harness/task-system/tests/test_review_regressions.js
+2026-11-27 14:12:47 finish-refused 52 1 new duplicate block(s), e.g. harness/task-system/tests/test_install_profile.js: "const test = require('node:test');"
+2026-11-27 14:13:08 finish 52 done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md
