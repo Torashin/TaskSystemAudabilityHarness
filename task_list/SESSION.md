@@ -58,6 +58,10 @@ Choose separate everyday and long-session defaults from independently verified w
 
 ## Stage updates
 
+### Review
+
+Offline stages done on plan/context-on-demand: profile 2022194 and adfbad4, record 7de81b5, ownership 062b182, context 0725707. Candidate 0725707 is untested by any model. coding, endurance and decision stay proposed until James approves live runs; coding needs the Study 6 runner pointed at 0725707 and ECC c05b2d6 within the frozen ceiling of 10.60 dollars.
+
 ### Release
 
 Planning is complete. All six stages are proposals. No stage is running. The worker records the owner's release before starting the agreed scope.
