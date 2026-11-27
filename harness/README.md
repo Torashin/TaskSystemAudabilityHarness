@@ -32,6 +32,18 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (27 November 2026, task 52 of the study repository): the everyday profile.**
+- `install.cjs` sets every skill and command in `skills/` and `commands/` to `user-invocable-only`
+  in Claude's `skillOverrides`, except those `core/skills.json` lists: `experiment-queue` and the 17
+  names Claude Code 2.1.332 ships. Their names and descriptions leave every chat; `/<name>` still runs
+  them. The owner's own overrides are kept, and a reinstall retires only the unchanged ones the last
+  install set (`installation.json` `skillOverrides`).
+- Custom agents are no longer linked into `~/.claude/agents`; an earlier install's link moves into
+  the backup. A project that uses them runs `node tools/agents.cjs <project> [<agent> ...]`.
+  `uninstall.cjs` leaves a real `~/.claude/agents` folder alone. Codex's agents are unchanged.
+- Study 6 measured the first request at 67,162 bytes this way, against 104,543 deployed and 59,385
+  stock. Tests: `test_install_profile.js`.
+
 **Not yet tagged (25 November 2026, task 30 of the study repository): the review's other queue findings.**
 - `finish` names the board files this session wrote: its record, the removed open
   record, `results.jsonl`, the item, `SESSION.md`, the board page, `RULES.md`, and

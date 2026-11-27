@@ -62,7 +62,7 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
   let r = install(clone, home, record);
   assert.equal(r.status, 0, r.stderr);
   for (const provider of ['claude', 'codex']) for (const name of ['skills', 'commands', 'scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
-  assert.ok(same(path.join(home, '.claude/agents'), path.join(clone, 'agents')));
+  assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'custom agents are linked per project');
   assert.ok(!fs.existsSync(path.join(home, '.claude/rules')), 'v2 does not link ~/.claude/rules');
   assert.ok(same(path.join(home, '.codex/rules'), path.join(clone, 'rules')), '~/.codex/rules keeps Codex approvals');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));

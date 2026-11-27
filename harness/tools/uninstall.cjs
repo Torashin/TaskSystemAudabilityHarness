@@ -38,12 +38,14 @@ for (const relative of touched) {
   const stat = fs.lstatSync(target, { throwIfNoEntry: false });
   if (!stat) continue;
   if (stat.isSymbolicLink()) { fs.unlinkSync(target); continue; }
+  // install.cjs no longer creates ~/.claude/agents, so a real folder there is the owner's.
+  if (relative === '.claude/agents') continue;
   fs.mkdirSync(path.dirname(path.join(saved, relative)), { recursive: true });
   fs.renameSync(target, path.join(saved, relative));
 }
 for (const relative of original ? touched : []) {
   const copy = path.join(original, relative);
-  if (fs.lstatSync(copy, { throwIfNoEntry: false })) fs.renameSync(copy, path.join(home, relative));
+  if (fs.lstatSync(copy, { throwIfNoEntry: false }) && !fs.lstatSync(path.join(home, relative), { throwIfNoEntry: false })) fs.renameSync(copy, path.join(home, relative));
 }
 fs.rmSync(installationFile);
 console.log(JSON.stringify({ uninstalled: home, restoredFrom: original || null, saved }));

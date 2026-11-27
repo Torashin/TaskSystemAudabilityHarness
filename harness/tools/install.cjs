@@ -76,6 +76,22 @@ function saveConfig(file, content) {
   } else undo.push(() => removeBinding(file));
   fs.writeFileSync(file, content);
 }
+// core/skills.json says which skills and commands stay listed in every chat; the rest run by /<name>.
+const HIDDEN = 'user-invocable-only';
+function hiddenNames() {
+  const profile = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
+  const keep = new Set([...profile.listed, ...profile.stockSkills]);
+  const skills = fs.readdirSync(path.join(root, 'skills')).filter(name => fs.existsSync(path.join(root, 'skills', name, 'SKILL.md')));
+  const commands = fs.readdirSync(path.join(root, 'commands')).filter(name => name.endsWith('.md')).map(name => name.slice(0, -3));
+  return [...new Set([...skills, ...commands])].filter(name => !keep.has(name)).sort();
+}
+/** The owner's overrides kept, a previous install's unchanged ones retired, then this install's added. */
+function skillOverrides(current = {}) {
+  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')).skillOverrides || [] : [];
+  const next = Object.fromEntries(Object.entries(current).filter(([name, value]) => !(previous.includes(name) && value === HIDDEN)));
+  for (const name of hiddenNames()) next[name] ??= HIDDEN;
+  return next;
+}
 try {
   snapshotInstructions();
   const revision = render(home);
@@ -88,7 +104,10 @@ try {
   const claudeRules = path.join(home, '.claude', 'rules');
   if (fs.lstatSync(claudeRules, { throwIfNoEntry: false })) preserve(claudeRules);
   link(path.join(home, '.agents', 'skills'), path.join(root, 'skills'), true);
-  link(path.join(home, '.claude', 'agents'), path.join(root, 'agents'), true);
+  // Claude lists every agent in every chat (13,006 bytes for these 50 in Study 6), so a project that
+  // uses them links them with tools/agents.cjs. An earlier install's link moves into the backup.
+  const claudeAgents = path.join(home, '.claude', 'agents');
+  if (fs.existsSync(claudeAgents) && fs.realpathSync(claudeAgents).toLowerCase() === fs.realpathSync(path.join(root, 'agents')).toLowerCase()) preserve(claudeAgents);
   link(path.join(home, '.codex', 'agents'), path.join(root, 'generated', 'codex-agents'), true);
   // One instruction file per assistant. Claude's omits the rules and style it loads natively.
   const instructions = [path.join(home, '.claude', 'CLAUDE.md'), path.join(home, '.codex', 'AGENTS.md')];
@@ -100,6 +119,7 @@ try {
   settings.hooks = JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks;
   const policyEnv = JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8')).env;
   settings.env = { ...retireEnv(settings.env, envKeysOf(installationFile, root, spawnSync), policyEnv), ...policyEnv };
+  settings.skillOverrides = skillOverrides(settings.skillOverrides);
   // Its hooks and assets are now loaded through the shared adapter; avoid double execution.
   if (settings.enabledPlugins) for (const name of Object.keys(settings.enabledPlugins)) if (/^(everything-claude-code|ecc)@/.test(name)) settings.enabledPlugins[name] = false;
   saveConfig(settingsFile, JSON.stringify(settings, null, 2) + '\n');
@@ -118,7 +138,7 @@ try {
   // by date. A record from before this field has none, and uninstall.cjs then picks by date as before.
   const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
   const restore = previous && path.resolve(previous.home) === home ? previous.restore : backup;
-  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), revision }, null, 2) + '\n');
+  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), skillOverrides: hiddenNames(), revision }, null, 2) + '\n');
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
 } catch (error) {
   for (const restore of undo.reverse()) { try { restore(); } catch (failure) { console.error('Rollback failed:', failure.message); } }
