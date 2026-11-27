@@ -9,6 +9,10 @@
 /follow-up/study-002/probes/*/
 /follow-up/study-002/probes/*.bundle
 
+# Rebuilt page index and each reader's last-seen position.
+/task_list/.ids/session-page.json
+/task_list/.ids/session-status-*.json
+
 # Never track
 .env
 .env.*

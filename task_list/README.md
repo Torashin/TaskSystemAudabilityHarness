@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 25 in done/):
+Finished, newest first (25 of 26 in done/):
+- [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
 - [39](done/39_refresh_status_after_an_interrupted_board_publicat.md) Refresh status after an interrupted board publication (2026-11-26 22:50)
 - [38](done/38_update_the_shared_session_page_by_change_and_repor.md) Update the shared session page by change and report only new status (2026-11-26 22:35)
 - [37](done/37_use_the_shared_project_board_for_queue_planning_an.md) Use the shared project board for queue planning and status (2026-11-26 20:55)
@@ -30,9 +31,8 @@ Finished, newest first (25 of 25 in done/):
 - [17](done/17_make_the_harness_portable_testable_on_every_os_and.md) Make the harness portable, testable on every OS, and measurable (2026-11-20 10:19)
 - [16](done/16_add_a_deploy_script_that_moves_committed_harness_c.md) Add a deploy script that moves committed harness changes from here to the PC copy (2026-11-13 08:45)
 - [15](done/15_bring_the_harness_snapshot_up_to_date_and_start_ha.md) Bring the harness snapshot up to date and start harness changes in this repository (2026-11-13 08:36)
-- [14](done/14_commit_task_26_refresh_the_harness_copy_lead_the_r.md) Commit task 26, refresh the harness copy, lead the README with installation (2026-11-12 12:27)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

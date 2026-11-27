@@ -4,6 +4,8 @@ This harness makes Claude Code and Codex write a short record of each piece of c
 
 This repository holds the harness (in [`harness/`](harness/)) and the studies that measured it.
 
+The next iteration starts from deployed `3677d38`. Its product design, trial order and recovery pointers are on the planning branch. [Next adjustments](PLAN.md) · [Worktrees and evidence](docs/worktrees.md)
+
 ## What it does
 
 - Each piece of work gets a task record. The assistant runs `task.js begin` to write the Goal and Plan, then `task.js finish` to write Files, Checked and Left over. Records go in `task_list/` at the top of your repository, in `open/` and then `done/`. A one-file change needs no record.
