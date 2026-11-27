@@ -26,6 +26,28 @@ unified diff. The watcher captured the four later reports as review files.
 [Follow-up cases](harness/task-system/tests/test_followup_queue_reports.js) ·
 [Watcher tests](tools/harness-bug-watcher.test.cjs)
 
+### One-minute profile smoke comparison
+
+Claude Haiku ran the same coding fix and single queue stage in each profile. The grader ran the
+unchanged checks offline. All six passed, and both harness queue runs saved a finished task and
+a measured results row. The stock run wrote its check result to `SESSION.md`.
+
+| Profile | Coding time | Coding tokens | Queue time | Queue tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 11.5 s | 88,079 | 14.8 s | 114,587 |
+| Deployed `ffc4259` | 14.2 s | 73,546 | 24.1 s | 157,444 |
+| Updated `ea503cf` | 13.0 s | 73,264 | 32.8 s | 218,795 |
+
+The updated queue used 61,351 more tokens and took 12 model turns against 10 on deployed. It
+made six PowerShell calls against four and called the check again after finish.
+The fixed-input smoke checks used 104 coding bytes and 2,154 queue bytes,
+down from 184 and 2,211 on deployed.
+
+The exploratory run left the queue receipt implicit. Both harness variants produced correct
+outputs and left the item queued. The controlled prompt required the same claim, check and finish.
+[Results from both runs](follow-up/study-007/results/fast-smoke.json) ·
+[Profile runner](tools/smoke-harness-profiles.cjs)
+
 ## 26 November 2026 · Long owner messages fill the session page
 
 **Fixed on the review branch.** Seen on the FYLD reconstruction queue. A steer reached 845 characters on one line. The session page displayed the entire message and the recorded change together. Earlier steers had already been shortened by hand and the next `queue steer` brought the problem back.
