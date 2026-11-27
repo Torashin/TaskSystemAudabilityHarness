@@ -78,6 +78,28 @@ outputs and left the item queued. The controlled prompt required the same claim,
 [Results from both runs](follow-up/study-007/results/fast-smoke.json) ·
 [Profile runner](tools/smoke-harness-profiles.cjs)
 
+### Pre-merge quality review
+
+All nine live trials passed on stock Claude Code, deployed `ffc4259` and fix branch `cdad6af`.
+Across two queue trials, the fix branch used 409,218 raw tokens and $0.01332. Deployed used
+402,836 and $0.01269. In both queue trials the fix branch sent 647 characters of hook context,
+down from 673 on deployed.
+
+Both harness profiles saved the exact check command, verdict and a result hash that matched
+`reading.json`. Each fix-branch run kept the current goal and result summary together in
+`SESSION.md`, its sole live queue page. One run also copied the check command onto the page.
+
+The duplicate-block refusal now names both matching file ranges. The finish receipt explains
+how a small edit can increase the repository's repetition count. These details help a reader
+find the lines to review and tell which count controls the refusal.
+[Refusal tests](harness/task-system/tests/test_followup_queue_reports.js) ·
+[Receipt tests](harness/task-system/tests/test_live_queue_regressions.js)
+
+All three one-line coding outputs had the same SHA-256. In the harness source, closed-item
+archiving and the running-script check each live in a small module with their own regressions.
+[Queue archive](harness/task-system/queue-archive.js) ·
+[Running-script check](harness/task-system/running-script.js)
+
 ## 26 November 2026 · Long owner messages fill the session page
 
 **Fixed on the review branch.** Seen on the FYLD reconstruction queue. A steer reached 845 characters on one line. The session page displayed the entire message and the recorded change together. Earlier steers had already been shortened by hand and the next `queue steer` brought the problem back.
