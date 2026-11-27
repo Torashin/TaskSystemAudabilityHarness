@@ -187,8 +187,10 @@ test('the list: open records with their session, finished newest first by journa
 
 test('finish records the check, the numbers and what is left, then moves the task to done/', t => {
   const root = repo(t);
-  cli(root, 'begin', 'Add subtraction', '--files', 'pkg/core.py');
+  cli(root, 'begin', 'Add subtraction', '--files', 'pkg/core.py,tests/test_core.py');
   fs.appendFileSync(path.join(root, 'pkg/core.py'), '\ndef sub(a, b):\n    return a - b\n');
+  fs.mkdirSync(path.join(root, 'tests'));
+  fs.writeFileSync(path.join(root, 'tests/test_core.py'), 'from pkg.core import sub\n\ndef test_sub():\n    assert sub(3, 1) == 2\n');
   const r = cli(root, 'finish', '--checked', 'python -m pytest -q -> 3 passed', '--left', 'Division (next session).');
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(open(root), []);
@@ -197,12 +199,13 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.match(text, /status: done/);
   assert.match(text, /## Files\n\n- pkg\/core\.py \(\+3 -0, 5 lines\)/);
   assert.match(text, /`python -m pytest -q -> 3 passed`/);
+  assert.match(text, /^- tests the diff adds: tests\/test_core\.py::test_sub$/m);
   assert.match(text, /new duplicate blocks: 0/);
   assert.match(text, /complexity share \(functions over 10\): 0 \(was 0\)/);
   assert.match(text, /dead code on added lines: /);
   assert.match(text, /prose patterns: /);
-  const [, before, after] = text.match(/^- repo structure, begin → now: code files \d+; lines (\d+) → (\d+); /m);
-  assert.equal(after - before, 3, 'the whole repository grew by the 3 added lines');
+  const [, before, after] = text.match(/^- repo structure, begin → now: code files 1 → 2; lines (\d+) → (\d+); /m);
+  assert.equal(after - before, 7, 'the whole repository grew by the 3 lines added to core.py and the 4-line test');
   assert.match(text, /## Left over\n\nDivision \(next session\)\./);
 });
 
@@ -214,6 +217,7 @@ test('the next begin shows what the last finished task left over', t => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Left over from task 00: Part two: timestamps\./);
   assert.match(open(root)[0], /^01_/);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^- tests the diff adds: none$/m);
 });
 
 test('finish refuses a new duplicate block and leaves the task open', t => {

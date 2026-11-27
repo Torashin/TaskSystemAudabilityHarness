@@ -32,6 +32,14 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (27 November 2026, task 53 of the study repository): tests and commit in the record.**
+- `finish` writes `- tests the diff adds: <file>::<name>, ...` (or `none`) under Checked, read from
+  the added lines of test files (`checks/tests.cjs`: Python `def test_*`, Go `func Test*`, JavaScript
+  `test(` and `it(`). Replaying Study 6's 16 coding fixes, every line named a test that the Study 6
+  reader grader resolved; the workers' own first Checked line named one in 3 of 8 records.
+- The end message's Record line also names the commit ID when the work was committed (+35 bytes).
+  Tests: `test_lean_checks.js`, `test_lean_flow.js`.
+
 **Not yet tagged (27 November 2026, task 52 of the study repository): the everyday profile.**
 - `install.cjs` sets every skill and command in `skills/` and `commands/` to `user-invocable-only`
   in Claude's `skillOverrides`, except those `core/skills.json` lists: `experiment-queue` and the 17

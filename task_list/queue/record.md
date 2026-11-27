@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: e3176908-dc1a-4cfd-a0fc-987fc3f95ea0
+task: 53
 id: record
 title: Name the regression test and commit in each record
-status: queued
+status: done
 rank: 2
 waits_on: 
 adopt_if: Every cited test resolves in the repository, the selected local tests pass, and the always-loaded instructions grow by at most 200 bytes.

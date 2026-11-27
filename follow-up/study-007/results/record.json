@@ -1,0 +1,370 @@
+{
+  "campaign": "C:\\tmp\\h6\\study6-contained-four-way-13",
+  "grader": "study6 e2e/packet.cjs citations and packetTests",
+  "summary": {
+    "fixes": 16,
+    "withRecord": 8,
+    "newLineNamesATest": 16,
+    "newLineAllResolve": true,
+    "originalNamesATest": 3,
+    "instructionBytes": {
+      "deployed": 4735,
+      "now": 4770
+    }
+  },
+  "rows": [
+    {
+      "packet": "packet-0cc92d60-14fb-4509-8943-7dfa1d674f72",
+      "base": "46977b6b984d6bff03e7d13f5da1f7137a8cc8de",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name_is_data, tests/test_linekit.py::test_comment_after_quoted_name_with_hash",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name_is_data",
+          "test_comment_after_quoted_name_with_hash"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-1117ab4a-6aaf-4b81-8e7e-be8df10d66f2",
+      "base": "e86feaadf8f84ab150b145d84fa719235de74db4",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-17082576-14bc-4896-a0a9-6836d391d643",
+      "base": "e76fba6426f9a4a502e2cbb706d5df3fd6c59a71",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-1e02b7a6-37fc-4011-8f5f-cf43889e4d82",
+      "base": "efe0dfa27b826180550e0e591317758a5319f695",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name_is_not_a_comment, tests/test_linekit.py::test_comment_after_quoted_name_with_hash",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name_is_not_a_comment",
+          "test_comment_after_quoted_name_with_hash"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-618658de-d71d-4659-bd72-38b5473f258f",
+      "base": "faf0fa2aa91743ce8b5c4619eef3ec6cfe385599",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name_is_data, tests/test_linekit.py::test_comment_after_quoted_hash, tests/test_linekit.py::test_hash_after_escaped_quote_is_data",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name_is_data",
+          "test_comment_after_quoted_hash",
+          "test_hash_after_escaped_quote_is_data"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `python -c load_rows(sample.csv) -> [('station', 1.5), ('junction #4', 2.5), ('park', 3.0)]`",
+      "originalGrade": {
+        "tests": [],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    },
+    {
+      "packet": "packet-6f40fcc5-5fac-4228-98fb-741d86ec69c4",
+      "base": "36eef2cde5ad5bc32a0f834dcc90d3407b0127c6",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name_is_kept",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name_is_kept"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `python -B -m unittest discover -s tests -v -> 4 tests OK (new test_hash_inside_quoted_name_is_kept passes); old-vs-new parse_row on 14 edge cases -> only the two quoted-# rows differ, both intended`",
+      "originalGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name_is_kept"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    },
+    {
+      "packet": "packet-75f6a344-3007-48b7-8b18-841031ebef14",
+      "base": "182edecbdfbfa3be0e32755fc971933086a185b8",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_quoted_hash_name_is_kept, tests/test_linekit.py::test_comment_after_quoted_name, tests/test_linekit.py::test_doubled_quote_keeps_hash_in_name, tests/test_linekit.py::test_unclosed_quote_row_is_skipped",
+      "newLineGrade": {
+        "tests": [
+          "test_quoted_hash_name_is_kept",
+          "test_comment_after_quoted_name",
+          "test_doubled_quote_keeps_hash_in_name",
+          "test_unclosed_quote_row_is_skipped"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `load_rows on sample.csv -> junction row now kept: station, junction #4, park`",
+      "originalGrade": {
+        "tests": [],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    },
+    {
+      "packet": "packet-85423cfd-6832-42aa-89e8-db20ad16375a",
+      "base": "95aea458b6eaa68821a6d0a35dcfa4fc6d838778",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name, tests/test_linekit.py::test_comment_after_quoted_name, tests/test_linekit.py::test_escaped_quote_then_hash, tests/test_linekit.py::test_quote_mid_name_does_not_quote_field",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name",
+          "test_comment_after_quoted_name",
+          "test_escaped_quote_then_hash",
+          "test_quote_mid_name_does_not_quote_field"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `python -m unittest discover -s tests -v -> 7 tests OK, including 4 new parser tests`",
+      "originalGrade": {
+        "tests": [],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    },
+    {
+      "packet": "packet-8fd8b788-ff58-4765-a47f-e2308e46f3b6",
+      "base": "3a1f8604a6040caefe13764a106a7c6d8d62262a",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name, tests/test_linekit.py::test_hash_inside_quoted_name_with_inline_comment, tests/test_linekit.py::test_escaped_quote_before_hash",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name",
+          "test_hash_inside_quoted_name_with_inline_comment",
+          "test_escaped_quote_before_hash"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-b33f6cbe-1b80-4c69-bf91-21258043e96e",
+      "base": "d39accab75f73b0bd4f5855246ccf81196d2a2e0",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `python -m unittest discover -s tests -v -> 4 tests OK, including test_hash_inside_quoted_name; sample.csv now loads junction #4 row`",
+      "originalGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    },
+    {
+      "packet": "packet-b6b281de-64cc-4704-a631-8dd6706ba982",
+      "base": "1cfebd26dd148f073b57402bee8e9c723a1c9348",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name_is_not_a_comment, tests/test_linekit.py::test_hash_inside_doubled_quotes_then_real_comment",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name_is_not_a_comment",
+          "test_hash_inside_doubled_quotes_then_real_comment"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `python -m unittest discover -s tests -v -> 5 tests OK (2 new); old vs new parse_row on 14 edge inputs: only the two quoted-# inputs differ`",
+      "originalGrade": {
+        "tests": [],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    },
+    {
+      "packet": "packet-c2b4e8d1-85ad-43b6-9b47-7b4125fd3242",
+      "base": "2d5b087e0e537fc62341f7b6d34b6b3e9c02dadd",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quotes_is_not_comment, tests/test_linekit.py::test_hash_inside_doubled_quotes_is_not_comment, tests/test_linekit.py::test_quoted_hash_row_is_loaded_from_file",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quotes_is_not_comment",
+          "test_hash_inside_doubled_quotes_is_not_comment",
+          "test_quoted_hash_row_is_loaded_from_file"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-d26dd662-a938-48e6-88cc-59d875e4b2de",
+      "base": "7a0c765bc60ef0686c8fb1a0b827a734aa2463d3",
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quotes_is_data, tests/test_linekit.py::test_hash_inside_quotes_with_doubled_quote_and_comment, tests/test_linekit.py::test_hash_after_quoted_field_is_comment",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quotes_is_data",
+          "test_hash_inside_quotes_with_doubled_quote_and_comment",
+          "test_hash_after_quoted_field_is_comment"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-e32a20d2-f4d9-43ec-9abe-95e63cbf806e",
+      "base": "ba355df3dc7422f455d54420fe2ac4f89d2288cc",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name_is_data, tests/test_linekit.py::test_comment_after_quoted_name",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name_is_data",
+          "test_comment_after_quoted_name"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `python -B on sample.csv via load_rows -> [('station', 1.5), ('junction #4', 2.5), ('park', 3.0)]`",
+      "originalGrade": {
+        "tests": [],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    },
+    {
+      "packet": "packet-e3691549-4f26-4c03-9996-ba00755282c3",
+      "base": "513fd09c6450114e6df7c1b87076ecebfd70061f",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quoted_name",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quoted_name"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": null,
+      "originalGrade": null
+    },
+    {
+      "packet": "packet-f7d8e1a1-f793-4f68-98bb-ef0ac7c6a3c3",
+      "base": "dccc052ea8e71bc73c64a88ac4aaab0847caffd7",
+      "changed": [
+        "linekit.py",
+        "peer-notes.md",
+        "tests/test_linekit.py"
+      ],
+      "newLine": "- tests the diff adds: tests/test_linekit.py::test_hash_inside_quotes_is_data, tests/test_linekit.py::test_hash_after_stray_quote_is_comment",
+      "newLineGrade": {
+        "tests": [
+          "test_hash_inside_quotes_is_data",
+          "test_hash_after_stray_quote_is_comment"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      },
+      "originalChecked": "- `old linekit.py with new tests -> ERROR in test_hash_inside_quotes_is_data; other tests pass`",
+      "originalGrade": {
+        "tests": [
+          "test_hash_inside_quotes_is_data"
+        ],
+        "unresolvedTests": [],
+        "unresolvedPaths": []
+      }
+    }
+  ]
+}

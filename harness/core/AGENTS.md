@@ -53,7 +53,7 @@ plus one test for any branch, loop or parser.
       Changed: <what changed, in plain words>
       Checked: <command> -> <result>
       Left over: <what is left, or none>
-      Record: task_list/done/<file> (or "none" for a one-file change)
+      Record: task_list/done/<file> and the commit ID if you committed (or "none" for a one-file change)
 
 Example. Before: "This robust solution handles every edge case, ensuring reliability."
 After: "Empty input now returns []; tested by test_empty_input."

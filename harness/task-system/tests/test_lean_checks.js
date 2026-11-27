@@ -116,3 +116,14 @@ test('dead code: a missing tool is reported as not checked, never as zero', () =
   assert.equal(result.count, null);
   assert.match(result.note, /vulture not installed/);
 });
+test('tests: definitions on added lines of test files, as file::name, in diff order', () => {
+  const { addedTests } = require(path.join(CHECKS, 'tests.cjs'));
+  const files = [
+    { path: 'tests/test_core.py', addedRuns: [['def test_sub():', '    assert sub(3, 1) == 2'], ['    async def test_wait(self):']] },
+    { path: 'web/app.test.js', addedRuns: [["test('keeps a quoted # in a name', () => {", "  it('counts a nested it block')"]] },
+    { path: 'pkg/core_test.go', addedRuns: [['func TestSub(t *testing.T) {']] },
+    { path: 'pkg/core.py', addedRuns: [['def test_helper():']] },
+  ];
+  assert.deepEqual(addedTests(files), ['tests/test_core.py::test_sub', 'tests/test_core.py::test_wait', 'web/app.test.js::keeps a quoted # in a name',
+    'web/app.test.js::counts a nested it block', 'pkg/core_test.go::TestSub']);
+});
