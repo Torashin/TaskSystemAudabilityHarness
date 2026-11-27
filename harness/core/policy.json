@@ -47,6 +47,26 @@
       "timeout": 30
     },
     {
+      "id": "board-changes",
+      "event": "PreToolUse",
+      "matcher": "*",
+      "args": [
+        "node",
+        "scripts/hooks/board-changes.js"
+      ],
+      "timeout": 30
+    },
+    {
+      "id": "board-changes-turn",
+      "event": "UserPromptSubmit",
+      "matcher": "*",
+      "args": [
+        "node",
+        "scripts/hooks/board-changes.js"
+      ],
+      "timeout": 30
+    },
+    {
       "id": "lean-session-note",
       "event": "SessionStart",
       "matcher": "*",

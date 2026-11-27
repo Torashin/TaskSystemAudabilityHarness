@@ -263,7 +263,14 @@ function dispatch(provider, event, input) {
   }
   // A Stop that passes ends the run of consecutive refusals.
   if (event === 'Stop') setStopRefusal(stopRefusalFile(provider, input), 0);
-  if (revision) messages.push('Shared harness loaded; instructions SHA256 ' + (provider === 'claude' ? revision.claudeInstructionsSha256 : revision.instructionsSha256) + '. Source: ' + root.replace(/\\/g, '/') + '.');
+  // Once per session start, and again on a prompt only when the instructions changed: the line was
+  // about 150 bytes on every prompt, which every later step re-reads.
+  const loaded = revision && (provider === 'claude' ? revision.claudeInstructionsSha256 : revision.instructionsSha256);
+  const seen = path.join(root, 'state', 'harness-seen', hash(provider + '\0' + (input.session_id || 'cwd:' + input.cwd)));
+  if (loaded && (event === 'SessionStart' || !input.session_id || !fs.existsSync(seen) || fs.readFileSync(seen, 'utf8') !== loaded)) {
+    messages.push('Shared harness loaded; instructions SHA256 ' + loaded + '. Source: ' + root.replace(/\\/g, '/') + '.');
+    if (input.session_id) { fs.mkdirSync(path.dirname(seen), { recursive: true }); fs.writeFileSync(seen, loaded); }
+  }
   // contextChars: the hook text this call added to the conversation, which the model pays for on every later step.
   log({ provider, event, session: input.session_id, revision, hooks: records, blocked: false, contextChars: messages.join('\n').length });
   const output = messages.length ? JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: messages.join('\n') } }) : '{}';

@@ -80,9 +80,9 @@ test('steers, the end goal and earlier decisions reach the page, a brief two ite
   assert.match(brief, /owner: "Outdoor walks first"/);
   assert.match(brief, /Decisions and open questions from earlier items, newest first:\n- E1 \(task 00\): DECISION-X/);
   const after = note(root, { source: 'compact' });
-  assert.match(after, /The owner's end goal \(task_list\/queue\/GOAL\.md\):\nProject goal: One bump count per walk/);
-  assert.match(after, /Latest owner steers \(1 in all\):\n- [^\n]*Outdoor walks first/);
-  assert.match(after, /Decisions and open questions so far, newest first:\n- E1 \(task 00\): DECISION-X/);
+  assert.match(after, /^Project goal: One bump count per walk/m);
+  assert.match(after, /^Latest of 1 owner steers: [^\n]*Outdoor walks first/m);
+  assert.match(after, /^Last result: E2 measured \(out\.json\)\./m);
 });
 
 test('on a docs/tasks board every path the queue names is under docs/tasks', t => {
@@ -91,9 +91,8 @@ test('on a docs/tasks board every path the queue names is under docs/tasks', t =
   ok(as(root, 'S', 'queue', 'add', 'E1', '--id', 'E1'));
   fs.writeFileSync(path.join(root, 'docs/tasks/queue/RULES.md'), 'GPU first.\n');
   const after = note(root, { source: 'compact' });
-  assert.match(after, /Live page: docs\/tasks\/SESSION\.md\./);
-  assert.match(after, /The owner's end goal \(docs\/tasks\/queue\/GOAL\.md\)/);
-  assert.match(after, /Standing rules \(docs\/tasks\/queue\/RULES\.md\)/);
+  assert.match(after, /Detail: docs\/tasks\/SESSION\.md, docs\/tasks\/queue\/GOAL\.md, docs\/tasks\/queue\/RULES\.md/);
+  assert.match(as(root, 'W', 'queue').stdout + note(root, { source: 'startup', session_id: 'W' }), /Live page: docs\/tasks\/SESSION\.md\./);
   assert.doesNotMatch(after, /task_list/);
   assert.doesNotMatch(ok(as(root, 'S', 'next', '--brief')), /task_list/);
   assert.ok(fs.existsSync(path.join(root, 'docs/tasks/SESSION.md')));

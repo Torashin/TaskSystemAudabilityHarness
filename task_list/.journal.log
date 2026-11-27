@@ -140,3 +140,6 @@
 2026-11-27 14:21:40 finish 53 done/53_name_the_regression_test_and_commit_in_each_record.md
 2026-11-27 14:23:28 begin 54 open/54_separate_record_closure_from_queue_membership.md session e3176908-dc1a-4cfd-a0fc-987fc3f95ea0 item ownership
 2026-11-27 14:27:34 finish 54 done/54_separate_record_closure_from_queue_membership.md
+2026-11-27 14:32:14 begin 55 open/55_supply_only_the_state_a_long_running_worker_needs.md session e3176908-dc1a-4cfd-a0fc-987fc3f95ea0 item context
+2026-11-27 14:41:31 finish-refused 55 1 new duplicate block(s), e.g. follow-up/study-007/context.cjs: "const fs = require('node:fs');"
+2026-11-27 14:41:46 finish 55 done/55_supply_only_the_state_a_long_running_worker_needs.md

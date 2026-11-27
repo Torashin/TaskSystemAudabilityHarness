@@ -1,0 +1,199 @@
+{
+  "board": "copy of task_list/ at 062b182",
+  "limit": 1024,
+  "results": {
+    "deployed": [
+      {
+        "event": "session start, runner",
+        "version": "c358a668122b",
+        "bytes": 2105,
+        "effect": "queue state",
+        "start": "Queue: 0 ready, 1 taken, 0 waiting, 3 done, 3 proposed. Nothing is ready. Live page: task_list/SESSION.md. Run task.js next to carry on.\n\nThe owner's end goal (task_list/queue/GOAL.md):\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work t"
+      },
+      {
+        "event": "session start, other chat",
+        "version": "c358a668122b",
+        "bytes": 2105,
+        "effect": "queue text",
+        "start": "Queue: 0 ready, 1 taken, 0 waiting, 3 done, 3 proposed. Nothing is ready. Live page: task_list/SESSION.md. Run task.js next to carry on.\n\nThe owner's end goal (task_list/queue/GOAL.md):\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work t"
+      },
+      {
+        "event": "tool boundary 1, unchanged",
+        "version": "c358a668122b",
+        "bytes": null,
+        "effect": "no such hook",
+        "text": null
+      },
+      {
+        "event": "tool boundary 2, unchanged",
+        "version": "c358a668122b",
+        "bytes": null,
+        "effect": "no such hook",
+        "text": null
+      },
+      {
+        "event": "tool boundary after an owner steer from another chat",
+        "version": "dd4af613f5ad",
+        "bytes": null,
+        "effect": "no such hook",
+        "text": null
+      },
+      {
+        "event": "tool boundary again",
+        "version": "dd4af613f5ad",
+        "bytes": null,
+        "effect": "no such hook",
+        "text": null
+      },
+      {
+        "event": "tool boundary after the lost delivery",
+        "version": "d6f14b87d8f8",
+        "bytes": null,
+        "effect": "no such hook",
+        "text": null
+      },
+      {
+        "event": "compaction, runner",
+        "version": "d6f14b87d8f8",
+        "bytes": 2266,
+        "effect": "state with the latest steer",
+        "start": "Queue: 0 ready, 1 taken, 0 waiting, 3 done, 3 proposed. Nothing is ready. Live page: task_list/SESSION.md. Run task.js next to carry on.\n\nThe owner's end goal (task_list/queue/GOAL.md):\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work t"
+      },
+      {
+        "event": "resume, runner",
+        "version": "d6f14b87d8f8",
+        "bytes": 2266,
+        "effect": "state",
+        "start": "Queue: 0 ready, 1 taken, 0 waiting, 3 done, 3 proposed. Nothing is ready. Live page: task_list/SESSION.md. Run task.js next to carry on.\n\nThe owner's end goal (task_list/queue/GOAL.md):\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work t"
+      },
+      {
+        "event": "fresh worker takes over (queue lane output)",
+        "version": "3d87b8d9bc6e",
+        "bytes": 129,
+        "effect": "lane only",
+        "text": "This session (lane study7-fresh-worker) runs the queue. Lanes: study7-runner, study7-fresh-worker. Run task.js next to carry on.\n"
+      },
+      {
+        "event": "fresh worker, first tool boundary",
+        "version": "3d87b8d9bc6e",
+        "bytes": null,
+        "effect": "no such hook",
+        "text": null
+      },
+      {
+        "event": "prompt 1, harness line",
+        "version": "3d87b8d9bc6e",
+        "bytes": 153,
+        "effect": "harness line",
+        "text": "Shared harness loaded; instructions SHA256 1b81f55a48dcdf2934f0616fa7e797a4d642b9a5a77ba81d3485b2249d60234a. Source: C:/tmp/h7/profiles/deployed/harness."
+      },
+      {
+        "event": "prompt 2, harness line",
+        "version": "3d87b8d9bc6e",
+        "bytes": 153,
+        "effect": "harness line",
+        "text": "Shared harness loaded; instructions SHA256 1b81f55a48dcdf2934f0616fa7e797a4d642b9a5a77ba81d3485b2249d60234a. Source: C:/tmp/h7/profiles/deployed/harness."
+      }
+    ],
+    "candidate": [
+      {
+        "event": "session start, runner",
+        "version": "c358a668122b",
+        "bytes": 883,
+        "effect": "queue state",
+        "text": "Queue state. Hold: proposals not yet accepted: coding, endurance, decision.\nRunners: study7-runner (you). Running: context in task 55.\nNext allowed action: wait (context: taken by task 55).\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work that spans compaction and restarts. Session target: Build and test the offline adjustments from 3677d38 in this worktree: profile, record references, ownership and ...\nLatest of 1 owner steers: 2026-11-27 14:01, owner: \"make the necessary changes to improve the harness based on what we've learned so far. Improve auditability, structure, language and context management but reduce token usage as much as possible. Get started with implementing ...\nLast result: ownership adopted (follow-up/study-007/results/ownership.json).\nDetail: task_list/SESSION.md, task_list/queue/GOAL.md."
+      },
+      {
+        "event": "session start, other chat",
+        "version": "c358a668122b",
+        "bytes": 136,
+        "effect": "queue text",
+        "text": "Queue: 0 ready, 1 taken, 0 waiting, 3 done, 3 proposed. Nothing is ready. Live page: task_list/SESSION.md. Run task.js next to carry on."
+      },
+      {
+        "event": "tool boundary 1, unchanged",
+        "version": "c358a668122b",
+        "bytes": 0,
+        "effect": "none",
+        "text": ""
+      },
+      {
+        "event": "tool boundary 2, unchanged",
+        "version": "c358a668122b",
+        "bytes": 0,
+        "effect": "none",
+        "text": ""
+      },
+      {
+        "event": "tool boundary after an owner steer from another chat",
+        "version": "dd4af613f5ad",
+        "bytes": 158,
+        "effect": "names the steer",
+        "text": "Owner changes since this session last read the board:\nOwner steer: - 2026-11-27 14:41, owner: \"Hold the endurance runs until Monday\". Changed: endurance waits"
+      },
+      {
+        "event": "tool boundary again",
+        "version": "dd4af613f5ad",
+        "bytes": 0,
+        "effect": "none",
+        "text": ""
+      },
+      {
+        "event": "delivery not written (commit skipped)",
+        "version": "d6f14b87d8f8",
+        "bytes": 135,
+        "effect": "built, not recorded as given",
+        "text": "Owner changes since this session last read the board:\nOwner steer: - 2026-11-27 14:41, owner: \"Run coding first\". Changed: coding first"
+      },
+      {
+        "event": "tool boundary after the lost delivery",
+        "version": "d6f14b87d8f8",
+        "bytes": 135,
+        "effect": "names the steer",
+        "text": "Owner changes since this session last read the board:\nOwner steer: - 2026-11-27 14:41, owner: \"Run coding first\". Changed: coding first"
+      },
+      {
+        "event": "compaction, runner",
+        "version": "d6f14b87d8f8",
+        "bytes": 695,
+        "effect": "state with the latest steer",
+        "text": "Queue state. Hold: proposals not yet accepted: coding, endurance, decision.\nRunners: study7-runner (you). Running: context in task 55.\nNext allowed action: wait (context: taken by task 55).\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work that spans compaction and restarts. Session target: Build and test the offline adjustments from 3677d38 in this worktree: profile, record references, ownership and ...\nLatest of 3 owner steers: 2026-11-27 14:41, owner: \"Run coding first\". Changed: coding first\nLast result: ownership adopted (follow-up/study-007/results/ownership.json).\nDetail: task_list/SESSION.md, task_list/queue/GOAL.md."
+      },
+      {
+        "event": "resume, runner",
+        "version": "d6f14b87d8f8",
+        "bytes": 695,
+        "effect": "state",
+        "text": "Queue state. Hold: proposals not yet accepted: coding, endurance, decision.\nRunners: study7-runner (you). Running: context in task 55.\nNext allowed action: wait (context: taken by task 55).\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work that spans compaction and restarts. Session target: Build and test the offline adjustments from 3677d38 in this worktree: profile, record references, ownership and ...\nLatest of 3 owner steers: 2026-11-27 14:41, owner: \"Run coding first\". Changed: coding first\nLast result: ownership adopted (follow-up/study-007/results/ownership.json).\nDetail: task_list/SESSION.md, task_list/queue/GOAL.md."
+      },
+      {
+        "event": "fresh worker takes over (queue lane output)",
+        "version": "394bafbefd57",
+        "bytes": 816,
+        "effect": "state in the command output",
+        "text": "This session (lane study7-fresh-worker) runs the queue. Lanes: study7-fresh-worker. Run task.js next to carry on.\nQueue state. Hold: proposals not yet accepted: coding, endurance, decision.\nRunners: study7-fresh-worker (you). Running: context in task 55.\nNext allowed action: wait (context: taken by task 55).\nProject goal: Keep a usable task log, plain English and maintainable code at close to stock cost, including work that spans compaction and restarts. Session target: Build and test the offline adjustments from 3677d38 in this worktree: profile, record references, ownership and ...\nLatest of 3 owner steers: 2026-11-27 14:41, owner: \"Run coding first\". Changed: coding first\nLast result: ownership adopted (follow-up/study-007/results/ownership.json).\nDetail: task_list/SESSION.md, task_list/queue/GOAL.md.\n"
+      },
+      {
+        "event": "fresh worker, first tool boundary",
+        "version": "394bafbefd57",
+        "bytes": 0,
+        "effect": "none",
+        "text": ""
+      },
+      {
+        "event": "prompt 1, harness line",
+        "version": "394bafbefd57",
+        "bytes": 209,
+        "effect": "harness line",
+        "text": "Shared harness loaded; instructions SHA256 4223c38a85e709b336f44099e2e1be7fba08a1a2566d5f26b9df501311b2f7a2. Source: C:/Users/james/Documents/TaskSystemAudabilityHarness.worktrees/study-5-harness-plan/harness."
+      },
+      {
+        "event": "prompt 2, harness line",
+        "version": "394bafbefd57",
+        "bytes": 0,
+        "effect": "none",
+        "text": ""
+      }
+    ]
+  }
+}

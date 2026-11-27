@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: e3176908-dc1a-4cfd-a0fc-987fc3f95ea0
+task: 55
 id: context
 title: Supply only the state a long-running worker needs
-status: queued
+status: done
 rank: 4
 waits_on: profile:result
 adopt_if: 

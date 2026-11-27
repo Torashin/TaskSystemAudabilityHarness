@@ -1,6 +1,6 @@
 # Queue session
 
-Updated by task.js when the queue changes. Queue: 1 ready, 0 taken, 0 waiting, 3 done, 3 proposed. So far: 3 items, 22 min, 2,479,151 priced tokens.
+Updated by task.js when the queue changes. Queue: 0 ready, 0 taken, 0 waiting, 4 done, 3 proposed. So far: 4 items, 32 min, 3,762,892 priced tokens.
 
 ## End goal
 
@@ -26,19 +26,21 @@ Choose separate everyday and long-session defaults from independently verified w
 
 ## Decisions and open questions, newest first
 
+- context (task 55): Effects on model behaviour and whole-job tokens are unmeasured; the endurance stage runs them. The boundary hook adds about 60 ms per tool call. Codex's handling of PreToolUse additionalContext is untested.
 - ownership (task 54): The other 3 saved closures also lacked the follow-up question; deployed's ask gate refused it after adoption, but whether the fix recovers them needs a live run. After an explicit takeover of the paused board the ask gate still refuses questions, because other workers' taken items count as running: holds are for the endurance stage.
 - record (task 53): A test changed without a new definition is not listed; the line then says none.
 - profile (task 52): Drift from Study 6 is -149 to -239 bytes per profile; only folder paths differ and their counts are in profiles.json, so the cause is inferred, not proven. test_install_version.js was not run here: it needs a clone of harness-history.bundle at deploy.
 
 ## Done, newest first
 
+- **context Supply only the state a long-running worker needs**: measured (2026-11-27 14:41, task 55, 10 min, 1,283,741 priced tokens, finish refused 1 time). Readers now get the queue state in at most 1,024 bytes at session start, compaction, resume and takeover, and only unseen owner changes at tool and turn boundaries. On a copy of this board the runner's start note fell from 2,105 to 884 bytes, another chat's from 2,105 to 136, compaction from 2,266 to 696, and the per-prompt harness line from 153 to 0 after the first prompt. An owner steer from another chat reached the runner once in 158 bytes; deployed has no boundary delivery. Results: follow-up/study-007/results/context.json.
 - **ownership Separate record closure from queue membership**: adopted (2026-11-27 14:27, task 54, 4 min, 470,332 priced tokens). adopt no longer changes queue/LANE, queue lane --replace takes an ended lane over, and queue leave removes only the leaving session. On the frozen handover board the candidate closed 446 and 447 with LANE unchanged and the ask gate open (deployed: LANE changed, ask gate refused). With that membership, 5 of the 8 saved Study 6 closures pass every other check; the saved runs passed 0. Results: follow-up/study-007/results/ownership.json.
 - **record Name the regression test and commit in each record**: adopted (2026-11-27 14:21, task 53, 8 min, 842,180 priced tokens). finish now lists the tests a diff adds as file::name under Checked, read from the diff at no model cost. Replaying all 16 Study 6 coding fixes, every new line named at least one test and all resolved; the workers' own lines named one in 3 of 8 records. The always-loaded instructions grew 35 bytes, 4,735 to 4,770, to ask for the commit ID in the end message. Results: follow-up/study-007/results/record.json.
 - **profile Freeze the everyday, stock and pure ECC profiles**: measured (2026-11-27 14:13, task 52, 10 min, 1,166,639 priced tokens, finish refused 1 time). Candidate 2022194 hides 316 specialist skills and commands behind slash commands and stops linking 50 custom agents. Its first request is 66,928 bytes: 35.8% below deployed (104,304) and 13.0% above stock (59,236). Pure ECC v2.2.3 sends 101,592 bytes with 313 skills and 73 agents; instructions, style, task CLI, queue skill and hooks match deployed. Results: follow-up/study-007/results/profiles.json.
 
 ## Next
 
-1. context Supply only the state a long-running worker needs
+- nothing ready
 
 ## Proposed, waiting for the queue session
 

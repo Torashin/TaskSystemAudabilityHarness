@@ -57,15 +57,19 @@ test('session note: names the open task, else what the last task left over; quie
   assert.match(JSON.parse(hook('lean-session-note.js', root).stdout).hookSpecificOutput.additionalContext, /Last finished task 00 "Part one" left over: Part two: timestamps\./);
 });
 
-test('session note: says where a queue stands, and carries the end goal and rules as text', t => {
+test('session note: one line for a session outside the queue, the state in at most 1,024 bytes for its runner', t => {
   const root = repo(t);
   cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'Commit after each item.\n');
   const note = input => JSON.parse(hook('lean-session-note.js', root, {}, input).stdout).hookSpecificOutput.additionalContext;
-  assert.match(note({ source: 'startup' }), /Queue: 1 ready, 0 taken, 0 waiting, 0 done\. Next ready: E1 Wider window\. The owner's standing rules: task_list\/queue\/RULES\.md\. Live page: task_list\/SESSION\.md\./);
-  assert.doesNotMatch(note({ source: 'startup' }), /compacted/);
-  assert.match(note({ source: 'compact' }), /The owner's end goal is not written yet \(task_list\/queue\/GOAL\.md\)/);
-  assert.match(note({ source: 'compact' }), /Standing rules \(task_list\/queue\/RULES\.md\):\nCommit after each item\./);
+  assert.equal(note({ source: 'compact' }), "Queue: 1 ready, 0 taken, 0 waiting, 0 done. Next ready: E1 Wider window. The owner's standing rules: task_list/queue/RULES.md. Live page: task_list/SESSION.md. Run task.js next to carry on.");
+  fs.appendFileSync(path.join(root, 'task_list/queue/LANE'), 'lean-hooks\n');
+  const state = note({ source: 'compact' });
+  assert.ok(Buffer.byteLength(state) <= 1024);
+  assert.match(state, /^Queue state\. Hold: none\.\nRunners: lean-hooks \(you\)\. Running: none\.\nNext allowed action: task\.js next, then begin --from E1\./);
+  assert.match(state, /Detail: task_list\/SESSION\.md, task_list\/queue\/GOAL\.md, task_list\/queue\/RULES\.md \(standing rules\)\.$/);
+  cli(root, 'queue', 'skip', 'E1', 'done by hand');
+  assert.equal(hook('lean-session-note.js', root, {}, { source: 'startup' }).stdout, '', 'a finished queue adds nothing');
 });
 
 test('queue mode: a session that took an item is not asked to wait on the owner; other sessions are unchanged', t => {

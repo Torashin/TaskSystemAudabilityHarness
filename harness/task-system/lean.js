@@ -28,6 +28,7 @@ const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf,
 const usage = require("./usage.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const queue = require("./queue.js");
+const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
   queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer"] };
@@ -324,7 +325,17 @@ function elsewhereNote(taskRoot, session) {
 /** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
-  const a = parse(cmd, argv);
+  const a = parse(cmd, argv), session = sessionId();
+  // What this session changes it already knows; the owner's changes from another chat stay to be told.
+  const before = fs.existsSync(path.join(board.taskRoot, "queue")) ? context.facts(board.taskRoot) : null;
+  command(cmd, a, board);
+  if (before) context.own(board.taskRoot, session, before);
+  if (cmd === "queue" && a._[0] === "lane") {
+    const note = context.attach(board.taskRoot, session);
+    if (note.text) { say(note.text); note.commit(); }
+  }
+}
+function command(cmd, a, board) {
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
   if (cmd === "adopt") adopt(a, board);

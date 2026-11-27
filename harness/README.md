@@ -32,6 +32,20 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (27 November 2026, task 55 of the study repository): board text only when it is news.**
+- A reader is a session in `queue/LANE` or holding an item record. At session start, compaction,
+  resume, `queue lane` and a reader's first tool call it gets the queue's state in at most 1,024 bytes
+  (`task-system/board-context.js`): hold, runners, next allowed action, goal, latest steer, last
+  result, links. Any other chat gets one line, and none once no item remains. The old note carried
+  the goal, steers, rules and decisions as text: 2,105 to 2,266 bytes on this repository's board.
+- `scripts/hooks/board-changes.js` (PreToolUse and UserPromptSubmit) tells a reader only the owner
+  facts it has not been given: goal, steers, directions, owner waits, cancellations, skips, proposals
+  and rules. Its own commands count as given. The facts are recorded as given after the note is
+  written, so a lost note is given again. An unchanged board adds 0 bytes; the hook costs about 60 ms.
+- The "Shared harness loaded" line comes at session start and on a prompt only when this session has
+  not seen the current instructions hash (153 bytes on every prompt before).
+- Replay: `follow-up/study-007/context.cjs`. Tests: `test_board_context.js`.
+
 **Not yet tagged (27 November 2026, task 54 of the study repository): closing, taking over and leaving a queue are separate.**
 - `adopt` moves a record and its item to this session and leaves `queue/LANE` alone, so closing an
   ended session's records gives no runner role. On deployed, the closer joined LANE and the ask gate

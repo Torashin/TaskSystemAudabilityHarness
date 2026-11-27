@@ -19,9 +19,9 @@
 // so the session that runs the queue keeps deciding what runs and in what order.
 // task_list/queue/GOAL.md holds the owner's end goal (project goal, session target, what done looks
 // like, and each steer the owner gave); no item starts until it is written (queue-check.js).
-// task_list/queue/RULES.md holds the owner's standing rules. Every brief, the live page and the note
-// after a compaction carry both as text, so what the owner said in conversation survives compaction
-// and reaches every worker. task_list/SESSION.md, the live session page, is rewritten from the item
+// task_list/queue/RULES.md holds the owner's standing rules. Every brief and the live page carry both
+// as text, and board-context.js tells a running worker each change once and the current state after a
+// compaction, so what the owner said in conversation reaches every worker. task_list/SESSION.md, the live session page, is rewritten from the item
 // files, GOAL.md and results.jsonl, so it never drifts from them. A board may be docs/tasks/ instead.
 const fs = require("fs");
 const path = require("path");
@@ -29,7 +29,7 @@ const crypto = require("crypto");
 const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, openIn, repoTop } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
-const { goalFile, goalText, goalGaps, deadEnds, GOAL_TEMPLATE, PARTS } = require("./queue-check.js");
+const { goalFile, goalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
 const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
@@ -317,7 +317,7 @@ function next(a, { taskRoot }) {
 }
 
 /** queue steer: the owner's words and what changed, one dated line under Owner steers in GOAL.md, so a
- *  steer given in conversation reaches the page, every brief and the note after a compaction. */
+ *  steer given in conversation reaches the page, every brief and each running worker (board-context.js). */
 function steer(a, { taskRoot }) {
   const words = a._.slice(1).join(" ").trim();
   if (!words || !a.change) die('usage:  task.js queue steer "<the owner\'s words>" --change "<what you changed in the queue>"');
@@ -418,31 +418,10 @@ function spentSoFar(done) {
 /** One line for the session-start note: where the queue stands and where its rules and page are. */
 function stateLine(taskRoot) {
   const all = items(taskRoot);
-  if (!all.length) return "";
+  if (!all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
   const item = all.find(i => !blocker(i, all)), b = boardName(taskRoot);
   return counts(all) + (item ? " Next ready: " + item.id + " " + item.title + "." : " Nothing is ready.") + (fs.existsSync(rulesFile(taskRoot)) ? " The owner's standing rules: " + b + "/queue/RULES.md." : "")
     + " Live page: " + b + "/SESSION.md. Run task.js next to carry on.";
-}
-
-/** The session-start note's text while items remain: the end goal, the latest steers, the standing
- *  rules and the decisions so far. Study 4's lane was compacted 16 times and re-read the live page
- *  twice when the note only named the files, so the note carries the text itself, each part cut short. */
-function handover(taskRoot) {
-  if (!items(taskRoot).some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
-  const b = boardName(taskRoot), g = goalText(taskRoot);
-  const directions = itemDirections(items(taskRoot)).slice(-3);
-  const cut = (text, n) => (text.length > n ? text.slice(0, n) + " ... (cut; the rest is in the file)" : text);
-  const steers = section(g, "Owner steers").split("\n").filter(l => /^- /.test(l) && !/^- none yet/i.test(l));
-  const rules = fs.existsSync(rulesFile(taskRoot)) ? readText(rulesFile(taskRoot)).trim() : "";
-  const decisions = decisionLines(rows(taskRoot));
-  return [
-    g ? "The owner's end goal (" + b + "/queue/GOAL.md):\n" + cut(PARTS.map(p => p + ": " + section(g, p).replace(/\s+/g, " ")).join("\n"), 2500)
-      + (steers.length ? "\nLatest owner steers (" + steers.length + " in all):\n" + cut(steers.slice(-5).join("\n"), 1500) : "")
-      : "The owner's end goal is not written yet (" + b + "/queue/GOAL.md); task.js next starts no item until it is.",
-    ...(directions.length ? ["Latest directions recorded with queue changes:\n" + cut(directions.join("\n"), 900)] : []),
-    ...(rules ? ["Standing rules (" + b + "/queue/RULES.md):\n" + cut(rules, 1500)] : []),
-    ...(decisions.length ? ["Decisions and open questions so far, newest first:\n" + cut(decisions.join("\n"), 1500)] : []),
-  ].join("\n\n");
 }
 
 /** Queue mode: this session's lane runs the queue (LANE), an item has started, and an item is ready or
@@ -630,4 +609,4 @@ function reassign(taskRoot, itemId, session) {
   if (item) setFields(item, { session });
 }
 
-module.exports = { run, items, rows, blocker, claim, release, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, handover, inQueue, cancelNote, AWAY, VERDICTS };
+module.exports = { run, items, rows, blocker, itemDirections, claim, release, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS };
