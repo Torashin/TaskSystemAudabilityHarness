@@ -209,6 +209,29 @@ Claude Haiku ran an 11-item queue in which the owner added an item, gave a new r
 
 The report, with timelines, example session pages and every number: [docs/study-3.md](docs/study-3.md).
 
+### Fast harness regression checks
+
+Run the coding and queue scenarios before and after a patch.
+
+```powershell
+node --test harness/task-system/tests/test_fast_scenarios.js
+```
+
+The tests check the coding receipt and the queue's hold, claim and result. They print elapsed
+time and UTF-8 context bytes. Context bytes provide a local proxy for token use. Set
+`HARNESS_SMOKE_SOURCE` to the absolute path to another checkout's `harness/` folder to run the
+same scenarios against that revision and collect reference numbers.
+
+```powershell
+node tools/watch-harness-bugs.cjs "<path-to-HARNESS_BUGS.md>"
+```
+
+Add reports under a numbered Markdown heading such as `## 8. Incorrect queue count`. The
+first scan remembers existing entries. New and revised entries produce use cases in
+`private/harness-bug-inbox/`. Use `--once` for a single scan or `--after 7` to start with
+all entries after issue 7. For each case, reproduce it on
+the base revision, review the targeted patch, then rerun the case and the smoke tests.
+
 ### The board page and the queue with parallel sessions
 
 The harness updates two pages when several sessions share a machine.

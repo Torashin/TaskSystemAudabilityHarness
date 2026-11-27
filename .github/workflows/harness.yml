@@ -51,5 +51,5 @@ jobs:
 
       - name: Repository tools
         run: |
-          node --test tools/deploy-harness-selftest.cjs
+          node --test tools/deploy-harness-selftest.cjs tools/harness-bug-watcher.test.cjs
           node harness/tools/propagation-recovery-test.cjs
