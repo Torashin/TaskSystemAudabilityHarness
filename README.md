@@ -1,4 +1,9 @@
-# Task-record harness for Claude Code and Codex
+<p align="center">
+  <img src="docs/assets/harness-cover.jpg" alt="A purple octopus clerk sorts task cards, stamps one with a red check and holds a teacup." width="100%">
+</p>
+
+<a name="task-record-harness-for-claude-code-and-codex"></a>
+<h1 align="center">Task-record harness <br><sub>for Claude Code and Codex</sub></h1>
 
 This harness makes Claude Code and Codex write a short record of each piece of coding work, and holds them to two limits while they code. Someone who reads only your repository can then see what was asked, what changed and how it was checked.
 

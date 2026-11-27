@@ -5,14 +5,15 @@
 
 In progress: none.
 
-Finished, newest first (25 of 34 in done/):
-- [59](done/59_refresh_dev_documentation_and_retire_study_worktre.md) Refresh dev documentation and retire study worktrees (2026-11-27 18:19)
+Finished, newest first (25 of 35 in done/):
+- [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
 - [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
 - [55](done/55_supply_only_the_state_a_long_running_worker_needs.md) Supply only the state a long-running worker needs (2026-11-27 14:41)
 - [54](done/54_separate_record_closure_from_queue_membership.md) Separate record closure from queue membership (2026-11-27 14:27)
 - [53](done/53_name_the_regression_test_and_commit_in_each_record.md) Name the regression test and commit in each record (2026-11-27 14:21)
 - [52](done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md) Freeze the everyday, stock and pure ECC profiles (2026-11-27 14:13)
 - [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
+- [59](done/59_refresh_dev_documentation_and_retire_study_worktre.md) Refresh dev documentation and retire study worktrees (2026-11-27)
 - [58](done/58_help_fresh_queue_workers_join_and_take_over.md) Help fresh queue workers join and take over (2026-11-27)
 - [57](done/57_measure_routine_coding_records_and_plain_english.md) Measure routine coding, records and plain English (2026-11-27)
 - [39](done/39_refresh_status_after_an_interrupted_board_publicat.md) Refresh status after an interrupted board publication (2026-11-26 22:50)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 34 in done/):
 - [26](done/26_merge_every_harness_branch_into_a_dev_branch_and_t.md) Merge every harness branch into a dev branch and test it (2026-11-25 08:33)
 - [24](done/24_verify_and_fix_the_seven_harness_audit_findings.md) Verify and fix the seven harness audit findings (2026-11-24 19:01)
 - [25](done/25_leave_records_git_ignores_off_the_board_page.md) Leave records git ignores off the board page (2026-11-24 18:50)
-- [23](done/23_audit_the_shared_harness_and_fix_confirmed_regress.md) Audit the shared harness and fix confirmed regressions (2026-11-24 18:03)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 8 in queue/.
 <!-- task.js board: end -->
