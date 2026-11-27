@@ -68,10 +68,11 @@ function main() {
     return;
   }
   console.log('Watching ' + count + ' report entries in ' + report);
-  fs.watchFile(report, { interval: 1000 }, () => {
+  // An atomic save can replace the file before a file watcher has taken its initial stat.
+  setInterval(() => {
     try { refresh(); }
     catch (error) { if (error.code !== 'ENOENT') console.error(error.message); }
-  });
+  }, 1000);
 }
 
 if (require.main === module) {
