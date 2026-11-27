@@ -169,6 +169,11 @@ to change.
    `close` with receipts still showing `(fill in)` — the CLI refuses (use `--force` only if
    you really mean to), and the Stop gate backs it up.
 
+Queue finishes name the board files that go with the work. Add a rule such as
+`Never commit task_list/README.md` to `queue/RULES.md` to reserve a board file for
+the owner. The tool still keeps the page current on disk. A pause or release goes
+with the session that last changed `queue/STATE`, including a tracked deletion.
+
 ## Working a task in parallel (git worktrees)
 
 When a task is an independent stream — especially if it touches the same docs as other

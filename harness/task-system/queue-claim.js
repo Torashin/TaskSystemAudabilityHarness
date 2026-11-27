@@ -12,7 +12,7 @@
 //   controller gives every session it starts one lane name, else the session id.
 const fs = require("fs");
 const path = require("path");
-const { tasks, sessionId } = require("./lean-board.js");
+const { tasks, sessionId, sessionActivity, journal } = require("./lean-board.js");
 
 const STALE_MS = 2 * 60 * 1000, LOCK_STALE_MS = 30 * 1000;
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
@@ -82,6 +82,13 @@ const laneFile = taskRoot => path.join(taskRoot, "queue", "LANE");
 /** This process's lane name: HARNESS_LANE, else the session id ("" outside an agent session). */
 const laneId = (session = sessionId()) => process.env.HARNESS_LANE || session;
 const lanes = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch { return []; } };
+function describeLanes(taskRoot) {
+  const activity = sessionActivity(taskRoot);
+  return lanes(taskRoot).map(lane => {
+    const at = activity.get(lane);
+    return lane + " (" + (at ? "last recorded activity: " + at : "no recorded activity") + ")";
+  }).join(", ") || "none";
+}
 /** Adds `lane` to LANE, in place of `replacing` (queue lane --replace: the session that ended), or
  *  removes `replacing` alone when `lane` is "" (queue leave). */
 function joinLane(taskRoot, lane = laneId(), replacing = "") {
@@ -91,7 +98,8 @@ function joinLane(taskRoot, lane = laneId(), replacing = "") {
     if (lane && !now.includes(lane)) now.push(lane);
     fs.mkdirSync(path.dirname(laneFile(taskRoot)), { recursive: true });
     fs.writeFileSync(laneFile(taskRoot), now.join("\n") + "\n");
+    if (lane) journal(taskRoot, "lane " + lane);
   });
 }
 
-module.exports = { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, joinLane };
+module.exports = { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane };

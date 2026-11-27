@@ -42,6 +42,7 @@ function sourceStamp(root) {
   const hash = crypto.createHash("sha256");
   const include = file => hash.update(path.relative(root, file)).update("\0").update(signature(file) || "missing").update("\0");
   include(path.join(root, "results.jsonl"));
+  include(path.join(root, ".journal.log"));
   for (const dir of [path.join(root, "queue"), notesDir(root)]) {
     if (!fs.existsSync(dir)) continue;
     for (const name of fs.readdirSync(dir).sort()) {

@@ -49,7 +49,10 @@ test('begin dates a conflicting session record even when the session left it ope
   const root = board(t);
   ok(as(root, 'older', 'begin', 'Unfinished check', '--files', 'a.py'));
   const journal = boardFile(root, '.journal.log');
-  fs.writeFileSync(journal, fs.readFileSync(journal, 'utf8').replace(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/, '2026-11-26 17:00:00'));
+  const begun = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?= begin 00 )/m;
+  const log = fs.readFileSync(journal, 'utf8');
+  assert.match(log, begun);
+  fs.writeFileSync(journal, log.replace(begun, '2026-11-26 17:00:00'));
   const started = ok(as(root, 'current', 'begin', '--from', 'NEXT', '--files', 'a.py'));
   assert.match(started, /open task 00 in another session.*a\.py.*last recorded activity: 2026-11-26 17:00/i);
 });
@@ -99,6 +102,10 @@ test('finish credits a tracked STATE deletion to the session that released it', 
   ok(as(root, 'owner', 'queue', 'release'));
   assert.match(ok(git(root, 'status', '--short', '--', state)), /^ D task_list\/queue\/STATE/m);
   ok(as(root, 'peer', 'queue', 'release'));
+  ok(as(root, 'peer', 'queue', 'add', 'Peer check', '--id', 'OTHER'));
+  ok(as(root, 'peer', 'begin', '--from', 'OTHER', '--files', 'b.py'));
+  const peerFinish = ok(as(root, 'peer', 'finish', ...checked, ...inconclusive));
+  assert.match(peerFinish, /^Also changed on the board.*task_list\/queue\/STATE/m);
   ok(as(root, 'owner', 'begin', '--from', 'NEXT', '--files', 'a.py'));
   const finished = ok(as(root, 'owner', 'finish', ...checked, ...inconclusive));
   assert.match(finished, /^Commit these task board files.*task_list\/queue\/STATE/m);

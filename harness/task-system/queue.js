@@ -30,11 +30,12 @@ const crypto = require("crypto");
 const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, openIn, repoTop } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
-const { readHold, setHold, whileRunning } = require("./queue-hold.js");
+const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
 const { goalFile, goalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
-const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, joinLane } = require("./queue-claim.js");
+const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
+const BRIEF_DECISIONS = 10;
 const TASK = 'node "$HOME/.claude/task-system/task.js"';
 const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
@@ -355,7 +356,8 @@ function brief(taskRoot, item) {
     "", "Item " + item.id + ": " + item.title, ...(item.adoptIf ? ["Adopt if: " + item.adoptIf] : []),
     "", "Goal: " + section(item.text, "Goal"), "", "Plan:", section(item.text, "Plan"),
     ...(rules ? ["", "Standing rules from the owner (" + boardName(taskRoot) + "/queue/RULES.md):", rules] : []),
-    ...(decisions.length ? ["", "Decisions and open questions from earlier items, newest first:", ...decisions] : []),
+    ...(decisions.length ? ["", "Decisions and open questions from earlier items, newest first:", ...decisions.slice(0, BRIEF_DECISIONS)] : []),
+    ...(decisions.length > BRIEF_DECISIONS ? ["See " + boardName(taskRoot) + "/results.jsonl for all " + decisions.length + " decisions."] : []),
     ...(builds.length ? ["", "Results this item builds on:", ...builds] : []),
     "", "Steps:",
     "1. " + TASK + " begin --from " + item.id + " --files <the files you will change>",
@@ -401,6 +403,7 @@ function refreshPage(taskRoot, inputs) {
   const short = text => text.replace(/\s+/g, " ").slice(0, 360);
   const live = all.filter(i => i.status === "taken"), waiting = all.filter(i => i.status === "queued" && i.owner.length);
   const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
+    Lanes: describeLanes(taskRoot),
     "Waiting on you": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", "))].filter(Boolean).join("; ") || "nothing",
     Next: all.filter(i => !blocker(i, all)).slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
@@ -546,18 +549,31 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
  *  committed with the next item (Study 3b: a dispatcher's RULES.md edit stayed uncommitted). Without
  *  a git program (Codex's sandbox), only the known files. */
 function boardChanges(root, taskRoot, known) {
-  const mine = known.map(p => path.resolve(p));
-  const r = spawnSync("git", ["-c", "core.quotepath=off", "status", "--porcelain", "-uall", "--", path.relative(root, taskRoot) || "."], { cwd: root, encoding: "utf8", windowsHide: true });
-  if (r.error || r.status !== 0) return { mine: mine.filter(p => fs.existsSync(p)), others: [] };
-  const changed = r.stdout.split("\n").filter(Boolean).map(l => path.resolve(root, l.slice(3).replace(/^"|"$/g, ""))).filter(p => !/[\\/]\.journal\.log$/.test(p));
+  const rel = p => path.relative(root, p).replace(/\\/g, "/");
+  const mine = known.map(p => path.resolve(p)), state = path.resolve(stateFile(taskRoot)), session = sessionId();
+  const rules = fs.existsSync(rulesFile(taskRoot)) ? readText(rulesFile(taskRoot)) : "";
+  const held = new Set([...rules.matchAll(/\bnever commit[ \t]+(?:`([^`\r\n]+)`|([\w./-]+))/gi)]
+    .map(m => (m[1] || m[2].replace(/\.$/, "")).toLowerCase()));
+  const reserved = p => held.has(rel(p).toLowerCase());
+  const split = (own, others) => ({ mine: own.filter(p => !reserved(p)), others: others.filter(p => !reserved(p)),
+    reserved: [...own, ...others].filter(reserved) });
+  const ownsHold = () => session && holdChangedBy(taskRoot) === session;
+  const r = spawnSync("git", ["status", "--porcelain", "-z", "--no-renames", "-uall", "--", rel(taskRoot) || "."], { cwd: root, encoding: "utf8", windowsHide: true });
+  if (r.error || r.status !== 0) {
+    const present = mine.filter(p => fs.existsSync(p));
+    if (ownsHold() && stateDiffers(root, state, rel(state))) present.push(state);
+    return split(present, []);
+  }
+  const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/]\.journal\.log$/.test(p));
   // This session's: this attempt's files (a removed open record included once git tracks it), the
   // board page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
   // unclaimed item this session last changed (changed_by: add, skip, rank). The rest, such as a
   // research session's waiting proposal or another session's record, is named apart (the review saw
   // finish sweep those in; Study 4 then saw lanes leave their own skips and rules uncommitted when
   // every queue file was named apart). A project's rules can still reserve the board page.
-  const session = sessionId(), queueFile = p => path.dirname(p) === path.resolve(queueDir(taskRoot)) && p.endsWith(".md");
+  const queueFile = p => path.dirname(p) === path.resolve(queueDir(taskRoot)) && p.endsWith(".md");
   const ours = p => {
+    if (p === state) return ownsHold();
     if ([path.resolve(taskRoot, "README.md"), path.resolve(rulesFile(taskRoot)), path.resolve(goalFile(taskRoot)), path.resolve(laneFile(taskRoot))].includes(p)) return true;
     if (path.dirname(p) === pageStore.notesDir(taskRoot) && fs.existsSync(p)) return JSON.parse(readText(p)).session === (session || "unknown");
     if (!queueFile(p) || !fs.existsSync(p)) return false;
@@ -565,7 +581,15 @@ function boardChanges(root, taskRoot, known) {
     return !field(text, "task") && field(text, "changed_by") === (session || "unknown");
   };
   const own = [...mine.filter(p => fs.existsSync(p) || changed.includes(p)), ...changed.filter(p => !mine.includes(p) && ours(p))];
-  return { mine: own, others: changed.filter(p => !own.includes(p)) };
+  return split(own, changed.filter(p => !own.includes(p)));
+}
+
+function stateDiffers(root, state, rel) {
+  const present = fs.existsSync(state);
+  try {
+    const head = require(GITREAD).headFiles(root);
+    return (present ? blobId(fs.readFileSync(state)) : undefined) !== head.files.get(rel);
+  } catch { return present; }
 }
 
 const USAGE = [
@@ -624,7 +648,7 @@ function lane(a, { taskRoot }) {
   if (!laneId()) die("this shell has no session id and no HARNESS_LANE, so there is no lane to add. Nothing was changed.");
   if (a.replace && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
   joinLane(taskRoot, laneId(), a.replace || "");
-  say("This session (lane " + laneId() + ") runs the queue. Lanes: " + lanes(taskRoot).join(", ") + ".");
+  say("This session (lane " + laneId() + ") runs the queue.\nLanes: " + describeLanes(taskRoot) + ".");
 }
 /** queue leave: this session stops running the queue (the owner says it leaves). Only its own lane goes. */
 function leave({ taskRoot }) {
@@ -632,7 +656,7 @@ function leave({ taskRoot }) {
   if (!me || !lanes(taskRoot).includes(me)) return say("This session (lane " + (me || "none") + ") is not in " + boardName(taskRoot) + "/queue/LANE. Nothing was changed.");
   joinLane(taskRoot, "", me);
   const held = openIn(taskRoot, sessionId()).filter(t => field(t.text, "item"));
-  say("This session no longer runs the queue. Lanes: " + (lanes(taskRoot).join(", ") || "none") + "."
+  say("This session no longer runs the queue.\nLanes: " + describeLanes(taskRoot) + "."
     + (held.length ? " It still holds task " + held.map(t => t.id).join(", ") + ": finish it, or a later session adopts it once the owner says this one has ended." : ""));
 }
 
