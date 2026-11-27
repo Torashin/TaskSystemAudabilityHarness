@@ -32,6 +32,14 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (27 November 2026, task 54 of the study repository): closing, taking over and leaving a queue are separate.**
+- `adopt` moves a record and its item to this session and leaves `queue/LANE` alone, so closing an
+  ended session's records gives no runner role. On deployed, the closer joined LANE and the ask gate
+  then refused its question; all 8 saved Study 6 closures changed LANE.
+- `queue lane --replace <lane>` takes an ended session's place; plain `queue lane` adds this session.
+  `queue leave` removes only this session's lane; other lanes, items and claims stay.
+- Replay on the frozen handover board: `follow-up/study-007/ownership.cjs`. Tests: `test_queue_claims.js`.
+
 **Not yet tagged (27 November 2026, task 53 of the study repository): tests and commit in the record.**
 - `finish` writes `- tests the diff adds: <file>::<name>, ...` (or `none`) under Checked, read from
   the added lines of test files (`checks/tests.cjs`: Python `def test_*`, Go `func Test*`, JavaScript

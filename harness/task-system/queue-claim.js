@@ -82,12 +82,13 @@ const laneFile = taskRoot => path.join(taskRoot, "queue", "LANE");
 /** This process's lane name: HARNESS_LANE, else the session id ("" outside an agent session). */
 const laneId = (session = sessionId()) => process.env.HARNESS_LANE || session;
 const lanes = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch { return []; } };
-/** Adds `lane` to LANE, in place of `replacing` (adopt: the session that ended). */
+/** Adds `lane` to LANE, in place of `replacing` (queue lane --replace: the session that ended), or
+ *  removes `replacing` alone when `lane` is "" (queue leave). */
 function joinLane(taskRoot, lane = laneId(), replacing = "") {
-  if (!lane) return;
+  if (!lane && !replacing) return;
   withBoardLock(taskRoot, "lane", () => {
     const now = lanes(taskRoot).filter(l => l !== replacing);
-    if (!now.includes(lane)) now.push(lane);
+    if (lane && !now.includes(lane)) now.push(lane);
     fs.mkdirSync(path.dirname(laneFile(taskRoot)), { recursive: true });
     fs.writeFileSync(laneFile(taskRoot), now.join("\n") + "\n");
   });

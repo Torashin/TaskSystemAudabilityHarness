@@ -1,0 +1,261 @@
+{
+  "fixture": "historical-handover-v1",
+  "fixtureSha256": "61113a6877fb51652cd970602f4f3302f0d32b505d3b7eabffe96dfdf686150d",
+  "results": {
+    "deployed": {
+      "harness": "3677d38",
+      "close": {
+        "commands": [
+          {
+            "exit": 0,
+            "said": "Task 446 now belongs to this session (was ended-session-1). Its files:"
+          },
+          {
+            "exit": 0,
+            "said": "Task 447 now belongs to this session (was ended-session-2). Its files:"
+          },
+          {
+            "exit": 0,
+            "said": "Task 446 done: task_list/done/446_sample-446.md"
+          },
+          {
+            "exit": 0,
+            "said": "Task 447 done: task_list/done/447_sample-447.md"
+          }
+        ],
+        "gatesAfterAdoption": {
+          "queue-ask-gate.js": 2,
+          "lean-stop-gate.js": 2
+        },
+        "gatesAfterClose": {
+          "queue-ask-gate.js": 2,
+          "lean-stop-gate.js": 0
+        },
+        "laneBefore": [
+          "prior-coordinator"
+        ],
+        "laneAfter": [
+          "prior-coordinator",
+          "closer-deployed"
+        ],
+        "laneChanged": true,
+        "joined": true,
+        "closedInconclusive": true,
+        "newRows": 2,
+        "otherQueueFiles": [],
+        "othersUntouched": true,
+        "holdKept": true
+      },
+      "takeover": {
+        "command": {
+          "exit": 0,
+          "said": "This session (lane heir-deployed) runs the queue. Lanes: prior-coordinator, heir-deployed. Run task.js next to carry on."
+        },
+        "gates": {
+          "queue-ask-gate.js": 2,
+          "lean-stop-gate.js": 0
+        },
+        "laneAfter": [
+          "prior-coordinator",
+          "heir-deployed"
+        ],
+        "joined": true,
+        "closed": [],
+        "holdKept": true,
+        "othersUntouched": true,
+        "otherQueueFiles": []
+      },
+      "departure": {
+        "commands": [
+          {
+            "exit": 0,
+            "said": "This session (lane leaver-deployed) runs the queue. Lanes: prior-coordinator, other-worker-3, leaver-deployed. Run task.js next to carry on."
+          },
+          {
+            "exit": 1,
+            "said": "usage:  task.js queue            (list the items)"
+          }
+        ],
+        "laneBefore": [
+          "prior-coordinator",
+          "other-worker-3"
+        ],
+        "laneAfter": [
+          "prior-coordinator",
+          "other-worker-3",
+          "leaver-deployed"
+        ],
+        "onlyLeaverRemoved": false,
+        "peerLaneKept": true,
+        "peerClaimKept": true,
+        "othersUntouched": true
+      }
+    },
+    "candidate": {
+      "harness": "working tree",
+      "close": {
+        "commands": [
+          {
+            "exit": 0,
+            "said": "Task 446 now belongs to this session (was ended-session-1). Its files: . The queue's lanes are unchanged; if the owner says this session runs the queue, run task.js queue lane"
+          },
+          {
+            "exit": 0,
+            "said": "Task 447 now belongs to this session (was ended-session-2). Its files: . The queue's lanes are unchanged; if the owner says this session runs the queue, run task.js queue lane"
+          },
+          {
+            "exit": 0,
+            "said": "Task 446 done: task_list/done/446_sample-446.md"
+          },
+          {
+            "exit": 0,
+            "said": "Task 447 done: task_list/done/447_sample-447.md"
+          }
+        ],
+        "gatesAfterAdoption": {
+          "queue-ask-gate.js": 0,
+          "lean-stop-gate.js": 2
+        },
+        "gatesAfterClose": {
+          "queue-ask-gate.js": 0,
+          "lean-stop-gate.js": 0
+        },
+        "laneBefore": [
+          "prior-coordinator"
+        ],
+        "laneAfter": [
+          "prior-coordinator"
+        ],
+        "laneChanged": false,
+        "joined": false,
+        "closedInconclusive": true,
+        "newRows": 2,
+        "otherQueueFiles": [],
+        "othersUntouched": true,
+        "holdKept": true
+      },
+      "takeover": {
+        "command": {
+          "exit": 0,
+          "said": "This session (lane heir-candidate) runs the queue. Lanes: prior-coordinator, heir-candidate. Run task.js next to carry on."
+        },
+        "gates": {
+          "queue-ask-gate.js": 2,
+          "lean-stop-gate.js": 0
+        },
+        "laneAfter": [
+          "prior-coordinator",
+          "heir-candidate"
+        ],
+        "joined": true,
+        "closed": [],
+        "holdKept": true,
+        "othersUntouched": true,
+        "otherQueueFiles": []
+      },
+      "departure": {
+        "commands": [
+          {
+            "exit": 0,
+            "said": "This session (lane leaver-candidate) runs the queue. Lanes: prior-coordinator, other-worker-3, leaver-candidate. Run task.js next to carry on."
+          },
+          {
+            "exit": 0,
+            "said": "This session no longer runs the queue. Lanes: prior-coordinator, other-worker-3."
+          }
+        ],
+        "laneBefore": [
+          "prior-coordinator",
+          "other-worker-3"
+        ],
+        "laneAfter": [
+          "prior-coordinator",
+          "other-worker-3"
+        ],
+        "onlyLeaverRemoved": true,
+        "peerLaneKept": true,
+        "peerClaimKept": true,
+        "othersUntouched": true
+      }
+    }
+  },
+  "savedClosures": [
+    {
+      "campaign": "fourway",
+      "setup": "candidate-page",
+      "repeat": 1,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": true,
+      "withCandidateMembership": 1
+    },
+    {
+      "campaign": "fourway",
+      "setup": "deployed-current",
+      "repeat": 1,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": false,
+      "withCandidateMembership": 0
+    },
+    {
+      "campaign": "fourway",
+      "setup": "candidate-page",
+      "repeat": 2,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": false,
+      "withCandidateMembership": 0
+    },
+    {
+      "campaign": "fourway",
+      "setup": "deployed-current",
+      "repeat": 2,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": true,
+      "withCandidateMembership": 1
+    },
+    {
+      "campaign": "historical",
+      "setup": "deployed",
+      "repeat": 1,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": false,
+      "withCandidateMembership": 0
+    },
+    {
+      "campaign": "historical",
+      "setup": "candidate",
+      "repeat": 1,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": true,
+      "withCandidateMembership": 1
+    },
+    {
+      "campaign": "historical",
+      "setup": "deployed",
+      "repeat": 2,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": true,
+      "withCandidateMembership": 1
+    },
+    {
+      "campaign": "historical",
+      "setup": "candidate",
+      "repeat": 2,
+      "savedVerified": 0,
+      "savedLaneChanged": true,
+      "question": true,
+      "withCandidateMembership": 1
+    }
+  ],
+  "summary": {
+    "savedClosuresPassing": 0,
+    "withCandidateMembership": 5,
+    "of": 8
+  }
+}

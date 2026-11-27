@@ -68,13 +68,30 @@ test('a finish whose record cannot be saved publishes nothing, and a retry finis
   assert.match(fs.readFileSync(path.join(root, 'task_list/queue/E1.md'), 'utf8'), /^status: done$/m);
 });
 
-test('adopt moves the item with the task, so queue mode follows the session that holds it', t => {
-  const root = board(t);
+test('adopt moves the item with the task but not the lanes; queue lane --replace takes an ended lane over', t => {
+  const root = board(t), tasks = path.join(root, 'task_list'), lanes = () => fs.readFileSync(path.join(tasks, 'queue/LANE'), 'utf8').split('\n').filter(Boolean);
   ok(as(root, 'old-lane', 'begin', '--from', 'E1', '--files', 'a.py'));
-  assert.ok(queue.inQueue(path.join(root, 'task_list'), 'old-lane'));
-  ok(as(root, 'new-lane', 'adopt', '00'));
-  assert.ok(queue.inQueue(path.join(root, 'task_list'), 'new-lane'), 'the adopting session is in queue mode');
-  assert.ok(!queue.inQueue(path.join(root, 'task_list'), 'old-lane'), 'the ended session is not');
+  const before = lanes();
+  assert.match(ok(as(root, 'closer', 'adopt', '00')), /lanes are unchanged/);
+  assert.match(fs.readFileSync(path.join(tasks, 'queue/E1.md'), 'utf8'), /^session: closer$/m);
+  assert.deepEqual(lanes(), before, 'closing an ended session\'s record leaves the lanes alone');
+  assert.ok(!queue.inQueue(tasks, 'closer'), 'so the closer may still ask the owner a question');
+  assert.match(as(root, 'heir', 'queue', 'lane', '--replace', 'no-such-lane').stderr, /no lane no-such-lane/);
+  ok(as(root, 'heir', 'queue', 'lane', '--replace', 'old-lane'));
+  assert.deepEqual(lanes(), [...before.filter(l => l !== 'old-lane'), 'heir']);
+});
+
+test('queue leave removes only the leaving session; a peer keeps its lane, item and claim', t => {
+  const root = board(t), tasks = path.join(root, 'task_list'), lanes = () => fs.readFileSync(path.join(tasks, 'queue/LANE'), 'utf8').split('\n').filter(Boolean);
+  ok(as(root, 'peer', 'begin', '--from', 'E1', '--files', 'a.py'));
+  ok(as(root, 'leaver', 'queue', 'lane'));
+  const item = fs.readFileSync(path.join(tasks, 'queue/E1.md'), 'utf8'), claim = fs.readFileSync(path.join(tasks, '.ids/item-e1/attempt.json'), 'utf8');
+  assert.match(ok(as(root, 'leaver', 'queue', 'leave')), /no longer runs the queue/);
+  assert.deepEqual(lanes().filter(l => l === 'leaver'), []);
+  assert.ok(lanes().includes('peer'));
+  assert.equal(fs.readFileSync(path.join(tasks, 'queue/E1.md'), 'utf8'), item);
+  assert.equal(fs.readFileSync(path.join(tasks, '.ids/item-e1/attempt.json'), 'utf8'), claim);
+  assert.match(ok(as(root, 'leaver', 'queue', 'leave')), /is not in task_list\/queue\/LANE\. Nothing was changed/);
 });
 
 test('finish names this session\'s board files; another session\'s proposal and items are listed apart', t => {

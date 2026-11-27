@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: e3176908-dc1a-4cfd-a0fc-987fc3f95ea0
+task: 54
 id: ownership
 title: Separate record closure from queue membership
-status: queued
+status: done
 rank: 3
 waits_on: profile:result
 adopt_if: 

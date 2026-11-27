@@ -49,7 +49,9 @@ To hand ready items to helpers in the same session, give each helper `T next <id
 - For a new item, reordering or cancellation, add --steer "<owner's words>" to T queue add, rank or skip. That one command records the instruction and changes the item. For a direction with no item change, use T queue steer. Update a changed goal with T queue goal.
 - For a stage result, timing, blocker or handover that finish does not already record, use T queue note "<stage>" "<update>". To correct part of an existing stage, add --replace "<exact old text>". T queue note "<stage>" reads just that entry. Keep any dated project plans as references.
 - **The owner cancels a running item:** `T queue skip <id> "<why>"` records it on the item. The task holding it is told at `T next` and when it tries to stop: stop the job, then finish it `inconclusive` with the reason, or with the verdict of what was measured.
-- **Carrying on after the session running the queue ended** (the owner says so): `T adopt <id>` for its open task; with none open, `T queue lane`. Only a session running the queue accepts or rejects proposals.
+- **Carrying on after the session running the queue ended** (the owner says so): `T queue lane --replace <its lane in queue/LANE>`, then `T adopt <id>` for its open task. Only a session running the queue accepts or rejects proposals.
+- **Closing an ended session's records** without running the queue: `T adopt <id>`, then `T finish --task <id>`. The lanes stay as they are.
+- **The owner says this session leaves the queue:** `T queue leave`. Other lanes and their claims stay.
 - **The owner's questions:** answer in a few lines, then carry on in the same turn.
 - **No questions back:** the owner is away. Decide, the safer way when unsure, and write the question and your choice in `finish --left`. An item that cannot go on without the owner finishes `inconclusive`.
 - **A refused `begin --from`:** correct a command error before retrying. For an item that cannot start, tell the dispatcher the item ID and refusal reason and stop work on that item.

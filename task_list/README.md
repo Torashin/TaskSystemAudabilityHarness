@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 28 in done/):
+Finished, newest first (25 of 29 in done/):
+- [54](done/54_separate_record_closure_from_queue_membership.md) Separate record closure from queue membership (2026-11-27 14:27)
 - [53](done/53_name_the_regression_test_and_commit_in_each_record.md) Name the regression test and commit in each record (2026-11-27 14:21)
 - [52](done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md) Freeze the everyday, stock and pure ECC profiles (2026-11-27 14:13)
 - [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 28 in done/):
 - [20](done/20_queue_items_carry_the_harness_s_measures_merge_que.md) Queue items carry the harness's measures; merge queue-runner into harness-portable-measurable (2026-11-24 15:41)
 - [19](done/19_fresh_context_per_queue_item_queue_state_after_com.md) Fresh context per queue item, queue state after compaction, and a live session page (2026-11-24 15:33)
 - [18](done/18_queue_items_one_stop_reminder_per_task_and_a_resul.md) Queue items, one stop reminder per task, and a results row per experiment (2026-11-24 12:31)
-- [17](done/17_make_the_harness_portable_testable_on_every_os_and.md) Make the harness portable, testable on every OS, and measurable (2026-11-20 10:19)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 8 in queue/.
 <!-- task.js board: end -->

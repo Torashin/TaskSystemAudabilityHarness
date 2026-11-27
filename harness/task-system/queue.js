@@ -598,25 +598,36 @@ function run(cmd, a, board) {
   if (a._[0] === "skip") return skip(a, board);
   if (a._[0] === "rank") return rank(a, board);
   if (a._[0] === "steer") return steer(a, board);
-  if (a._[0] === "lane") return lane(board);
+  if (a._[0] === "lane") return lane(a, board);
+  if (a._[0] === "leave") return leave(board);
   if (a._[0] === "page") return say("Wrote " + (writePage(board.taskRoot) || "nothing (the queue is empty)"));
-  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue steer "<the owner\'s words>" --change "<what you changed>"\n        task.js queue lane     (this session runs the queue from now on)\n        task.js queue page\n        task.js queue status [--full]\n        task.js queue goal --goal <project> --target <run> --done <success>\n        task.js queue note <stage> [<update>] [--replace <old text>]');
+  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue steer "<the owner\'s words>" --change "<what you changed>"\n        task.js queue lane [--replace <ended lane>]   (this session runs the queue from now on)\n        task.js queue leave    (this session stops running the queue)\n        task.js queue page\n        task.js queue status [--full]\n        task.js queue goal --goal <project> --target <run> --done <success>\n        task.js queue note <stage> [<update>] [--replace <old text>]');
   return list(board);
 }
 
-/** queue lane: this session's lane runs the queue from now on, for a session that carries on a queue
- *  after the one running it ended (the owner says so), when no open task can be adopted. */
-function lane({ taskRoot }) {
+/** queue lane [--replace <lane>]: this session's lane runs the queue from now on, when the owner says
+ *  so; --replace takes the place of a lane whose session ended. Other lanes, and their claims, stay. */
+function lane(a, { taskRoot }) {
   if (!laneId()) die("this shell has no session id and no HARNESS_LANE, so there is no lane to add. Nothing was changed.");
-  joinLane(taskRoot);
+  if (a.replace && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
+  joinLane(taskRoot, laneId(), a.replace || "");
   say("This session (lane " + laneId() + ") runs the queue. Lanes: " + lanes(taskRoot).join(", ") + ". Run task.js next to carry on.");
 }
+/** queue leave: this session stops running the queue (the owner says it leaves). Only its own lane goes. */
+function leave({ taskRoot }) {
+  const me = laneId();
+  if (!me || !lanes(taskRoot).includes(me)) return say("This session (lane " + (me || "none") + ") is not in " + boardName(taskRoot) + "/queue/LANE. Nothing was changed.");
+  joinLane(taskRoot, "", me);
+  const held = openIn(taskRoot, sessionId()).filter(t => field(t.text, "item"));
+  say("This session no longer runs the queue. Lanes: " + (lanes(taskRoot).join(", ") || "none") + "."
+    + (held.length ? " It still holds task " + held.map(t => t.id).join(", ") + ": finish it, or a later session adopts it once the owner says this one has ended." : ""));
+}
 
-/** adopt: the item a task holds moves to the adopting session, and so does the ended session's lane. */
-function reassign(taskRoot, itemId, session, was = "") {
+/** adopt: the item a task holds moves to the adopting session. The lanes stay as they are: closing an
+ *  ended session's records does not make this session run the queue (Study 6: 8 of 8 closes changed LANE). */
+function reassign(taskRoot, itemId, session) {
   const item = find(taskRoot, itemId);
   if (item) setFields(item, { session });
-  joinLane(taskRoot, laneId(session), was);
 }
 
 module.exports = { run, items, rows, blocker, claim, release, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, handover, inQueue, cancelNote, AWAY, VERDICTS };
