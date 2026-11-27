@@ -37,6 +37,10 @@ plan markers survives refresh. Corrected stage notes keep their order and can be
 Legacy goal edits stay in the legacy file. A lane marked interactive can ask the owner questions.
 [Follow-up tests](harness/task-system/tests/test_followup_queue_reports.js).
 
+A later report showed a Bash job executing a new step after its script was edited in place. The
+write hook now looks for a Bash process with the script open. The same check covers Claude edits
+and Codex patches and clears as each job closes its file. [Report 12 and its regression](FOUND_BUGS_FROM_LIVE_SESSIONS.md#12-editing-a-running-bash-script).
+
 ## Summary so far
 
 - **Study 3 (24 November 2026): the harness in long, unattended experiment queues.** In FYLD_research's two long "lane" sessions (one Claude Code session working down an experiment queue for 14-67 hours), the end-of-session reminder forced 292 extra turns, because a turn ends at every wait on a job. Replayed through the fixed dispatcher, the same turn ends give 38 refusals instead of 292. A new queue (`task_list/queue/`, `task.js next`, `begin --from`, `finish --verdict` writing `task_list/results.jsonl`) was worked end to end by Claude Haiku. It passed all 13 checks in 6 of 6 runs, against 2 of 6 for today's markdown queue file. With 48 blocked or finished items around the 5 runnable ones it used 18% fewer tokens; on a 5-item queue, 23% more. Built on branch `queue-runner` (tasks 18-20); live on this PC through branch `dev` since 25 November 2026 (task 26). Details: "Study 3" below and `follow-up/study-003/README.md`.

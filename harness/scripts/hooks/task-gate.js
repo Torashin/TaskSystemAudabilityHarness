@@ -19,6 +19,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { isCode } = require('../../task-system/file-size.js');
+const { bashReader } = require('../../task-system/running-script.js');
 const { frontOf, ownerOf, owns, globMatch, claimedElsewhere } = require('../../task-system/lean-board.js');
 
 let d = '';
@@ -27,8 +28,13 @@ process.stdin.on('end', () => {
   let inp = {};
   try { inp = JSON.parse(d); } catch { console.log(d); process.exit(0); }
   const target = ((inp.tool_input && inp.tool_input.file_path) || '').replace(/\\/g, '/');
-  if (!isCode(target)) { console.log(d); process.exit(0); }
   const absTarget = path.resolve(target);
+  const reader = target && bashReader(absTarget);
+  if (reader) {
+    console.error('[Hook] Bash (PID ' + reader + ') still has ' + absTarget + ' open. Wait for the job to exit before editing this script.');
+    process.exit(2);
+  }
+  if (!isCode(target)) { console.log(d); process.exit(0); }
   const root = repoRootOf(path.dirname(absTarget));
   if (!root) { console.log(d); process.exit(0); }
 

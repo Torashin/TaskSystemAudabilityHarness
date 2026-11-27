@@ -26,6 +26,19 @@ unified diff. The watcher captured the four later reports as review files.
 [Follow-up cases](harness/task-system/tests/test_followup_queue_reports.js) ·
 [Watcher tests](tools/harness-bug-watcher.test.cjs)
 
+### 12. Editing a running Bash script
+
+The watcher captured the report. In a scratch run, Bash was waiting on input when an edit added a
+step before its current position. It ran the new step, printed its start message twice, and exited
+0. The task write hook had skipped `.sh` files, and the existing tests never attempted an edit
+while Bash held the file open.
+
+The shared write hook now checks the actual file Bash has open. It refuses Claude `Edit` and
+`Write` requests and Codex `apply_patch` requests for an active `.sh` or `.bash` file. The test
+holds two Bash jobs open and checks that the same-named file in another folder is editable. The
+live file becomes editable after both jobs exit. The Windows check ran with Git Bash.
+[Regression tests](harness/task-system/tests/test_running_script_edits.js).
+
 ### Sequential queue plans
 
 A second plan initially inherited the old run's steer, stage note and result summaries. Queue
