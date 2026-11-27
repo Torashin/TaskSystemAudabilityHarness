@@ -178,9 +178,81 @@ The queue does the bookkeeping. Claude Code's own `/goal` keeps the session goin
 /goal Work through this repository's queue one item at a time while released. Run node "$HOME/.claude/task-system/task.js" next. Use begin --from to claim an item, then finish with the verdict, result and summary. Commit the work and the board files finish lists. Follow task_list/queue/RULES.md and record owner changes once with the queue commands. If the owner asks to pause, use queue pause and finish any work already claimed. Wait for the owner's go-ahead, then run queue release. The goal is met when task.js next says no item is ready, all proposals are resolved and all finished work is committed.
 ```
 
+### Queue flow
+
+Run the commands in these diagrams through `task.js`.
+
+#### Plan and steer
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 220, "nodeSpacing": 28, "rankSpacing": 36}}}%%
+flowchart TD
+    accTitle: Plan and steer a queue
+    Fresh([Fresh session]) --> Refresh["Refresh SESSION.md<br/>Archive closed items<br/>Keep pending items and active claims"]
+    Plan["queue goal<br/>Project goal, session target<br/>and completion test"] --> NewPlan{"Full plan after<br/>a finished run?"}
+    Refresh -->|Finished run| Archive["Archive the prior page, stage notes and steers<br/>Keep task records and result evidence"]
+    NewPlan -->|Yes| Archive
+    Refresh -->|New or active run| Control["Set up or steer the queue"]
+    NewPlan -->|First plan or edit| Control
+    Archive --> Control
+    Control --> Items["queue add / rank / skip<br/>Stages, prerequisites,<br/>proposals and cancellations"]
+    Control --> Steer["queue steer / note<br/>Owner directions<br/>and stage updates"]
+    Control --> Hold["queue pause / release<br/>Block or allow new claims"]
+    Control --> Lane["queue lane / leave<br/>Join, replace or leave<br/>Interactive or unattended"]
+```
+
+#### Claim, check and finish
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 220, "nodeSpacing": 28, "rankSpacing": 36}}}%%
+flowchart TD
+    accTitle: Claim and finish each ready item
+    Runner([Queue worker]) --> Next["next [ID]<br/>Lowest rank or a named ready item"]
+    Next --> Action{"Next action?"}
+    Action -->|Hold or blocked| Wait["Check the wait reason<br/>Release, prerequisite, proposal<br/>or plan fix"]
+    Action -->|Ready| Claim["begin --from ID<br/>Claim the item and open its task"]
+    Action -->|Task already held| Work["Run the stage and its checks<br/>If cancelled, stop work"]
+    Action -->|Finished| Stop([Stop])
+    Wait -.->|When unblocked| Next
+    Claim -.->|Claim refused| Next
+    Claim --> Work
+    Work --> Finish["finish --item ID<br/>Check, verdict, summary and evidence"]
+    Finish -.->|Correct a refusal and retry| Work
+    Finish -->|Accepted| Receipt["Close the task and item, append one result row<br/>Refresh SESSION.md"]
+    Receipt --> Commit["Commit the work and files named by finish"]
+    Commit --> Next
+```
+
+#### Build the session page and load context
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 220, "nodeSpacing": 28, "rankSpacing": 36}}}%%
+flowchart TD
+    accTitle: The live session page and the context a worker receives
+    Sources["Plan from SESSION.md and board records<br/>Items, holds, lanes, rules, steers, stage notes and results"]
+    Sources --> Publish["Refresh on queue changes, startup or queue page<br/>Patch changed parts of the page"]
+    Publish --> Page["task_list/SESSION.md<br/>Plan, steer summaries and stage notes<br/>Now, Next, waits, Done and result links"]
+    Sources --> Commands["On request<br/>queue status [--full] for changes or a full summary<br/>next --brief for the item, rules and relevant results"]
+    Sources --> Hooks["Automatic context"]
+    Hooks --> Pointer["Fresh start or clear<br/>Live-page pointer if there is work or a hold"]
+    Hooks --> Reader["Registered lane or queue item holder<br/>1,024-byte budget per board note"]
+    Reader --> Inject["Join, first read, resume or compaction<br/>Current state and next action<br/><br/>Later tool or prompt boundaries<br/>Only unseen owner changes"]
+    Page -->|Open for detail| Worker([Worker context])
+    Commands --> Worker
+    Pointer --> Worker
+    Inject --> Worker
+    classDef live fill:#e8f3ff,stroke:#23659b,color:#152c40
+    class Page live
+```
+
+`queue status` remembers the last summary each session read. The hook compares owner facts with
+its own per-session snapshot in `task_list/.ids/` and updates it after sending a note. A tool or
+prompt boundary with no owner changes adds zero queue text. `HARNESS_BOARD_CONTEXT=off` turns
+off automatic delivery.
+
 - **Status and help.** `task_list/SESSION.md` holds the current plan. Fresh workers use `task.js queue status --full` to see the hold and ready items. `task.js queue --help` lists the commands.
 - **Pause and release.** `task.js queue pause "<reason>"` holds new claims while a worker finishes an item it already holds. The hold survives restart and takeover. Use `task.js queue release` on the owner's go-ahead.
-- **Join, take over or leave.** Use `task.js queue lane` to join. Use `task.js queue lane --replace <ended lane>` when the owner confirms that runner has ended. Use `task.js queue leave` to leave. `task.js adopt <id>` transfers only the task record and its item.
+- **Join, take over or leave.** Use `task.js queue lane` to join. Use `task.js queue lane --replace <ended lane>` when the owner confirms that runner has ended. Use `task.js queue leave` to leave. If the owner asks to transfer an ended session's open task and its item, use `task.js adopt <id>`.
 - **Items.** Each item is a file in `task_list/queue/`.
   - `task.js next` names the next ready item, with the two commands that run it.
   - `next --brief` prints a whole brief for a fresh subagent.
@@ -197,8 +269,8 @@ The queue does the bookkeeping. Claude Code's own `/goal` keeps the session goin
   - **Session page:** each item's minutes and tokens, with a running total.
   - **`task.js report`:** a Queue section with items by state and verdict, cost per item, items an hour, refusals and the structure change.
 - **Session start.** A fresh start refreshes `SESSION.md` and archives completed or skipped items in `queue/archive/`. It preserves pending items and claims. After an explicit resume or compaction, a runner gets a short note with the hold, its claim and the next action.
-- **Queue mode.** Once work starts, a registered runner keeps working through ready items. An owner hold lets the runner ask what it needs for release.
-  - The `AskUserQuestion` tool is refused. The refusal says to decide (the safer choice when unsure) and write the question and the choice in `finish --left`. An item that cannot go on without the owner finishes as `inconclusive`, with the question in `--left`.
+- **Queue mode.** Once work starts, a registered runner keeps working through ready items. An interactive lane or an owner hold lets the runner ask what it needs to proceed.
+  - In an unattended lane, the `AskUserQuestion` tool is refused while the queue is running. The refusal says to decide (the safer choice when unsure) and write the question and the choice in `finish --left`. An item that cannot go on without the owner finishes as `inconclusive`, with the question in `--left`.
   - A turn that ends while an item is ready is refused once per item, with the same note and `task.js next`. The next stop is allowed, so a session the owner told to stop can still stop. This costs no model call. It is the fallback for a lane started without `/goal`.
   - Sessions outside the runner list can ask questions normally. A research session that only proposes items can stay outside the runner list.
 
@@ -234,16 +306,16 @@ the base revision, review the targeted patch, then rerun the case and the smoke 
 
 ### The board page and the queue with parallel sessions
 
-The harness updates two pages when several sessions share a machine.
+The harness keeps a task index and a live queue page under `task_list/`.
 
 - **Board page:** the section of `task_list/README.md` between the two `task.js board` marker lines. It lists the records in progress and the 25 most recently finished, from the record folders and the journal. Text outside the markers is kept. Records git ignores are left off.
-- **Session page:** `task_list/SESSION.md` contains the plan between its plan markers and live sections generated from queue items and results. A fresh start moves legacy plan documents and old stage notes into `task_list/archive/queue-plans/`.
+- **Session page:** `task_list/SESSION.md` is the shared page for a queue run. It contains the plan between its plan markers and live sections generated from board records. The saved pages, stage notes and steers from finished runs live under `task_list/archive/queue-plans/`.
 
-They meet in two commands. `begin --from <id>` claims the item, writes the record and refreshes both pages. `finish --verdict` closes the item, adds its results row and names the board files to commit. A session can hold one ordinary task and separate records for the queue items it owns.
+`begin --from <id>` claims the item, writes its task record and refreshes `SESSION.md`. `finish --verdict` closes the item, adds its results row, refreshes `SESSION.md` and names the board files to commit. A session can hold one ordinary task and separate records for the queue items it owns.
 
 | Part | Starts | Ends |
 |---|---|---|
-| Board page | The first `begin`, `finish` or `adopt` in a repository. A board with no page gets one | Never: every task command rewrites it |
+| Board page | The first ordinary `begin`, `finish` or `adopt` in a repository | Persists across sessions and updates on those ordinary task commands |
 | Queue | The owner adds items with `task.js queue add` and tells a session to work the queue | When no item is ready |
 | Queue mode | A registered lane has begun work and work is ready or running | An owner hold, leaving the lane, or no ready or running item |
 
