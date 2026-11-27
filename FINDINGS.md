@@ -31,6 +31,12 @@ The smoke tests use those two branch measurements as context limits and verify t
 queue receipts. The watcher creates a review use case when a numbered report entry changes.
 [Smoke tests](harness/task-system/tests/test_fast_scenarios.js).
 
+The watcher picked up four more entries. Six checks reproduced them. Duplicate refusals now show
+both source ranges and skip windows made only of import boilerplate. An edit inside the session
+plan markers survives refresh. Corrected stage notes keep their order and can be archived.
+Legacy goal edits stay in the legacy file. A lane marked interactive can ask the owner questions.
+[Follow-up tests](harness/task-system/tests/test_followup_queue_reports.js).
+
 ## Summary so far
 
 - **Study 3 (24 November 2026): the harness in long, unattended experiment queues.** In FYLD_research's two long "lane" sessions (one Claude Code session working down an experiment queue for 14-67 hours), the end-of-session reminder forced 292 extra turns, because a turn ends at every wait on a job. Replayed through the fixed dispatcher, the same turn ends give 38 refusals instead of 292. A new queue (`task_list/queue/`, `task.js next`, `begin --from`, `finish --verdict` writing `task_list/results.jsonl`) was worked end to end by Claude Haiku. It passed all 13 checks in 6 of 6 runs, against 2 of 6 for today's markdown queue file. With 48 blocked or finished items around the 5 runnable ones it used 18% fewer tokens; on a 5-item queue, 23% more. Built on branch `queue-runner` (tasks 18-20); live on this PC through branch `dev` since 25 November 2026 (task 26). Details: "Study 3" below and `follow-up/study-003/README.md`.

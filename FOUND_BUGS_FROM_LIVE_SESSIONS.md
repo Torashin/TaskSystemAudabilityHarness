@@ -1,8 +1,34 @@
 # Found bugs from live sessions
 
+## 27 November 2026 · Delivery queue report
+
+Reproduced on disposable boards. The fixes and tests are on `fix/harness-bug-regressions`.
+
+| Report | Reproduction and fix |
+| --- | --- |
+| 1. Growing worker brief | 89 decisions made a 55,168-byte brief. It now shows at most 10 and links to the results ledger. |
+| 2. Stale lanes | Registration listed old IDs without activity times. Lane and full status now show their last recorded activity when available. |
+| 3. Overlap with an old task | An earlier open task produced a warning without a date. It now shows the other session's last board activity. |
+| 4. Old pause reminder | Starting a queue item after release repeated a past task's pause note. The note stays with its record. |
+| 5. Owner-held README | Finish instructed the worker to commit the reserved page. It now respects the `Never commit <path>` rule. |
+| 6. Repetition numbers | The saved commits reproduced 1,698 → 1,710 repeated lines. A one-line change can complete a six-line match in two files. Finish explains the two counts. |
+| 7. Release attribution | Git records the deletion of a tracked `STATE` file. Finish credits the session that released it. |
+| 8. Duplicate refusal | A Python import header blocked finish. Matching code now shows both file ranges and import-only headers pass. |
+| 9. Single session plan | Page refresh lost manual notes. The plan markers preserve owner edits, and stage notes can be archived without losing receipts. |
+| 10. Self-reported goal edits | Editing the legacy file produced an owner notification. The live plan uses `SESSION.md`, and a goal command notifies peers once. |
+| 11. Interactive questions | A running lane refused questions. The owner can select interactive mode for that session. |
+
+A fresh startup archived 131 closed queue files in the test and preserved the active stage's
+dependency, receipt and claim ownership. A stage correction changed one hunk in the page's
+unified diff. The watcher captured the four later reports as review files.
+[Original cases](harness/task-system/tests/test_live_queue_regressions.js) ·
+[Fresh start](harness/task-system/tests/test_fresh_queue_session.js) ·
+[Follow-up cases](harness/task-system/tests/test_followup_queue_reports.js) ·
+[Watcher tests](tools/harness-bug-watcher.test.cjs)
+
 ## 26 November 2026 · Long owner messages fill the session page
 
-**Open.** Seen on the FYLD reconstruction queue. A steer reached 845 characters on one line. The session page displayed the entire message and the recorded change together. Earlier steers had already been shortened by hand and the next `queue steer` brought the problem back.
+**Fixed on the review branch.** Seen on the FYLD reconstruction queue. A steer reached 845 characters on one line. The session page displayed the entire message and the recorded change together. Earlier steers had already been shortened by hand and the next `queue steer` brought the problem back.
 
 **Reproduction.** In a disposable queue with one item, run `task.js queue steer "<a long owner message>" --change "Save the paired evidence."`, then `task.js queue page`. A test with a 681-character message produced a 746-character line in `SESSION.md`. A manual edit to that page disappears on refresh.
 
