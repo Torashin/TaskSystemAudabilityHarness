@@ -1,14 +1,18 @@
 # Worktrees and recovery
 
-27 November 2026. The planning worktree has a historical folder name because it is open in this session. Its Git branch identifies the work. Run `git worktree list` from any of the three checkouts.
+27 November 2026. Use the primary checkout at `C:/Users/james/Documents/TaskSystemAudabilityHarness` on `dev` for the next session. It supplies the installed harness. [Release check](../PLAN.md#weekend-release-check)
 
-| Role | Checkout under James’s Documents folder | Branch and starting point |
-| --- | --- | --- |
-| Installed harness | `TaskSystemAudabilityHarness` | `dev` at `3677d38`. Its tracked harness tree is `bda0b3b7dc94f9f68faf376a9526833eca8c49ed`. |
-| Next adjustments | `TaskSystemAudabilityHarness.worktrees/study-5-harness-plan` | `plan/context-on-demand`, based directly on `3677d38`. The plan, board and decision receipts live here. |
-| Frozen study | `TaskSystemAudabilityHarness.worktrees/study6-contained-retest` | `7a98667` is the tested runner. `802264b` saves the finished report. The branch tip `79db5bc` also marks both campaigns complete in the index. `9170938` is the tested session-page candidate. |
+## Study 6 archive
 
-Local `main` and the only branch reported by the remote, `origin/main`, were at `3dc340a`. The deployed and candidate histories diverged at `353db80`. The study branch contains the historical candidates, so the plan can reuse the benchmark and decide individual product changes on their evidence. [Product plan](../PLAN.md) · [Finished report](../../study6-contained-retest/follow-up/study-006/results/overnight-report.md)
+The contained Study 6 branch tip `79db5bc` is pinned at `refs/archive/2026-11-27/study6-contained-retest`. Its nine branch-only commits include the frozen runner at `7a98667`, the final report at `802264b` and the tested session-page candidate at `9170938`.
+
+```powershell
+git show refs/archive/2026-11-27/study6-contained-retest:follow-up/study-006/results/overnight-report.md
+git show 7a98667:follow-up/study-006/protocol.json
+git worktree add --detach ../study6-archive refs/archive/2026-11-27/study6-contained-retest
+```
+
+The merged planning branch ended at `5ac2717`. Its local draft and worktree state are pinned in the `context-on-demand-local` stash under the same archive prefix. The ignored files and the original draft have verified byte copies in `private/worktree-archive-2026-11-27/`. That folder includes the Study 5 blind keys and a SHA-256 manifest.
 
 ## Parked work
 
@@ -33,13 +37,13 @@ git worktree add --detach ../recover-study6-trial 'refs/archive/2026-11-27/trial
 git -C ../recover-study6-trial stash apply refs/archive/2026-11-27/trial-drafts
 ```
 
-The live skill-sync trash and the two existing Study 5 blind keys were kept on disk. Repository-local Git excludes cover those paths. Generated harness files stay in their original checkouts.
+The live checkout keeps its skill-sync trash on disk. The archived worktree copies retain the generated files and validation receipts from both retired checkouts.
 
 ## Evidence
 
 The tracked ZIP contains `fourway.json`, `historical.json`, the two startup summaries, the two original probe scripts and the 66-test TAP receipt. All seven archive entries matched their source SHA-256 hashes. The probe scripts retain the Windows paths used for the measurement. [Decision evidence](../archives/study-006-decision-evidence.zip) · [Preference review](study-6-preference-review.md)
 
-The complete scored JSON and frozen schedules are copied into `private/study-006-contained-13/` in the installed repository, outside the harness and ignored by Git. Its `coding-records/` folder holds the four deployed examples cited in the review. The original per-case receipts remain under `C:/tmp/h6/`. The hashes below identify the durable local score files and schedules.
+The complete Study 6 scores and schedules live in `private/study-006-contained-13/` on this PC. Its `coding-records/` folder holds the four deployed examples. The latest queue and fresh-worker scores and schedules live under `private/study-007-weekend-2026-11-27/`. The weekend archive includes a SHA-256 manifest. [Published comparison](current-harness-comparison.md)
 
 | File | SHA-256 |
 | --- | --- |

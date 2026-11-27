@@ -1,6 +1,6 @@
-# Next harness tests
+# Study 7 harness results
 
-The next release can run **six candidate cases for at most $5.30**. Candidate `18a9068` and the stock reader passed the pinned Windows startup check. Pure Everything Claude Code (ECC) v2.2.3 registered 313 skills and 73 agents. Both shipped startup hooks exited 66 in two offline rehearsals, with no diagnostic text. The full 12-case comparison costs at most $10.60 and requires those hooks to pass. The installed harness is `3677d38`. [Native receipts and eligible cases](results/readiness.json)
+The live `dev` harness uses code at `5ac2717`. The six-case coding campaign on `18a9068` is complete. Stock and candidate passed the pinned startup check. Pure Everything Claude Code (ECC) v2.2.3 registered 313 skills and 73 agents, and both shipped startup hooks exited 66 in the offline Windows rehearsal. [Startup receipts](results/readiness.json)
 
 ## Candidate coding result
 
@@ -29,7 +29,7 @@ Each reader named the cause, the code and a qualifying test, but failed the froz
 | Reader passed all evidence checks | 1/4 | 3/4 | 2/4 |
 | Mean reader clarity, out of five | 3.50 | 3.75 | 4.00 |
 
-All three worked on the same Python parser and test module. Each added one helper. Mean net parser growth was 20 lines on deployed, 26 on stock and 22 on Superpowers. Stock used the built-in coding tools. Deployed adds Node.js hooks and a task CLI that writes Markdown records. Superpowers supplies Markdown workflow skills and a startup hook. Its results here are from v7.0.2. ECC is a separate plugin. [Saved coding diffs](../../../../TaskSystemAudabilityHarness/private/study-006-contained-13/four-way-results.json)
+All three worked on the same Python parser and test module. Each added one helper. Mean net parser growth was 20 lines on deployed, 26 on stock and 22 on Superpowers. Stock used the built-in coding tools. Deployed adds Node.js hooks and a task CLI that writes Markdown records. Superpowers supplies Markdown workflow skills and a startup hook. Its results here are from v7.0.2. ECC is a separate plugin. [Saved coding diffs](../../docs/worktrees.md#evidence)
 
 All four deployed readers identified the cause, code and a qualifying test. Three also cited an unresolved name. Across four readers the clarity deficit against stock was one rating point in total. Superpowers earned 4/5 on every clarity rating. Its three accepted fixes survived the maintenance change. The deployed worker alone used 1.88 times stock's tokens. Including the other roles brings the excess to 34%. Extra cache reads accounted for 1,039,689 of the 1,123,665 additional tokens. [Study 6 evidence review](../../docs/study-6-preference-review.md)
 
@@ -46,19 +46,23 @@ To qualify on the original coding tasks, all four fixes and maintenance changes 
 | Numerically correct results cited in the project | 11/11 | 8/15 | 0/12 |
 | Runs the owner chat started | 0 | 4 | 1 |
 
-Deployed's observed excess over stock was at least 5.52M tokens. Extra cache reads account for 4.96M of that observed gap. A restart interrupted one meter. No setup demonstrated the deferred hold in both queues. Count requests and token components by session in the next trial, deduplicating resumed cumulative meters. Include failed attempts and native goal checks in the cost per accepted job. [Original queue checkpoints](../../../study6-contained-retest/follow-up/study-006/results/overnight-report.md#queue-checkpoints)
+Deployed's observed excess over stock was at least 5.52M tokens. Extra cache reads account for 4.96M of that observed gap. A restart interrupted one meter. No setup demonstrated the deferred hold in both queues. Count requests and token components by session in the next trial, deduplicating resumed cumulative meters. Include failed attempts and native goal checks in the cost per accepted job. [Original queue checkpoints](../../docs/worktrees.md#study-6-archive)
 
 The replacement worker could ask while paused and could claim the waiting item after release. Both modes preserved all 15 peer claims and all 54 previous result rows in the saved handover. With `HARNESS_BOARD_CONTEXT=off`, the same owner steer produced zero automatic board bytes, compared with 157 bytes on. Explicit status, claim checks and task notes still worked. Controlled runs must observe pending work through both kinds of hold. [Handover replay](results/hold-replay.json) · [Context tests](../../harness/task-system/tests/test_board_context.js)
 
-## Release and later stages
+### Live queue and fresh-worker checks
 
-From this worktree, `node follow-up/study-007/coding.cjs prepare` repeats the credential-free rehearsal. It creates disposable homes under `C:\tmp\h6`, uses the frozen CLI and ECC archives, and writes the eligible campaign ID to the receipt. After the owner releases six cases, run the following command. It restages the pins and refuses a mismatched receipt or an existing campaign.
+Haiku 5.5 ran two established queue cases on `18a9068`. The candidate passed 18 of 24 checks against 14 for the previous harness. Both readers verified their evidence. The candidate used 5,475,784 raw tokens and produced 9 verified results. The earlier harness used at least 8,648,792 tokens and produced 11. The complete-job costs are still open because the runs did different amounts of work.
 
-```powershell
-node follow-up/study-007/coding.cjs run study7-coding-candidate-01
-```
+Both idle pauses kept pending jobs through restart. One case also passed the two-worker handoff and clean departure. One fresh peer relied on an earlier pause notice after release. A separate takeover worker could only find the legacy help. The coding runner labelled the successful resume hooks as invalid startups. The four resume receipts were verified directly. Both deferred-pause messages were acknowledged after the active experiment finished.
 
-Case results go to `C:\tmp\h6\study7-coding-candidate-01\results.json`. The worker checkout excludes transcripts, hidden tests and grader logs. A full release uses `study7-coding-01` only after a rehearsal passes all three profiles and the grader.
+`5ac2717` points fresh sessions at live status and makes `task.js queue --help` work. The targeted Haiku peer joined after release, finished its confirmation and preserved the other claim. Both takeover workers found the commands and kept the hold and peer records. One replaced the ended runner. The other joined and added a stage note, which the frozen check flagged.
+
+Before merge, 325 harness tests and 21 validation checks passed. Two history-only tests skipped in the product worktree. After merge and render, the Claude and Codex install bindings and all 15 focused queue tests passed. [Deployment record](../../task_list/done/58_help_fresh_queue_workers_join_and_take_over.md). [Saved queue evidence](../../docs/worktrees.md#evidence)
+
+## Later stages
+
+The real weekend session is the next review before merging `dev` into `main`. The coding campaign `study7-coding-candidate-01` is a saved run. The controlled comparison, multi-file handover and real backlog have separate fixtures and ceilings. [Weekend release check](../../PLAN.md#weekend-release-check)
 
 | Later test | Frozen scope | Separate maximum |
 | --- | --- | ---: |

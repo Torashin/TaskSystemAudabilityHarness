@@ -11,16 +11,17 @@ Notes for the owner. To install or remove the harness, see the [README](../READM
 | `harness-history.bundle` | The live harness's full git history, with tags `v1`, `v2` and `v2.1` |
 | `~/.agents/harness-local.md` | Notes for one machine, loaded after the harness instructions. Not part of either copy, so deploys and reinstalls keep it. |
 
-After each deploy, `harness/` holds exactly the live harness's tracked files, and the bundle holds its history.
+`harness/` is the tracked snapshot. A deployment to a separate installation refreshes `harness-history.bundle` with that installation's Git history.
 
 ## Branches
 
-Every change, upgrade and skill merges into `dev` first. On the owner's PC, `~/.claude` links into this repository's own `harness/`, and the main checkout has `dev` checked out, so `dev` is the live harness there.
+The main checkout at `C:/Users/james/Documents/TaskSystemAudabilityHarness` is on `dev`. Both assistants link to its `harness/` folder.
 
-1. Work on a feature branch in its own worktree, so nothing goes live mid-change.
-2. When its tests pass, merge it into `dev` in a `dev` worktree, and run the harness tests and `node tools/validate.cjs` on the merge.
-3. Check out the new `dev` in the main checkout and run `node tools/render.cjs` in `harness/`. Running sessions pick it up on their next hook call, so do this while no lane is mid-item.
-4. After `dev` has run in real sessions, merge it into `main` and push to origin.
+1. Make harness code changes under a task record in an isolated worktree. Run the harness suite and `node tools/validate.cjs` before publishing.
+2. Merge the tested change into `dev` while no lane is mid-item. Run `node tools/render.cjs` from `harness/`. If managed profile settings or bindings changed, also run `node tools/install.cjs` from `harness/`.
+3. Commit docs-only changes directly to `dev`. The owner's weekend review comes before any `main` merge.
+
+Retired studies and local drafts can be recovered from the [archive refs](worktrees.md).
 
 ## Change the harness
 
@@ -31,28 +32,34 @@ Every change, upgrade and skill merges into `dev` first. On the owner's PC, `~/.
    cd harness && env -u ECC_TASK_FLOW node --test task-system/tests/*.js scripts/hooks/tests/*.js
    ```
 
-   Two tests in `test_install_version.js` are skipped here. They clone the harness with its git history and tags `v1` and `v2`, which only the live harness and a clone of the bundle have. The deploy runs them in its clone, and the CI run (`.github/workflows/harness.yml`) runs them in a clone of the bundle.
+   Two tests in `test_install_version.js` need the harness Git history and tags `v1` and `v2`. They run in a clone of `harness-history.bundle` and skip in the product worktree. CI and the separate-install deploy use that history.
 
 3. Update [FINDINGS.md](../FINDINGS.md), then commit.
-4. Deploy, below. Then commit the new bundle and push.
+4. Update the installed copy using the matching steps below.
 
 ## Deploy to the live harness
 
-From this repository's top folder, with the change committed:
+### In-place installation
+
+If the assistants link into this repository's `harness/` folder, the checkout itself supplies the current hooks and CLI. Apply the tested change to `dev`, render it from `harness/` and refresh the install when profile settings changed. Verify `task.js queue --help` from the installed path and begin the next queue in a fresh session.
+
+### Separate installation
+
+Run these from the repository root after committing the change:
 
 ```bash
 node tools/deploy-harness.cjs --check   # build and test only; the live harness is not touched
 node tools/deploy-harness.cjs           # build, test, then deploy
 ```
 
-The script is the only way a change reaches the live harness. It:
+The script updates a separate installation this way.
 
 1. Refuses uncommitted changes under `harness/` here, or any uncommitted change in the live harness.
 2. Finds the commit here whose `harness/` matches the live harness. If none does, the live harness was changed outside this repository, and the script refuses (next section).
 3. Clones the live harness into a temporary folder, with its history, tags and line-ending setting. It applies the difference between that commit and `harness/` now, then checks the clone's files match `harness/`. Then it runs every harness test in the clone. If a test fails, it stops, and the live harness is unchanged.
 4. Fast-forwards the live harness to the tested commit, runs `tools/render.cjs` there, and rewrites `harness-history.bundle` here.
 
-Then commit `harness-history.bundle` and push. Untracked files in the live harness are left alone: `installation.json`, `state/`, `generated/` and `rules/default.rules`. The script's self-test is `node --test tools/deploy-harness-selftest.cjs`.
+Commit the refreshed `harness-history.bundle` with a separate-install deployment. The deployment keeps untracked runtime files in the installed copy, including `installation.json`, `state/`, `generated/` and `rules/default.rules`. The script's self-test is `node --test tools/deploy-harness-selftest.cjs`.
 
 ## If the live harness was changed directly
 

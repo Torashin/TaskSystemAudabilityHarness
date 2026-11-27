@@ -4,7 +4,7 @@ This harness makes Claude Code and Codex write a short record of each piece of c
 
 This repository holds the harness (in [`harness/`](harness/)) and the studies that measured it.
 
-The next iteration starts from deployed `3677d38`. Its product design, trial order and recovery pointers are on the planning branch. [Next adjustments](PLAN.md) · [Worktrees and evidence](docs/worktrees.md)
+The live `dev` harness on this PC uses the code at `5ac2717` (27 November 2026). Start the weekend queue in a fresh session from this repository root. The owner will review the run before merging `dev` into `main`. [Current comparison](docs/current-harness-comparison.md). [Weekend release check](PLAN.md#weekend-release-check)
 
 ## What it does
 
@@ -16,7 +16,7 @@ The next iteration starts from deployed `3677d38`. Its product design, trial ord
 - A new session is told about its open task, or what the last task left over. A session that ends with its task still open gets one reminder.
 - Each record names the session that began it, so two sessions in one repository each work on their own task.
 - `begin`, `finish` and `adopt` rewrite a list of records at the top of `task_list/README.md`, so the page people open stays current while parallel sessions work.
-- A queue lets one long session work down a list of experiments while you are away. Once a session has taken a queue item, it is not allowed to stop and wait for your answer. See [Run an experiment queue](#run-an-experiment-queue).
+- A queue lets one long session work through items while the owner is away. A hold blocks new claims across restarts and takeovers. See [Run an experiment queue](#run-an-experiment-queue).
 
 A finished record, shortened (task 27 of the harness itself):
 
@@ -48,8 +48,8 @@ One source folder serves both assistants. The installer links it into `~/.claude
 
 | Part | Where | What it does |
 |---|---|---|
-| Instructions | `core/AGENTS.md` | 53 lines that every session loads: the rules above, the four task commands, and a short style card for code and writing. A machine's own notes follow them, from `~/.agents/harness-local.md` if that file exists |
-| Hooks | `core/policy.json` | 5 hooks, all run through `tools/dispatch.cjs`: the task gate and the file-size gate run before each edit; a session-start note; a one-line end-of-session reminder; in queue mode only, a gate that refuses questions to the owner. Each hook run is logged in `state/hook-runs.jsonl` |
+| Instructions | `core/AGENTS.md` | Task rules, record commands and a short style guide. Optional machine notes follow from `~/.agents/harness-local.md`. |
+| Hooks | `core/policy.json` | `tools/dispatch.cjs` runs the edit gates, startup and recovery notes, owner updates and queue gates. Hook runs are logged in `state/hook-runs.jsonl`. |
 | Task commands | `task-system/task.js` | `begin`, `finish`, `files add` (add a file to the open task), `adopt` (take over a task a finished session left open), `next` and `queue` (the experiment queue) and `report` (for you, not the assistant) |
 | End-of-task checks | `checks/` | Run once by `finish`, comparing the working tree with the checkout `begin` saved. `checks/structure.cjs` measures the whole repository's structure |
 | Install and uninstall | `tools/install.cjs`, `tools/uninstall.cjs` | Build each assistant's instruction file and hook settings from `core/`, then link them in |
@@ -71,7 +71,7 @@ The harness was measured with Codex (gpt-6-luna, high reasoning) on six coding t
 
 On one task the harness did worse: it passed 44.9% of the target tests against 72.1%. With one run per task, any single difference could be chance. The reviewer could tell which runs used the harness, because the records give it away.
 
-An earlier, larger version (v1: 64 KB of instructions and 42 hooks) was tested first, on three small tasks (Study 1). Every setup passed every graded check, and v1 used a median 185% more tokens than no harness. That result is why v2 is 53 lines of instructions and 4 hooks. A fifth hook, which applies only to queue sessions, came later.
+An earlier, larger version (v1, with 64 KB of instructions and 42 hooks) was tested on three small tasks in Study 1. Every setup passed every graded check. V1 used a median 185% more tokens than stock, which led to the shorter v2 instructions and fewer default hooks.
 
 Full results, methods and limits: [FINDINGS.md](FINDINGS.md).
 
@@ -172,12 +172,15 @@ A queue lets one long session work down a list of experiments while the owner is
 
 The queue does the bookkeeping. Claude Code's own `/goal` keeps the session going: after each turn a small model checks the goal and, if it is not met, the session carries on. That also covers a turn that ends after the session answers one of the owner's questions.
 
-**Start a lane** in the repository's main folder (not a worktree, or its tokens are not counted). Add the items, then type:
+**Start a lane** in a fresh session in the project's root. Add the items, register the worker with `task.js queue lane` and get the owner's release before taking an item. Claude Code can use a `/goal` such as:
 
 ```
-/goal Work through this repository's queue, one item at a time. Run node "$HOME/.claude/task-system/task.js" next and do what it says: begin --from the item, do the work, then finish with the verdict, the results file and a summary. Follow the owner's standing rules in task_list/queue/RULES.md. Commit after each item, with the task board files finish names. When I send a message, act on it and make the change last: task.js queue add for a new item (--rank 0 runs it next), task.js queue skip for an item I no longer want, a line in task_list/queue/RULES.md for a new rule. When I ask a question, answer it in a few lines, then carry on with the queue in the same turn. If a command is refused, run it once more as a single plain command (no cd or && chain); if it is refused again, note it and carry on with the rest. The goal is met when task.js next prints "No item is ready" with no proposal waiting, every owner message so far has been acted on, and every finished item is committed.
+/goal Work through this repository's queue one item at a time while released. Run node "$HOME/.claude/task-system/task.js" next. Use begin --from to claim an item, then finish with the verdict, result and summary. Commit the work and the board files finish lists. Follow task_list/queue/RULES.md and record owner changes once with the queue commands. If the owner asks to pause, use queue pause and finish any work already claimed. Wait for the owner's go-ahead, then run queue release. The goal is met when task.js next says no item is ready, all proposals are resolved and all finished work is committed.
 ```
 
+- **Status and help.** Fresh workers use `task.js queue status --full` to see the current hold and ready items. `task.js queue --help` lists the commands.
+- **Pause and release.** `task.js queue pause "<reason>"` holds new claims while a worker finishes an item it already holds. The hold survives restart and takeover. Use `task.js queue release` on the owner's go-ahead.
+- **Join, take over or leave.** Use `task.js queue lane` to join. Use `task.js queue lane --replace <ended lane>` when the owner confirms that runner has ended. Use `task.js queue leave` to leave. `task.js adopt <id>` transfers only the task record and its item.
 - **Items.** Each item is a file in `task_list/queue/`.
   - `task.js next` names the next ready item, with the two commands that run it.
   - `next --brief` prints a whole brief for a fresh subagent.
@@ -193,11 +196,11 @@ The queue does the bookkeeping. Claude Code's own `/goal` keeps the session goin
   - **Results row:** minutes, priced tokens, refusals before `finish` accepted it, files and lines changed, checks, and the structure change.
   - **Session page:** each item's minutes and tokens, with a running total.
   - **`task.js report`:** a Queue section with items by state and verdict, cost per item, items an hour, refusals and the structure change.
-- **After a compaction,** the session-start note says where the queue stands and what to re-read.
-- **Queue mode: no questions.** A session is in queue mode once it has taken an item with `begin --from` in this repository. Nobody is there to answer, so a question would stop the queue until the owner returns.
+- **After a compaction or restart,** a worker gets a short note with the hold, its claim and the next action. During work it receives new owner changes at tool or turn boundaries.
+- **Queue mode.** Once work starts, a registered runner keeps working through ready items. An owner hold lets the runner ask what it needs for release.
   - The `AskUserQuestion` tool is refused. The refusal says to decide (the safer choice when unsure) and write the question and the choice in `finish --left`. An item that cannot go on without the owner finishes as `inconclusive`, with the question in `--left`.
   - A turn that ends while an item is ready is refused once per item, with the same note and `task.js next`. The next stop is allowed, so a session the owner told to stop can still stop. This costs no model call. It is the fallback for a lane started without `/goal`.
-  - A session that never took an item is not in queue mode, and works as before. A research session that only proposes items is not in queue mode, so it can still ask the owner questions.
+  - Sessions outside the runner list can ask questions normally. A research session that only proposes items can stay outside the runner list.
 
 Claude Haiku ran an 11-item queue in which the owner added an item, gave a new rule and cancelled an item mid-run:
 - **Today's way** (a markdown queue file and a hand-kept status page) passed every check in 0 of 4 runs.
@@ -213,20 +216,20 @@ Two pages are written by `task.js`, never by a session, so they stay current whe
 - **Board page:** the section of `task_list/README.md` between the two `task.js board` marker lines. It lists the records in progress and the 25 most recently finished, from the record folders and the journal. Text outside the markers is kept. Records git ignores are left off.
 - **Session page:** `task_list/SESSION.md`, rewritten from the queue's item files and `task_list/results.jsonl`.
 
-They meet in two commands. `begin --from <id>` takes the item, writes the record and rewrites both pages. `finish --verdict` closes the item, adds its results row, rewrites both pages and names every board file to commit with the work. Each record and each taken item names its session, and a session holds one task at a time. So parallel sessions see only their own work.
+They meet in two commands. `begin --from <id>` claims the item, writes the record and refreshes both pages. `finish --verdict` closes the item, adds its results row and names the board files to commit. A session can hold one ordinary task and separate records for the queue items it owns.
 
 | Part | Starts | Ends |
 |---|---|---|
 | Board page | The first `begin`, `finish` or `adopt` in a repository. A board with no page gets one | Never: every task command rewrites it |
 | Queue | The owner adds items with `task.js queue add` and tells a session to work the queue | When no item is ready |
-| Queue mode | The session's first `begin --from` | When the session ends |
+| Queue mode | A registered lane has begun work and work is ready or running | An owner hold, leaving the lane, or no ready or running item |
 
 Why they leave normal work alone:
 
 - Nothing runs in the background. Each part runs inside a command a session already calls, or inside a hook that checks its condition first.
-- The queue-mode checks compare the session's id with the `session:` field of the queue's items. A session that never ran `begin --from` passes as before. `test_lean_hooks.js` tests this: on the same board, a second session can still ask and stop.
+- The queue-mode checks use the runner list and the current hold from the board. `test_lean_hooks.js` covers a parallel session that can still ask and stop.
 - The stop reminder is capped. Each reminder text refuses once, then the stop is allowed (`tools/dispatch.cjs`).
-- The full harness suite (266 tests) and `tools/validate.cjs` pass on branch `dev`.
+- Before the 27 November deployment, 325 harness tests passed and two install-history tests were skipped. All 15 queue checks then passed on the installed copy. [Deployment record](task_list/done/58_help_fresh_queue_workers_join_and_take_over.md)
 
 ### How context use is measured
 
@@ -239,33 +242,11 @@ Why they leave normal work alone:
 
 ## Change the harness
 
-Skip this if you only use the harness.
+On this PC the main checkout runs `dev` and its `harness/` folder is the installed copy. Test harness code in an isolated worktree before merging it into `dev`. Render from the installed copy while the lanes are idle. A docs-only update can go straight to `dev`.
 
-Branches: every change, upgrade and skill merges into `dev` first. On the owner's PC the live harness runs `dev`, so it is tested there in real sessions. Only then does `dev` merge into `main` and get pushed to origin.
+For a separate installation, use the deploy script to test the committed change in a temporary clone before updating the installed copy. The [maintenance guide](docs/maintenance.md) covers both layouts and how to restore an older version.
 
-The hooks and task commands run from the folder the harness was installed from. An edit there changes every running session at once, before any test has run. So the copy you edit and the copy you install are kept apart:
-
-- Edit only `harness/` in this repository, under a task record, and commit.
-- Install from a separate git repository with the harness's history, usually `~/.agents/harness`. To make one, clone the bundle and install from the clone:
-
-  ```bash
-  git clone harness-history.bundle "$HOME/.agents/harness"
-  cd "$HOME/.agents/harness"
-  node tools/install.cjs
-  ```
-
-- Deploy each committed change with the deploy script, from this repository's top folder. Never edit the installed copy by hand.
-
-  ```bash
-  node tools/deploy-harness.cjs --check   # build and test only
-  node tools/deploy-harness.cjs           # build, test, then deploy
-  ```
-
-The script finds the installed copy from the `~/.claude/task-system` link. It applies the change to a temporary clone of that copy and runs all the harness tests there. Only when they pass does it move the installed copy to the tested commit and rebuild the instructions. It refuses to run when either copy has uncommitted changes. It also refuses when the installed copy matches no commit here, which means someone edited it directly. If the harness was installed straight from this repository's `harness/` folder, every saved edit is already live, so the script refuses and says so; install from a separate copy first. After a deploy, commit the rewritten `harness-history.bundle` and push. `--live <folder>` names the installed copy instead.
-
-Every push also runs [`.github/workflows/harness.yml`](.github/workflows/harness.yml) on Ubuntu, macOS and Windows: the harness tests, the version tests in a clone of `harness-history.bundle`, an install, validate and uninstall in a scratch home folder, and the deploy self-test.
-
-Steps, and how to recover from a direct edit: [docs/maintenance.md](docs/maintenance.md).
+Each push runs the harness tests and scratch installs on Ubuntu, macOS and Windows. [CI workflow](.github/workflows/harness.yml)
 
 ## Repository layout
 
@@ -277,7 +258,9 @@ Steps, and how to recover from a direct edit: [docs/maintenance.md](docs/mainten
 | [`.github/workflows/harness.yml`](.github/workflows/harness.yml) | Tests and a scratch install on Ubuntu, macOS and Windows, on every push |
 | [`FINDINGS.md`](FINDINGS.md) | Results, design decisions and what each release changed |
 | [`docs/study-1.md`](docs/study-1.md) | Study 1: the v1 harness on three small tasks |
-| [`docs/maintenance.md`](docs/maintenance.md) | Deploy steps, recovering from a direct edit of the installed copy, and installing an older version |
+| [`docs/maintenance.md`](docs/maintenance.md) | In-place and separate deployments, recovery and older versions |
+| [`docs/worktrees.md`](docs/worktrees.md) | Archived study branches, saved drafts and evidence |
+| [`follow-up/study-007/`](follow-up/study-007/) | Coding, queue and fresh-worker checks for the current release |
 | [`follow-up/study-002/`](follow-up/study-002/) | Study 2 tools, protocols and measures |
 | `archives/`, `experiments/`, the rest of `tools/`, `protocol.json` | Study 1 tools and inputs |
 | `task_list/` | This study's own task records |
