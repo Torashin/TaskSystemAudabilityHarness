@@ -6,6 +6,7 @@
 //   queue skip <id> "<why>"  takes an item off the queue without running it, or rejects a proposal
 //   queue rank <id> <n>      accepts a proposal, or moves a queued item; the lowest rank runs first
 //   queue steer "<owner's words>" --change "<what changed>"   one dated line under Owner steers in GOAL.md
+//   queue pause [reason] / queue release   hold new claims until the owner gives the go-ahead
 //   queue page               rewrites task_list/SESSION.md
 //   next [<id>] [--brief]    prints the first ready item (or the ready item named) and the two commands that
 //                            run it, or why none is ready; --brief prints it as a whole brief for a fresh
@@ -29,6 +30,7 @@ const crypto = require("crypto");
 const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, openIn, repoTop } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
+const { readHold, setHold, whileRunning } = require("./queue-hold.js");
 const { goalFile, goalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
 const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, joinLane } = require("./queue-claim.js");
 
@@ -54,12 +56,13 @@ function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 function items(taskRoot) {
   const dir = queueDir(taskRoot);
   if (!fs.existsSync(dir)) return [];
+  const hold = readHold(taskRoot);
   return fs.readdirSync(dir).filter(f => f.endsWith(".md") && !["RULES.md", "GOAL.md"].includes(f)).map(f => {
     const text = readText(path.join(dir, f));
     const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
     const deps = waits.filter(w => !/^owner\b/i.test(w)).map(w => w.split(":").map(s => s.trim()));
     return {
-      id: field(text, "id") || f.replace(/\.md$/, ""), path: path.join(dir, f), text, title: field(text, "title"),
+      id: field(text, "id") || f.replace(/\.md$/, ""), path: path.join(dir, f), text, title: field(text, "title"), hold,
       status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
       verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
       owner: waits.filter(w => /^owner\b/i.test(w)).map(w => w.replace(/^owner:?\s*/i, "")),
@@ -73,6 +76,7 @@ const find = (taskRoot, id) => items(taskRoot).find(i => i.id.toLowerCase() === 
 function blocker(item, all) {
   if (item.status === "proposed") return "proposed: accept it with task.js queue rank " + item.id + " <n>, or reject it with task.js queue skip " + item.id + ' "<why>"';
   if (item.status !== "queued") return item.status + (item.task ? " by task " + item.task : "");
+  if (item.hold) return "queue " + item.hold;
   const held = claimOf(path.dirname(path.dirname(item.path)), item.id);
   if (held && !held.abandoned) return "claimed by task " + (held.task || "?") + (held.at ? " at " + local(held.at) : "")
     + (held.recorded ? ", which finishes it (task.js adopt " + held.task + " if its session ended)" : ", whose record is not written; the claim lapses " + STALE_MS / 60000 + " minutes after it was made if that begin stopped");
@@ -259,6 +263,8 @@ function proposalNote(all) {
 
 function list({ taskRoot }) {
   const all = items(taskRoot);
+  const hold = readHold(taskRoot);
+  if (hold) say("Queue " + hold + ".");
   if (!all.length) return say("The queue is empty (no files in " + path.relative(process.cwd(), queueDir(taskRoot)).replace(/\\/g, "/") + "/).");
   for (const i of all) say([i.id, i.status, i.verdict || blocker(i, all) || "ready", i.title].join("  |  "));
   if (proposalNote(all)) say(proposalNote(all));
@@ -272,9 +278,11 @@ function counts(all) {
 }
 
 function next(a, { taskRoot }) {
+  const pause = readHold(taskRoot);
   const held = openIn(taskRoot, sessionId());
+  const cancelled = held.map(t => cancelNote(taskRoot, t.text)).filter(Boolean);
+  if (pause) return say([...cancelled, "Queue " + pause + ". Work you already hold may finish. Wait for the owner's release."].join("\n"));
   if (held.length && !a.brief) {
-    const cancelled = held.map(t => cancelNote(taskRoot, t.text)).filter(Boolean);
     const [first] = held, item = field(first.text, "item");
     const command = item ? finishItem(item) : TASK + ' finish --checked "<command> -> <result>" --left "<what is left, or none>"';
     const note = held.length === 1 ? "Task " + first.id + " is still open in this session. Finish it before taking the next item:\n  " + command
@@ -370,7 +378,8 @@ function writePage(taskRoot) {
 function refreshPage(taskRoot, inputs) {
   const all = items(taskRoot);
   const stages = pageStore.notes(taskRoot);
-  if (!all.length && !stages.length && !goalText(taskRoot)) return null;
+  const hold = readHold(taskRoot);
+  if (!all.length && !stages.length && !goalText(taskRoot) && !hold && !fs.existsSync(pageFile(taskRoot))) return null;
   const list = (lines, none) => (lines.length ? lines.join("\n") : none);
   const results = rows(taskRoot), done = results.filter(r => r.item).reverse(), decisions = decisionLines(results);
   const when = r => [r.finished && local(r.finished), r.task && "task " + r.task, ...spentText(r.metrics)].filter(Boolean).join(", ");
@@ -384,15 +393,15 @@ function refreshPage(taskRoot, inputs) {
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
     "", "## Next", "", list(all.filter(i => !blocker(i, all)).map((i, n) => (n + 1) + ". " + i.id + " " + i.title), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
-    "", "## Waiting on you", "", list(all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; ")), "- nothing"),
-    "", "## Waiting on other items", "", list(all.filter(i => i.status === "queued" && !i.owner.length && blocker(i, all)).map(i => "- " + i.id + " " + i.title + ": " + blocker(i, all)), "- nothing"),
+    "", "## Waiting on you", "", list([...(hold ? ["- Queue " + hold + "."] : []), ...all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; "))], "- nothing"),
+    "", "## Waiting on other items", "", list(all.filter(i => i.status === "queued" && !i.hold && !i.owner.length && blocker(i, all)).map(i => "- " + i.id + " " + i.title + ": " + blocker(i, all)), "- nothing"),
     ...(all.some(i => i.status === "skipped") ? ["", "## Skipped", "", all.filter(i => i.status === "skipped").map(i => "- " + i.id + " " + i.title + ": " + field(i.text, "skipped_because")).join("\n")] : []),
   ];
   if (stages.length) page.push("", "## Stage updates", "", ...stages.map(n => "### " + n.name + "\n\n" + n.text + "\n"));
   const short = text => text.replace(/\s+/g, " ").slice(0, 360);
   const live = all.filter(i => i.status === "taken"), waiting = all.filter(i => i.status === "queued" && i.owner.length);
   const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
-    "Waiting on you": waiting.map(i => i.id + " " + i.owner.join(", ")).join("; ") || "nothing",
+    "Waiting on you": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", "))].filter(Boolean).join("; ") || "nothing",
     Next: all.filter(i => !blocker(i, all)).slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
     "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
@@ -418,6 +427,8 @@ function spentSoFar(done) {
 /** One line for the session-start note: where the queue stands and where its rules and page are. */
 function stateLine(taskRoot) {
   const all = items(taskRoot);
+  const hold = readHold(taskRoot);
+  if (hold) return "Queue " + hold + ". Wait for the owner's release. Live page: " + boardName(taskRoot) + "/SESSION.md.";
   if (!all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
   const item = all.find(i => !blocker(i, all)), b = boardName(taskRoot);
   return counts(all) + (item ? " Next ready: " + item.id + " " + item.title + "." : " Nothing is ready.") + (fs.existsSync(rulesFile(taskRoot)) ? " The owner's standing rules: " + b + "/queue/RULES.md." : "")
@@ -431,7 +442,7 @@ function stateLine(taskRoot) {
  *  had finished and never applied to a restarted session. Read by the ask gate and the stop gate. */
 function inQueue(taskRoot, session) {
   const me = laneId(session);
-  if (!me || !lanes(taskRoot).includes(me)) return false;
+  if (!me || !lanes(taskRoot).includes(me) || readHold(taskRoot)) return false;
   const all = items(taskRoot);
   return all.some(i => ["taken", "done"].includes(i.status)) && all.some(i => i.status === "taken" || !blocker(i, all));
 }
@@ -480,7 +491,7 @@ function checkVerdict(a, record, taskRoot, taskId) {
   const all = items(taskRoot);
   // --item ties a task begun without --from to an item, so it passes the check begin --from makes (the
   // audit closed an item the owner was holding this way, and its dependent started).
-  const why = item && !item.task && !field(record, "item") ? blocker(item, all) : "";
+  const why = item && !item.task && !linked && claimOf(taskRoot, item.id)?.task !== taskId ? blocker(item, all) : "";
   if (why) die("item " + item.id + " cannot be closed by this task: " + why + ". Nothing was changed.");
   if (!itemId && all.length) {
     const title = field(record, "title"), named = all.find(i => i.status !== "done" && (new RegExp("\\b" + i.id + "\\b", "i").test(title) || title.toLowerCase().includes(i.title.toLowerCase())));
@@ -513,7 +524,9 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   let ranAt = "";
   try { ranAt = require(GITREAD).headFiles(root).sha; } catch { /* no commit yet */ }
   const item = itemId ? find(taskRoot, itemId) : null;
-  if (item && item.status === "queued") claim(taskRoot, item, taskId);
+  if (item?.status === "queued" && claimOf(taskRoot, item.id)?.task !== taskId) {
+    whileRunning(taskRoot, () => claim(taskRoot, item, taskId));
+  }
   // One row per task: a retried finish keeps the row its first attempt wrote.
   const earlier = rows(taskRoot).find(r => r.task === taskId && r.item === (itemId || ""));
   const cancelled = item ? field(item.text, "cancelled") : "";
@@ -560,6 +573,13 @@ function boardChanges(root, taskRoot, known) {
 
 function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
+  if (["pause", "release"].includes(a._[0])) {
+    const paused = a._[0] === "pause";
+    if (!paused && a._.length > 1) die("usage: task.js queue release");
+    const result = setHold(board.taskRoot, paused, a._.slice(1).join(" "));
+    writePage(board.taskRoot);
+    return say(result);
+  }
   if (a._[0] === "status") return say(pageStore.status(board.taskRoot, sessionId(), a.full, inputs => refreshPage(board.taskRoot, inputs)));
   if (a._[0] === "goal") { pageStore.setGoal(board.taskRoot, a); writePage(board.taskRoot); return say("Goal saved on the session page."); }
   if (a._[0] === "note") {
@@ -580,7 +600,7 @@ function run(cmd, a, board) {
   if (a._[0] === "lane") return lane(a, board);
   if (a._[0] === "leave") return leave(board);
   if (a._[0] === "page") return say("Wrote " + (writePage(board.taskRoot) || "nothing (the queue is empty)"));
-  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue steer "<the owner\'s words>" --change "<what you changed>"\n        task.js queue lane [--replace <ended lane>]   (this session runs the queue from now on)\n        task.js queue leave    (this session stops running the queue)\n        task.js queue page\n        task.js queue status [--full]\n        task.js queue goal --goal <project> --target <run> --done <success>\n        task.js queue note <stage> [<update>] [--replace <old text>]');
+  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue steer "<the owner\'s words>" --change "<what you changed>"\n        task.js queue lane [--replace <ended lane>]   (this session runs the queue from now on)\n        task.js queue leave    (this session stops running the queue)\n        task.js queue pause [reason]\n        task.js queue release\n        task.js queue page\n        task.js queue status [--full]\n        task.js queue goal --goal <project> --target <run> --done <success>\n        task.js queue note <stage> [<update>] [--replace <old text>]');
   return list(board);
 }
 
@@ -590,7 +610,7 @@ function lane(a, { taskRoot }) {
   if (!laneId()) die("this shell has no session id and no HARNESS_LANE, so there is no lane to add. Nothing was changed.");
   if (a.replace && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
   joinLane(taskRoot, laneId(), a.replace || "");
-  say("This session (lane " + laneId() + ") runs the queue. Lanes: " + lanes(taskRoot).join(", ") + ". Run task.js next to carry on.");
+  say("This session (lane " + laneId() + ") runs the queue. Lanes: " + lanes(taskRoot).join(", ") + ".");
 }
 /** queue leave: this session stops running the queue (the owner says it leaves). Only its own lane goes. */
 function leave({ taskRoot }) {

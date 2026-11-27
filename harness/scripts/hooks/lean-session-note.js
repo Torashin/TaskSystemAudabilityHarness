@@ -24,7 +24,7 @@ process.stdin.on('end', () => {
     if (left && !/^none\.?$/i.test(left)) notes.push('Last finished task ' + done.id + ' "' + title(readText(done.path)) + '" left over: ' + left.replace(/\s+/g, ' '));
     const others = openElsewhere(cwd, session).map(t => t.id + ' "' + title(t.text) + '"');
     if (others.length) notes.push('Open in another session, so do not finish or change: ' + others.join(', ') + '. If the user says that session has ended, task.js adopt <id> moves the task to this session.');
-    const board = boardOf(cwd);
+    const board = context.enabled && boardOf(cwd);
     const state = board && context.isReader(board, session) ? context.attach(board, session) : { text: '', commit() {} };
     const queue = board && !state.text ? stateLine(board) : '';
     if (queue) notes.push(queue);

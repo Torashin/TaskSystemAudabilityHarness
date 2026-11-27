@@ -6,15 +6,19 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { HARNESS, env, as, ok, repo, writeGoal } = require('./queue-fixture.js');
+const { HARNESS, CLI, env, as, ok, repo, writeGoal } = require('./queue-fixture.js');
 const context = require('../board-context.js');
 
-const boundary = (root, session) => {
-  const r = spawnSync(process.execPath, [path.join(HARNESS, 'scripts/hooks/board-changes.js')],
-    { input: JSON.stringify({ cwd: root, session_id: session, hook_event_name: 'PreToolUse' }), env, encoding: 'utf8', windowsHide: true });
+function hookNote(root, session, event, mode = 'on', source = 'startup') {
+  const script = event === 'SessionStart' ? 'lean-session-note.js' : 'board-changes.js';
+  const r = spawnSync(process.execPath, [path.join(HARNESS, 'scripts/hooks', script)], {
+    input: JSON.stringify({ cwd: root, session_id: session, hook_event_name: event, source }),
+    env: { ...env, HARNESS_BOARD_CONTEXT: mode }, encoding: 'utf8', windowsHide: true,
+  });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.additionalContext : '';
-};
+}
+const boundary = (root, session) => hookNote(root, session, 'PreToolUse');
 function running(t) {
   const root = repo(t);
   writeGoal(root);
@@ -74,6 +78,39 @@ test('an unreadable board says to make no claim, once', t => {
   fs.mkdirSync(path.join(root, 'task_list/queue/broken.md'));
   assert.match(boundary(root, 'W'), /^The queue board could not be read \(.*\)\. Make no new claim \(begin --from\) until task\.js queue status works\.$/);
   assert.equal(boundary(root, 'W'), '');
+});
+
+test('injection off suppresses automatic queue text and preserves explicit commands and task notes', t => {
+  const root = running(t), session = 'W';
+  ok(as(root, session, 'begin', 'Write the field guide', '--files', 'guide.md'));
+  ok(as(root, 'owner', 'queue', 'pause', 'Await owner review'));
+  const withMode = (mode, ...args) => spawnSync(process.execPath, [CLI, ...args], {
+    cwd: root, env: { ...env, CLAUDE_CODE_SESSION_ID: session, HARNESS_BOARD_CONTEXT: mode }, encoding: 'utf8', windowsHide: true,
+  });
+  const offLane = ok(withMode('off', 'queue', 'lane'));
+  assert.match(offLane, /This session \(lane W\) runs the queue/);
+  assert.doesNotMatch(offLane, /Queue state|Next allowed action/);
+  for (const source of ['startup', 'resume', 'compact']) {
+    const off = hookNote(root, session, 'SessionStart', 'off', source);
+    assert.match(off, /Write the field guide/);
+    assert.doesNotMatch(off, /Queue state|Await owner review|Queue:|Next allowed action/);
+    const on = hookNote(root, session, 'SessionStart', 'on', source);
+    assert.match(on, /Write the field guide/);
+    assert.match(on, /Queue state\. Hold: paused: Await owner review/);
+  }
+  assert.doesNotMatch(hookNote(root, 'visitor', 'SessionStart', 'off'), /Queue:|Await owner review/);
+  assert.match(hookNote(root, 'visitor', 'SessionStart'), /Await owner review/);
+  for (const event of ['PreToolUse', 'UserPromptSubmit']) {
+    ok(as(root, 'owner', 'queue', 'steer', 'Review at ' + event, '--change', 'none'));
+    assert.equal(hookNote(root, session, event, 'off'), '');
+    assert.match(hookNote(root, session, event), new RegExp('Review at ' + event));
+    assert.equal(hookNote(root, session, event), '');
+  }
+  const status = args => ok(withMode(args, 'queue', 'status', '--full'));
+  assert.equal(status('off'), status('on'));
+  assert.match(status('off'), /Await owner review/);
+  assert.notEqual(withMode('off', 'begin', '--from', 'E2', '--files', 'b.py').status, 0);
+  assert.match(ok(withMode('on', 'queue', 'lane')), /Queue state\. Hold: paused: Await owner review/);
 });
 
 test('the harness line comes on a session start and a session\'s first prompt, not on every prompt', () => {

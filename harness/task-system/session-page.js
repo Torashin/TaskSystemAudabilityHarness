@@ -137,4 +137,4 @@ function note(root, name, value, oldText, session) {
     return file;
   });
 }
-module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote };
+module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote, writeAtomic };

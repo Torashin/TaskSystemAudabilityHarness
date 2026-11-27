@@ -14,8 +14,11 @@ const crypto = require("crypto");
 const { readText, section, field, openIn } = require("./lean-board.js");
 const { goalText, PARTS } = require("./queue-check.js");
 const { lanes, laneId } = require("./queue-claim.js");
+const { readHold } = require("./queue-hold.js");
 const queue = require("./queue.js");
 
+// The paired endurance trials turn off automatic delivery while keeping the same queue commands.
+const enabled = process.env.HARNESS_BOARD_CONTEXT !== "off";
 const LIMIT = 1024, LINE = 280;
 const bytes = s => Buffer.byteLength(s, "utf8");
 const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
@@ -42,7 +45,9 @@ function saveCursor(taskRoot, session, cursor) {
 function facts(taskRoot) {
   const all = queue.items(taskRoot), g = goalText(taskRoot), rules = path.join(taskRoot, "queue", "RULES.md");
   const flat = s => cut(s.replace(/\s+/g, " ").trim(), LINE);
+  const hold = readHold(taskRoot);
   return {
+    Hold: hold ? [flat(hold)] : [],
     Goal: PARTS.map(p => [p, section(g, p)]).filter(([, v]) => v).map(([p, v]) => flat(p + ": " + v)),
     "Owner steer": section(g, "Owner steers").split("\n").filter(l => /^- /.test(l) && !/^- none yet/i.test(l)).map(flat),
     Direction: queue.itemDirections(all).map(flat),
@@ -59,14 +64,16 @@ const isReader = (taskRoot, session) => Boolean(session) && (lanes(taskRoot).inc
 /** The current state for a reader starting or resuming, or "" when no item remains. */
 function recovery(taskRoot, session) {
   const all = queue.items(taskRoot);
-  if (!live(all)) return "";
+  const pause = readHold(taskRoot);
+  if (!live(all) && !pause) return "";
   const b = boardName(taskRoot), me = laneId(session), runners = lanes(taskRoot), mine = holdsItem(taskRoot, session);
   const running = all.filter(i => i.status === "taken"), ready = all.filter(i => !queue.blocker(i, all));
   const left = all.filter(i => ["queued", "taken"].includes(i.status) && queue.blocker(i, all));
-  const hold = [...all.filter(i => i.status === "queued" && i.owner.length).map(i => i.id + " waits on you (" + i.owner.join("; ") + ")"),
+  const hold = [pause, ...all.filter(i => i.status === "queued" && i.owner.length).map(i => i.id + " waits on you (" + i.owner.join("; ") + ")"),
     ...running.filter(i => field(i.text, "cancelled")).map(i => i.id + " cancelled by the owner"),
-    ...(all.some(i => i.status === "proposed") ? ["proposals not yet accepted: " + all.filter(i => i.status === "proposed").map(i => i.id).join(", ")] : [])];
+    ...(all.some(i => i.status === "proposed") ? ["proposals not yet accepted: " + all.filter(i => i.status === "proposed").map(i => i.id).join(", ")] : [])].filter(Boolean);
   const next = mine.length ? "finish task " + mine.map(t => t.id + " (item " + field(t.text, "item") + ")").join(", ")
+    : pause ? "wait for the owner to release the queue"
     : !runners.includes(me) ? "none: this session does not run the queue (task.js queue lane only if the owner says it does)"
       : ready.length ? "task.js next, then begin --from " + ready[0].id
         : "wait (" + (left.map(i => i.id + ": " + queue.blocker(i, all)).slice(0, 2).join("; ") || "the queue is finished") + ")";
@@ -130,4 +137,4 @@ function own(taskRoot, session, before) {
   saveCursor(taskRoot, session, { facts: next });
 }
 
-module.exports = { facts, recovery, attach, changes, own, isReader, LIMIT };
+module.exports = { enabled, facts, recovery, attach, changes, own, isReader, LIMIT };

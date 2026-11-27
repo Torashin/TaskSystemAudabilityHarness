@@ -8,6 +8,7 @@ const context = require('../../task-system/board-context.js');
 let d = '';
 process.stdin.on('data', c => d += c);
 process.stdin.on('end', () => {
+  if (!context.enabled) return;
   try {
     const inp = JSON.parse(d || '{}'), board = boardOf(inp.cwd || process.cwd());
     const note = board ? context.changes(board, inp.session_id || '') : { text: '' };

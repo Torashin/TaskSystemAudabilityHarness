@@ -30,6 +30,7 @@ const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structur
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
+const { whileRunning } = require("./queue-hold.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
   queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer"] };
 const SWITCHES = ["--brief", "--proposed", "--full"];  // flags that take no value
@@ -80,8 +81,10 @@ function begin(a, { root, taskRoot }) {
     else writeRecord();
     return { id, dest };
   };
-  const { id, dest } = item ? start() : withBoardLock(taskRoot, "begin", start);
-  const gone = item ? queue.take(item, id, taskRoot) : "";
+  const { id, dest, gone } = item ? whileRunning(taskRoot, () => {
+    const record = start();
+    return { ...record, gone: queue.take(item, record.id, taskRoot) };
+  }) : withBoardLock(taskRoot, "begin", start);
   if (gone) {
     fs.unlinkSync(dest);
     queue.release(taskRoot, item, id);
@@ -326,6 +329,7 @@ function elsewhereNote(taskRoot, session) {
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
   const a = parse(cmd, argv), session = sessionId();
+  if (!context.enabled) return command(cmd, a, board);
   // What this session changes it already knows; the owner's changes from another chat stay to be told.
   const before = fs.existsSync(path.join(board.taskRoot, "queue")) ? context.facts(board.taskRoot) : null;
   command(cmd, a, board);
