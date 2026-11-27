@@ -4,7 +4,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { section, replaceSection } = require("./lean-board.js");
 const { withBoardLock } = require("./queue-claim.js");
-const { sessionFile, goalText, withPlan, optionalText, GOAL_TEMPLATE } = require("./queue-check.js");
+const { sessionFile, goalText, planText, withPlan, optionalText, GOAL_TEMPLATE } = require("./queue-check.js");
 const { archiveNote } = require("./queue-archive.js");
 
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -110,7 +110,7 @@ function setGoal(root, values) {
   if (!fields.some(([key]) => values[key]?.trim())) throw new Error("Use queue goal --goal <project> --target <target> --done <success test>, or supply just the field that changed.");
   withBoardLock(root, "queue-page", () => {
     const file = sessionFile(root), page = optionalText(file);
-    const old = goalText(root) || GOAL_TEMPLATE;
+    const old = goalText(root) || planText(GOAL_TEMPLATE);
     let next = old;
     for (const [key, heading] of fields) {
       if (values[key]?.trim() && section(next, heading) !== values[key].trim()) next = replaceSection(next, heading, values[key].trim());
@@ -135,16 +135,19 @@ function note(root, name, value, oldText, session) {
       if (!oldText || start < 0 || before.text.indexOf(oldText, start + 1) >= 0) throw new Error("The old text must match exactly once in this stage. No update was written.");
       text = before.text.slice(0, start) + value + before.text.slice(start + oldText.length);
     }
-    if (before?.text !== text) save(file, { name, text, at: new Date().toISOString(), session });
+    if (before?.text !== text) save(file, { name, text, at: before?.at || new Date().toISOString(), session });
     return file;
   });
 }
-function archiveNotes(root, liveSessions) {
-  for (const { name } of notes(root)) {
-    withBoardLock(root, "stage-" + digest(name), () => {
-      const latest = readNote(root, name);
-      if (latest && !liveSessions.has(latest.session)) archiveNote(root, path.relative(root, stageFile(root, name)));
-    });
-  }
+function archiveStage(root, name, liveSessions) {
+  return withBoardLock(root, "stage-" + digest(name), () => {
+    const latest = readNote(root, name);
+    if (!latest || liveSessions?.has(latest.session)) return false;
+    archiveNote(root, path.relative(root, stageFile(root, name)));
+    return true;
+  });
 }
-module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote, archiveNotes, writeAtomic };
+function archiveNotes(root, liveSessions) {
+  for (const { name } of notes(root)) archiveStage(root, name, liveSessions);
+}
+module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote, archiveStage, archiveNotes, writeAtomic };

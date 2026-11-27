@@ -31,8 +31,8 @@ const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
 const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
-const { goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
-const { itemFiles, archiveClosed, archivePlans, archivedPlans } = require("./queue-archive.js");
+const { sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
+const { itemFiles, archiveClosed, archivePlans } = require("./queue-archive.js");
 const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
@@ -154,9 +154,7 @@ const decisionLines = all => all.filter(r => r.left && !/^none\.?$/i.test(r.left
   .map(r => "- " + (r.item ? r.item + " (task " + r.task + ")" : "task " + r.task) + ": " + r.left.replace(/\s+/g, " "));
 function itemDirections(all) { return all.flatMap(i => section(i.text, "Owner directions").split("\n").filter(Boolean)).sort(); }
 function steerLines(taskRoot) {
-  const legacy = optionalText(goalFile(taskRoot)) || optionalText(path.join(archivedPlans(taskRoot), "queue", "GOAL.md"));
-  return (section(legacy, "Owner steers") + "\n" + optionalText(steerFile(taskRoot))).split("\n")
-    .filter(line => /^- /.test(line) && !/^- none yet/i.test(line));
+  return optionalText(steerFile(taskRoot)).split("\n").filter(line => /^- /.test(line));
 }
 const changeText = line => line?.match(/^.*"\. Changed: (.+)$/)?.[1] || "";
 const latestChange = taskRoot => changeText(steerLines(taskRoot).at(-1));
@@ -620,7 +618,7 @@ const USAGE = [
   '        task.js queue skip <id> "<why>"',
   '        task.js queue rank <id> <n>',
   '        task.js queue steer "<the owner\'s words>" --change "<what you changed>"',
-  '        task.js queue lane [--replace <ended lane>]   (this session runs the queue from now on)',
+  '        task.js queue lane [--replace <ended lane>] [--mode interactive|unattended]',
   '        task.js queue leave    (this session stops running the queue)',
   '        task.js queue pause [reason]',
   '        task.js queue release',
@@ -628,6 +626,7 @@ const USAGE = [
   '        task.js queue status [--full]',
   '        task.js queue goal --goal <project> --target <run> --done <success>',
   '        task.js queue note <stage> [<update>] [--replace <old text>]',
+  '        task.js queue note <stage> --archive',
 ].join("\n");
 
 function run(cmd, a, board) {
@@ -643,6 +642,12 @@ function run(cmd, a, board) {
   if (a._[0] === "goal") { pageStore.setGoal(board.taskRoot, a); writePage(board.taskRoot); return say("Goal saved on the session page."); }
   if (a._[0] === "note") {
     const [, name, text] = a._;
+    if (a.archive) {
+      if (!name || text !== undefined || a.replace) die("Use task.js queue note <stage> --archive.");
+      if (!pageStore.archiveStage(board.taskRoot, name)) die("Unknown stage: " + name);
+      writePage(board.taskRoot);
+      return say("Stage archived: " + name);
+    }
     if (name && text === undefined) {
       const stage = pageStore.readNote(board.taskRoot, name);
       if (!stage) die("Unknown stage: " + name);
@@ -667,15 +672,17 @@ function run(cmd, a, board) {
  *  so; --replace takes the place of a lane whose session ended. Other lanes, and their claims, stay. */
 function lane(a, { taskRoot }) {
   if (!laneId()) die("this shell has no session id and no HARNESS_LANE, so there is no lane to add. Nothing was changed.");
+  if (a.mode && (!sessionId() || !["interactive", "unattended"].includes(a.mode))) die("--mode interactive or unattended needs a named session.");
   if (a.replace && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
-  joinLane(taskRoot, laneId(), a.replace || "");
+  joinLane(taskRoot, laneId(), a.replace || "", a.mode);
   say("This session (lane " + laneId() + ") runs the queue.\nLanes: " + describeLanes(taskRoot) + ".");
+  if (a.mode) say("Question mode: " + a.mode + ".");
 }
 /** queue leave: this session stops running the queue (the owner says it leaves). Only its own lane goes. */
 function leave({ taskRoot }) {
   const me = laneId();
   if (!me || !lanes(taskRoot).includes(me)) return say("This session (lane " + (me || "none") + ") is not in " + boardName(taskRoot) + "/queue/LANE. Nothing was changed.");
-  joinLane(taskRoot, "", me);
+  joinLane(taskRoot, "", me, "unattended");
   const held = openIn(taskRoot, sessionId()).filter(t => field(t.text, "item"));
   say("This session no longer runs the queue.\nLanes: " + describeLanes(taskRoot) + "."
     + (held.length ? " It still holds task " + held.map(t => t.id).join(", ") + ": finish it, or a later session adopts it once the owner says this one has ended." : ""));

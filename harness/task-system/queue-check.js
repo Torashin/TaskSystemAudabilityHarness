@@ -14,10 +14,14 @@ function optionalText(file) {
   try { return readText(file); }
   catch (e) { if (e.code === "ENOENT") return ""; throw e; }
 }
-const goalText = root => PLAN.exec(optionalText(sessionFile(root)))?.[1]
-  ?? (optionalText(goalFile(root)) || optionalText(path.join(root, "GOAL.md")));
 const planText = text => PARTS.map(p => "## " + p + "\n\n" + section(text, p)).join("\n\n").trimEnd();
-const planBlock = text => "<!-- task.js plan: start -->\n" + planText(text) + "\n<!-- task.js plan: end -->";
+function goalText(root) {
+  const current = PLAN.exec(optionalText(sessionFile(root)));
+  if (current) return current[1];
+  const legacy = optionalText(goalFile(root)) || optionalText(path.join(root, "GOAL.md"));
+  return legacy ? planText(legacy) : "";
+}
+const planBlock = text => "<!-- task.js plan: start -->\n" + text.replace(/\n?$/, "\n") + "<!-- task.js plan: end -->";
 function withPlan(page, text) {
   const block = planBlock(text);
   return PLAN.test(page) ? page.replace(PLAN, () => block) : "# Queue session\n\n" + block + "\n";
