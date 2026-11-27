@@ -34,7 +34,8 @@ const HISTORY = top && same(top, ROOT) && tags.length === 2 ? false : 'needs the
 /** A clone of this repository holding the working tree's current files as one commit. */
 function cloneWithWorkingTree(dir) {
   const clone = path.join(dir, 'harness');
-  git(dir, 'clone', '-q', '--no-hardlinks', ROOT, clone);
+  // Git runs the installer under a second home. Both homes must read the same checkout line endings.
+  git(dir, 'clone', '-q', '--no-hardlinks', '--config', 'core.autocrlf=false', ROOT, clone);
   for (const line of git(ROOT, 'status', '--porcelain', '-uall').split('\n').filter(Boolean)) {
     const file = line.slice(3).replace(/^"|"$/g, '');
     const from = path.join(ROOT, file), to = path.join(clone, file);

@@ -58,11 +58,11 @@ Choose separate everyday and long-session defaults from independently verified w
 
 ## Stage updates
 
-### Review
-
-Offline stages done on plan/context-on-demand: profile 2022194 and adfbad4, record 7de81b5, ownership 062b182, context 0725707. Candidate 0725707 is untested by any model. coding, endurance and decision stay proposed until James approves live runs; coding needs the Study 6 runner pointed at 0725707 and ECC c05b2d6 within the frozen ceiling of 10.60 dollars.
-
 ### Release
 
-Planning is complete. All six stages are proposals. No stage is running. The worker records the owner's release before starting the agreed scope.
+Coding awaits the owner's release of study7-coding-candidate-01. Endurance and decision remain proposed. The additional handover, controlled queues and real backlog have separate fixtures and ceilings. No benchmark model ran during preparation.
+
+### Review
+
+Candidate 18a9068 passed the stock and candidate startup checks and the private CSV grader. Both shipped ECC startup hooks exited 66. Six candidate cases can use the saved Study 6 controls for at most 5.30 dollars. Details and receipts are in follow-up/study-007/README.md.
 
