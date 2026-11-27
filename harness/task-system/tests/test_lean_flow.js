@@ -451,7 +451,7 @@ test('next --brief carries the rules and the results it builds on; the session p
   const first = ok(cli(root, 'next', '--brief'));
   assert.match(first, /^You are doing one queue item/);
   assert.match(first, /Item E1: Try a wider window\nAdopt if: error drops by 0\.05/);
-  assert.match(first, /Standing rules from the owner \(task_list\/queue\/RULES\.md\):\nEnd every README with "Reviewed: no"\./);
+  assert.match(first, /Standing rules from the owner \(task_list\/SESSION\.md\):\nEnd every README with "Reviewed: no"\./);
   assert.match(first, /Never start a background job/);
   assert.match(first, /--summary "<two or three plain sentences/);
   ok(cli(root, 'begin', '--from', 'E1', '--files', 'pkg/core.py'));

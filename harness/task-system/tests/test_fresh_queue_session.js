@@ -24,6 +24,7 @@ test('fresh startup rebuilds SESSION.md around the current plan and archives leg
   cli(root, 'old', 'queue', 'add', 'Current key stage', '--id', 'KEY');
   cli(root, 'old', 'queue', 'steer', 'Raw request to reorder the work.', '--change', 'Kept the key stage first.');
   cli(root, 'old', 'queue', 'note', 'Yesterday', 'Old session notes.');
+  write(root, 'queue/RULES.md', '# Project rules\n\nKeep the measurement receipt.\n');
   for (const legacy of ['PLAN.md', 'PLAN_2026-11-26_night.md', 'STEERS_FULL.md']) write(root, legacy, 'Archive this ' + legacy + '\n');
   const note = start(root, 'fresh');
   assert.match(note, /task_list\/SESSION\.md/);
@@ -31,6 +32,7 @@ test('fresh startup rebuilds SESSION.md around the current plan and archives leg
   const page = read(root, 'SESSION.md');
   assert.match(page, /One bump count per walk.*\n[\s\S]*Current key stage/);
   assert.match(page, /Kept the key stage first\./);
+  assert.match(page, /## Standing rules\n\n### Project rules\n\nKeep the measurement receipt\./);
   assert.doesNotMatch(page, /Raw request|Old session notes/);
   for (const legacy of ['PLAN.md', 'PLAN_2026-11-26_night.md', 'STEERS_FULL.md', 'queue/GOAL.md']) {
     assert.equal(fs.existsSync(file(root, legacy)), false, legacy);

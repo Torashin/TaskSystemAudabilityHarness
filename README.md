@@ -178,7 +178,7 @@ The queue does the bookkeeping. Claude Code's own `/goal` keeps the session goin
 /goal Work through this repository's queue one item at a time while released. Run node "$HOME/.claude/task-system/task.js" next. Use begin --from to claim an item, then finish with the verdict, result and summary. Commit the work and the board files finish lists. Follow task_list/queue/RULES.md and record owner changes once with the queue commands. If the owner asks to pause, use queue pause and finish any work already claimed. Wait for the owner's go-ahead, then run queue release. The goal is met when task.js next says no item is ready, all proposals are resolved and all finished work is committed.
 ```
 
-- **Status and help.** Fresh workers use `task.js queue status --full` to see the current hold and ready items. `task.js queue --help` lists the commands.
+- **Status and help.** `task_list/SESSION.md` holds the current plan. Fresh workers use `task.js queue status --full` to see the hold and ready items. `task.js queue --help` lists the commands.
 - **Pause and release.** `task.js queue pause "<reason>"` holds new claims while a worker finishes an item it already holds. The hold survives restart and takeover. Use `task.js queue release` on the owner's go-ahead.
 - **Join, take over or leave.** Use `task.js queue lane` to join. Use `task.js queue lane --replace <ended lane>` when the owner confirms that runner has ended. Use `task.js queue leave` to leave. `task.js adopt <id>` transfers only the task record and its item.
 - **Items.** Each item is a file in `task_list/queue/`.
@@ -191,12 +191,12 @@ The queue does the bookkeeping. Claude Code's own `/goal` keeps the session goin
   - `finish` names the board files this task wrote, to commit with the work. Other changed board files (another session's, or a rule or proposal change) are listed apart.
   - `task.js queue rank <id> <n>` moves an item. The lowest rank runs first, so 0 runs it next and 2.5 puts it between ranks 2 and 3.
 - **Proposals from another session.** A research session working beside the lane adds items with `task.js queue add "<title>" --id <id> --proposed --goal "..." --plan "..."`. A proposed item does not run. `next`, `task.js queue` and the session page list it until the lane accepts it (`queue rank <id> <n>`) or rejects it (`queue skip <id> "<why>"`). So the lane keeps deciding what runs and in what order. The item records which session proposed it, and that session cannot accept it. `next --brief` gives no worker brief while a proposal waits. A research session needs little more than: "Propose each idea worth testing with `task.js queue add ... --proposed`. Do not run experiments, take queue items or commit; the queue session decides."
-- **Rules and the live page.** The owner's standing rules live in `task_list/queue/RULES.md`, so they survive compaction and reach every worker. `task_list/SESSION.md` is a live session page written by `task.js` on every change, never by the model.
+- **Rules and the live page.** Use `task.js queue goal` to edit the plan in `SESSION.md`. The page shows key stages, holds, change summaries and standing rules. Queue commands update the changed parts of the page. Review their unified diff with `git diff -- task_list/SESSION.md`.
 - **Measures.** Each item is measured like any task, and the numbers land in three places:
   - **Results row:** minutes, priced tokens, refusals before `finish` accepted it, files and lines changed, checks, and the structure change.
   - **Session page:** each item's minutes and tokens, with a running total.
   - **`task.js report`:** a Queue section with items by state and verdict, cost per item, items an hour, refusals and the structure change.
-- **After a compaction or restart,** a worker gets a short note with the hold, its claim and the next action. During work it receives new owner changes at tool or turn boundaries.
+- **Session start.** A fresh start refreshes `SESSION.md` and archives completed or skipped items in `queue/archive/`. It preserves pending items and claims. After an explicit resume or compaction, a runner gets a short note with the hold, its claim and the next action.
 - **Queue mode.** Once work starts, a registered runner keeps working through ready items. An owner hold lets the runner ask what it needs for release.
   - The `AskUserQuestion` tool is refused. The refusal says to decide (the safer choice when unsure) and write the question and the choice in `finish --left`. An item that cannot go on without the owner finishes as `inconclusive`, with the question in `--left`.
   - A turn that ends while an item is ready is refused once per item, with the same note and `task.js next`. The next stop is allowed, so a session the owner told to stop can still stop. This costs no model call. It is the fallback for a lane started without `/goal`.
@@ -211,10 +211,10 @@ The report, with timelines, example session pages and every number: [docs/study-
 
 ### The board page and the queue with parallel sessions
 
-Two pages are written by `task.js`, never by a session, so they stay current when several sessions share a machine:
+The harness updates two pages when several sessions share a machine.
 
 - **Board page:** the section of `task_list/README.md` between the two `task.js board` marker lines. It lists the records in progress and the 25 most recently finished, from the record folders and the journal. Text outside the markers is kept. Records git ignores are left off.
-- **Session page:** `task_list/SESSION.md`, rewritten from the queue's item files and `task_list/results.jsonl`.
+- **Session page:** `task_list/SESSION.md` contains the plan between its plan markers and live sections generated from queue items and results. A fresh start moves legacy plan documents and old stage notes into `task_list/archive/queue-plans/`.
 
 They meet in two commands. `begin --from <id>` claims the item, writes the record and refreshes both pages. `finish --verdict` closes the item, adds its results row and names the board files to commit. A session can hold one ordinary task and separate records for the queue items it owns.
 

@@ -2,9 +2,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { readText, section, replaceSection } = require("./lean-board.js");
+const { section, replaceSection } = require("./lean-board.js");
 const { withBoardLock } = require("./queue-claim.js");
-const { goalFile, GOAL_TEMPLATE } = require("./queue-check.js");
+const { sessionFile, goalText, withPlan, optionalText, GOAL_TEMPLATE } = require("./queue-check.js");
+const { archiveNote } = require("./queue-archive.js");
 
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
 const blockSize = 1024;
@@ -43,7 +44,8 @@ function sourceStamp(root) {
   const include = file => hash.update(path.relative(root, file)).update("\0").update(signature(file) || "missing").update("\0");
   include(path.join(root, "results.jsonl"));
   include(path.join(root, ".journal.log"));
-  for (const dir of [path.join(root, "queue"), notesDir(root)]) {
+  include(path.join(root, "GOAL.md"));
+  for (const dir of [path.join(root, "queue"), notesDir(root), path.join(root, "queue", "archive")]) {
     if (!fs.existsSync(dir)) continue;
     for (const name of fs.readdirSync(dir).sort()) {
       if (name !== "stage-updates" && !name.endsWith(".tmp")) include(path.join(dir, name));
@@ -106,21 +108,20 @@ function status(root, session, full, refresh) {
 function setGoal(root, values) {
   const fields = [["goal", "Project goal"], ["target", "Session target"], ["done", "Done looks like"]];
   if (!fields.some(([key]) => values[key]?.trim())) throw new Error("Use queue goal --goal <project> --target <target> --done <success test>, or supply just the field that changed.");
-  withBoardLock(root, "queue-goal", () => {
-    const file = goalFile(root), exists = fs.existsSync(file);
-    const old = exists ? readText(file) : GOAL_TEMPLATE;
+  withBoardLock(root, "queue-page", () => {
+    const file = sessionFile(root), page = optionalText(file);
+    const old = goalText(root) || GOAL_TEMPLATE;
     let next = old;
     for (const [key, heading] of fields) {
       if (values[key]?.trim() && section(next, heading) !== values[key].trim()) next = replaceSection(next, heading, values[key].trim());
     }
-    if (next !== old || !exists) {
-      writeAtomic(file, next);
-    }
+    const updated = withPlan(page, next);
+    if (page !== updated) writeAtomic(file, updated);
   });
 }
 function notes(root) {
   const dir = notesDir(root);
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => json(path.join(dir, f)))
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => json(path.join(dir, f))).filter(Boolean)
     .sort((a, b) => b.at.localeCompare(a.at) || a.name.localeCompare(b.name)) : [];
 }
 function note(root, name, value, oldText, session) {
@@ -138,4 +139,12 @@ function note(root, name, value, oldText, session) {
     return file;
   });
 }
-module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote, writeAtomic };
+function archiveNotes(root, liveSessions) {
+  for (const { name } of notes(root)) {
+    withBoardLock(root, "stage-" + digest(name), () => {
+      const latest = readNote(root, name);
+      if (latest && !liveSessions.has(latest.session)) archiveNote(root, path.relative(root, stageFile(root, name)));
+    });
+  }
+}
+module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote, archiveNotes, writeAtomic };

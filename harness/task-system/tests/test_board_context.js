@@ -69,7 +69,7 @@ test('notes stay within 1,024 bytes and keep hold, runners and the next action f
   const state = context.recovery(path.join(root, 'task_list'), 'W');
   assert.ok(Buffer.byteLength(state) <= 1024, Buffer.byteLength(state) + ' bytes');
   assert.match(state, /^Queue state\. Hold: H0 waits on you[^\n]*\nRunners: W \(you\)[^\n]*\nNext allowed action: finish task 00 \(item E1\)\.\n/);
-  assert.match(state, /\nDetail: task_list\/queue\/E1\.md, task_list\/SESSION\.md, task_list\/queue\/GOAL\.md\.$/);
+  assert.match(state, /\nDetail: task_list\/queue\/E1\.md, task_list\/SESSION\.md\.$/);
 });
 
 test('an unreadable board says to make no claim, once', t => {
@@ -112,7 +112,9 @@ test('injection off suppresses automatic queue text and preserves explicit comma
   const offLane = ok(withMode('off', 'queue', 'lane'));
   assert.match(offLane, /This session \(lane W\) runs the queue/);
   assert.doesNotMatch(offLane, /Queue state|Next allowed action/);
-  for (const source of ['startup', 'resume', 'compact']) {
+  assert.equal(hookNote(root, session, 'SessionStart', 'off', 'startup'), '');
+  assert.match(hookNote(root, session, 'SessionStart', 'on', 'startup'), /^Queue board\./);
+  for (const source of ['resume', 'compact']) {
     const off = hookNote(root, session, 'SessionStart', 'off', source);
     assert.match(off, /Write the field guide/);
     assert.doesNotMatch(off, /Queue state|Await owner review|Queue:|Next allowed action/);

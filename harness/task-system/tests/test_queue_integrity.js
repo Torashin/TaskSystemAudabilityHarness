@@ -19,8 +19,8 @@ test('no item starts until the owner\'s end goal is written; a placeholder from 
   ok(as(root, 'S', 'queue', 'add', 'Wider window', '--id', 'E1'));
   const refused = as(root, 'S', 'next');
   assert.notEqual(refused.status, 0);
-  assert.match(refused.stderr, /No item starts until the owner's end goal is written\. task_list\/queue\/GOAL\.md needs: Project goal, Session target, Done looks like\./);
-  assert.match(refused.stderr, /## Owner steers/, 'the refusal shows the form to fill in');
+  assert.match(refused.stderr, /No item starts until the owner's end goal is written\. task_list\/SESSION\.md needs: Project goal, Session target, Done looks like\./);
+  assert.match(refused.stderr, /## Done looks like/, 'the refusal shows the form to fill in');
   assert.match(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py').stderr, /No item starts until the owner's end goal is written/);
   fs.writeFileSync(path.join(root, 'task_list/queue/GOAL.md'), GOAL_TEMPLATE.replace('<what the owner wants in the end; who said it and when>', 'One count per walk.'));
   assert.match(as(root, 'S', 'next').stderr, /needs: Session target, Done looks like\./);
@@ -58,30 +58,31 @@ test('with nothing ready, next says whether the rest waits or the queue is finis
   assert.match(ok(as(root, 'S', 'next')), /^No item is ready: the queue is finished\. Stop here/);
 });
 
-test('steers, the end goal and earlier decisions reach the page, a brief two items on, and the note after a compaction', t => {
+test('the current plan and change reach the page, brief and compaction note with past decisions available in the brief', t => {
   const root = repo(t);
   writeGoal(root);
   ok(as(root, 'S', 'queue', 'add', 'E1', '--id', 'E1'));
   ok(as(root, 'S', 'queue', 'add', 'E2', '--id', 'E2', '--waits-on', 'E1'));
   ok(as(root, 'S', 'queue', 'add', 'E3', '--id', 'E3', '--waits-on', 'E2'));
   assert.match(ok(as(root, 'S', 'queue', 'steer', 'Outdoor walks first', '--change', 'E3 runs on the street recordings')),
-    /^Recorded under Owner steers in task_list\/queue\/GOAL\.md: \d{4}-\d\d-\d\d \d\d:\d\d, owner: "Outdoor walks first"\. Changed: E3 runs on the street recordings/);
-  assert.match(read(root, 'task_list/queue/GOAL.md'), /## Owner steers\n\n- \d{4}-\d\d-\d\d \d\d:\d\d, owner: "Outdoor walks first"\.[^\n]*\n$/);
+    /^Recorded in task_list\/SESSION\.md: E3 runs on the street recordings/);
+  assert.match(read(root, 'task_list/queue/STEERS'), /owner: "Outdoor walks first"\. Changed: E3 runs on the street recordings/);
   ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py'));
   ok(as(root, 'S', 'finish', ...CHECK, ...measured(root), '--left', 'DECISION-X: owner away, so I chose threshold 3 for later items'));
   ok(as(root, 'S', 'begin', '--from', 'E2', '--files', 'a.py'));
   ok(as(root, 'S', 'finish', ...CHECK, ...measured(root), '--left', 'none'));
   const page = read(root, 'task_list/SESSION.md');
-  assert.match(page, /^# Queue session\n\n[^\n]*\n\n## End goal\n\n### Project goal\n\nOne bump count per walk/);
-  assert.match(page, /## Decisions and open questions, newest first\n\n- E1 \(task 00\): DECISION-X/);
+  assert.match(page, /^# Queue session\n\n<!-- task\.js plan: start -->\n## Project goal\n\nOne bump count per walk/);
+  assert.match(page, /## Latest changes\n\n- E3 runs on the street recordings/);
+  assert.doesNotMatch(page, /Outdoor walks first|DECISION-X/);
   const brief = ok(as(root, 'W', 'next', '--brief'));
   assert.match(brief, /^Item E3: E3$/m);
-  assert.match(brief, /The owner's end goal, which this item serves \(task_list\/queue\/GOAL\.md\):\n## Project goal\n\nOne bump count per walk/);
-  assert.match(brief, /owner: "Outdoor walks first"/);
+  assert.match(brief, /The owner's end goal, which this item serves \(task_list\/SESSION\.md\):\n## Project goal\n\nOne bump count per walk/);
+  assert.match(brief, /Latest plan change: E3 runs on the street recordings/);
   assert.match(brief, /Decisions and open questions from earlier items, newest first:\n- E1 \(task 00\): DECISION-X/);
   const after = note(root, { source: 'compact' });
   assert.match(after, /^Project goal: One bump count per walk/m);
-  assert.match(after, /^Latest of 1 owner steers: [^\n]*Outdoor walks first/m);
+  assert.match(after, /^Latest plan change: E3 runs on the street recordings/m);
   assert.match(after, /^Last result: E2 measured \(out\.json\)\./m);
 });
 
@@ -91,7 +92,7 @@ test('on a docs/tasks board every path the queue names is under docs/tasks', t =
   ok(as(root, 'S', 'queue', 'add', 'E1', '--id', 'E1'));
   fs.writeFileSync(path.join(root, 'docs/tasks/queue/RULES.md'), 'GPU first.\n');
   const after = note(root, { source: 'compact' });
-  assert.match(after, /Detail: docs\/tasks\/SESSION\.md, docs\/tasks\/queue\/GOAL\.md, docs\/tasks\/queue\/RULES\.md/);
+  assert.match(after, /Detail: docs\/tasks\/SESSION\.md\.$/);
   assert.match(as(root, 'W', 'queue').stdout + note(root, { source: 'startup', session_id: 'W' }), /Live page: docs\/tasks\/SESSION\.md\./);
   assert.doesNotMatch(after, /task_list/);
   assert.doesNotMatch(ok(as(root, 'S', 'next', '--brief')), /task_list/);

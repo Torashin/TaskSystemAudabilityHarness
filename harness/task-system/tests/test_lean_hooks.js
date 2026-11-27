@@ -48,13 +48,13 @@ test('stop gate: quiet with no open task, after finish, and outside a repository
   assert.equal(hook('lean-stop-gate.js', plain).status, 0);
 });
 
-test('session note: names the open task, else what the last task left over; quiet with no board', t => {
+test('session note names the open task on resume and leaves finished history on the board', t => {
   const root = repo(t);
   assert.equal(hook('lean-session-note.js', root).stdout.trim(), '');
   cli(root, 'begin', 'Part one', '--files', 'a.py');
-  assert.match(JSON.parse(hook('lean-session-note.js', root).stdout).hookSpecificOutput.additionalContext, /Open task 00 "Part one"/);
+  assert.match(JSON.parse(hook('lean-session-note.js', root, {}, { source: 'resume' }).stdout).hookSpecificOutput.additionalContext, /Open task 00 "Part one"/);
   cli(root, 'finish', '--checked', 'no test exists: example task', '--left', 'Part two: timestamps.');
-  assert.match(JSON.parse(hook('lean-session-note.js', root).stdout).hookSpecificOutput.additionalContext, /Last finished task 00 "Part one" left over: Part two: timestamps\./);
+  assert.equal(hook('lean-session-note.js', root, {}, { source: 'startup' }).stdout.trim(), '');
 });
 
 test('session note: one line for a session outside the queue, the state in at most 1,024 bytes for its runner', t => {
@@ -67,7 +67,7 @@ test('session note: one line for a session outside the queue, the state in at mo
   const state = note({ source: 'compact' });
   assert.ok(Buffer.byteLength(state) <= 1024);
   assert.match(state, /^Queue state\. Hold: none\.\nRunners: lean-hooks \(you\)\. Running: none\.\nNext allowed action: task\.js next, then begin --from E1\./);
-  assert.match(state, /Detail: task_list\/SESSION\.md, task_list\/queue\/GOAL\.md, task_list\/queue\/RULES\.md \(standing rules\)\.$/);
+  assert.match(state, /Detail: task_list\/SESSION\.md\.$/);
   cli(root, 'queue', 'skip', 'E1', 'done by hand');
   assert.equal(hook('lean-session-note.js', root, {}, { source: 'startup' }).stdout, '', 'a finished queue adds nothing');
 });

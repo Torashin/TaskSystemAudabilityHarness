@@ -22,9 +22,9 @@ Say which you chose in one line, then go on.
 
 ## 2. Build the queue from the owner's words
 
-- Set the goal once with T queue goal --goal "<owner's objective and date>" --target "<this run>" --done "<success test>". Later supply just the field that changed. T next requires all three before starting an item.
-- The shared working document is SESSION.md on the board. When the owner asks to see the order and wait, use `T queue pause "<owner's words>"` before adding items.
-- One item per experiment: `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
+- Set the plan in `SESSION.md` with `T queue goal --goal "<owner's objective and date>" --target "<this run>" --done "<success test>"`. Later supply just the field that changed. `T next` requires all three before starting an item.
+- Keep the shared plan and stage updates in `SESSION.md`. When the owner asks to see the order and wait, use `T queue pause "<owner's words>"` before adding items.
+- Use one item per key stage with its own result. Write its steps in the item. Use `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
 - Use the owner's ids if they gave any. Order: `--rank 1, 2, 3 ...` by their priority.
 - Dependencies: `--waits-on <id>,<id>` waits for those items to finish, even as failed. `<id>:result` needs a results file and a verdict other than failed; `<id>:adopted` needs it adopted. Something only the owner can unblock: `--waits-on "owner: <what>"`.
 - Standing rules the owner gave go in `task_list/queue/RULES.md`, one line each.
@@ -48,7 +48,8 @@ To hand ready items to helpers in the same session, give each helper `T next <id
 
 - When the owner says to pause or to finish the current run and wait, use `T queue pause "<owner's words>"`. A running item may finish. The pause holds new claims across restarts and takeovers. On the owner's go-ahead, use `T queue release` before the next claim.
 - For a new item, reordering or cancellation, add --steer "<owner's words>" to T queue add, rank or skip. That one command records the instruction and changes the item. For a direction with no item change, use T queue steer. Update a changed goal with T queue goal.
-- For a stage result, timing, blocker or handover that finish does not already record, use T queue note "<stage>" "<update>". To correct part of an existing stage, add --replace "<exact old text>". T queue note "<stage>" reads just that entry. Keep any dated project plans as references.
+- For a stage result, timing or blocker, use `T queue note "<stage>" "<update>"` when finish does not already record it. Add `--replace "<exact old text>"` to correct part of a stage. `T queue note "<stage>"` reads that entry from the current plan.
+- At fresh startup, read `SESSION.md` for the current plan. The harness archives closed items, stale plan files and old stage notes. Continue or adopt earlier work when the owner asks.
 - **The owner cancels a running item:** `T queue skip <id> "<why>"` records it on the item. The task holding it is told at `T next` and when it tries to stop: stop the job, then finish it `inconclusive` with the reason, or with the verdict of what was measured.
 - **Carrying on after the session running the queue ended** (the owner says so): `T queue lane --replace <its lane in queue/LANE>`, then `T adopt <id>` for its open task. Only a session running the queue accepts or rejects proposals.
 - **Closing an ended session's records** without running the queue: `T adopt <id>`, then `T finish --task <id>`. The lanes stay as they are.

@@ -49,7 +49,7 @@ function facts(taskRoot) {
   return {
     Hold: hold ? [flat(hold)] : [],
     Goal: PARTS.map(p => [p, section(g, p)]).filter(([, v]) => v).map(([p, v]) => flat(p + ": " + v)),
-    "Owner steer": section(g, "Owner steers").split("\n").filter(l => /^- /.test(l) && !/^- none yet/i.test(l)).map(flat),
+    "Owner steer": queue.steerLines(taskRoot).map(flat),
     Direction: queue.itemDirections(all).map(flat),
     "Waiting on you": all.filter(i => i.status === "queued" && i.owner.length).map(i => flat(i.id + " " + i.title + ": " + i.owner.join("; "))),
     Cancelled: all.filter(i => i.status === "taken" && field(i.text, "cancelled")).map(i => flat(i.id + ": " + field(i.text, "cancelled"))),
@@ -77,18 +77,17 @@ function recovery(taskRoot, session) {
     : !runners.includes(me) ? "none: this session does not run the queue (task.js queue lane only if the owner says it does)"
       : ready.length ? "task.js next, then begin --from " + ready[0].id
         : "wait (" + (left.map(i => i.id + ": " + queue.blocker(i, all)).slice(0, 2).join("; ") || "the queue is finished") + ")";
-  const g = goalText(taskRoot), steers = facts(taskRoot)["Owner steer"], last = queue.rows(taskRoot).filter(r => r.item).pop();
+  const g = goalText(taskRoot), change = queue.latestChange(taskRoot), last = queue.rows(taskRoot).filter(r => r.item).pop();
   const lines = [
     "Queue state. Hold: " + (hold.join("; ") || "none") + ".",
     "Runners: " + (runners.map(l => l + (l === me ? " (you)" : "")).join(", ") || "none") + ". Running: "
       + (running.map(i => i.id + " in task " + i.task + (field(i.text, "session") === session ? " (you)" : "")).join(", ") || "none") + ".",
     "Next allowed action: " + next + ".",
     PARTS.slice(0, 2).map(p => p + ": " + section(g, p).replace(/\s+/g, " ")).join(" "),
-    steers.length ? "Latest of " + steers.length + " owner steers: " + steers.at(-1).slice(2) : "",
+    change ? "Latest plan change: " + change : "",
     last ? "Last result: " + last.item + " " + last.verdict + (last.result?.path ? " (" + last.result.path + ")" : "") + "." : "",
   ].filter(Boolean).map(l => cut(l, LINE));
-  const detail = "Detail: " + [...mine.map(t => b + "/queue/" + field(t.text, "item") + ".md"), b + "/SESSION.md", b + "/queue/GOAL.md",
-    ...(fs.existsSync(path.join(taskRoot, "queue", "RULES.md")) ? [b + "/queue/RULES.md (standing rules)"] : [])].join(", ") + ".";
+  const detail = "Detail: " + [...mine.map(t => b + "/queue/" + field(t.text, "item") + ".md"), b + "/SESSION.md"].join(", ") + ".";
   while (bytes([...lines, detail].join("\n")) > LIMIT && lines.length > 3) lines.pop();
   return [...lines, detail].join("\n");
 }

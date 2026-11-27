@@ -96,7 +96,8 @@ function begin(a, { root, taskRoot }) {
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
   warnShared(taskRoot, id, session, files);
   const last = !item && lastDoneIn(taskRoot);
-  const left = last && section(readText(last.path), "Left over");
+  const previous = last && readRecord(last)?.text;
+  const left = previous && ownerOf(previous) === session && section(previous, "Left over");
   if (left && !/^none\.?$/i.test(left)) say("Left over from task " + last.id + ": " + left);
 }
 
