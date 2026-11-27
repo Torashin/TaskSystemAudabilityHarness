@@ -10,6 +10,8 @@ const crypto = require('node:crypto');
 
 const BLOCK = 6;
 const PUNCTUATION_ONLY = /^[\s{}()[\];,:]*$/;
+const PYTHON_HEADER = /^(?:import\s|from\s.+\simport\b|'{3}$|"{3}$)/;
+const JS_HEADER = /^(?:['"]use strict['"];?$|import\s|(?:const|let|var)\s.+?\s*=\s*require\(['"][^'"]+['"]\);?$)/;
 const normalise = line => line.trim().replace(/\s+/g, ' ');
 const meaningful = line => !PUNCTUATION_ONLY.test(line);
 const hash = text => crypto.createHash('sha1').update(text).digest('hex');
@@ -30,6 +32,22 @@ function tally(texts) {
   return counts;
 }
 
+/** Resolve a counted window back to the source lines, including any skipped blank lines. */
+function exampleFor(tree, key, change) {
+  const places = [];
+  for (const [file, text] of tree) {
+    const lines = String(text || '').split('\n').map((line, i) => ({ value: normalise(line), line: i + 1 })).filter(l => meaningful(l.value));
+    windows(lines.map(l => l.value)).forEach((hash, pos) => {
+      if (hash === key) places.push({ file, lines: lines.slice(pos, pos + BLOCK).map(l => l.line) });
+    });
+  }
+  const inFile = places.filter(p => p.file === change.path);
+  const ours = inFile.find(p => p.lines.every(n => change.addedLines?.has(n))) || inFile[0];
+  const peer = places.find(p => p.file !== ours.file || p.lines.at(-1) < ours.lines[0] || p.lines[0] > ours.lines.at(-1));
+  const range = p => ({ file: p.file, start: p.lines[0], end: p.lines.at(-1) });
+  return { ...range(ours), match: peer && range(peer) };
+}
+
 /** files: the task's changed code files, [{ path, before, after, addedRuns: [[added line, ...], ...] }].
  *  tree: every code file before the task, [{ path, text }]; without it, only the changed files count. */
 function newDuplicateBlocks(files, tree = files.map(f => ({ path: f.path, text: f.before }))) {
@@ -40,15 +58,16 @@ function newDuplicateBlocks(files, tree = files.map(f => ({ path: f.path, text: 
   const extra = new Map([...after].map(([key, n]) => [key, n - Math.max(before.get(key) || 0, 1)]));
   const found = { count: 0, examples: [] };
   for (const file of files) {
+    const header = /\.py$/i.test(file.path) ? PYTHON_HEADER : /\.[cm]?[jt]sx?$/i.test(file.path) ? JS_HEADER : null;
     for (const run of file.addedRuns) {
       const lines = clean(run);
       let inBlock = false;
       windows(lines).forEach((key, pos) => {
-        const repeated = (extra.get(key) || 0) > 0;
+        const repeated = (extra.get(key) || 0) > 0 && !(header && lines.slice(pos, pos + BLOCK).every(line => header.test(line)));
         if (repeated) extra.set(key, extra.get(key) - 1);
         if (repeated && !inBlock) {
           found.count++;
-          if (found.examples.length < 3) found.examples.push({ file: file.path, firstLine: lines[pos].slice(0, 80) });
+          if (found.examples.length < 3) found.examples.push(exampleFor(now, key, file));
         }
         inBlock = repeated;
       });
