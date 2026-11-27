@@ -328,6 +328,7 @@ function elsewhereNote(taskRoot, session) {
 /** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
+  if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);
   // What this session changes it already knows; the owner's changes from another chat stay to be told.

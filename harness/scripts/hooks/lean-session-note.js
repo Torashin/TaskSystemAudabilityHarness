@@ -3,7 +3,7 @@
 // over, then any task open in another session, which this session must leave alone. With a queue
 // item left (task_list/queue/), a session that runs the queue or holds an item gets the queue's
 // current state in at most 1,024 bytes (board-context.js recovery), since a compaction summary can
-// drop what the owner said; any other session gets one line on where the queue stands.
+// drop what the owner said. Other sessions check live status because the queue can change before they join.
 // Prints nothing with no board, outside a git repository, or on an internal error.
 const { readText, section, title, openHere, openElsewhere, lastDone, boardOf } = require('../../task-system/lean-board.js');
 const { stateLine } = require('../../task-system/queue.js');

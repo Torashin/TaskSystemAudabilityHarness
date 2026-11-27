@@ -80,6 +80,28 @@ test('an unreadable board says to make no claim, once', t => {
   assert.equal(boundary(root, 'W'), '');
 });
 
+test('a fresh worker checks live status when a hold is released after startup', t => {
+  const root = repo(t);
+  writeGoal(root);
+  ok(as(root, 'owner', 'queue', 'pause', 'Await owner review'));
+  ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
+  const note = hookNote(root, 'fresh', 'SessionStart');
+  assert.match(note, /task\.js queue status --full.*task\.js queue --help/);
+  assert.doesNotMatch(note, /Await owner review|Next ready:/);
+  assert.match(ok(as(root, 'fresh', 'queue', 'status', '--full')), /Await owner review/);
+  ok(as(root, 'owner', 'queue', 'release'));
+  assert.match(ok(as(root, 'fresh', 'queue', 'status', '--full')), /^Next: E1 Wider window$/m);
+});
+
+test('queue help shows join, takeover, pause and release commands without creating a queue', t => {
+  const root = repo(t);
+  const help = ok(as(root, 'fresh', 'queue', '--help'));
+  assert.match(help, /task\.js queue lane \[--replace <ended lane>\]/);
+  assert.match(help, /task\.js queue pause \[reason\]\n\s+task\.js queue release/);
+  assert.equal(ok(as(root, 'fresh', 'queue', 'help')), help);
+  assert.equal(fs.existsSync(path.join(root, 'task_list', 'queue')), false);
+});
+
 test('injection off suppresses automatic queue text and preserves explicit commands and task notes', t => {
   const root = running(t), session = 'W';
   ok(as(root, session, 'begin', 'Write the field guide', '--files', 'guide.md'));
@@ -98,8 +120,8 @@ test('injection off suppresses automatic queue text and preserves explicit comma
     assert.match(on, /Write the field guide/);
     assert.match(on, /Queue state\. Hold: paused: Await owner review/);
   }
-  assert.doesNotMatch(hookNote(root, 'visitor', 'SessionStart', 'off'), /Queue:|Await owner review/);
-  assert.match(hookNote(root, 'visitor', 'SessionStart'), /Await owner review/);
+  assert.doesNotMatch(hookNote(root, 'visitor', 'SessionStart', 'off'), /Queue board|Await owner review/);
+  assert.match(hookNote(root, 'visitor', 'SessionStart'), /task\.js queue status --full/);
   for (const event of ['PreToolUse', 'UserPromptSubmit']) {
     ok(as(root, 'owner', 'queue', 'steer', 'Review at ' + event, '--change', 'none'));
     assert.equal(hookNote(root, session, event, 'off'), '');

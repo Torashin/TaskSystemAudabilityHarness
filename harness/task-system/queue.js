@@ -424,15 +424,12 @@ function spentSoFar(done) {
   return " So far: " + measured.length + " item" + (measured.length === 1 ? "" : "s") + ", " + fmt(sum("minutes")) + " min, " + fmt(sum("priced")) + " priced tokens.";
 }
 
-/** One line for the session-start note: where the queue stands and where its rules and page are. */
+/** A fresh session can outlive a hold before it joins and starts receiving board changes. */
 function stateLine(taskRoot) {
   const all = items(taskRoot);
-  const hold = readHold(taskRoot);
-  if (hold) return "Queue " + hold + ". Wait for the owner's release. Live page: " + boardName(taskRoot) + "/SESSION.md.";
-  if (!all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
-  const item = all.find(i => !blocker(i, all)), b = boardName(taskRoot);
-  return counts(all) + (item ? " Next ready: " + item.id + " " + item.title + "." : " Nothing is ready.") + (fs.existsSync(rulesFile(taskRoot)) ? " The owner's standing rules: " + b + "/queue/RULES.md." : "")
-    + " Live page: " + b + "/SESSION.md. Run task.js next to carry on.";
+  if (!readHold(taskRoot) && !all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
+  return "Queue board. Run task.js queue status --full for the current hold and ready work. If asked to join or take over, see task.js queue --help."
+    + " Live page: " + boardName(taskRoot) + "/SESSION.md.";
 }
 
 /** Queue mode: this session's lane runs the queue (LANE), an item has started, and an item is ready or
@@ -571,6 +568,23 @@ function boardChanges(root, taskRoot, known) {
   return { mine: own, others: changed.filter(p => !own.includes(p)) };
 }
 
+const USAGE = [
+  'usage:  task.js queue            (list the items)',
+  '        task.js queue --help     (show the commands)',
+  '        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]',
+  '        task.js queue skip <id> "<why>"',
+  '        task.js queue rank <id> <n>',
+  '        task.js queue steer "<the owner\'s words>" --change "<what you changed>"',
+  '        task.js queue lane [--replace <ended lane>]   (this session runs the queue from now on)',
+  '        task.js queue leave    (this session stops running the queue)',
+  '        task.js queue pause [reason]',
+  '        task.js queue release',
+  '        task.js queue page',
+  '        task.js queue status [--full]',
+  '        task.js queue goal --goal <project> --target <run> --done <success>',
+  '        task.js queue note <stage> [<update>] [--replace <old text>]',
+].join("\n");
+
 function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
   if (["pause", "release"].includes(a._[0])) {
@@ -600,7 +614,7 @@ function run(cmd, a, board) {
   if (a._[0] === "lane") return lane(a, board);
   if (a._[0] === "leave") return leave(board);
   if (a._[0] === "page") return say("Wrote " + (writePage(board.taskRoot) || "nothing (the queue is empty)"));
-  if (a._.length) die('usage:  task.js queue            (list the items)\n        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]\n        task.js queue skip <id> "<why>"\n        task.js queue rank <id> <n>\n        task.js queue steer "<the owner\'s words>" --change "<what you changed>"\n        task.js queue lane [--replace <ended lane>]   (this session runs the queue from now on)\n        task.js queue leave    (this session stops running the queue)\n        task.js queue pause [reason]\n        task.js queue release\n        task.js queue page\n        task.js queue status [--full]\n        task.js queue goal --goal <project> --target <run> --done <success>\n        task.js queue note <stage> [<update>] [--replace <old text>]');
+  if (a._.length) die(USAGE);
   return list(board);
 }
 
@@ -629,4 +643,4 @@ function reassign(taskRoot, itemId, session) {
   if (item) setFields(item, { session });
 }
 
-module.exports = { run, items, rows, blocker, itemDirections, claim, release, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS };
+module.exports = { run, items, rows, blocker, itemDirections, claim, release, itemToTake, take, reassign, checkVerdict, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };

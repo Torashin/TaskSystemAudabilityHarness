@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 32 in done/):
+Finished, newest first (25 of 33 in done/):
+- [58](done/58_help_fresh_queue_workers_join_and_take_over.md) Help fresh queue workers join and take over (2026-11-27 17:31)
 - [57](done/57_measure_routine_coding_records_and_plain_english.md) Measure routine coding, records and plain English (2026-11-27 16:04)
 - [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
 - [55](done/55_supply_only_the_state_a_long_running_worker_needs.md) Supply only the state a long-running worker needs (2026-11-27 14:41)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 32 in done/):
 - [25](done/25_leave_records_git_ignores_off_the_board_page.md) Leave records git ignores off the board page (2026-11-24 18:50)
 - [23](done/23_audit_the_shared_harness_and_fix_confirmed_regress.md) Audit the shared harness and fix confirmed regressions (2026-11-24 18:03)
 - [22](done/22_split_the_board_page_s_two_long_functions_under_th.md) Split the board page's two long functions under the complexity limit (2026-11-24 17:19)
-- [21](done/21_keep_the_task_board_page_current_give_each_session.md) Keep the task board page current, give each session one free code file, and route separate requests to their own record (2026-11-24 17:18)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 8 in queue/.
 <!-- task.js board: end -->
