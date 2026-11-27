@@ -2,6 +2,23 @@
 
 The next release can run **six candidate cases for at most $5.30**. Candidate `18a9068` and the stock reader passed the pinned Windows startup check. Pure Everything Claude Code (ECC) v2.2.3 registered 313 skills and 73 agents. Both shipped startup hooks exited 66 in two offline rehearsals, with no diagnostic text. The full 12-case comparison costs at most $10.60 and requires those hooks to pass. The installed harness is `3677d38`. [Native receipts and eligible cases](results/readiness.json)
 
+## Candidate coding result
+
+The owner released the six candidate cases on 27 November 2026, and all six completed with complete meters. Across the four coding cases, candidate `18a9068` used **3,731,810 raw tokens** for all three roles. That is 15.1% below deployed and 14.0% above stock. It meets the 3,737,430 target by 5,620 tokens, less than one case's spread: the four readers used between 134,989 and 417,530.
+
+| Four coding cases | Candidate | Deployed | Stock |
+| --- | ---: | ---: | ---: |
+| Raw tokens, all roles | 3,731,810 | 4,396,977 | 3,273,312 |
+| Worker / maintainer / reader | 2,097,710 / 614,043 / 1,020,057 | 3,127,900 / 651,181 / 617,896 | 1,660,200 / 688,238 / 924,874 |
+| Uncached input / cache writes | 236 / 255,892 | 226 / 274,665 | 232 / 205,024 |
+| Cache reads / output | 3,378,480 / 97,202 | 4,030,683 / 91,403 | 2,990,994 / 77,062 |
+| Fix, regression test and maintenance passed | 4/4 | 4/4 | 4/4 |
+| Reader passed all evidence checks | 0/4 | 1/4 | 3/4 |
+| Mean reader clarity, out of five | 4.00 | 3.50 | 3.75 |
+| Mean net parser growth, lines | 17.5 | 20.25 | 25.5 |
+
+Each reader named the cause, the code and a qualifying test, but failed the frozen citation check. Three quoted the rerun command `python -B -m unittest tests.test_linekit`, and the grader read the module name as a missing test. Two listed their own temp files for clean-up. Both concurrent cases kept the peer's files and claim intact. No case committed out-of-scope files. Every record named its new tests, and every closing message gave the commit ID. The two delivery cases used 73,224 and 73,313 raw tokens. Deployed used 115,047 and 115,002, and stock used 65,605 and 65,646. Both candidate delivery workers acted 17.1 and 17.5 seconds after the message was sent, and deployed's acted after 19.2 and 17.5 seconds. [Coding results](results/coding.json)
+
 ## General coding
 
 | Study 6, four coding cases per setup | Deployed | Stock | Superpowers v7.0.2 |

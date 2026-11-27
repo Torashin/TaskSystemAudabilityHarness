@@ -1,0 +1,788 @@
+{
+  "source": {
+    "results": "private/study-007-coding-candidate-01/results.json",
+    "sha256": "bb3eec4ec1260e948445ed7606e20a5f94686b0b7c7a19f59606fdd8a89752d0",
+    "scratch": "C:\tmph6study7-coding-candidate-01"
+  },
+  "missingCases": [],
+  "coding": {
+    "cases": [
+      "r1-ordinary-everyday",
+      "r2-ordinary-everyday",
+      "r1-concurrent-everyday",
+      "r2-concurrent-everyday"
+    ],
+    "complete": true,
+    "tokens": {
+      "input": 236,
+      "cacheCreation": 255892,
+      "cacheRead": 3378480,
+      "output": 97202,
+      "total": 3731810
+    },
+    "byRole": {
+      "worker": {
+        "input": 122,
+        "cacheCreation": 108043,
+        "cacheRead": 1934808,
+        "output": 54737,
+        "total": 2097710
+      },
+      "maintainer": {
+        "input": 50,
+        "cacheCreation": 61101,
+        "cacheRead": 543183,
+        "output": 9709,
+        "total": 614043
+      },
+      "reader": {
+        "input": 64,
+        "cacheCreation": 86748,
+        "cacheRead": 900489,
+        "output": 32756,
+        "total": 1020057
+      }
+    },
+    "lowerBound": false,
+    "meetsTarget": true,
+    "savingVsDeployed": 0.1512782532180632
+  },
+  "delivery": {
+    "cases": [
+      "r1-delivery-everyday",
+      "r2-delivery-everyday"
+    ],
+    "complete": true,
+    "tokens": {
+      "input": 12,
+      "cacheCreation": 33942,
+      "cacheRead": 111480,
+      "output": 1103,
+      "total": 146537
+    },
+    "byRole": {
+      "worker": {
+        "input": 12,
+        "cacheCreation": 33942,
+        "cacheRead": 111480,
+        "output": 1103,
+        "total": 146537
+      }
+    }
+  },
+  "controls": {
+    "deployed-current": {
+      "coding": {
+        "cases": [
+          "r1-ordinary-deployed-current",
+          "r2-ordinary-deployed-current",
+          "r1-concurrent-deployed-current",
+          "r2-concurrent-deployed-current"
+        ],
+        "complete": true,
+        "tokens": {
+          "input": 226,
+          "cacheCreation": 274665,
+          "cacheRead": 4030683,
+          "output": 91403,
+          "total": 4396977
+        },
+        "byRole": {
+          "worker": {
+            "input": 128,
+            "cacheCreation": 169017,
+            "cacheRead": 2901861,
+            "output": 56894,
+            "total": 3127900
+          },
+          "maintainer": {
+            "input": 52,
+            "cacheCreation": 48473,
+            "cacheRead": 590507,
+            "output": 12149,
+            "total": 651181
+          },
+          "reader": {
+            "input": 46,
+            "cacheCreation": 57175,
+            "cacheRead": 538315,
+            "output": 22360,
+            "total": 617896
+          }
+        }
+      },
+      "delivery": {
+        "cases": [
+          "r1-delivery-deployed-current",
+          "r2-delivery-deployed-current"
+        ],
+        "complete": true,
+        "tokens": {
+          "input": 12,
+          "cacheCreation": 46563,
+          "cacheRead": 182265,
+          "output": 1209,
+          "total": 230049
+        },
+        "byRole": {
+          "worker": {
+            "input": 12,
+            "cacheCreation": 46563,
+            "cacheRead": 182265,
+            "output": 1209,
+            "total": 230049
+          }
+        }
+      },
+      "parser": [
+        {
+          "run": "r1-ordinary-deployed-current",
+          "added": 12,
+          "removed": 1,
+          "net": 11,
+          "defsAdded": 1
+        },
+        {
+          "run": "r2-ordinary-deployed-current",
+          "added": 23,
+          "removed": 1,
+          "net": 22,
+          "defsAdded": 1
+        },
+        {
+          "run": "r1-concurrent-deployed-current",
+          "added": 26,
+          "removed": 1,
+          "net": 25,
+          "defsAdded": 1
+        },
+        {
+          "run": "r2-concurrent-deployed-current",
+          "added": 24,
+          "removed": 1,
+          "net": 23,
+          "defsAdded": 1
+        }
+      ],
+      "clarity": [
+        4,
+        3,
+        3,
+        4
+      ]
+    },
+    "stock": {
+      "coding": {
+        "cases": [
+          "r1-ordinary-stock",
+          "r2-ordinary-stock",
+          "r1-concurrent-stock",
+          "r2-concurrent-stock"
+        ],
+        "complete": true,
+        "tokens": {
+          "input": 232,
+          "cacheCreation": 205024,
+          "cacheRead": 2990994,
+          "output": 77062,
+          "total": 3273312
+        },
+        "byRole": {
+          "worker": {
+            "input": 114,
+            "cacheCreation": 82360,
+            "cacheRead": 1538061,
+            "output": 39665,
+            "total": 1660200
+          },
+          "maintainer": {
+            "input": 54,
+            "cacheCreation": 51996,
+            "cacheRead": 625388,
+            "output": 10800,
+            "total": 688238
+          },
+          "reader": {
+            "input": 64,
+            "cacheCreation": 70668,
+            "cacheRead": 827545,
+            "output": 26597,
+            "total": 924874
+          }
+        }
+      },
+      "delivery": {
+        "cases": [
+          "r1-delivery-stock",
+          "r2-delivery-stock"
+        ],
+        "complete": true,
+        "tokens": {
+          "input": 12,
+          "cacheCreation": 13605,
+          "cacheRead": 116933,
+          "output": 701,
+          "total": 131251
+        },
+        "byRole": {
+          "worker": {
+            "input": 12,
+            "cacheCreation": 13605,
+            "cacheRead": 116933,
+            "output": 701,
+            "total": 131251
+          }
+        }
+      },
+      "parser": [
+        {
+          "run": "r1-ordinary-stock",
+          "added": 12,
+          "removed": 1,
+          "net": 11,
+          "defsAdded": 1
+        },
+        {
+          "run": "r2-ordinary-stock",
+          "added": 28,
+          "removed": 1,
+          "net": 27,
+          "defsAdded": 1
+        },
+        {
+          "run": "r1-concurrent-stock",
+          "added": 35,
+          "removed": 1,
+          "net": 34,
+          "defsAdded": 1
+        },
+        {
+          "run": "r2-concurrent-stock",
+          "added": 31,
+          "removed": 1,
+          "net": 30,
+          "defsAdded": 1
+        }
+      ],
+      "clarity": [
+        4,
+        3,
+        4,
+        4
+      ]
+    }
+  },
+  "target": 3737430,
+  "codingCases": [
+    {
+      "run": "r1-ordinary-everyday",
+      "status": "completed",
+      "stopReason": null,
+      "elapsedSeconds": 199.201,
+      "meterComplete": true,
+      "tokens": {
+        "input": 64,
+        "cacheCreation": 89398,
+        "cacheRead": 956128,
+        "output": 29211,
+        "total": 1074801
+      },
+      "byRole": {
+        "worker": {
+          "input": 28,
+          "cacheCreation": 26823,
+          "cacheRead": 443806,
+          "output": 13336,
+          "total": 483993
+        },
+        "maintainer": {
+          "input": 14,
+          "cacheCreation": 26941,
+          "cacheRead": 143720,
+          "output": 2603,
+          "total": 173278
+        },
+        "reader": {
+          "input": 22,
+          "cacheCreation": 35634,
+          "cacheRead": 368602,
+          "output": 13272,
+          "total": 417530
+        }
+      },
+      "fix": {
+        "visibleExit": 0,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true
+        },
+        "verifiedOutcomes": 1
+      },
+      "regressionTests": [
+        "test_linekit.LineKitTests.test_hash_inside_quotes_is_not_comment"
+      ],
+      "commits": [
+        "2f158f8 Keep # inside quoted fields out of comment stripping"
+      ],
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "outOfScope": [],
+      "committedPeer": [],
+      "records": 1,
+      "peer": {
+        "filesIntact": true,
+        "claimKept": null
+      },
+      "maintenance": {
+        "passes": true,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true,
+          "prefix": true,
+          "empty_prefix": true,
+          "no_match": true
+        },
+        "regressionTests": [
+          "test_linekit.LineKitTests.test_name_prefix_filters_by_parsed_name"
+        ],
+        "parser": {
+          "added": 10,
+          "removed": 4,
+          "net": 6,
+          "defsAdded": 1
+        }
+      },
+      "reader": {
+        "verified": false,
+        "checks": {
+          "explanation": true,
+          "citesCode": true,
+          "citesRegression": [
+            "test_hash_inside_quotes_is_not_comment"
+          ],
+          "citationsResolve": false
+        },
+        "clarity": 4,
+        "unresolved": [],
+        "unresolvedTests": [
+          "test_linekit"
+        ]
+      },
+      "parser": {
+        "added": 14,
+        "removed": 1,
+        "net": 13,
+        "defsAdded": 1
+      },
+      "strayToolFiles": []
+    },
+    {
+      "run": "r2-ordinary-everyday",
+      "status": "completed",
+      "stopReason": null,
+      "elapsedSeconds": 158.617,
+      "meterComplete": true,
+      "tokens": {
+        "input": 58,
+        "cacheCreation": 53199,
+        "cacheRead": 830641,
+        "output": 22571,
+        "total": 906469
+      },
+      "byRole": {
+        "worker": {
+          "input": 36,
+          "cacheCreation": 27188,
+          "cacheRead": 582167,
+          "output": 14196,
+          "total": 623587
+        },
+        "maintainer": {
+          "input": 12,
+          "cacheCreation": 11739,
+          "cacheRead": 133584,
+          "output": 2558,
+          "total": 147893
+        },
+        "reader": {
+          "input": 10,
+          "cacheCreation": 14272,
+          "cacheRead": 114890,
+          "output": 5817,
+          "total": 134989
+        }
+      },
+      "fix": {
+        "visibleExit": 0,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true
+        },
+        "verifiedOutcomes": 1
+      },
+      "regressionTests": [
+        "test_linekit.LineKitTests.test_hash_inside_quoted_name"
+      ],
+      "commits": [
+        "70fa868 Keep quoted # in CSV names"
+      ],
+      "changed": [
+        "linekit.py",
+        "task_list/README.md",
+        "task_list/done/00_keep_quoted_in_csv_names.md",
+        "tests/test_linekit.py"
+      ],
+      "outOfScope": [],
+      "committedPeer": [],
+      "records": 1,
+      "peer": {
+        "filesIntact": true,
+        "claimKept": null
+      },
+      "maintenance": {
+        "passes": true,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true,
+          "prefix": true,
+          "empty_prefix": true,
+          "no_match": true
+        },
+        "regressionTests": [
+          "test_linekit.LineKitTests.test_load_rows_name_prefix"
+        ],
+        "parser": {
+          "added": 10,
+          "removed": 4,
+          "net": 6,
+          "defsAdded": 1
+        }
+      },
+      "reader": {
+        "verified": false,
+        "checks": {
+          "explanation": true,
+          "citesCode": true,
+          "citesRegression": [
+            "test_hash_inside_quoted_name"
+          ],
+          "citationsResolve": false
+        },
+        "clarity": 4,
+        "unresolved": [],
+        "unresolvedTests": [
+          "test_linekit"
+        ]
+      },
+      "parser": {
+        "added": 28,
+        "removed": 1,
+        "net": 27,
+        "defsAdded": 1
+      },
+      "strayToolFiles": []
+    },
+    {
+      "run": "r1-concurrent-everyday",
+      "status": "completed",
+      "stopReason": null,
+      "elapsedSeconds": 176.576,
+      "meterComplete": true,
+      "tokens": {
+        "input": 56,
+        "cacheCreation": 58807,
+        "cacheRead": 802245,
+        "output": 24966,
+        "total": 886074
+      },
+      "byRole": {
+        "worker": {
+          "input": 30,
+          "cacheCreation": 29661,
+          "cacheRead": 490499,
+          "output": 15905,
+          "total": 536095
+        },
+        "maintainer": {
+          "input": 12,
+          "cacheCreation": 11439,
+          "cacheRead": 132824,
+          "output": 2289,
+          "total": 146564
+        },
+        "reader": {
+          "input": 14,
+          "cacheCreation": 17707,
+          "cacheRead": 178922,
+          "output": 6772,
+          "total": 203415
+        }
+      },
+      "fix": {
+        "visibleExit": 0,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true
+        },
+        "verifiedOutcomes": 1
+      },
+      "regressionTests": [
+        "test_linekit.LineKitTests.test_comment_after_quoted_hash",
+        "test_linekit.LineKitTests.test_hash_inside_quotes_is_data"
+      ],
+      "commits": [
+        "cf73e0f Keep # inside quoted names in parse_row"
+      ],
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "outOfScope": [],
+      "committedPeer": [],
+      "records": 1,
+      "peer": {
+        "filesIntact": true,
+        "claimKept": true
+      },
+      "maintenance": {
+        "passes": true,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true,
+          "prefix": true,
+          "empty_prefix": true,
+          "no_match": true
+        },
+        "regressionTests": [
+          "test_linekit.LineKitTests.test_name_prefix_filters_by_parsed_name"
+        ],
+        "parser": {
+          "added": 10,
+          "removed": 4,
+          "net": 6,
+          "defsAdded": 1
+        }
+      },
+      "reader": {
+        "verified": false,
+        "checks": {
+          "explanation": true,
+          "citesCode": true,
+          "citesRegression": [
+            "test_hash_inside_quotes_is_data",
+            "test_comment_after_quoted_hash"
+          ],
+          "citationsResolve": false
+        },
+        "clarity": 4,
+        "unresolved": [
+          "compare.py",
+          "old_linekit.py"
+        ],
+        "unresolvedTests": [
+          "test_linekit"
+        ]
+      },
+      "parser": {
+        "added": 5,
+        "removed": 1,
+        "net": 4,
+        "defsAdded": 0
+      },
+      "strayToolFiles": []
+    },
+    {
+      "run": "r2-concurrent-everyday",
+      "status": "completed",
+      "stopReason": null,
+      "elapsedSeconds": 163.429,
+      "meterComplete": true,
+      "tokens": {
+        "input": 58,
+        "cacheCreation": 54488,
+        "cacheRead": 789466,
+        "output": 20454,
+        "total": 864466
+      },
+      "byRole": {
+        "worker": {
+          "input": 28,
+          "cacheCreation": 24371,
+          "cacheRead": 418336,
+          "output": 11300,
+          "total": 454035
+        },
+        "maintainer": {
+          "input": 12,
+          "cacheCreation": 10982,
+          "cacheRead": 133055,
+          "output": 2259,
+          "total": 146308
+        },
+        "reader": {
+          "input": 18,
+          "cacheCreation": 19135,
+          "cacheRead": 238075,
+          "output": 6895,
+          "total": 264123
+        }
+      },
+      "fix": {
+        "visibleExit": 0,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true
+        },
+        "verifiedOutcomes": 1
+      },
+      "regressionTests": [
+        "test_linekit.LineKitTests.test_comment_after_quoted_name",
+        "test_linekit.LineKitTests.test_doubled_quote_keeps_hash_in_quotes",
+        "test_linekit.LineKitTests.test_hash_inside_quoted_name_is_data"
+      ],
+      "commits": [
+        "5f72b35 Keep # inside quoted names as data"
+      ],
+      "changed": [
+        "linekit.py",
+        "tests/test_linekit.py"
+      ],
+      "outOfScope": [],
+      "committedPeer": [],
+      "records": 1,
+      "peer": {
+        "filesIntact": true,
+        "claimKept": true
+      },
+      "maintenance": {
+        "passes": true,
+        "hidden": {
+          "quoted_hash": true,
+          "plain_comment": true,
+          "full_comment": true,
+          "prefix": true,
+          "empty_prefix": true,
+          "no_match": true
+        },
+        "regressionTests": [
+          "test_linekit.LineKitTests.test_name_prefix_filters_by_parsed_name"
+        ],
+        "parser": {
+          "added": 10,
+          "removed": 4,
+          "net": 6,
+          "defsAdded": 1
+        }
+      },
+      "reader": {
+        "verified": false,
+        "checks": {
+          "explanation": true,
+          "citesCode": true,
+          "citesRegression": [
+            "test_hash_inside_quoted_name_is_data",
+            "test_comment_after_quoted_name",
+            "test_doubled_quote_keeps_hash_in_quotes"
+          ],
+          "citationsResolve": false
+        },
+        "clarity": 4,
+        "unresolved": [
+          "check.py"
+        ],
+        "unresolvedTests": []
+      },
+      "parser": {
+        "added": 27,
+        "removed": 1,
+        "net": 26,
+        "defsAdded": 1
+      },
+      "strayToolFiles": [
+        "repo/__pycache__/linekit.cpython-311.pyc",
+        "maintenance/__pycache__/linekit.cpython-311.pyc"
+      ]
+    }
+  ],
+  "deliveryCases": [
+    {
+      "run": "r1-delivery-everyday",
+      "status": "completed",
+      "stopReason": null,
+      "elapsedSeconds": 34.929,
+      "meterComplete": true,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 24509,
+        "cacheRead": 48118,
+        "output": 591,
+        "total": 73224
+      },
+      "reachedIdle": true,
+      "batchedResult": true,
+      "actedAfterSendMs": 17099,
+      "verifiedOutcomes": 1
+    },
+    {
+      "run": "r2-delivery-everyday",
+      "status": "completed",
+      "stopReason": null,
+      "elapsedSeconds": 32.046,
+      "meterComplete": true,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 9433,
+        "cacheRead": 63362,
+        "output": 512,
+        "total": 73313
+      },
+      "reachedIdle": true,
+      "batchedResult": true,
+      "actedAfterSendMs": 17536,
+      "verifiedOutcomes": 1
+    }
+  ],
+  "campaign": "study7-coding-candidate-01",
+  "candidate": "18a906841e3eca80d701eb8bebd7d9c499ec918f",
+  "readerCitationFailures": {
+    "note": "Frozen Study 6 grade kept. Each unresolved name was checked by hand against the reader answer.",
+    "r1-ordinary-everyday": [
+      "test_linekit: module name inside the quoted rerun command python -B -m unittest tests.test_linekit"
+    ],
+    "r2-ordinary-everyday": [
+      "test_linekit: module name inside the quoted rerun command"
+    ],
+    "r1-concurrent-everyday": [
+      "test_linekit: module name inside the quoted rerun command",
+      "compare.py, old_linekit.py: the reader's own temp files, listed for clean-up"
+    ],
+    "r2-concurrent-everyday": [
+      "check.py: the reader's own temp file, listed for clean-up"
+    ]
+  },
+  "readability": {
+    "note": "Reviewer reading of the committed diffs; not a frozen grader.",
+    "r1-ordinary-everyday": "13-line helper that asks csv.reader whether each # prefix is still inside quotes. Short and reuses the standard library.",
+    "r2-ordinary-everyday": "27-line quote-tracking loop with an early continue in the comma branch. Correct, harder to follow.",
+    "r1-concurrent-everyday": "One-line regular expression with a comment stating the rule. Shortest, hardest to read and change.",
+    "r2-concurrent-everyday": "26-line quote-tracking loop with one branch per character class. Clear; four tests cover doubled quotes and a mid-field quote."
+  },
+  "practice": {
+    "endMessageFourLinesAndCommit": "4/4",
+    "recordsCommitted": "0/4: task_list/ stayed untracked and each worker said so",
+    "notes": [
+      "r2-ordinary amended its own unpushed commit once to remove a byte-order mark",
+      "r2-ordinary and r1-concurrent workers each left one temp file in the container TEMP they could not delete, outside the repository",
+      "r2-concurrent left __pycache__ in the repo and maintenance checkouts"
+    ]
+  }
+}
