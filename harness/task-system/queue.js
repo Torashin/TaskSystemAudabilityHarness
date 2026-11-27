@@ -31,8 +31,8 @@ const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
 const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
-const { sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
-const { itemFiles, archiveClosed, archivePlans } = require("./queue-archive.js");
+const { goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
+const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
 const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
@@ -194,8 +194,8 @@ function add(a, { taskRoot }) {
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
   const odd = String(a["waits-on"] || "").split(",").map(s => s.trim()).filter(w => w && !/^owner\b/i.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
-  const all = items(taskRoot);
-  const rank = a.rank || String(all.length ? Math.max(...all.map(i => i.rank)) + 1 : 1);
+  const active = items(taskRoot).filter(i => !i.archived);
+  const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
   const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
     ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
@@ -382,41 +382,72 @@ function writePage(taskRoot) {
 function startup(taskRoot, session) {
   if (!fs.existsSync(queueDir(taskRoot))) return;
   withBoardLock(taskRoot, "queue-page", () => {
-    const open = openTasks(taskRoot);
-    archiveClosed(taskRoot, items(taskRoot), new Set(open.map(t => t.id)));
-    pageStore.archiveNotes(taskRoot, new Set([session, ...open.map(t => ownerOf(t.text))]));
+    const all = items(taskRoot), open = openTasks(taskRoot);
+    if (all.some(i => !i.archived) && finishedPlan(all, open)) {
+      archiveFinishedPlan(taskRoot, all, open, optionalText(pageFile(taskRoot)));
+    } else {
+      archiveClosed(taskRoot, all, new Set(open.map(t => t.id)));
+      if (fs.existsSync(goalFile(taskRoot))) pageStore.archiveNotes(taskRoot, new Set([session, ...open.map(t => ownerOf(t.text))]));
+    }
     pageStore.refresh(taskRoot, inputs => refreshPage(taskRoot, inputs));
     if (!goalGaps(taskRoot).length) archivePlans(taskRoot);
   });
 }
 
+const finishedPlan = (all, open) => all.length && all.every(i => ["done", "skipped"].includes(i.status))
+  && !open.some(t => field(t.text, "item"));
+
+function archiveFinishedPlan(taskRoot, all, open, page) {
+  if (all.some(i => !i.archived)) pageStore.archiveSession(taskRoot, page);
+  pageStore.archiveNotes(taskRoot);
+  withBoardLock(taskRoot, "queue-steers", () => archiveNote(taskRoot, "queue/STEERS"));
+  archiveClosed(taskRoot, all, new Set(open.map(t => t.id)));
+}
+
+function savePlan(taskRoot, values) {
+  const replaceFinished = ["goal", "target", "done"].every(key => values[key]?.trim()) && (page => {
+    const all = items(taskRoot), open = openTasks(taskRoot);
+    if (!finishedPlan(all, open)) return false;
+    archiveFinishedPlan(taskRoot, all, open, page);
+    return true;
+  });
+  pageStore.setGoal(taskRoot, values, replaceFinished || undefined);
+  writePage(taskRoot);
+}
+
 function refreshPage(taskRoot, inputs) {
   const all = items(taskRoot);
   const active = all.filter(i => !i.archived);
+  const archived = new Set(all.filter(i => i.archived).map(i => i.id.toLowerCase()));
   const stages = pageStore.notes(taskRoot);
   const hold = readHold(taskRoot);
   if (!all.length && !stages.length && !goalText(taskRoot) && !hold && !fs.existsSync(pageFile(taskRoot))) return null;
   const list = (lines, none) => (lines.length ? lines.join("\n") : none);
   const recent = new Set(active.filter(i => i.status === "done").map(i => i.id.toLowerCase()));
-  const done = rows(taskRoot).filter(r => recent.has(r.item?.toLowerCase())).reverse();
+  const results = rows(taskRoot);
+  const done = results.filter(r => recent.has(r.item?.toLowerCase())).reverse();
+  const archivedResults = results.filter(r => archived.has(r.item?.toLowerCase())).length;
   const when = r => [r.finished && local(r.finished), r.task && "task " + r.task, ...spentText(r.metrics)].filter(Boolean).join(", ");
   const goal = goalText(taskRoot);
   const rules = optionalText(rulesFile(taskRoot)).trim();
-  const changes = [latestChange(taskRoot), changeText(itemDirections(active).at(-1))].filter(Boolean);
+  const changes = [...new Set([...steerLines(taskRoot), ...itemDirections(active)].map(changeText).filter(Boolean))];
+  const ready = active.filter(i => !blocker(i, all));
   const page = [
-    "# Queue session", "", ...(goal ? [planBlock(goal), ""] : []), "Updated by task.js when the queue changes. " + counts(all) + spentSoFar(done),
+    "# Queue session", "", ...(goal ? [planBlock(goal), ""] : []),
+    "## Queue status", "", counts(all) + spentSoFar(done),
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
     "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
     "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary : "") + (r.result?.path ? " Results: " + r.result.path + "." : "")), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
-    "", "## Next", "", list(all.filter(i => !blocker(i, all)).map((i, n) => (n + 1) + ". " + i.id + " " + i.title), "- nothing ready"),
+    "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
     "", "## Waiting on you", "", list([...(hold ? ["- Queue " + hold + "."] : []), ...all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; "))], "- nothing"),
     "", "## Waiting on other items", "", list(all.filter(i => i.status === "queued" && !i.hold && !i.owner.length && blocker(i, all)).map(i => "- " + i.id + " " + i.title + ": " + blocker(i, all)), "- nothing"),
     ...(active.some(i => i.status === "skipped") ? ["", "## Skipped", "", active.filter(i => i.status === "skipped").map(i => "- " + i.id + " " + i.title + ": " + field(i.text, "skipped_because")).join("\n")] : []),
     ...(rules ? ["", "## Standing rules", "", rules.replace(/^#{1,4} /gm, "##$&")] : []),
-    ...(all.length > active.length ? ["", "History: [archived items](queue/archive/) and [results](results.jsonl)."] : []),
+    ...(archived.size ? ["", "## History", "", archived.size + " archived item" + (archived.size === 1 ? "" : "s") + ". "
+      + archivedResults + " saved result" + (archivedResults === 1 ? "" : "s") + ". [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl)."] : []),
   ];
   if (stages.length) page.push("", "## Stage updates", "", ...stages.map(n => "### " + n.name + "\n\n" + n.text + "\n"));
   const short = text => text.replace(/\s+/g, " ").slice(0, 360);
@@ -424,7 +455,7 @@ function refreshPage(taskRoot, inputs) {
   const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
     Lanes: describeLanes(taskRoot),
     "Waiting on you": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", "))].filter(Boolean).join("; ") || "nothing",
-    Next: all.filter(i => !blocker(i, all)).slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
+    Next: ready.slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
     "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
   pageStore.publish(taskRoot, page.join("\n") + "\n", view, inputs);
@@ -585,7 +616,7 @@ function boardChanges(root, taskRoot, known) {
   }
   const changed = r.stdout.split("\0").filter(Boolean).map(l => path.resolve(root, l.slice(3))).filter(p => !/[\\/]\.journal\.log$/.test(p));
   // This session's: this attempt's files (a removed open record included once git tracks it), the
-  // board page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
+  // session page finish rewrites, RULES.md (the queue session keeps the owner's rules), and every queue
   // unclaimed item this session last changed (changed_by: add, skip, rank). The rest, such as a
   // research session's waiting proposal or another session's record, is named apart (the review saw
   // finish sweep those in; Study 4 then saw lanes leave their own skips and rules uncommitted when
@@ -593,7 +624,7 @@ function boardChanges(root, taskRoot, known) {
   const queueFile = p => path.dirname(p) === path.resolve(queueDir(taskRoot)) && p.endsWith(".md");
   const ours = p => {
     if (p === state) return ownsHold();
-    if ([path.resolve(taskRoot, "README.md"), path.resolve(rulesFile(taskRoot)), path.resolve(pageFile(taskRoot)), path.resolve(steerFile(taskRoot)), path.resolve(laneFile(taskRoot))].includes(p)) return true;
+    if ([path.resolve(rulesFile(taskRoot)), path.resolve(pageFile(taskRoot)), path.resolve(steerFile(taskRoot)), path.resolve(laneFile(taskRoot))].includes(p)) return true;
     if (path.dirname(p) === pageStore.notesDir(taskRoot) && fs.existsSync(p)) return JSON.parse(readText(p)).session === (session || "unknown");
     if (!queueFile(p) || !fs.existsSync(p)) return false;
     const text = readText(p);
@@ -639,7 +670,7 @@ function run(cmd, a, board) {
     return say(result);
   }
   if (a._[0] === "status") return say(pageStore.status(board.taskRoot, sessionId(), a.full, inputs => refreshPage(board.taskRoot, inputs)));
-  if (a._[0] === "goal") { pageStore.setGoal(board.taskRoot, a); writePage(board.taskRoot); return say("Goal saved on the session page."); }
+  if (a._[0] === "goal") { savePlan(board.taskRoot, a); return say("Goal saved on the session page."); }
   if (a._[0] === "note") {
     const [, name, text] = a._;
     if (a.archive) {

@@ -99,6 +99,7 @@ function begin(a, { root, taskRoot }) {
   const previous = last && readRecord(last)?.text;
   const left = previous && ownerOf(previous) === session && section(previous, "Left over");
   if (left && !/^none\.?$/i.test(left)) say("Left over from task " + last.id + ": " + left);
+  return Boolean(item);
 }
 
 // Two sessions can begin at the same moment and both see the same highest id. Creating a folder
@@ -228,6 +229,7 @@ function finish(a, { root, taskRoot }) {
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   }
   say(checkedBody.slice(1).join("\n"));
+  return Boolean(itemId);
 }
 
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so
@@ -312,7 +314,10 @@ function adopt(a, { taskRoot }) {
   const t = openTasks(taskRoot).find(x => Number(x.id) === Number(id));
   if (!t) die("no open task " + id + " on this board. Nothing was changed.");
   const text = t.text, was = ownerOf(text), item = field(text, "item");
-  if (was === session) return say("Task " + t.id + " already belongs to this session.");
+  if (was === session) {
+    say("Task " + t.id + " already belongs to this session.");
+    return Boolean(item);
+  }
   const held = openIn(taskRoot, session).find(o => o.id !== t.id && field(o.text, "item").toLowerCase() === item.toLowerCase());
   if (held) die("Task " + held.id + " is open in this session. Finish it first. Nothing was changed.");
   const stamped = was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session);
@@ -321,6 +326,7 @@ function adopt(a, { taskRoot }) {
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
   say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", ")
     + (item ? ". The queue's lanes are unchanged; if the owner says this session runs the queue, run task.js queue lane" : ""));
+  return Boolean(item);
 }
 
 // The open tasks held by other sessions, named so the caller does not finish or change them.
@@ -347,9 +353,8 @@ function run(cmd, argv, board) {
 function command(cmd, a, board) {
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
-  if (cmd === "adopt") adopt(a, board);
-  else if (cmd === "begin") begin(a, board);
-  else finish(a, board);
+  const queued = { adopt, begin, finish }[cmd](a, board);
+  if (queued) return;
   // The record is already saved, so a page that cannot be written must not read as a failed command.
   try { require("./board-page.js").update(board.taskRoot); }
   catch (e) { say("Board page not rewritten: " + e.message); }

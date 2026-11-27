@@ -23,7 +23,8 @@ Say which you chose in one line, then go on.
 ## 2. Build the queue from the owner's words
 
 - Set the plan in `SESSION.md` with `T queue goal --goal "<owner's objective and date>" --target "<this run>" --done "<success test>"`. Later supply just the field that changed. `T next` requires all three before starting an item.
-- Keep the shared plan and stage updates in `SESSION.md`. When the owner asks to see the order and wait, use `T queue pause "<owner's words>"` before adding items.
+- Once the current run finishes, supply all three fields for the next plan. The harness archives the finished page, task items and stage notes. Find those receipts under History on `SESSION.md`. New items are ranked within the active queue.
+- Keep shared queue updates in `SESSION.md`. Task records and measured results supply its completed stages. When the owner asks to see the order and wait, use `T queue pause "<owner's words>"` before adding items.
 - Use one item per key stage with its own result. Write its steps in the item. Use `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
 - Use the owner's ids if they gave any. Order: `--rank 1, 2, 3 ...` by their priority.
 - Dependencies: `--waits-on <id>,<id>` waits for those items to finish, even as failed. `<id>:result` needs a results file and a verdict other than failed; `<id>:adopted` needs it adopted. Something only the owner can unblock: `--waits-on "owner: <what>"`.

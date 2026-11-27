@@ -26,6 +26,20 @@ unified diff. The watcher captured the four later reports as review files.
 [Follow-up cases](harness/task-system/tests/test_followup_queue_reports.js) ·
 [Watcher tests](tools/harness-bug-watcher.test.cjs)
 
+### Sequential queue plans
+
+A second plan initially inherited the old run's steer, stage note and result summaries. Queue
+commands also rewrote the task board index. The regression runs two plans with five measured
+stages. It checks the one live `SESSION.md` page, the archived first page, the retained result
+used by the second plan and the new queue's rank order. The live page groups the goal, steer
+summaries, ready stages, completed results and archive links. The test also checks a planner
+starting after the previous session has finished.
+[Sequential-run tests](harness/task-system/tests/test_sequential_queue_sessions.js).
+
+The Windows suite also caught a watcher timeout when an atomic save landed during startup.
+The watcher now checks the report contents every second, including after replacement.
+[Atomic-save test](tools/harness-bug-watcher.test.cjs).
+
 ### One-minute profile smoke comparison
 
 Claude Haiku ran the same coding fix and single queue stage in each profile. The grader ran the
@@ -40,6 +54,9 @@ a measured results row. The stock run wrote its check result to `SESSION.md`.
 
 The updated queue used 61,351 more tokens and took 12 model turns against 10 on deployed. It
 made six PowerShell calls against four and called the check again after finish.
+Through six metered responses, the updated run read 1,008 more cached tokens. Its final two
+responses read another 57,388. The receipts report how much cached context each response
+reused. Exact attribution by prompt block would require capturing outgoing requests.
 The fixed-input smoke checks used 104 coding bytes and 2,154 queue bytes,
 down from 184 and 2,211 on deployed.
 

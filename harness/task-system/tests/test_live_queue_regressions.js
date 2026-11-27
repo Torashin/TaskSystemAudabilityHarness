@@ -72,11 +72,13 @@ test('finish leaves an owner-held board README out of the commit instructions', 
   const root = board(t);
   const rules = '## Hard limits\n\n- Keep the receipts. Never commit task_list/README.md until the owner settles its wording.\n';
   fs.writeFileSync(boardFile(root, 'queue/RULES.md'), rules);
+  const ownerPage = '# Draft handbook\n';
+  fs.writeFileSync(boardFile(root, 'README.md'), ownerPage);
   ok(as(root, 'worker', 'begin', '--from', 'NEXT', '--files', 'a.py'));
   const finished = ok(as(root, 'worker', 'finish', ...checked, ...inconclusive));
   assert.doesNotMatch(finished.match(/^Commit these task board files.*$/m)?.[0] || '', /task_list\/README\.md/);
   assert.match(finished, /^Board files reserved by .*RULES\.md: task_list\/README\.md$/m);
-  assert.match(fs.readFileSync(boardFile(root, 'README.md'), 'utf8'), /Finished, newest first \(1 of 1 in done\/\)/);
+  assert.equal(fs.readFileSync(boardFile(root, 'README.md'), 'utf8'), ownerPage);
 });
 
 test('finish accounts for 12 newly repeated lines when only one line was added to a matching window', t => {

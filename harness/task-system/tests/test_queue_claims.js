@@ -102,7 +102,8 @@ test('finish names this session\'s board files; another session\'s proposal and 
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'End every README with "Reviewed: no".\n');
   const out = ok(as(root, 'lane', 'finish', '--checked', 'python run.py -> error 0.31', ...measured(root)));
   const [mine, others] = ['Commit these task board files with the work: ', 'Also changed on the board, not by this finish'].map(p => out.split('\n').find(l => l.startsWith(p)) || '');
-  for (const f of ['done/00_', 'results.jsonl', 'queue/E1.md', 'SESSION.md', 'task_list/README.md', 'queue/RULES.md', 'queue/E3.md']) assert.ok(mine.includes(f), f + ' in: ' + mine);
+  for (const f of ['done/00_', 'results.jsonl', 'queue/E1.md', 'SESSION.md', 'queue/RULES.md', 'queue/E3.md']) assert.ok(mine.includes(f), f + ' in: ' + mine);
+  assert.doesNotMatch(mine, /task_list\/README\.md/);
   assert.ok(others.includes('queue/R1.md'), 'the research session\'s waiting proposal');
   assert.ok(others.includes('queue/E2.md'), 'an item another session added');
   assert.ok(!/R1\.md|E2\.md/.test(mine));

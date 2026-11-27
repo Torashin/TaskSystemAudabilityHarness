@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const { section, replaceSection } = require("./lean-board.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { sessionFile, goalText, planText, withPlan, optionalText, GOAL_TEMPLATE } = require("./queue-check.js");
-const { archiveNote } = require("./queue-archive.js");
+const { archiveNote, archivedPlans } = require("./queue-archive.js");
 
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
 const blockSize = 1024;
@@ -105,7 +105,7 @@ function status(root, session, full, refresh) {
   });
 }
 
-function setGoal(root, values) {
+function setGoal(root, values, replaceFinished) {
   const fields = [["goal", "Project goal"], ["target", "Session target"], ["done", "Done looks like"]];
   if (!fields.some(([key]) => values[key]?.trim())) throw new Error("Use queue goal --goal <project> --target <target> --done <success test>, or supply just the field that changed.");
   withBoardLock(root, "queue-page", () => {
@@ -116,8 +116,14 @@ function setGoal(root, values) {
       if (values[key]?.trim() && section(next, heading) !== values[key].trim()) next = replaceSection(next, heading, values[key].trim());
     }
     const updated = withPlan(page, next);
-    if (page !== updated) writeAtomic(file, updated);
+    if (page !== updated) writeAtomic(file, replaceFinished?.(page) ? withPlan("", planText(next)) : updated);
   });
+}
+
+function archiveSession(root, page) {
+  if (!page) return;
+  const file = path.join(archivedPlans(root), "SESSION-" + digest(page).slice(0, 12) + ".md");
+  if (!fs.existsSync(file)) writeAtomic(file, page);
 }
 function notes(root) {
   const dir = notesDir(root);
@@ -150,4 +156,4 @@ function archiveStage(root, name, liveSessions) {
 function archiveNotes(root, liveSessions) {
   for (const { name } of notes(root)) archiveStage(root, name, liveSessions);
 }
-module.exports = { publish, refresh, status, setGoal, notes, note, notesDir, readNote, archiveStage, archiveNotes, writeAtomic };
+module.exports = { publish, refresh, status, setGoal, archiveSession, notes, note, notesDir, readNote, archiveStage, archiveNotes, writeAtomic };

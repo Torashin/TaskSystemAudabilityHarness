@@ -58,6 +58,7 @@ test('two sequential plans share one live page, keep old receipts and run new it
   assert.match(section(first, 'Done, newest first'), /Second baseline reading was 14\.[\s\S]+First baseline reading was 12\./);
   assert.match(section(first, 'Latest changes'), /Use the baseline calibration\./);
   assert.doesNotMatch(first, /Raw instruction/);
+  assertSharedPage(root);
 
   task(root, 'planner', 'queue', 'goal', ...secondPlan);
   assert.doesNotMatch(read(root, 'SESSION.md'), /Use the baseline calibration|Old stage detail|First baseline reading/);
@@ -74,15 +75,17 @@ test('two sequential plans share one live page, keep old receipts and run new it
   const next = read(root, 'SESSION.md');
   assert.equal(section(next, 'Project goal'), 'Check the revised calibration.');
   assert.equal(section(next, 'Session target'), 'Verify the new setting.');
-  assert.equal(section(next, 'Done looks like'), 'Three results with receipts.');
+  assert.match(next, /^## Done looks like\n\nThree results with receipts\.\n<!-- task\.js plan: end -->\n\n## Queue status$/m);
   assert.match(section(next, 'Latest changes'), /Base the check on the saved reading\.[\s\S]+Put calibration validation first\./);
   assert.match(section(next, 'Stage updates'), /The new settings are loaded\./);
   assert.equal(section(next, 'Next'), '1. Z-FIRST Validate calibration\n2. A-LATER Repeat the check\n3. M-TAIL Summarize the result');
+  assert.deepEqual(task(root, 'second', 'queue').trim().split('\n').map(line => line.split('  |  ')[0]), ['Z-FIRST', 'A-LATER', 'M-TAIL']);
   assert.match(read(root, 'queue/M-TAIL.md'), /^rank: 21$/m);
   assert.deepEqual(fs.readdirSync(file(root, 'queue')).filter(n => n.endsWith('.md')).sort(), ['A-LATER.md', 'M-TAIL.md', 'RULES.md', 'Z-FIRST.md']);
   assert.deepEqual(fs.readdirSync(file(root, 'queue/archive')).sort(), ['BASE.md', 'REPEAT.md']);
   assert.match(task(root, 'second', 'next', '--brief'), /Results this item builds on:\n- BASE measured: First baseline reading was 12\./);
   assert.match(section(next, 'History'), /2 archived items[\s\S]*results\.jsonl/);
+  assertSharedPage(root);
 
   finishStage(root, 'second', 'Z-FIRST', 16, 'Validated at 16.');
   assert.match(task(root, 'second', 'next'), /^Next: A-LATER /);
@@ -99,8 +102,28 @@ test('two sequential plans share one live page, keep old receipts and run new it
   const snapshot = fs.readdirSync(historyDir).find(name => /^SESSION-.*\.md$/.test(name));
   assert.ok(snapshot, 'the finished first session page was archived');
   assert.equal(fs.readFileSync(path.join(historyDir, snapshot), 'utf8'), first);
+  assert.match(read(root, 'archive/queue-plans/queue/STEERS'), /Raw instruction about the first run/);
+  assert.doesNotMatch(read(root, 'queue/STEERS'), /Raw instruction about the first run/);
   const rows = read(root, 'results.jsonl').trim().split('\n').map(JSON.parse);
   assert.deepEqual(rows.map(row => [row.item, row.result.data.value]), [['BASE', 12], ['REPEAT', 14], ['Z-FIRST', 16], ['A-LATER', 17], ['M-TAIL', 33]]);
   const records = fs.readdirSync(file(root, 'done')).sort().map(name => read(root, 'done/' + name));
   assert.deepEqual(records.map(record => /^session: (.+)$/m.exec(record)[1]), ['first', 'first', 'second', 'second', 'second']);
+});
+
+test('starting the planner after a finished session archives its page once before the next plan', t => {
+  const root = repo(t);
+  task(root, 'first', 'queue', 'goal', ...firstPlan);
+  task(root, 'first', 'queue', 'add', 'Capture baseline', '--id', 'BASE');
+  finishStage(root, 'first', 'BASE', 12, 'Baseline reading was 12.');
+  const first = read(root, 'SESSION.md');
+  assert.equal(start(root, 'planner'), '');
+  assert.equal(start(root, 'planner'), '');
+  task(root, 'planner', 'queue', 'goal', ...secondPlan);
+  const directory = file(root, 'archive/queue-plans');
+  const snapshots = fs.readdirSync(directory).filter(name => /^SESSION-.*\.md$/.test(name));
+  assert.equal(snapshots.length, 1);
+  assert.equal(fs.readFileSync(path.join(directory, snapshots[0]), 'utf8'), first);
+  const live = read(root, 'SESSION.md');
+  assert.match(section(live, 'Project goal'), /Check the revised calibration/);
+  assert.match(section(live, 'History'), /1 archived item\. 1 saved result\./);
 });

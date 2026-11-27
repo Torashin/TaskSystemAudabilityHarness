@@ -90,7 +90,7 @@ test('helpers can begin and finish distinct items concurrently, with both outcom
   assert.deepEqual(rows(root).map(row => row.metrics.files), [1, 1]);
   const page = fs.readFileSync(path.join(dir(root), 'SESSION.md'), 'utf8');
   assert.match(page, /0 taken, 0 waiting, 2 done/);
-  assert.match(fs.readFileSync(path.join(dir(root), 'README.md'), 'utf8'), /Finished, newest first \(2 of 2 in done\/\)/);
+  assert.equal(fs.existsSync(path.join(dir(root), 'README.md')), false);
 });
 
 test('the write gate accepts declared files from any open record of the session', t => {
