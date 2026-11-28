@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/harness-cover.jpg" alt="A purple octopus clerk sorts task cards, stamps one with a red check and holds a teacup." width="100%">
+  <img src="docs/assets/harness-cover.jpg" alt="A wide-eyed purple octopus sorts task cards, stamps one with a red check and holds a steaming mug." width="100%">
 </p>
 
 <a name="task-record-harness-for-claude-code-and-codex"></a>
