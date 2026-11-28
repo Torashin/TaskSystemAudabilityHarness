@@ -8,11 +8,27 @@ const { readText, section } = require("./lean-board.js");
 
 const PARTS = ["Project goal", "Session target", "Done looks like"];
 const goalFile = taskRoot => path.join(taskRoot, "queue", "GOAL.md");
-const goalText = taskRoot => (fs.existsSync(goalFile(taskRoot)) ? readText(goalFile(taskRoot)) : "");
+const sessionFile = taskRoot => path.join(taskRoot, "SESSION.md");
+const PLAN = /^<!-- task\.js plan: start -->\n([\s\S]*?)^<!-- task\.js plan: end -->$/m;
+function optionalText(file) {
+  try { return readText(file); }
+  catch (e) { if (e.code === "ENOENT") return ""; throw e; }
+}
+const planText = text => PARTS.map(p => "## " + p + "\n\n" + section(text, p)).join("\n\n").trimEnd();
+function goalText(root) {
+  const current = PLAN.exec(optionalText(sessionFile(root)));
+  if (current) return current[1];
+  const legacy = optionalText(goalFile(root)) || optionalText(path.join(root, "GOAL.md"));
+  return legacy ? planText(legacy) : "";
+}
+const planBlock = text => "<!-- task.js plan: start -->\n" + text.replace(/\n?$/, "\n") + "<!-- task.js plan: end -->";
+function withPlan(page, text) {
+  const block = planBlock(text);
+  return PLAN.test(page) ? page.replace(PLAN, () => block) : "# Queue session\n\n" + block + "\n";
+}
 const GOAL_TEMPLATE = [
   "# End goal", "", "## Project goal", "", "<what the owner wants in the end; who said it and when>",
   "", "## Session target", "", "<what this run should achieve>", "", "## Done looks like", "", "<how the owner will judge it>",
-  "", "## Owner steers", "", "- none yet", "",
 ].join("\n");
 
 /** The end goal's required sections that are empty or still hold the template's <placeholder>. */
@@ -49,4 +65,4 @@ function deadEnds(all, never) {
   return { broken: [...broken, ...[...loops.values()].map(l => "cycle: " + l)], stuck };
 }
 
-module.exports = { goalFile, goalText, goalGaps, deadEnds, GOAL_TEMPLATE, PARTS };
+module.exports = { goalFile, sessionFile, goalText, planText, planBlock, withPlan, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE, PARTS };

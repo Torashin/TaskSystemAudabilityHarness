@@ -22,9 +22,10 @@ Say which you chose in one line, then go on.
 
 ## 2. Build the queue from the owner's words
 
-- Set the goal once with T queue goal --goal "<owner's objective and date>" --target "<this run>" --done "<success test>". Later supply just the field that changed. T next requires all three before starting an item.
-- The shared working document is SESSION.md on the board. When the owner asks to see the order and wait, use `T queue pause "<owner's words>"` before adding items.
-- One item per experiment: `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
+- Set the plan in `SESSION.md` with `T queue goal --goal "<owner's objective and date>" --target "<this run>" --done "<success test>"`. Later supply just the field that changed. `T next` requires all three before starting an item.
+- Once the current run finishes, supply all three fields for the next plan. The harness archives the finished page, task items and stage notes. Find those receipts under History on `SESSION.md`. New items are ranked within the active queue.
+- Keep shared queue updates in `SESSION.md`. Task records and measured results supply its completed stages. When the owner asks to see the order and wait, use `T queue pause "<owner's words>"` before adding items.
+- Use one item per key stage with its own result. Write its steps in the item. Use `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
 - Use the owner's ids if they gave any. Order: `--rank 1, 2, 3 ...` by their priority.
 - Dependencies: `--waits-on <id>,<id>` waits for those items to finish, even as failed. `<id>:result` needs a results file and a verdict other than failed; `<id>:adopted` needs it adopted. Something only the owner can unblock: `--waits-on "owner: <what>"`.
 - Standing rules the owner gave go in `task_list/queue/RULES.md`, one line each.
@@ -36,7 +37,7 @@ Loop until the queue is done:
 
 1. `T next`. If it lists proposals, decide them first: accept with `T queue rank <id> <n>` (the lowest rank runs first; 0 runs it next), or reject with `T queue skip <id> "<why>"`, for example because it repeats an item already queued or done.
 2. `T begin --from <id> --files <files you will change>`.
-3. Do the work. Follow `RULES.md`. Never write numbers you did not measure.
+3. Do the work. Follow the standing rules shown on `SESSION.md`. Never write numbers you did not measure.
 4. `T finish --item <id> --checked "<command> -> <result>" --verdict <adopted|not-adopted|measured|inconclusive|failed> --result <results file> --summary "<two or three plain sentences>" --left "<what is left, or none>"`. adopted, not-adopted and measured need `--result`. failed and inconclusive need `--summary` with the cause.
 5. Commit the work, its results file and the board files `finish` names, with `git add` of named files. An item that needs this one's result or adoption starts only once the results file is committed as `finish` recorded it. Files it lists as "also changed" are not this item's: commit a rule or proposal change of yours on its own, and leave other sessions' files alone.
 
@@ -48,13 +49,14 @@ To hand ready items to helpers in the same session, give each helper `T next <id
 
 - When the owner says to pause or to finish the current run and wait, use `T queue pause "<owner's words>"`. A running item may finish. The pause holds new claims across restarts and takeovers. On the owner's go-ahead, use `T queue release` before the next claim.
 - For a new item, reordering or cancellation, add --steer "<owner's words>" to T queue add, rank or skip. That one command records the instruction and changes the item. For a direction with no item change, use T queue steer. Update a changed goal with T queue goal.
-- For a stage result, timing, blocker or handover that finish does not already record, use T queue note "<stage>" "<update>". To correct part of an existing stage, add --replace "<exact old text>". T queue note "<stage>" reads just that entry. Keep any dated project plans as references.
+- For a stage result, timing or blocker, use `T queue note "<stage>" "<update>"` when finish does not already record it. Add `--replace "<exact old text>"` to correct part of a stage. Use `T queue note "<stage>" --archive` to retire it. Keep permanent working notes between the plan markers in `SESSION.md`.
+- At fresh startup, read `SESSION.md` for the current plan. The harness archives closed items, stale plan files and old stage notes. Continue or adopt earlier work when the owner asks.
 - **The owner cancels a running item:** `T queue skip <id> "<why>"` records it on the item. The task holding it is told at `T next` and when it tries to stop: stop the job, then finish it `inconclusive` with the reason, or with the verdict of what was measured.
 - **Carrying on after the session running the queue ended** (the owner says so): `T queue lane --replace <its lane in queue/LANE>`, then `T adopt <id>` for its open task. Only a session running the queue accepts or rejects proposals.
 - **Closing an ended session's records** without running the queue: `T adopt <id>`, then `T finish --task <id>`. The lanes stay as they are.
 - **The owner says this session leaves the queue:** `T queue leave`. Other lanes and their claims stay.
 - **The owner's questions:** answer in a few lines, then carry on in the same turn.
-- While the queue is running and the owner is away, decide the safer way when unsure. Write the question and your choice in `finish --left`. An item that cannot go on without the owner finishes `inconclusive`. During an owner hold, ask the question needed for release.
+- When the owner wants questions during a run, register with `T queue lane --mode interactive`. Use `--mode unattended` when the owner asks the lane to work alone. An unattended lane writes decisions in `finish --left`. An item that needs an owner's answer can finish `inconclusive`. During an owner hold, ask the question needed for release.
 - **A refused `begin --from`:** correct a command error before retrying. For an item that cannot start, tell the dispatcher the item ID and refusal reason and stop work on that item.
 - **Other refused commands:** run the command once more on its own. If it is refused again, note it and carry on with the rest.
 - For a status question use T queue status. It returns the current summary on first use and only changed fields thereafter. After compaction use T queue status --full if you need the current state again.

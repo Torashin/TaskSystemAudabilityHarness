@@ -85,7 +85,7 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   // shrink; only growth past max(limit, its size before) refuses.
   result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
   // Deleted code files count too: a block moved out of one is not a new copy.
-  const changedCode = files.filter(f => CODE.test(f.path)).map(f => ({ path: f.path, before: f.before, after: f.after, addedRuns: f.addedRuns }));
+  const changedCode = files.filter(f => CODE.test(f.path));
   result.duplicates = newDuplicateBlocks(changedCode, collected.code.before);
   const scored = files => functionComplexity(Object.fromEntries(files), { pythonExe });
   const scorable = code.filter(f => PYTHON.test(f.path) || SCRIPT.test(f.path));
@@ -103,7 +103,11 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const docProse = prosePatterns(docs);
   const words = record.words + docProse.words, hits = [...record.hits, ...docProse.hits];
   result.prose = { words, hits, per1000: words ? Math.round((hits.length / words) * 100000) / 100 : null };
-  if (result.duplicates.count) result.refusals.push(result.duplicates.count + ' new duplicate block(s), e.g. ' + result.duplicates.examples.map(e => e.file + ': "' + e.firstLine + '"').join('; '));
+  if (result.duplicates.count) {
+    const range = e => e.file + ':' + e.start + '-' + e.end;
+    const examples = result.duplicates.examples.map(e => range(e) + (e.match ? ' matches ' + range(e.match) : ''));
+    result.refusals.push(result.duplicates.count + ' new duplicate block(s), e.g. ' + examples.join('; '));
+  }
   for (const f of result.overLimit.filter(f => f.lines > f.was)) result.refusals.push(f.path + ' is ' + f.lines + ' lines (limit ' + LONG_FILE + (f.was > LONG_FILE ? ', was ' + f.was : '') + ')');
   return result;
 }

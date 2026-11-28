@@ -32,6 +32,29 @@ const field = (text, name) => (frontOf(text).match(new RegExp("^" + name + ":[ \
 const ownerOf = text => (frontOf(text).match(/^session:[ \t]*["']?([^"'\s]*)/m) || [])[1] || "";
 const owns = (session, owner) => !session || !owner || owner === session;
 
+const journalFile = taskRoot => path.join(taskRoot, ".journal.log");
+const journal = (taskRoot, line) => fs.appendFileSync(journalFile(taskRoot), new Date().toLocaleString("sv-SE") + " " + line + "\n");
+function journalText(taskRoot) {
+  try { return fs.readFileSync(journalFile(taskRoot), "utf8"); }
+  catch (e) { if (e.code === "ENOENT") return ""; throw e; }
+}
+
+/** Last board activity recorded for a session or lane. An entry does not establish liveness. */
+function sessionActivity(taskRoot) {
+  const owners = new Map(), activity = new Map();
+  for (const [, at, event] of journalText(taskRoot).matchAll(/^(\d{4}-\d\d-\d\d \d\d:\d\d):\d\d ([^\r\n]*)/gm)) {
+    const owner = event.match(/^(?:begin|adopt) (\d+) .*?\bsession (\S+)/);
+    if (owner) {
+      owners.set(owner[1], owner[2]);
+      activity.set(owner[2], at);
+    } else {
+      const session = event.startsWith("lane ") ? event.slice(5) : owners.get(event.match(/^(?:finish|files add) (\d+) /)?.[1]);
+      if (session) activity.set(session, at);
+    }
+  }
+  return activity;
+}
+
 function repoTop(dir) {
   for (let p = path.resolve(dir); ; p = path.dirname(p)) {
     if (fs.existsSync(path.join(p, ".git"))) return p;
@@ -70,5 +93,5 @@ function globMatch(glob, file) {
 /** A test for paths listed only by other records. */
 const claimedElsewhere = (theirs, mine) => file => theirs.some(g => globMatch(g, file)) && !mine.some(g => globMatch(g, file));
 
-module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
+module.exports = { readText, section, replaceSection, title, FILES_BLOCK, filesOf, sessionId, frontOf, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn,
   boardOf, openHere, openElsewhere, lastDone, globMatch, claimedElsewhere, repoTop };

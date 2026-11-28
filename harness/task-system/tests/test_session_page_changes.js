@@ -6,7 +6,7 @@ const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { publish, status, note } = require('../session-page.js');
-const { CLI, env, repo, as, ok, writeGoal } = require('./queue-fixture.js');
+const { CLI, env, repo, as, git, ok, writeGoal } = require('./queue-fixture.js');
 
 test('an unchanged 40 KB page needs zero page reads or writes; a one-byte correction writes one byte', t => {
   const root = fs.mkdtempSync(path.join(tmpdir(), 'session-page-'));
@@ -47,11 +47,15 @@ test('the ordinary CLI gives each reader changes, keeps the goal and patches onl
   const page = () => fs.readFileSync(path.join(root, 'docs/tasks/SESSION.md'), 'utf8');
   assert.match(page(), /One bump count per walk/);
   assert.match(page(), /Compare both settings/);
-  assert.equal(page().split('Run the second setting first.').length, 2);
+  assert.doesNotMatch(page(), /Run the second setting first\./);
   assert.match(page(), /1\. b Second/);
   assert.match(ok(cli('owner', 'status')), /Next: b Second, a First/);
   ok(cli('worker', 'note', 'Timing', 'Elapsed 12 s; tokens 90.'));
+  ok(git(root, 'add', '--', 'docs/tasks/SESSION.md'));
   ok(cli('worker', 'note', 'Timing', '11 s', '--replace', '12 s'));
+  const diff = ok(git(root, 'diff', '--unified=0', '--', 'docs/tasks/SESSION.md'));
+  assert.equal(diff.match(/^@@/gm)?.length, 1);
+  assert.match(diff, /^-Elapsed 12 s; tokens 90\.\r?\n\+Elapsed 11 s; tokens 90\./m);
   assert.equal(ok(cli('owner', 'note', 'Timing')).trim(), 'Elapsed 11 s; tokens 90.');
   assert.match(cli('worker', 'note', 'Timing', '20 s', '--replace', '12 s').stderr, /exactly once/);
   assert.match(ok(cli('owner', 'status')), /^Latest stage: Timing - Elapsed 11 s; tokens 90\.\s*$/);
@@ -78,14 +82,14 @@ test('two concurrent stage updates survive in the same session page', async t =>
   assert.match(page, /### Evidence\n\nsecond/);
 });
 
-test('status repairs a saved stage after an interrupted publication and observes a legacy goal edit', t => {
+test('status repairs a saved stage after an interrupted publication and observes a session plan edit', t => {
   const root = repo(t), board = path.join(root, 'task_list');
   writeGoal(root);
   ok(as(root, 'worker', 'queue', 'add', 'Baseline', '--id', 'one'));
   ok(as(root, 'owner', 'queue', 'status'));
   note(board, 'Clock', '36 seconds', undefined, 'worker');
   assert.match(ok(as(root, 'owner', 'queue', 'status')), /Latest stage: Clock - 36 seconds/);
-  const goal = path.join(board, 'queue', 'GOAL.md');
+  const goal = path.join(board, 'SESSION.md');
   fs.writeFileSync(goal, fs.readFileSync(goal, 'utf8').replace('Find the smoothing that halves the count error.', 'Review results now.'));
   assert.match(ok(as(root, 'owner', 'queue', 'status')), /Target: Review results now/);
   assert.match(ok(as(root, 'owner', 'queue', 'status')), /No queue status changes/);

@@ -24,16 +24,17 @@ const HARNESS = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(HARNESS, "core", "task-template.md");
 const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
-const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
+const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
+const { BLOCK } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
-  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer"] };
-const SWITCHES = ["--brief", "--proposed", "--full"];  // flags that take no value
+  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode"] };
+const SWITCHES = ["--brief", "--proposed", "--full", "--archive"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -51,8 +52,6 @@ function parse(cmd, argv) {
   }
   return a;
 }
-
-const journal = (taskRoot, line) => fs.appendFileSync(path.join(taskRoot, ".journal.log"), new Date().toLocaleString("sv-SE") + " " + line + "\n");
 
 function begin(a, { root, taskRoot }) {
   const item = a.from ? queue.itemToTake(taskRoot, a.from) : null;
@@ -96,9 +95,11 @@ function begin(a, { root, taskRoot }) {
   try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
   warnShared(taskRoot, id, session, files);
-  const last = lastDoneIn(taskRoot);
-  const left = last && section(readText(last.path), "Left over");
+  const last = !item && lastDoneIn(taskRoot);
+  const previous = last && readRecord(last)?.text;
+  const left = previous && ownerOf(previous) === session && section(previous, "Left over");
   if (left && !/^none\.?$/i.test(left)) say("Left over from task " + last.id + ": " + left);
+  return Boolean(item);
 }
 
 // Two sessions can begin at the same moment and both see the same highest id. Creating a folder
@@ -115,13 +116,16 @@ function claimId(taskRoot) {
 
 // Surface overlapping file scopes before either task writes to them.
 function warnShared(taskRoot, id, session, files) {
+  const activity = sessionActivity(taskRoot);
   for (const other of openTasks(taskRoot).filter(t => t.id !== id)) {
     const listed = filesOf(other.text);
     const shared = files.filter(f => listed.some(g => globMatch(g, f) || globMatch(f, g)));
     if (!shared.length) continue;
-    const same = owns(session, ownerOf(other.text));
+    const owner = ownerOf(other.text), same = owns(session, owner);
+    const seen = activity.get(owner);
     say("Note: open task " + other.id + (same ? " in this session" : " in another session") + " also lists " + shared.join(", ") + ". "
-      + (same ? "Agree which task edits the shared files first." : "Edits there can collide: ask the user which session goes first, or use a worktree."));
+      + (same ? "Agree which task edits the shared files first." : "Session " + owner + " (" + (seen ? "last recorded activity: " + seen : "no recorded activity")
+        + "). Confirm who owns the edits before writing, or use a worktree."));
   }
 }
 
@@ -169,6 +173,8 @@ function checkedLines(checked, c) {
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
     ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
     ...(c.structure ? ["- " + structureLine(c.structure.before, c.structure.after, c.since)] : []),
+    ...(c.structure?.after.repeatedLines > c.structure?.before.repeatedLines && !c.duplicates.count
+      ? ["- repo repetition counts matching lines across the checkout. The duplicate check needs " + BLOCK + " meaningful added lines in one run."] : []),
   ];
 }
 function finish(a, { root, taskRoot }) {
@@ -218,10 +224,12 @@ function finish(a, { root, taskRoot }) {
   say("Task " + t.id + " done: " + rel(dest));
   if (result) {
     const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files]);
-    say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
+    if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
+    if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
   }
   say(checkedBody.slice(1).join("\n"));
+  return Boolean(itemId);
 }
 
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so
@@ -247,8 +255,6 @@ function cost(taskRoot, id) {
   }
   return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions };
 }
-const journalText = taskRoot => { try { return fs.readFileSync(path.join(taskRoot, ".journal.log"), "utf8"); } catch (e) { if (e.code === "ENOENT") return ""; throw e; } };
-
 /** The measures task.js report and the session page read for a queue item: what it cost, what finish
  *  refused before accepting it, what the checks found, and how it changed the repository's structure. */
 function measures(taskRoot, id, spent, c) {
@@ -308,7 +314,10 @@ function adopt(a, { taskRoot }) {
   const t = openTasks(taskRoot).find(x => Number(x.id) === Number(id));
   if (!t) die("no open task " + id + " on this board. Nothing was changed.");
   const text = t.text, was = ownerOf(text), item = field(text, "item");
-  if (was === session) return say("Task " + t.id + " already belongs to this session.");
+  if (was === session) {
+    say("Task " + t.id + " already belongs to this session.");
+    return Boolean(item);
+  }
   const held = openIn(taskRoot, session).find(o => o.id !== t.id && field(o.text, "item").toLowerCase() === item.toLowerCase());
   if (held) die("Task " + held.id + " is open in this session. Finish it first. Nothing was changed.");
   const stamped = was || /^session:/m.test(text) ? text.replace(/^session:.*$/m, "session: " + session) : text.replace(/^status:.*$/m, "$&\nsession: " + session);
@@ -317,6 +326,7 @@ function adopt(a, { taskRoot }) {
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
   say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", ")
     + (item ? ". The queue's lanes are unchanged; if the owner says this session runs the queue, run task.js queue lane" : ""));
+  return Boolean(item);
 }
 
 // The open tasks held by other sessions, named so the caller does not finish or change them.
@@ -343,9 +353,8 @@ function run(cmd, argv, board) {
 function command(cmd, a, board) {
   if (cmd === "next" || cmd === "queue") return queue.run(cmd, a, board);
   if (cmd === "files") return filesAdd(a, board);
-  if (cmd === "adopt") adopt(a, board);
-  else if (cmd === "begin") begin(a, board);
-  else finish(a, board);
+  const queued = { adopt, begin, finish }[cmd](a, board);
+  if (queued) return;
   // The record is already saved, so a page that cannot be written must not read as a failed command.
   try { require("./board-page.js").update(board.taskRoot); }
   catch (e) { say("Board page not rewritten: " + e.message); }

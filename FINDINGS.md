@@ -6,6 +6,41 @@
 
 `dev` runs the harness code at `5ac2717` in both installed profiles. The smaller startup profile keeps the task system and queues. The new commands preserve holds and claims across restarts, and fresh workers read current status before joining. Study 7 measured lower raw token use and clearer coding handovers against the previous harness. The weekend run is the next review before merging into `main`. [Comparison](docs/current-harness-comparison.md). [Checks and limits](follow-up/study-007/README.md). [Release check](PLAN.md#weekend-release-check)
 
+## Delivery queue report (27 November 2026)
+
+All seven reported behaviors reproduced on scratch boards. With 89 earlier decisions, the brief
+was 55,168 bytes. It now shows the newest 10 and links to the ledger. Lane and overlap notices use
+recorded activity times. Starting a queue item leaves past tasks' pause notes in their records.
+Queue finish respects owner-held board files and credits `STATE` changes to the session that made
+them. The historical commits also reproduce the repetition total of 1,698 rising to 1,710. A separate
+test shows how one added line can complete a six-line match in two files. The finish receipt now
+explains the difference between the repository total and the gate for newly added blocks.
+
+Regression suite [test_live_queue_regressions.js](harness/task-system/tests/test_live_queue_regressions.js).
+
+The same run exposed stale session material. Its board had 131 completed or skipped queue items
+and three pending or taken items when inspected. A fresh startup now archives closed queue files,
+moves old plans and notes to the archive, and rebuilds `SESSION.md` with the current plan and
+summaries of changes. In the 131-file test, an active stage still resolves its archived dependency
+and the results ledger keeps the old receipt. Explicit resume still recovers the current owner's task.
+[Fresh-session tests](harness/task-system/tests/test_fresh_queue_session.js).
+
+The fast smoke runs passed on the original dev checkout and the fix branch. The sampled
+coding context fell from 184 to 104 bytes. The queue sample fell from 2,211 to 2,154 bytes.
+The smoke tests use those two branch measurements as context limits and verify task and
+queue receipts. The watcher creates a review use case when a numbered report entry changes.
+[Smoke tests](harness/task-system/tests/test_fast_scenarios.js).
+
+The watcher picked up four more entries. Six checks reproduced them. Duplicate refusals now show
+both source ranges and skip windows made only of import boilerplate. An edit inside the session
+plan markers survives refresh. Corrected stage notes keep their order and can be archived.
+Legacy goal edits stay in the legacy file. A lane marked interactive can ask the owner questions.
+[Follow-up tests](harness/task-system/tests/test_followup_queue_reports.js).
+
+A later report showed a Bash job executing a new step after its script was edited in place. The
+write hook now looks for a Bash process with the script open. The same check covers Claude edits
+and Codex patches and clears as each job closes its file. [Report 12 and its regression](FOUND_BUGS_FROM_LIVE_SESSIONS.md#12-editing-a-running-bash-script).
+
 ## Summary so far
 
 - **Study 3 (24 November 2026): the harness in long, unattended experiment queues.** In FYLD_research's two long "lane" sessions (one Claude Code session working down an experiment queue for 14-67 hours), the end-of-session reminder forced 292 extra turns, because a turn ends at every wait on a job. Replayed through the fixed dispatcher, the same turn ends give 38 refusals instead of 292. A new queue (`task_list/queue/`, `task.js next`, `begin --from`, `finish --verdict` writing `task_list/results.jsonl`) was worked end to end by Claude Haiku. It passed all 13 checks in 6 of 6 runs, against 2 of 6 for today's markdown queue file. With 48 blocked or finished items around the 5 runnable ones it used 18% fewer tokens; on a 5-item queue, 23% more. Built on branch `queue-runner` (tasks 18-20); live on this PC through branch `dev` since 25 November 2026 (task 26). Details: "Study 3" below and `follow-up/study-003/README.md`.
