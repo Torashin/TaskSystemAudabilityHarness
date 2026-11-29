@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 79
 id: native-check
 title: Exercise verified closure in the real Windows worker sandbox
-status: queued
+status: done
 rank: 7
 waits_on: claim-hint
 adopt_if: 

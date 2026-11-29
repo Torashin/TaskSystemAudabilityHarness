@@ -17,7 +17,7 @@ Each stage has a command and outcome. The comparison identifies the setup, grade
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 1 waiting, 6 done, 2 proposed. So far: 6 items, 53 min, 0 priced tokens.
+Queue: 1 ready, 0 taken, 0 waiting, 7 done, 2 proposed. So far: 7 items, 56 min, 0 priced tokens.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 1 waiting, 6 done, 2 proposed. So far: 6 items, 53 min,
 
 ## Done, newest first
 
+- **native-check Exercise verified closure in the real Windows worker sandbox**: adopted (2026-11-29 23:41, task 79, 3 min). The real Windows sandbox can verify regular inputs through the native path resolver. A red check stayed open, the first green closed it, and the dependent waited for the proof commit. Results: follow-up/fyld-queue/native-check.json.
 - **claim-hint Show the first-pass command on a direct coding claim**: not-adopted (2026-11-29 23:37, task 78, 6 min). The hint prompted 2 of 2 workers to try verified closing. The native Windows runtime rejected the source twice. Both missed the committed handoff requirement, so the hint was removed. Results: follow-up/fyld-queue/claim-hint.json.
 - **comparison Compare the revised candidate with stock, deployed and Superpowers**: measured (2026-11-29 23:30, task 76, 25 min). Ten Haiku runs repaired all four hidden cases. Both candidates committed two handoffs before cutoff. Stock and Superpowers completed two full turns each. Six token meters are lower bounds. Results: follow-up/fyld-queue/comparison.json.
 - **model-brief Assign a model and hand off one small research task**: adopted (2026-11-29 23:05, task 75, 6 min). Two assigned sessions each took one confirmation after release. The compact research brief used 709 bytes against 1,882 and worked from an empty worker home. Untagged item and brief hashes matched the preceding revision. Results: follow-up/fyld-queue/model-brief.json.
@@ -34,7 +35,7 @@ Queue: 1 ready, 0 taken, 1 waiting, 6 done, 2 proposed. So far: 6 items, 53 min,
 
 ## Next
 
-1. native-check Exercise verified closure in the real Windows worker sandbox
+1. meter-coverage Show missing token meters on the session page and in reports
 
 ## Proposed, waiting for the queue session
 
@@ -47,7 +48,7 @@ Queue: 1 ready, 0 taken, 1 waiting, 6 done, 2 proposed. So far: 6 items, 53 min,
 
 ## Waiting on other items
 
-- meter-coverage Show missing token meters on the session page and in reports: waits on native-check
+- nothing
 
 ## History
 

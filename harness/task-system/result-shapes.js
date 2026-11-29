@@ -38,20 +38,22 @@ function safeRelative(value) {
   return relative;
 }
 function safePath(root, relative, kind) {
-  if (relative === '' && kind === 'directory') { try { return fs.realpathSync(root); } catch { return null; } }
+  // The native call resolves an allowed workspace even when its drive ancestors cannot be listed.
+  let base;
+  try { base = fs.realpathSync.native(root); } catch { return null; }
+  if (relative === '' && kind === 'directory') return base;
   relative = safeRelative(relative);
   if (!relative) return null;
   const parts = relative.split('/');
-  let current;
-  try { current = fs.realpathSync(root); } catch { return null; }
+  let current = base;
   for (const [index, part] of parts.entries()) {
     current = path.join(current, part);
     try {
       const stat = fs.lstatSync(current);
       if (stat.isSymbolicLink() || (index < parts.length - 1 && !stat.isDirectory())) return null;
       if (index === parts.length - 1 && !(kind === 'directory' ? stat.isDirectory() : stat.isFile())) return null;
-      current = fs.realpathSync(current);
-      if (!inside(fs.realpathSync(root), current)) return null;
+      current = fs.realpathSync.native(current);
+      if (!inside(base, current)) return null;
     } catch { return null; }
   }
   return current;
