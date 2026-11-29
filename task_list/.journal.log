@@ -181,3 +181,10 @@
 2026-11-29 22:59:57 files add 75 harness/task-system/board-context.js
 2026-11-29 23:01:06 files add 75 harness/scripts/hooks/lean-stop-gate.js
 2026-11-29 23:05:12 finish 75 done/75_assign_a_model_and_hand_off_one_small_research_tas.md
+2026-11-29 23:05:29 lane 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 23:05:29 begin 76 open/76_compare_the_revised_candidate_with_stock_deployed_.md session 01a22975-bc74-7422-ad41-2316a71cd786 item comparison
+2026-11-29 23:13:53 begin 77 open/77_keep_the_standard_worker_brief_inside_its_tested_c.md session 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 23:15:59 finish 77 done/77_keep_the_standard_worker_brief_inside_its_tested_c.md
+2026-11-29 23:18:51 files add 76 follow-up/fyld-queue/regrade.cjs
+2026-11-29 23:29:13 lane 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 23:30:57 finish 76 done/76_compare_the_revised_candidate_with_stock_deployed_.md

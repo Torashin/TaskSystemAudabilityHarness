@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 76
 id: comparison
 title: Compare the revised candidate with stock, deployed and Superpowers
-status: queued
+status: done
 rank: 5
 waits_on: model-brief
 adopt_if: 
