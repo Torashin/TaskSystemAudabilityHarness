@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { grade, observedCheck, prepare, cases, sha } = require('./fixture.cjs');
-const { blockStop, budget, order } = require('./benchmark.cjs');
+const { blockStop, budget, dispatchBrief, dispatchBudget, order } = require('./benchmark.cjs');
 const expected = cases.map(([a, b]) => a + b);
 function setup(t) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'fyld-bench-test-'));
@@ -111,4 +111,15 @@ test('the follow-up needs a committed receipt bound to both inputs and one green
   assert.equal(keep([row, { ...row, grade: { ...grade, markerGreensOnFinalSource: 2 } }]), false);
   put('calibrate.cjs', 'changed');
   assert.equal(captured(repo, grade), false);
+});
+test('the dispatcher gives both clean workers identical runnable briefs', () => {
+  const prompt = label => {
+    const root = path.resolve(label), cli = path.join(root, 'worker/harness/task-system/task.js');
+    return dispatchBrief('repair\nT = node "' + cli.replaceAll('\\', '/') + '"\n', cli, path.join(root, 'repo'));
+  };
+  assert.equal(prompt('stock'), prompt('full'));
+  assert.match(prompt('stock'), /\.\.\/worker\/harness\/task-system\/task\.js/);
+  assert.match(prompt('stock'), /--run node check\.cjs/);
+  assert.throws(() => dispatchBrief('no executable', 'cli', '.'), /did not name/);
+  assert.equal(dispatchBudget.usd, 0.15);
 });

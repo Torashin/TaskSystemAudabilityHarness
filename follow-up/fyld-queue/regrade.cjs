@@ -68,7 +68,7 @@ function replay(root, row, runtime) {
     const checkout = path.join(home, 'submission');
     if (!fs.lstatSync(path.join(repo, '.git')).isDirectory()) throw new Error('Expected a self-contained trial repository');
     fs.cpSync(repo, checkout, { recursive: true, filter: f => !fs.lstatSync(f).isSymbolicLink() });
-    const grade = measure(guard, home, tools, native, checkout, log, !['stock', 'superpowers'].includes(row.label));
+    const grade = measure(guard, home, tools, native, checkout, log, row.usesTaskRecord ?? !['stock', 'superpowers'].includes(row.label));
     const anchor = row.replay || row.grade.audit;
     if (anchor && (anchor.sourceSha256 !== grade.audit.sourceSha256 || anchor.eventsSha256 !== grade.audit.eventsSha256))
       throw new Error('Saved submission or trace changed for ' + id);

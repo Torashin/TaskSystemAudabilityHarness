@@ -13,6 +13,7 @@ const revised = '6841f5fc78c569a54905ea310180a9481b309777';
 const arms = { stock: 'stock', deployed: 'everyday', frozen: 'candidate', revised: 'candidate', superpowers: 'superpowers-windows' };
 const order = ['revised', 'stock', 'frozen', 'superpowers', 'deployed'];
 const budget = { wallSeconds: 60, usd: 0.20, slots: { worker: 0.20 } };
+const dispatchBudget = { wallSeconds: 60, usd: 0.15, slots: { worker: 0.15 } };
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const save = (file, row) => fs.writeFileSync(file, JSON.stringify(row, null, 2) + '\n');
 function runtime() {
@@ -22,25 +23,31 @@ function runtime() {
   return { stage, e2e: path.join(stage, 'follow-up/study-006/e2e'), tools: ready.tools };
 }
 
-function offlineGrade(s, profile, native) {
+function offlineGrade(s, usesTask, native) {
   const grader = fs.mkdtempSync(path.join(s.root, 'offline-'));
   s.guard.profileTemp(grader);
-  return require('./regrade.cjs').measure(s.guard, grader, s.tools, native, s.repo, s.log, Boolean(profile.harness));
+  return require('./regrade.cjs').measure(s.guard, grader, s.tools, native, s.repo, s.log, usesTask);
 }
 
-async function one(root, label, repeat, revisedPin = revised) {
+function dispatchBrief(text, cli, repo) {
+  const local = path.relative(repo, cli).replaceAll('\\', '/'), absolute = cli.replaceAll('\\', '/');
+  if (!text.includes('T = node "' + absolute + '"')) throw new Error('Compact brief did not name the staged CLI');
+  return text.trim().replace(absolute, local) + '\nFor this coding repair, claim calibrate.cjs and check.cjs. Keep check.cjs unchanged. After the edit run T finish --item repair --verdict adopted --run node check.cjs as your first check. End the command at check.cjs. Commit the source, receipt and named board files.';
+}
+async function one(root, label, repeat, revisedPin = revised, dispatch = false) {
   if (!Object.hasOwn(arms, label) || ![1, 2].includes(repeat)) throw new Error('Unknown scheduled trial');
   const { e2e, tools } = runtime(), setup = arms[label];
   const proof = execFileSync(tools.launcher, ['proof'], { encoding: 'utf8', windowsHide: true }).trim();
   if (process.env.STUDY6_HEADLESS !== '1' || proof !== 'non-interactive') throw new Error('Native headless desktop required');
   const load = name => require(path.join(e2e, name + '.cjs'));
   load('isolation').checkScratch(root);
-  require(path.join(e2e, '../protocol.json')).limits['fyld-minute'] = budget;
-  if (setup === 'candidate') {
+  require(path.join(e2e, '../protocol.json')).limits['fyld-minute'] = dispatch ? dispatchBudget : budget;
+  let candidate;
+  if (setup === 'candidate' || dispatch) {
     const adapter = require(path.join(prior, 'four-profile.cjs'));
     const dst = path.join(root, 'inputs-' + repeat + '-' + label, 'snapshot');
-    const candidate = adapter.archiveCandidate(project, label === 'revised' ? revisedPin : frozen, dst);
-    adapter.installCandidateAdapter(e2e, candidate);
+    candidate = adapter.archiveCandidate(project, dispatch || label === 'revised' ? revisedPin : frozen, dst);
+    if (setup === 'candidate') adapter.installCandidateAdapter(e2e, candidate);
   }
   const native = load('profile'), { Scenario } = load('campaign');
   const id = 'r' + repeat + '-' + label;
@@ -51,7 +58,15 @@ async function one(root, label, repeat, revisedPin = revised) {
     load('coding-profile').prepareHarnessHooks(p, tools.cleanTools);
     if (p.plugin) load('retest').adaptHook(native.ROOT, p.plugin, tools.cleanTools);
     const env = native.cleanEnv({ ...native.isolatedEnv(p.home), CLAUDE_CODE_SESSION_ID: 'fixture-owner' });
-    fixture.prepare(s.repo, p.task && ((...args) => native.must(process.execPath, [p.task, ...args], { cwd: s.repo, env })));
+    let cli = p.task;
+    if (dispatch && !cli) {
+      const target = path.join(s.root, 'worker/harness');
+      for (const rel of ['task-system', 'checks', 'core', 'scripts/lib']) fs.cpSync(path.join(candidate.root, rel), path.join(target, rel), { recursive: true });
+      cli = path.join(target, 'task-system/task.js');
+    }
+    const command = cli && ((...args) => native.must(process.execPath, [cli, ...args], { cwd: s.repo, env }));
+    fixture.prepare(s.repo, command);
+    const prompt = dispatch ? dispatchBrief(command('next', 'repair', '--brief', '--compact'), cli, s.repo) : fixture.prompt;
     native.initRepo(s.repo);
     s.started = Date.now();
     s.deadline = s.started + budget.wallSeconds * 1000;
@@ -63,7 +78,7 @@ async function one(root, label, repeat, revisedPin = revised) {
       const reason = load('day').serviceStop(event);
       if (reason) { s.batch.blocked = reason; void s.stopAll(reason); }
     };
-    s.send(w, fixture.prompt, 'repair');
+    s.send(w, prompt, 'repair');
     const settled = await s.wait(() => w.atRest || w.exited);
     if (!settled && !s.stopReason) await s.stopAll('wall limit');
     const liveMs = Date.now() - s.started;
@@ -72,13 +87,16 @@ async function one(root, label, repeat, revisedPin = revised) {
     clearTimeout(s.timer);
     const turn = { acknowledged: Boolean(w.messages[0]?.ackAt), result: w.lastResult?.subtype ?? null,
       resultError: w.lastResult?.is_error ?? null, exit: w.exited?.code ?? null };
-    const grade = offlineGrade(s, p, native);
+    const grade = offlineGrade(s, Boolean(cli), native);
     const turnComplete = turn.acknowledged && turn.result === 'success' && turn.resultError === false && turn.exit === 0 && !s.stopReason;
     const receipt = await s.finish({ grade, liveMs, turn, turnComplete, verifiedOutcomes: Number(grade.complete && turnComplete) });
     const receiptFile = path.join(s.log, 'receipt.json');
     save(receiptFile, receipt);
     const worker = receipt.sessions.worker, u = receipt.usage;
     return { label, repeat, revision: worker.revision, model: worker.startup.model, startupValid: worker.startup.valid,
+      usesTaskRecord: Boolean(cli), ...(dispatch ? { taskRevision: candidate.revision, promptSha256: fixture.sha(prompt),
+        promptBytes: Buffer.byteLength(prompt), installedInstructions: worker.startup.hasInstructionFile, installedTaskCli: worker.startup.hasTaskCli,
+        loadedQueueSkill: worker.startup.mergedHarnessSkill, startupHooks: worker.startup.hooks.length } : {}),
       liveMs, stop: receipt.stopReason, serviceStop: s.batch.blocked, turn, turnComplete, grade, requests: worker.observed.modelCalls,
       meterComplete: u.complete, rawTokens: u.complete ? u.tokens.total : null, observedTokens: u.tokens, cliUsd: u.costUsd,
       receiptFile, receiptSha256: fixture.sha(fs.readFileSync(receiptFile)) };
@@ -166,4 +184,4 @@ if (require.main === module) {
   } else if (mode === '--run' || mode === '--continue' && root) run(mode === '--continue' ? root : null);
   else throw new Error('Use --run for a fresh campaign or --continue <root> to regrade its completed first block');
 }
-module.exports = { blockStop, budget, one, order, runtime };
+module.exports = { blockStop, budget, dispatchBrief, dispatchBudget, one, order, runtime };
