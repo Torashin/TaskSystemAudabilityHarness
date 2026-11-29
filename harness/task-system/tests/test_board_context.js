@@ -53,7 +53,9 @@ test('two workers each get a new steer once across separate resumptions', t => {
   workers.forEach(worker => boundary(root, worker));
   ok(as(root, 'OWNER', 'queue', 'steer', 'Review dataset 17', '--change', 'Dataset selected'));
   for (const worker of workers) {
-    hookNote(root, worker, 'SessionStart', 'on', 'resume');
+    const recovery = hookNote(root, worker, 'SessionStart', 'on', 'resume');
+    assert.match(recovery, /Open task \d+/);
+    assert.doesNotMatch(recovery, /Review dataset 17/);
     assert.match(boundary(root, worker), /Review dataset 17/);
     assert.equal(boundary(root, worker), '');
   }

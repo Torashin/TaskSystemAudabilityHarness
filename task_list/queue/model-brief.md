@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 75
 id: model-brief
 title: Assign a model and hand off one small research task
-status: queued
+status: done
 rank: 4
 waits_on: first-pass
 adopt_if: 

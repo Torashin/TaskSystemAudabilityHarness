@@ -45,6 +45,10 @@ When `T next` prints "No item is ready" with no proposal waiting, quote that lin
 
 To hand ready items to helpers in the same session, give each helper `T next <id> --brief` for a distinct item. Each helper waits for its `begin --from` to succeed before writing and uses `finish --item <id>` to close its record. If a helper needs to list another file, it uses `files add <path> --task <id>` with the task number printed by `begin`.
 
+For a model-specific assignment, add `--model <label>` to `queue add`. Select that model in your worker launcher. Its worker claims with `begin --from <id> --model <label>`, or sets `HARNESS_MODEL`. Use `--lane <worker>` when a named lane or session should get exactly one particular job. Two independent items and a merge with `--waits-on a:result,b:result` form a comparison. The ledger records the requested model. Provider receipts identify the model that actually ran.
+
+Use `T next <id> --brief --compact` for a short research task. It gives the worker the task CLI path, constraints and prerequisite results without loading a full worker profile. A worker using the CLI checks status for owner changes. For a read-only lookup the claiming lane can send just the question and source paths to a helper, then verify its answer and record the result itself.
+
 ## 4. While it runs
 
 - When the owner says to pause or to finish the current run and wait, use `T queue pause "<owner's words>"`. A running item may finish. The pause holds new claims across restarts and takeovers. On the owner's go-ahead, use `T queue release` before the next claim.

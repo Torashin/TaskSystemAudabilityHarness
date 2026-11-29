@@ -16,6 +16,7 @@ const { goalText, PARTS } = require("./queue-check.js");
 const { lanes, laneId } = require("./queue-claim.js");
 const { readHold } = require("./queue-hold.js");
 const queue = require("./queue.js");
+const route = require("./queue-routing.js");
 
 // The paired endurance trials turn off automatic delivery while keeping the same queue commands.
 const enabled = process.env.HARNESS_BOARD_CONTEXT !== "off";
@@ -67,8 +68,9 @@ function recovery(taskRoot, session) {
   const pause = readHold(taskRoot);
   if (!live(all) && !pause) return "";
   const b = boardName(taskRoot), me = laneId(session), runners = lanes(taskRoot), mine = holdsItem(taskRoot, session);
-  const running = all.filter(i => i.status === "taken"), ready = all.filter(i => !queue.blocker(i, all));
-  const left = all.filter(i => ["queued", "taken"].includes(i.status) && queue.blocker(i, all));
+  const unavailable = i => queue.blocker(i, all) || route.mismatch(i, undefined, me);
+  const running = all.filter(i => i.status === "taken"), ready = all.filter(i => !unavailable(i));
+  const left = all.filter(i => ["queued", "taken"].includes(i.status) && unavailable(i));
   const hold = [pause, ...all.filter(i => i.status === "queued" && i.owner.length).map(i => i.id + " waits on you (" + i.owner.join("; ") + ")"),
     ...running.filter(i => field(i.text, "cancelled")).map(i => i.id + " cancelled by the owner"),
     ...(all.some(i => i.status === "proposed") ? ["proposals not yet accepted: " + all.filter(i => i.status === "proposed").map(i => i.id).join(", ")] : [])].filter(Boolean);
@@ -76,7 +78,7 @@ function recovery(taskRoot, session) {
     : pause ? "wait for the owner to release the queue"
     : !runners.includes(me) ? "none: this session does not run the queue (task.js queue lane only if the owner says it does)"
       : ready.length ? "task.js next, then begin --from " + ready[0].id
-        : "wait (" + (left.map(i => i.id + ": " + queue.blocker(i, all)).slice(0, 2).join("; ") || "the queue is finished") + ")";
+        : "wait (" + (left.map(i => i.id + ": " + unavailable(i)).slice(0, 2).join("; ") || "the queue is finished") + ")";
   const g = goalText(taskRoot), change = queue.latestChange(taskRoot), last = queue.rows(taskRoot).filter(r => r.item).pop();
   const lines = [
     "Queue state. Hold: " + (hold.join("; ") || "none") + ".",

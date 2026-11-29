@@ -8,7 +8,8 @@
 // Quiet with no open task and outside a git repository. Fails open on an internal error.
 const { openHere, boardOf } = require('../../task-system/lean-board.js');
 const { items, blocker, inQueue, cancelNote, AWAY } = require('../../task-system/queue.js');
-const { laneMode } = require('../../task-system/queue-claim.js');
+const { laneMode, laneId } = require('../../task-system/queue-claim.js');
+const { mismatch } = require('../../task-system/queue-routing.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -31,7 +32,7 @@ process.stdin.on('end', () => {
       process.exit(2);
     }
     const all = queued ? items(board) : [];
-    const ready = all.find(i => !blocker(i, all));
+    const ready = all.find(i => !blocker(i, all) && !mismatch(i, undefined, laneId(session)));
     if (!ready) { console.log(d); process.exit(0); }
     console.error('[Hook] Item ' + ready.id + ' is ready. ' + (away ? AWAY + ' Then run: ' : 'Run: ') + 'node "$HOME/.claude/task-system/task.js" next. If the owner told you to stop, stop again.');
     process.exit(2);

@@ -17,7 +17,7 @@ Each stage has a command and outcome. The comparison identifies the setup, grade
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 1 waiting, 3 done, 2 proposed. So far: 3 items, 16 min, 0 priced tokens.
+Queue: 1 ready, 0 taken, 0 waiting, 4 done, 2 proposed. So far: 4 items, 22 min, 0 priced tokens.
 
 ## Now
 
@@ -25,13 +25,14 @@ Queue: 1 ready, 0 taken, 1 waiting, 3 done, 2 proposed. So far: 3 items, 16 min,
 
 ## Done, newest first
 
+- **model-brief Assign a model and hand off one small research task**: adopted (2026-11-29 23:05, task 75, 6 min). Two assigned sessions each took one confirmation after release. The compact research brief used 709 bytes against 1,882 and worked from an empty worker home. Untagged item and brief hashes matched the preceding revision. Results: follow-up/fyld-queue/model-brief.json.
 - **first-pass Close a coding item from its first passing check**: adopted (2026-11-29 22:59, task 74, 9 min). One passing invocation closed the repaired coding item. Changes to the claimed source or test invalidated the observed check. A dependent needed a committed receipt and matching inputs. Results: follow-up/fyld-queue/first-pass.json.
 - **finish-gates Remove two avoidable finish failures**: adopted (2026-11-29 22:49, task 73, 4 min). Test-only copies now close with both file ranges recorded. Copies touching production still block. Windows passed 70 checks and the network-disabled Linux pilot image passed 6. Results: follow-up/fyld-queue/finish-gates.json.
 - **owner-controls Restore the candidate's owner controls and result citations**: adopted (2026-11-29 22:44, task 72, 3 min). 71 checks passed, including independent steer delivery across resume, pause and release, and result capture. A dependency named owner-controls now waits for the item. Results: follow-up/fyld-queue/owner-controls.json.
 
 ## Next
 
-1. model-brief Assign a model and hand off one small research task
+1. comparison Compare the revised candidate with stock, deployed and Superpowers
 
 ## Proposed, waiting for the queue session
 
@@ -44,7 +45,7 @@ Queue: 1 ready, 0 taken, 1 waiting, 3 done, 2 proposed. So far: 3 items, 16 min,
 
 ## Waiting on other items
 
-- comparison Compare the revised candidate with stock, deployed and Superpowers: waits on model-brief
+- nothing
 
 ## History
 

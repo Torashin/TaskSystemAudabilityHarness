@@ -176,3 +176,8 @@
 2026-11-29 22:50:18 begin 74 open/74_close_a_coding_item_from_its_first_passing_check.md session 01a22975-bc74-7422-ad41-2316a71cd786 item first-pass
 2026-11-29 22:51:01 files add 74 harness/task-system/queue.js
 2026-11-29 22:59:16 finish 74 done/74_close_a_coding_item_from_its_first_passing_check.md
+2026-11-29 22:59:33 lane 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 22:59:33 begin 75 open/75_assign_a_model_and_hand_off_one_small_research_tas.md session 01a22975-bc74-7422-ad41-2316a71cd786 item model-brief
+2026-11-29 22:59:57 files add 75 harness/task-system/board-context.js
+2026-11-29 23:01:06 files add 75 harness/scripts/hooks/lean-stop-gate.js
+2026-11-29 23:05:12 finish 75 done/75_assign_a_model_and_hand_off_one_small_research_tas.md
