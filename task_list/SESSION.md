@@ -17,14 +17,15 @@ Each stage has a command and outcome. The comparison identifies the setup, grade
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min, 0 priced tokens.
+Queue: 1 ready, 0 taken, 1 waiting, 6 done, 2 proposed. So far: 6 items, 53 min, 0 priced tokens.
 
 ## Now
 
-- claim-hint Show the first-pass command on a direct coding claim (task 78)
+- nothing running
 
 ## Done, newest first
 
+- **claim-hint Show the first-pass command on a direct coding claim**: not-adopted (2026-11-29 23:37, task 78, 6 min). The hint prompted 2 of 2 workers to try verified closing. The native Windows runtime rejected the source twice. Both missed the committed handoff requirement, so the hint was removed. Results: follow-up/fyld-queue/claim-hint.json.
 - **comparison Compare the revised candidate with stock, deployed and Superpowers**: measured (2026-11-29 23:30, task 76, 25 min). Ten Haiku runs repaired all four hidden cases. Both candidates committed two handoffs before cutoff. Stock and Superpowers completed two full turns each. Six token meters are lower bounds. Results: follow-up/fyld-queue/comparison.json.
 - **model-brief Assign a model and hand off one small research task**: adopted (2026-11-29 23:05, task 75, 6 min). Two assigned sessions each took one confirmation after release. The compact research brief used 709 bytes against 1,882 and worked from an empty worker home. Untagged item and brief hashes matched the preceding revision. Results: follow-up/fyld-queue/model-brief.json.
 - **first-pass Close a coding item from its first passing check**: adopted (2026-11-29 22:59, task 74, 9 min). One passing invocation closed the repaired coding item. Changes to the claimed source or test invalidated the observed check. A dependent needed a committed receipt and matching inputs. Results: follow-up/fyld-queue/first-pass.json.
@@ -33,7 +34,7 @@ Queue: 0 ready, 1 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min,
 
 ## Next
 
-- nothing ready
+1. native-check Exercise verified closure in the real Windows worker sandbox
 
 ## Proposed, waiting for the queue session
 
@@ -46,7 +47,7 @@ Queue: 0 ready, 1 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min,
 
 ## Waiting on other items
 
-- nothing
+- meter-coverage Show missing token meters on the session page and in reports: waits on native-check
 
 ## History
 
@@ -56,7 +57,7 @@ Queue: 0 ready, 1 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min,
 
 ### Claim hint trial
 
-Pass line set before launch. Keep the one-time hint if at least one of two new Haiku workers uses the verified close and commits its receipt, both repair all four held-out cases and commit handoffs, and each records exactly one public pass on the final source. Otherwise remove the hint. The preceding two revised runs are the controls. Each follow-up worker has 60 seconds and a $0.20 CLI allowance.
+Decision: removed the hint. Both additional workers tried the verified command, against 0/2 before. Both repaired 4/4 and ran one public pass, but the native sandbox rejected its own regular source file on both attempts. Neither committed a handoff by 60 seconds. The prespecified keep rule required two committed handoffs and at least one input-bound receipt. See follow-up/fyld-queue/claim-hint.json. The underlying refusal is queued as native-check.
 
 ### Benchmark results
 
@@ -70,6 +71,8 @@ Two one-minute Haiku runs per setup on one repair. All ten scored 4/4 hidden cas
 4. **Assign a model and hand off one small research task.** Model-specific items can use existing claims and prerequisites. Add an optional model label and a short worker brief with the item, owner constraints and required evidence. Expect two independent items and a waiting merge to work without loading the full queue into each helper.
 5. **Compare the revised candidate with stock, deployed and Superpowers.** A single archived run cannot establish a saving. Run matched synthetic trials, grade the artifacts, capture all available token meters and show the controls alongside the historical workload scores. Expect to learn where the candidate earns its extra requests.
 6. **Show the verified command on a direct coding claim.** Both revised live workers claimed code and closed it manually. Show the option once at claim time when code is listed. Expect more workers to capture a first pass directly, with no extra text for ordinary tasks or data-only research. Test this as a separate follow-up.
+7. **Verify closing a task inside the native Windows worker.** A live worker could read its source and pass its test, but verified finish refused that file. Reproduce the command in the same isolated runtime and correct the cause. Expect an unmodified source and test to produce committed proof while missing, changing or linked inputs still fail.
+8. **Show token meter coverage.** SESSION.md displayed five unmetered tasks as zero priced tokens. Distinguish a measured zero from missing data in the page and queue report. Expect owners to see how many item costs were counted.
 
 Future consideration: exploration levels and autonomous probes. The earlier endurance and release proposals remain parked for their own study.
 
