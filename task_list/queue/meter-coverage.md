@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 80
 id: meter-coverage
 title: Show missing token meters on the session page and in reports
-status: queued
+status: done
 rank: 8
 waits_on: native-check
 adopt_if: 

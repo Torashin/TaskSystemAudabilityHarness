@@ -121,13 +121,14 @@ function queueStats(taskRoot, since) {
   const tally = list => list.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {});
   const finished = queue.rows(taskRoot).filter(r => r.item && r.finished && new Date(r.finished) >= since);
   const measured = finished.filter(r => r.metrics);
-  const values = key => measured.map(r => r.metrics[key]).filter(x => typeof x === "number");
+  const values = key => measured.map(r => r.metrics[key]).filter(Number.isFinite);
+  const prices = values("priced");
   const times = finished.map(r => new Date(r.finished).getTime()).sort((x, y) => x - y);
   const hours = times.length > 1 ? (times[times.length - 1] - times[0]) / 3600000 : 0;
   return {
     items: all.length, states: tally(all.map(state)), finished: finished.length, verdicts: tally(finished.map(r => r.verdict)), measured: measured.length,
     minutes: { median: median(values("minutes")), total: values("minutes").reduce((s, x) => s + x, 0) },
-    priced: { median: median(values("priced")), total: values("priced").reduce((s, x) => s + x, 0) },
+    pricedItems: prices.length, priced: { median: median(prices), total: prices.length ? prices.reduce((s, x) => s + x, 0) : null },
     perHour: hours ? (finished.length - 1) / hours : null, finishRefusals: values("finishRefusals").reduce((s, x) => s + x, 0),
     structure: Object.fromEntries(FIELDS.filter(([k]) => !["median", "p90", "depth"].includes(k)).map(([k]) => [k, measured.reduce((s, r) => s + (r.metrics.structure?.[k] || 0), 0)])),
   };
@@ -135,10 +136,12 @@ function queueStats(taskRoot, since) {
 
 function queueLines(q) {
   const list = obj => Object.entries(obj).map(([k, v]) => k + " " + v).join(", ");
+  const medianPrice = q.pricedItems ? " and " + n(q.priced.median) + " priced tokens" : "";
+  const cost = usage.queuePriceText(q.priced.total, q.pricedItems, q.finished);
   return ["Queue (task_list/queue/)",
     "  items: " + q.items + " (" + list(q.states) + ")",
     "  finished in this period: " + q.finished + (q.finished ? " (" + list(q.verdicts) + ")" : ""),
-    "  per item: " + (q.measured ? "median " + n(q.minutes.median) + " min and " + n(q.priced.median) + " priced tokens; total " + n(q.minutes.total) + " min and " + n(q.priced.total) + " priced tokens ("
+    "  per item: " + (q.measured ? "median " + n(q.minutes.median) + " min" + medianPrice + "; total " + n(q.minutes.total) + " min" + (q.pricedItems ? " and " : ", ") + cost + " ("
       + q.measured + " of " + q.finished + " items measured)" : "not measured (their rows were written before finish kept each item's measures)"),
     "  pace: " + (q.perHour === null ? "needs two finished items" : q.perHour.toFixed(1) + " items an hour, first to last finish") + "; finish refused " + q.finishRefusals + " time(s) on queue items",
     "  structure change from queue items: " + Object.entries(q.structure).map(([k, v]) => FIELDS.find(f => f[0] === k)[1] + " " + signed(v)).join("; "), ""];

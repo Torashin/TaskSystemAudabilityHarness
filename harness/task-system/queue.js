@@ -493,15 +493,17 @@ const fmt = x => Math.round(x).toLocaleString("en-US");
 /** An item's cost and what finish refused, from its row's metrics: ["12 min", "1,234,567 priced tokens", "refused once"]. */
 function spentText(m) {
   if (!m) return [];
-  return [m.minutes !== null && m.minutes !== undefined && m.minutes + " min", m.priced && fmt(m.priced) + " priced tokens",
+  return [m.minutes !== null && m.minutes !== undefined && m.minutes + " min", Number.isFinite(m.priced) && fmt(m.priced) + " priced tokens",
     m.finishRefusals && "finish refused " + m.finishRefusals + " time" + (m.finishRefusals === 1 ? "" : "s")].filter(Boolean);
 }
 /** " So far: 4 items, 31 min, 5,012,345 priced tokens." over the rows that carry metrics. */
 function spentSoFar(done) {
   const measured = done.filter(r => r.metrics);
-  if (!measured.length) return "";
+  if (!done.length) return "";
   const sum = key => measured.reduce((s, r) => s + (r.metrics[key] || 0), 0);
-  return " So far: " + measured.length + " item" + (measured.length === 1 ? "" : "s") + ", " + fmt(sum("minutes")) + " min, " + fmt(sum("priced")) + " priced tokens.";
+  const prices = measured.map(r => r.metrics.priced).filter(Number.isFinite);
+  const cost = require("./usage.js").queuePriceText(prices.reduce((a, b) => a + b, 0), prices.length, done.length);
+  return " So far: " + done.length + " item" + (done.length === 1 ? "" : "s") + (measured.length ? ", " + fmt(sum("minutes")) + " min" : "") + ", " + cost + ".";
 }
 
 /** A fresh session can outlive a hold before it joins and starts receiving board changes. */

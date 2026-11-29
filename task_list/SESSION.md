@@ -17,7 +17,7 @@ Each stage has a command and outcome. The comparison identifies the setup, grade
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 0 waiting, 7 done, 2 proposed. So far: 7 items, 56 min, 0 priced tokens.
+Queue: 1 ready, 0 taken, 0 waiting, 8 done, 2 proposed. So far: 8 items, 59 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 0 waiting, 7 done, 2 proposed. So far: 7 items, 56 min,
 
 ## Done, newest first
 
+- **meter-coverage Show missing token meters on the session page and in reports**: adopted (2026-11-29 23:44, task 80, 3 min). Queue totals now say when token usage is unmeasured. Partial totals give the number of items with a meter, and a measured zero stays zero on the page and in reports. Results: follow-up/fyld-queue/meter-coverage.json.
 - **native-check Exercise verified closure in the real Windows worker sandbox**: adopted (2026-11-29 23:41, task 79, 3 min). The real Windows sandbox can verify regular inputs through the native path resolver. A red check stayed open, the first green closed it, and the dependent waited for the proof commit. Results: follow-up/fyld-queue/native-check.json.
 - **claim-hint Show the first-pass command on a direct coding claim**: not-adopted (2026-11-29 23:37, task 78, 6 min). The hint prompted 2 of 2 workers to try verified closing. The native Windows runtime rejected the source twice. Both missed the committed handoff requirement, so the hint was removed. Results: follow-up/fyld-queue/claim-hint.json.
 - **comparison Compare the revised candidate with stock, deployed and Superpowers**: measured (2026-11-29 23:30, task 76, 25 min). Ten Haiku runs repaired all four hidden cases. Both candidates committed two handoffs before cutoff. Stock and Superpowers completed two full turns each. Six token meters are lower bounds. Results: follow-up/fyld-queue/comparison.json.
@@ -35,7 +36,7 @@ Queue: 1 ready, 0 taken, 0 waiting, 7 done, 2 proposed. So far: 7 items, 56 min,
 
 ## Next
 
-1. meter-coverage Show missing token meters on the session page and in reports
+1. worker-brief Compare a full worker with a task-only worker on the repaired candidate
 
 ## Proposed, waiting for the queue session
 
@@ -74,6 +75,7 @@ Two one-minute Haiku runs per setup on one repair. All ten scored 4/4 hidden cas
 6. **Show the verified command on a direct coding claim.** Both revised live workers claimed code and closed it manually. Show the option once at claim time when code is listed. Expect more workers to capture a first pass directly, with no extra text for ordinary tasks or data-only research. Test this as a separate follow-up.
 7. **Verify closing a task inside the native Windows worker.** A live worker could read its source and pass its test, but verified finish refused that file. Reproduce the command in the same isolated runtime and correct the cause. Expect an unmodified source and test to produce committed proof while missing, changing or linked inputs still fail.
 8. **Show token meter coverage.** SESSION.md displayed five unmetered tasks as zero priced tokens. Distinguish a measured zero from missing data in the page and queue report. Expect owners to see how many item costs were counted.
+9. **Compare the two worker entry points on the repaired candidate.** Give a full worker and an otherwise stock worker the same compact, directly assigned task and standalone CLI access. Expect the lighter worker to return the same input-bound evidence with less startup context. Measure one 60-second trial per mode and record incomplete meters as lower bounds.
 
 Future consideration: exploration levels and autonomous probes. The earlier endurance and release proposals remain parked for their own study.
 

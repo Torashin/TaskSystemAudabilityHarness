@@ -79,6 +79,30 @@ test('queue: items by state, and the verdicts, cost, pace, refusals and structur
   assert.equal(queueStats(fs.mkdtempSync(path.join(os.tmpdir(), 'report-noqueue-')), new Date(0)), null, 'no queue, no section');
 });
 
+test('the page and queue report distinguish missing prices, partial coverage and a measured zero', t => {
+  const { repo, as, ok, writeGoal } = require('./queue-fixture.js');
+  const root = repo(t), board = path.join(root, 'task_list');
+  writeGoal(root);
+  for (const id of ['E1', 'E2']) {
+    fs.writeFileSync(path.join(board, 'queue', id + '.md'), '---\nid: ' + id + '\ntitle: ' + id + '\nstatus: done\n---\n# ' + id + '\n');
+  }
+  const cases = [
+    [[null, undefined], /token usage unmeasured/, null, 0],
+    [[500, undefined], /500 priced tokens from 1 of 2 items/, 500, 1],
+    [[0, 0], /0 priced tokens/, 0, 2],
+  ];
+  for (const [prices, label, total, count] of cases) {
+    const rows = prices.map((priced, i) => ({ item: 'E' + (i + 1), verdict: 'measured', finished: '2026-11-20T12:00:00Z',
+      ...(priced === undefined ? {} : { metrics: { minutes: 1, priced } }) }));
+    fs.writeFileSync(path.join(board, 'results.jsonl'), rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+    ok(as(root, 'owner', 'queue', 'page'));
+    assert.match(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), label);
+    const q = queueStats(board, new Date(0));
+    assert.deepEqual([q.priced.total, q.pricedItems], [total, count]);
+    assert.match(queueLines(q).join('\n'), label);
+  }
+});
+
 test('task.js report: finished tasks, finish refusals and structure for the repository it runs in', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'report-cli-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

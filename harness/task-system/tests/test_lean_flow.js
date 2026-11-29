@@ -427,7 +427,7 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
   assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 2, added: 4, duplicates: 0 }, 'pkg/core.py and the results file');
   assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
-  assert.match(page, /So far: 1 item, \d+ min, 0 priced tokens\./);
+  assert.match(page, /So far: 1 item, \d+ min, token usage unmeasured\./);
   assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 1 time\)/);
 });
 

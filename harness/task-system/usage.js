@@ -191,4 +191,9 @@ function pricedText(t) {
   return "priced as " + n(priced(t)) + " input tokens (input ×" + PRICE.input + ": " + n(t.input) + "; cache write ×" + PRICE.cacheWrite5m + ": " + n(t.cacheWrite5m)
     + ", ×" + PRICE.cacheWrite1h + ": " + n(t.cacheWrite1h) + "; cache read ×" + PRICE.cacheRead + ": " + n(t.cacheRead) + "; output ×" + PRICE.output + ": " + n(t.output) + ")";
 }
-module.exports = { taskWindows, assistantMessages, report, forTask, priced, pricedText, PRICE };
+function queuePriceText(total, counted, finished) {
+  if (!counted) return "token usage unmeasured";
+  const label = Math.round(total).toLocaleString("en-US") + " priced tokens";
+  return counted === finished ? label : label + " from " + counted + " of " + finished + " items";
+}
+module.exports = { taskWindows, assistantMessages, report, forTask, priced, pricedText, queuePriceText, PRICE };
