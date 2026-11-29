@@ -17,11 +17,11 @@ Each stage has a command and outcome. The comparison identifies the setup, grade
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min, 0 priced tokens.
+Queue: 0 ready, 1 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min, 0 priced tokens.
 
 ## Now
 
-- nothing running
+- claim-hint Show the first-pass command on a direct coding claim (task 78)
 
 ## Done, newest first
 
@@ -33,7 +33,7 @@ Queue: 1 ready, 0 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min,
 
 ## Next
 
-1. claim-hint Show the first-pass command on a direct coding claim
+- nothing ready
 
 ## Proposed, waiting for the queue session
 
@@ -53,6 +53,10 @@ Queue: 1 ready, 0 taken, 0 waiting, 5 done, 2 proposed. So far: 5 items, 47 min,
 5 archived items. 5 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### Claim hint trial
+
+Pass line set before launch. Keep the one-time hint if at least one of two new Haiku workers uses the verified close and commits its receipt, both repair all four held-out cases and commit handoffs, and each records exactly one public pass on the final source. Otherwise remove the hint. The preceding two revised runs are the controls. Each follow-up worker has 60 seconds and a $0.20 CLI allowance.
 
 ### Benchmark results
 

@@ -1,7 +1,9 @@
 ---
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 78
 id: claim-hint
 title: Show the first-pass command on a direct coding claim
-status: queued
+status: taken
 rank: 6
 waits_on: comparison
 adopt_if: 

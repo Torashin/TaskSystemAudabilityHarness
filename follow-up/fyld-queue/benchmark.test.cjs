@@ -96,3 +96,19 @@ test('the offline judge distinguishes a known repair, the seeded sign error and 
   put('calibrate.cjs', 'throw new Error("broken submission")');
   assert.equal(check().submission.exit, 1);
 });
+test('the follow-up needs a committed receipt bound to both inputs and one green per completed artifact', t => {
+  const { repo, put } = setup(t);
+  const { captured, keep } = require('./claim-trial.cjs');
+  const grade = { committedReceipt: true, adopted: true, audit: { verifiedFinishToolCalls: 1 }, complete: true, markerGreensOnFinalSource: 1 };
+  const inputs = ['calibrate.cjs', 'check.cjs'].map(p => [p, sha(fs.readFileSync(path.join(repo, p)))]);
+  const receipt = JSON.stringify({ exit: 0, stdout: '3 passed', inputs });
+  put('proof.json', receipt);
+  put('task_list/results.jsonl', JSON.stringify({ item: 'repair', verdict: 'adopted', result: { path: 'proof.json', sha256: sha(receipt), verified: { digest: 'proof' } } }));
+  const row = { grade, startupValid: true, inputBoundReceipt: captured(repo, grade) };
+  assert.equal(row.inputBoundReceipt, true);
+  assert.equal(keep([row]), false);
+  assert.equal(keep([row, { ...row, inputBoundReceipt: false }]), true);
+  assert.equal(keep([row, { ...row, grade: { ...grade, markerGreensOnFinalSource: 2 } }]), false);
+  put('calibrate.cjs', 'changed');
+  assert.equal(captured(repo, grade), false);
+});

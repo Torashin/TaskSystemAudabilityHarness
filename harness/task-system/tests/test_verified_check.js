@@ -10,6 +10,19 @@ const { runCheck } = require('../verified-check.js');
 const { openIn } = require('../lean-board.js');
 const check = ['finish', '--item', 'repair', '--verdict', 'adopted', '--run', 'node', 'verify.cjs'];
 
+test('only a successful queue claim listing code shows the first-pass command', t => {
+  const root = repo(t);
+  writeGoal(root);
+  const claim = (worker, id, files) => as(root, worker, 'begin', '--from', id, '--files', files);
+  for (const id of ['notes', 'code']) ok(as(root, 'owner', 'queue', 'add', id, '--id', id));
+  assert.doesNotMatch(ok(as(root, 'one', 'begin', 'Ordinary', '--files', 'other.cjs')), /--run/);
+  assert.doesNotMatch(ok(claim('two', 'notes', 'data.json,summary.md')), /--run/);
+  assert.match(ok(claim('three', 'code', 'src/*.py')), /check inputs.*finish --item code --verdict adopted --run/);
+  const refused = claim('four', 'code', 'src/*.py');
+  assert.notEqual(refused.status, 0);
+  assert.doesNotMatch(refused.stdout, /--run/);
+});
+
 test('finish help gives the first-pass command without opening a board', t => {
   const root = repo(t);
   assert.match(ok(as(root, 'W', 'finish', '--help')), /--verdict adopted --run <program>/);

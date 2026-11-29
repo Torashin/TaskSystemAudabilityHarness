@@ -28,7 +28,7 @@ function offlineGrade(s, profile, native) {
   return require('./regrade.cjs').measure(s.guard, grader, s.tools, native, s.repo, s.log, Boolean(profile.harness));
 }
 
-async function one(root, label, repeat) {
+async function one(root, label, repeat, revisedPin = revised) {
   if (!Object.hasOwn(arms, label) || ![1, 2].includes(repeat)) throw new Error('Unknown scheduled trial');
   const { e2e, tools } = runtime(), setup = arms[label];
   const proof = execFileSync(tools.launcher, ['proof'], { encoding: 'utf8', windowsHide: true }).trim();
@@ -39,7 +39,7 @@ async function one(root, label, repeat) {
   if (setup === 'candidate') {
     const adapter = require(path.join(prior, 'four-profile.cjs'));
     const dst = path.join(root, 'inputs-' + repeat + '-' + label, 'snapshot');
-    const candidate = adapter.archiveCandidate(project, label === 'revised' ? revised : frozen, dst);
+    const candidate = adapter.archiveCandidate(project, label === 'revised' ? revisedPin : frozen, dst);
     adapter.installCandidateAdapter(e2e, candidate);
   }
   const native = load('profile'), { Scenario } = load('campaign');
@@ -166,4 +166,4 @@ if (require.main === module) {
   } else if (mode === '--run' || mode === '--continue' && root) run(mode === '--continue' ? root : null);
   else throw new Error('Use --run for a fresh campaign or --continue <root> to regrade its completed first block');
 }
-module.exports = { blockStop, budget, order };
+module.exports = { blockStop, budget, one, order, runtime };
