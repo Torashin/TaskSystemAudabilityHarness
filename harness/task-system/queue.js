@@ -377,7 +377,7 @@ function brief(taskRoot, item, compact) {
     .map(r => "- " + r.item + " " + r.verdict + ": " + (r.summary || JSON.stringify(r.result?.data ?? null).slice(0, 300)) + (r.result?.path ? " (results: " + r.result.path + ")" : ""));
   if (compact) return route.compact(item, goalText(taskRoot), rules, steerLines(taskRoot).at(-1), direction, builds);
   return [
-    "You are doing one queue item in this repository, start to finish, in this one turn. Work in the current folder.",
+    "You are doing one queue item in this folder. Finish it this turn.",
     "", "The owner's end goal, which this item serves (" + boardName(taskRoot) + "/SESSION.md):", planText(goalText(taskRoot)),
     ...(change ? ["", "Latest plan change: " + change] : []),
     "", "Item " + item.id + ": " + item.title + route.suffix(item), ...(item.adoptIf ? ["Adopt if: " + item.adoptIf] : []),
@@ -389,13 +389,13 @@ function brief(taskRoot, item, compact) {
     ...(builds.length ? ["", "Results this item builds on:", ...builds] : []),
     "", "Steps:",
     "1. " + TASK + " begin --from " + item.id + route.claimModel(item) + " --files <the files you will change>",
-    "   If begin is refused, correct a command error before retrying. Otherwise stop and report item " + item.id + " and the reason to the dispatcher so it can choose the next item.",
-    "2. Do the work. Run every command in the foreground: give a long command a Bash timeout of up to 600000 ms, and wait for longer jobs in steps of up to 10 minutes. Never start a background job: you stop when you reply, and nothing would watch it.",
+    "   If begin is refused, fix command errors and retry. Otherwise stop and report " + item.id + " and the reason to the dispatcher.",
+    "2. Run commands in the foreground. For long Bash commands allow 600000 ms and wait in steps of up to 10 minutes. Never start a background job.",
     "3. " + finishItem(item.id),
     "   " + codingCheck(item.id),
     "   failed and inconclusive are allowed results; never write numbers you did not measure.",
     "4. Commit your files and the task board files finish names, with git add of named files.",
-    "5. Reply in at most five lines: the item and its verdict; the headline numbers; the files changed; any problem; anything the owner must decide.",
+    "5. In five lines or fewer, give the item, verdict, numbers, files, problems and owner decisions.",
   ].join("\n");
 }
 
