@@ -172,3 +172,7 @@
 2026-11-29 22:45:05 lane 01a22975-bc74-7422-ad41-2316a71cd786
 2026-11-29 22:45:05 begin 73 open/73_remove_two_avoidable_finish_failures.md session 01a22975-bc74-7422-ad41-2316a71cd786 item finish-gates
 2026-11-29 22:49:24 finish 73 done/73_remove_two_avoidable_finish_failures.md
+2026-11-29 22:50:18 lane 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 22:50:18 begin 74 open/74_close_a_coding_item_from_its_first_passing_check.md session 01a22975-bc74-7422-ad41-2316a71cd786 item first-pass
+2026-11-29 22:51:01 files add 74 harness/task-system/queue.js
+2026-11-29 22:59:16 finish 74 done/74_close_a_coding_item_from_its_first_passing_check.md

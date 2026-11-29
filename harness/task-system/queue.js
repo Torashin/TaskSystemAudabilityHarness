@@ -40,6 +40,7 @@ const BRIEF_DECISIONS = 10;
 const TASK = 'node "$HOME/.claude/task-system/task.js"';
 const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
+const codingCheck = id => "For a coding fix, run its first full check with task.js finish --item " + id + " --verdict adopted --run <program> [args].";
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
@@ -120,7 +121,10 @@ function proof(dep) {
   const file = path.join(root, r.path), bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
   if (!r.blob) return { why: !bytes ? r.path + " is missing" : sha256(bytes) === r.sha256 ? "" : r.path + " changed since finish" };
   if (!heads.has(root)) { try { heads.set(root, require(GITREAD).headFiles(root).files); } catch { heads.set(root, new Map()); } }
-  if (heads.get(root).get(r.path) === r.blob) return { why: "" };
+  if (heads.get(root).get(r.path) === r.blob) {
+    if (r.verified && !require("./verified-check.js").committed(root, r, heads.get(root))) return { why: dep.id + " needs the checked inputs committed with its evidence", pending: true };
+    return { why: "" };
+  }
   // The blob git would store: the bytes as they are, or with CRLF turned into LF (core.autocrlf).
   const asIs = bytes && [bytes, Buffer.from(bytes.toString("latin1").replace(/\r\n/g, "\n"), "latin1")].some(b => blobId(b) === r.blob);
   return asIs ? { why: r.path + " is not committed yet", pending: true } : { why: r.path + (bytes ? " changed since finish" : " is missing") };
@@ -128,10 +132,10 @@ function proof(dep) {
 
 /** The id git gives `file` once committed (git hash-object applies the line-ending rules), or null
  *  when git ignores the file or cannot start: then the row's SHA-256 of the working file is the check. */
-function blobFor(root, file) {
+function blobFor(root, file, requireCommit = false) {
   const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true });
   const rel = path.relative(root, file);
-  if (git("check-ignore", "-q", "--", rel).status !== 1) return null;
+  if (!requireCommit && git("check-ignore", "-q", "--", rel).status !== 1) return null;
   const r = git("hash-object", "--", rel);
   return r.status === 0 ? r.stdout.trim() : null;
 }
@@ -331,6 +335,7 @@ function next(a, { taskRoot }) {
   say("Next: " + item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\nGoal: " + section(item.text, "Goal") + "\n\nPlan:\n" + section(item.text, "Plan"));
   say("\nStart it with:\n  " + TASK + " begin --from " + item.id + " --files <the files you will change>");
   say("When it is done (failed and inconclusive are allowed results; never write numbers you did not measure):\n  " + finishItem(item.id));
+  say(codingCheck(item.id));
   say("Then run task.js next again.\n" + counts(all) + (others.length ? " Also ready: " + others.join(", ") + " (task.js next <id> shows one)." : "")
     + (stuck.length ? "\nCan never start: " + stuck.join("; ") + ". Skip each, or correct its waits_on line." : ""));
 }
@@ -377,6 +382,7 @@ function brief(taskRoot, item) {
     "   If begin is refused, correct a command error before retrying. Otherwise stop and report item " + item.id + " and the reason to the dispatcher so it can choose the next item.",
     "2. Do the work. Run every command in the foreground: give a long command a Bash timeout of up to 600000 ms, and wait for longer jobs in steps of up to 10 minutes. Never start a background job: you stop when you reply, and nothing would watch it.",
     "3. " + finishItem(item.id),
+    "   " + codingCheck(item.id),
     "   failed and inconclusive are allowed results; never write numbers you did not measure.",
     "4. Commit your files and the task board files finish names, with git add of named files.",
     "5. Reply in at most five lines: the item and its verdict; the headline numbers; the files changed; any problem; anything the owner must decide.",
@@ -538,7 +544,7 @@ function take(item, taskId, taskRoot) {
  *  A verdict on a task with no item, on a board with a queue, is refused too: the item it ran would
  *  stay queued (Study 3b: a Haiku worker began with a title instead of --from, and its item never
  *  closed). --item <id> ties the task to its item at finish. */
-function checkVerdict(a, record, taskRoot, taskId) {
+function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
   const linked = field(record, "item");
   if (linked && a.item && linked.toLowerCase() !== a.item.toLowerCase()) die("Task " + taskId + " holds item " + linked + ". Nothing was changed.");
   const itemId = linked || a.item || "";
@@ -547,6 +553,7 @@ function checkVerdict(a, record, taskRoot, taskId) {
   // A task closes only the item it holds, or an unclaimed one; a done item of its own is a retried
   // finish (the first attempt stopped after writing the row), which recordResult does not repeat.
   const item = itemId ? find(taskRoot, itemId) : null;
+  if (pendingCheck && (item?.status !== "taken" || item.task !== taskId || field(item.text, "cancelled"))) die("This coding check needs an active, uncancelled claim on " + itemId + ".");
   if (item && item.task && item.task !== taskId) die("item " + item.id + " belongs to task " + item.task + ", not task " + taskId + ". Nothing was changed.");
   if (item && !item.task && !["queued", "taken"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so no task can close it. Nothing was changed.");
   const all = items(taskRoot);
@@ -563,7 +570,7 @@ function checkVerdict(a, record, taskRoot, taskId) {
   // says why. The audit adopted an item with neither, and its dependent started.
   if (!["failed", "inconclusive"].includes(a.verdict) && !a.result) die("--verdict " + a.verdict + " needs --result <the results file the run wrote>: an item that builds on this one reads it. A run with no results file finishes failed or inconclusive, with the cause in --summary. Nothing was changed.");
   if (["failed", "inconclusive"].includes(a.verdict) && !a.summary) die("--verdict " + a.verdict + ' needs --summary "<what went wrong, in two or three plain sentences>". Nothing was changed.');
-  if (a.result && !fs.existsSync(path.resolve(a.result))) die("--result " + a.result + " does not exist. Point it at the file the run wrote, or leave it out for a failed run.");
+  if (a.result && !pendingCheck && !fs.existsSync(path.resolve(a.result))) die("--result " + a.result + " does not exist. Point it at the file the run wrote, or leave it out for a failed run.");
   return item?.id || itemId;
 }
 
@@ -578,7 +585,9 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
     const file = path.resolve(a.result), bytes = fs.readFileSync(file);
     let data = null;
     try { if (bytes.length <= 20000) data = JSON.parse(bytes.toString("utf8")); } catch { /* not JSON: path and hash only */ }
-    result = { path: path.relative(root, file).replace(/\\/g, "/"), sha256: sha256(bytes), blob: blobFor(root, file), data };
+    const blob = blobFor(root, file, Boolean(a.verified));
+    if (a.verified && !blob) throw new Error("Git could not verify the coding receipt. The item stays open.");
+    result = { path: path.relative(root, file).replace(/\\/g, "/"), sha256: sha256(bytes), blob, data, ...(a.verified ? { verified: a.verified } : {}) };
   }
   // The commit the work ran on. The row is written before the work is committed and results.jsonl is
   // in that commit, so no row can name the commit holding its own results: result.blob ties the two.

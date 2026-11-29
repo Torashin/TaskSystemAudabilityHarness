@@ -14,7 +14,7 @@ One record per piece of work, in `task_list/` at the repository's top folder: `o
     node "$HOME/.claude/task-system/task.js" begin "<title>" --files a.py,tests/test_a.py --goal "<one line>" --plan "1. ... 2. ..."
     node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>"
 
-When the file list is known, send `begin` with independent reads. Wait for it to succeed before editing. For a passing coding check, run the test and `finish` in one shell call, conditional on the test succeeding. Record its observed result. Close failed or inconclusive queue experiments with their actual verdict.
+Group `begin` with independent reads. Wait for the claim before editing.
 
 `begin` writes Goal and Plan. `finish` runs the end-of-task checks and writes Files (what changed), Checked (your command and result, then duplicate blocks, complexity share, dead code and prose patterns) and Left over, then moves the record to `done/`. `--checked` names a check you ran and what it showed; if the change has nothing to test, write `--checked "no test exists: <why>"`. "Not run" is not a check. If the work needs a file you did not list, add it to the open record (do not begin a new one):
 
@@ -33,8 +33,6 @@ Do not edit the record by hand. These four commands are all you need: the other 
 Use the `experiment-queue` skill for a list to run in order, by priority or while the owner is away. It decides whether the work needs a queue. When the owner asks to see the order and wait, save the queue plan on the board before replying. Wait for the go-ahead.
 
 Use the board's `SESSION.md` as the working document for a queue. Record a change once with the queue command. For status run `task.js queue status`. It shows changes since this session's last check. Use `--full` for a fresh summary after a restart. Read the named stage or result if more detail is needed. Read chat logs only when the owner asks about the conversation itself.
-
-For queued coding jobs, keep the changed source path, test path and rerun command together in the existing project record for each job.
 
 ## Code
 

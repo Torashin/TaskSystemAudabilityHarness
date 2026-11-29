@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 74
 id: first-pass
 title: Close a coding item from its first passing check
-status: queued
+status: done
 rank: 3
 waits_on: finish-gates
 adopt_if: 

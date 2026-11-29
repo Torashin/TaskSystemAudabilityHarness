@@ -43,6 +43,7 @@ function parse(cmd, argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (cmd === "finish" && arg === "--run") { a.run = argv.slice(i + 1); break; }
     if (FLAGS[cmd].includes(arg)) {
       const value = SWITCHES.includes(arg) || argv[++i];
       if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");
@@ -182,6 +183,8 @@ function finish(a, { root, taskRoot }) {
   const session = sessionId();
   const t = selectedTask(a, openIn(taskRoot, session), true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
+  const verifier = a.run && require("./verified-check.js");
+  if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
   const named = namesACheck(a.checked);
   const unchecked = "finish-unchecked " + t.id;
@@ -193,7 +196,9 @@ function finish(a, { root, taskRoot }) {
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
   let text = t.text;
-  const itemId = queue.checkVerdict(a, text, taskRoot, t.id);
+  const earlier = verifier && queue.rows(taskRoot).find(r => r.task === t.id && r.item === field(t.text, "item"));
+  const itemId = queue.checkVerdict(a, text, taskRoot, t.id, Boolean(verifier && !earlier));
+  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result);
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
@@ -206,6 +211,15 @@ function finish(a, { root, taskRoot }) {
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
+  return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier));
+}
+function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier) {
+  if (!fs.existsSync(t.path)) die("Task " + t.id + " already closed.");
+  if (saveCheck) {
+    queue.checkVerdict(a, t.text, taskRoot, t.id, !earlier);
+    if (!earlier && queue.rows(taskRoot).some(r => r.task === t.id)) die("A concurrent finish recorded this task. Retry to recover its evidence.");
+    a.verified = saveCheck(a.result);
+  }
   const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, measures(taskRoot, t.id, spent, c)) : null;
   if (result) checkedBody.splice(1, 0, result.line);
   text = replaceSection(text, "Files", files);
@@ -224,7 +238,7 @@ function finish(a, { root, taskRoot }) {
   const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
   say("Task " + t.id + " done: " + rel(dest));
   if (result) {
-    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files]);
+    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...(saveCheck ? [a.result] : [])]);
     if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
     if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
     if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
@@ -339,6 +353,7 @@ function elsewhereNote(taskRoot, session) {
 /** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
+  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);
