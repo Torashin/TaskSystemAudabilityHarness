@@ -4,9 +4,14 @@
 ## Records (kept current by task.js)
 
 In progress:
-- [76](open/76_compare_the_revised_candidate_with_stock_deployed_.md) Compare the revised candidate with stock, deployed and Superpowers (session 01a22975, begun 2026-11-29 23:05)
+- [81](open/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (session 01a22975, begun 2026-11-29 23:44)
 
-Finished, newest first (25 of 51 in done/):
+Finished, newest first (25 of 56 in done/):
+- [82](done/82_refresh_saved_session_pages_when_the_coverage_form.md) Refresh saved session pages when the coverage format changes (2026-11-29 23:51)
+- [80](done/80_show_missing_token_meters_on_the_session_page_and_.md) Show missing token meters on the session page and in reports (2026-11-29 23:44)
+- [79](done/79_exercise_verified_closure_in_the_real_windows_work.md) Exercise verified closure in the real Windows worker sandbox (2026-11-29 23:41)
+- [78](done/78_show_the_first_pass_command_on_a_direct_coding_cla.md) Show the first-pass command on a direct coding claim (2026-11-29 23:37)
+- [76](done/76_compare_the_revised_candidate_with_stock_deployed_.md) Compare the revised candidate with stock, deployed and Superpowers (2026-11-29 23:30)
 - [77](done/77_keep_the_standard_worker_brief_inside_its_tested_c.md) Keep the standard worker brief inside its tested context budget (2026-11-29 23:15)
 - [75](done/75_assign_a_model_and_hand_off_one_small_research_tas.md) Assign a model and hand off one small research task (2026-11-29 23:05)
 - [74](done/74_close_a_coding_item_from_its_first_passing_check.md) Close a coding item from its first passing check (2026-11-29 22:59)
@@ -27,13 +32,8 @@ Finished, newest first (25 of 51 in done/):
 - [65](done/65_verify_two_sequential_queue_plans.md) Verify two sequential queue plans (2026-11-27)
 - [64](done/64_compare_six_one_minute_harness_smoke_runs.md) Compare six one-minute harness smoke runs (2026-11-27)
 - [63](done/63_verify_the_four_additional_harness_reports.md) Verify the four additional harness reports (2026-11-27)
-- [62](done/62_watch_harness_bug_reports_and_add_fast_smoke_runs.md) Watch harness bug reports and add fast smoke runs (2026-11-27)
-- [61](done/61_refresh_the_queue_at_fresh_session_startup.md) Refresh the queue at fresh session startup (2026-11-27)
-- [60](done/60_reproduce_and_fix_the_harness_queue_report.md) Reproduce and fix the harness queue report (2026-11-27)
-- [59](done/59_refresh_dev_documentation_and_retire_study_worktre.md) Refresh dev documentation and retire study worktrees (2026-11-27)
-- [58](done/58_help_fresh_queue_workers_join_and_take_over.md) Help fresh queue workers join and take over (2026-11-27)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 11 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

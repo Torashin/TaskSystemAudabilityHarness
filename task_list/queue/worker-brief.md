@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 81
 id: worker-brief
 title: Compare a full worker with a task-only worker on the repaired candidate
-status: queued
+status: done
 rank: 9
 waits_on: meter-coverage
 adopt_if: 

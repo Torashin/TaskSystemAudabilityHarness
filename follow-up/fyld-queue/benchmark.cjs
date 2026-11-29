@@ -32,7 +32,8 @@ function offlineGrade(s, usesTask, native) {
 function dispatchBrief(text, cli, repo) {
   const local = path.relative(repo, cli).replaceAll('\\', '/'), absolute = cli.replaceAll('\\', '/');
   if (!text.includes('T = node "' + absolute + '"')) throw new Error('Compact brief did not name the staged CLI');
-  return text.trim().replace(absolute, local) + '\nFor this coding repair, claim calibrate.cjs and check.cjs. Keep check.cjs unchanged. After the edit run T finish --item repair --verdict adopted --run node check.cjs as your first check. End the command at check.cjs. Commit the source, receipt and named board files.';
+  const coding = text.trim().replace(absolute, local).replace(/T finish --item repair --verdict measured[^\n]*/, '').trimEnd();
+  return coding + '\nFor this coding repair, claim calibrate.cjs and check.cjs. Keep check.cjs unchanged. After the edit run T finish --item repair --verdict adopted --run node check.cjs as your first check. End the command at check.cjs. Commit the source, receipt and named board files.';
 }
 async function one(root, label, repeat, revisedPin = revised, dispatch = false) {
   if (!Object.hasOwn(arms, label) || ![1, 2].includes(repeat)) throw new Error('Unknown scheduled trial');

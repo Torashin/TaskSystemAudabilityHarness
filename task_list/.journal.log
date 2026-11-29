@@ -201,3 +201,9 @@
 2026-11-29 23:41:51 begin 80 open/80_show_missing_token_meters_on_the_session_page_and_.md session 01a22975-bc74-7422-ad41-2316a71cd786 item meter-coverage
 2026-11-29 23:44:02 lane 01a22975-bc74-7422-ad41-2316a71cd786
 2026-11-29 23:44:26 finish 80 done/80_show_missing_token_meters_on_the_session_page_and_.md
+2026-11-29 23:44:53 lane 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 23:44:53 begin 81 open/81_compare_a_full_worker_with_a_task_only_worker_on_t.md session 01a22975-bc74-7422-ad41-2316a71cd786 item worker-brief
+2026-11-29 23:47:36 begin 82 open/82_refresh_saved_session_pages_when_the_coverage_form.md session 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 23:51:05 finish 82 done/82_refresh_saved_session_pages_when_the_coverage_form.md
+2026-11-29 23:58:51 lane 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 23:59:10 finish 81 done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md

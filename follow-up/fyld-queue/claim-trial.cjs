@@ -24,6 +24,9 @@ function keep(rows) {
   return rows.length === 2 && rows.every(r => r.startupValid && r.grade.complete && r.grade.markerGreensOnFinalSource === 1) &&
     rows.some(r => r.inputBoundReceipt);
 }
+function reservedCharge(receipt) {
+  return receipt.rows.reduce((total, r) => total + (r.rawTokens != null && Number.isFinite(r.cliUsd) ? r.cliUsd : Math.max(receipt.budget.usd, r.cliUsd || 0)), 0);
+}
 async function main([mode, pin, root, rep]) {
   if (!/^[a-f0-9]{40}$/.test(pin || '')) throw new Error('Supply a full candidate Git commit');
   const ctx = runtime(), project = path.resolve(__dirname, '../..');
@@ -39,9 +42,8 @@ async function main([mode, pin, root, rep]) {
   const study = path.join(project, 'private/claude-day-benchmark/follow-up/study-009');
   require(path.join(study, 'four-runner.cjs')).validateNativeCopy(ctx.stage, base.nativeManifest);
   const native = require(path.join(ctx.e2e, 'profile.cjs'));
-  const spent = receipt => receipt.rows.reduce((a, r) => a + (r.cliUsd ?? receipt.budget.usd), 0);
   const cap = dispatch ? dispatchBudget : budget;
-  const reserve = spent(base) + (dispatch ? spent(require('./claim-hint.json')) : 0) + 2 * cap.usd;
+  const reserve = reservedCharge(base) + (dispatch ? reservedCharge(require('./claim-hint.json')) : 0) + 2 * cap.usd;
   if (reserve > 2) throw new Error('Combined charge and reservation exceed $2');
   const dir = fs.mkdtempSync(path.join(native.ROOT, dispatch ? 'fyld-dispatch-' : 'fyld-claim-'));
   const file = path.join(dir, dispatch ? 'worker-brief.json' : 'claim-hint.json');
@@ -61,4 +63,4 @@ async function main([mode, pin, root, rep]) {
   console.log('Receipt ' + file);
 }
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1; });
-module.exports = { captured, keep };
+module.exports = { captured, keep, reservedCharge };

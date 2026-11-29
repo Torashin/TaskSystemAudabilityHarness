@@ -115,11 +115,18 @@ test('the follow-up needs a committed receipt bound to both inputs and one green
 test('the dispatcher gives both clean workers identical runnable briefs', () => {
   const prompt = label => {
     const root = path.resolve(label), cli = path.join(root, 'worker/harness/task-system/task.js');
-    return dispatchBrief('repair\nT = node "' + cli.replaceAll('\\', '/') + '"\n', cli, path.join(root, 'repo'));
+    return dispatchBrief('repair\nT = node "' + cli.replaceAll('\\', '/') + '"\nCheck T queue status for owner changes. T finish --item repair --verdict measured --result <file>.\n', cli, path.join(root, 'repo'));
   };
   assert.equal(prompt('stock'), prompt('full'));
   assert.match(prompt('stock'), /\.\.\/worker\/harness\/task-system\/task\.js/);
   assert.match(prompt('stock'), /--run node check\.cjs/);
+  assert.doesNotMatch(prompt('stock'), /--verdict measured/);
   assert.throws(() => dispatchBrief('no executable', 'cli', '.'), /did not name/);
   assert.equal(dispatchBudget.usd, 0.15);
+});
+test('an interrupted meter reserves the full allowance even when the provider reported a partial price', () => {
+  const { reservedCharge } = require('./claim-trial.cjs');
+  assert.equal(reservedCharge({ budget: { usd: 0.25 }, rows: [
+    { rawTokens: null, cliUsd: 0.01 }, { rawTokens: 100, cliUsd: 0.125 }, { rawTokens: null, cliUsd: 0.5 },
+  ] }), 0.875);
 });
