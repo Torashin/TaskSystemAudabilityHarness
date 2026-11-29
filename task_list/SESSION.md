@@ -17,7 +17,7 @@ Each stage has a command and outcome. The comparison identifies the setup, grade
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 3 waiting, 1 done, 2 proposed. So far: 1 item, 3 min, 0 priced tokens.
+Queue: 1 ready, 0 taken, 2 waiting, 2 done, 2 proposed. So far: 2 items, 7 min, 0 priced tokens.
 
 ## Now
 
@@ -25,11 +25,12 @@ Queue: 1 ready, 0 taken, 3 waiting, 1 done, 2 proposed. So far: 1 item, 3 min, 0
 
 ## Done, newest first
 
+- **finish-gates Remove two avoidable finish failures**: adopted (2026-11-29 22:49, task 73, 4 min). Test-only copies now close with both file ranges recorded. Copies touching production still block. Windows passed 70 checks and the network-disabled Linux pilot image passed 6. Results: follow-up/fyld-queue/finish-gates.json.
 - **owner-controls Restore the candidate's owner controls and result citations**: adopted (2026-11-29 22:44, task 72, 3 min). 71 checks passed, including independent steer delivery across resume, pause and release, and result capture. A dependency named owner-controls now waits for the item. Results: follow-up/fyld-queue/owner-controls.json.
 
 ## Next
 
-1. finish-gates Remove two avoidable finish failures
+1. first-pass Close a coding item from its first passing check
 
 ## Proposed, waiting for the queue session
 
@@ -42,7 +43,6 @@ Queue: 1 ready, 0 taken, 3 waiting, 1 done, 2 proposed. So far: 1 item, 3 min, 0
 
 ## Waiting on other items
 
-- first-pass Close a coding item from its first passing check: waits on finish-gates
 - model-brief Assign a model and hand off one small research task: waits on first-pass
 - comparison Compare the revised candidate with stock, deployed and Superpowers: waits on model-brief
 

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 73
 id: finish-gates
 title: Remove two avoidable finish failures
-status: queued
+status: done
 rank: 2
 waits_on: owner-controls
 adopt_if: 

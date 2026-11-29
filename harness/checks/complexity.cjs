@@ -4,6 +4,9 @@
 // Python is scored exactly by complexity.py (stdlib ast). JavaScript and TypeScript are scored by
 // an approximate count of branch keywords and operators per function, since Node has no parser.
 const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
+const { randomUUID } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { findPython } = require('./python.cjs');
 
@@ -97,8 +100,26 @@ function pythonApproximate(source) {
 
 function pythonFunctions(files, pythonExe) {
   if (!Object.keys(files).length) return { method: null, functions: {} };
-  const run = spawnSync(pythonExe, [path.join(__dirname, 'complexity.py')], { input: JSON.stringify({ files }), encoding: 'utf8', windowsHide: true, maxBuffer: 32 * 1024 * 1024 });
-  if (run.error) return { method: 'approximate (python could not start)', functions: Object.fromEntries(Object.entries(files).map(([name, source]) => [name, pythonApproximate(source)])) };
+  // An inherited regular file reaches EOF inside the network-disabled Linux worker.
+  const input = path.join(os.tmpdir(), 'harness-complexity-' + randomUUID() + '.json');
+  let writer, fd, run;
+  try {
+    writer = fs.openSync(input, 'wx', 0o600);
+    fs.writeFileSync(writer, JSON.stringify({ files }));
+    fd = fs.openSync(input, 'r');
+    run = spawnSync(pythonExe, [path.join(__dirname, 'complexity.py')], {
+      stdio: [fd, 'pipe', 'pipe'], encoding: 'utf8', windowsHide: true, maxBuffer: 32 * 1024 * 1024,
+    });
+  } catch (error) {
+    run = { error, method: 'approximate (scoring input unavailable)' };
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+    if (writer !== undefined) {
+      fs.closeSync(writer);
+      fs.unlinkSync(input);
+    }
+  }
+  if (run.error) return { method: run.method || 'approximate (python could not start)', functions: Object.fromEntries(Object.entries(files).map(([name, source]) => [name, pythonApproximate(source)])) };
   if (run.status !== 0) return { method: 'python ast', reason: 'python could not score: ' + run.stderr.trim().split('\n').pop(), functions: {} };
   return { method: 'python ast', functions: JSON.parse(run.stdout) };
 }
