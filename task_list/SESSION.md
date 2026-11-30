@@ -16,15 +16,15 @@ Keep a documented, tested candidate for daily coding and queued work. Publish pe
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 0 waiting, 1 done. So far: 1 item, 11 min, token usage unmeasured.
+Queue: 1 ready, 1 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage unmeasured.
 
 ## Now
 
-- four-product Build and verify the merge candidate (task 99)
 - four-trials Run the four-way GPT comparison (task 98)
 
 ## Done, newest first
 
+- **four-product Build and verify the merge candidate**: measured (2026-11-30 21:54, task 99, 51 min). Pinned the lean harness at 5a65d69. The product-only merge preview on dev has the same harness tree. All 424 cases passed. Results: follow-up/fyld-queue/four-way/product.json.
 - **four-clean Remove verified redundant study data**: measured (2026-11-30 21:12, task 97, 11 min). Recovered 75.73 GB across 49 old rehearsal directories and one archived smoke log. Results: follow-up/fyld-queue/four-way/cleanup.json.
 
 ## Next
