@@ -88,8 +88,10 @@ function permissions(cwd, l, arm, writable = true) {
   const files = { ':minimal': 'read', [norm(cwd)]: writable ? 'write' : 'read',
     [norm(path.dirname(process.execPath))]: 'read', [norm(path.join(process.env.ProgramFiles, 'Git'))]: 'read' };
   if (writable) files[norm(path.join(cwd, '.git'))] = 'write';
-  if (usesSuperpowers(arm)) files[norm(l.plugin)] = 'read';
-  if (arm === 'candidate') { files[norm(l.candidate)] = 'read'; files[norm(l.template)] = 'read'; }
+  if (usesSuperpowers(arm) || (l.four && arm === 'candidate')) files[norm(l.plugin)] = 'read';
+  if (l.four && hasFyld(arm)) {
+    files[norm(l.four[arm].harness)] = 'read'; files[norm(l.four[arm].home)] = 'read';
+  } else if (arm === 'candidate') { files[norm(l.candidate)] = 'read'; files[norm(l.template)] = 'read'; }
   else if (arm.startsWith('hybrid')) {
     const harness = usesVariant(arm) ? l.variant : l.candidate;
     for (const rel of ['task-system', 'checks', 'core', 'scripts/lib']) files[norm(path.join(harness, rel))] = 'read';
@@ -97,22 +99,31 @@ function permissions(cwd, l, arm, writable = true) {
   return { filesystem: files, network: { enabled: false } };
 }
 
+const hasFyld = arm => arm === 'candidate' || arm === 'deployed';
+
+function switchInstructions(l, arm) {
+  if (l.four) require('./gpt-four-way-profile.cjs').activate(l, arm);
+  else instructions(l, arm === 'candidate');
+}
+
 function options(l, cwd, arm, identity, writable, research = false) {
   const sp = usesSuperpowers(arm);
   const permissionsTable = permissions(cwd, l, arm, writable);
   const identityModule = norm(path.join(__dirname, 'gpt-research-identity.cjs'));
-  if (research) permissionsTable.filesystem[identityModule] = 'read';
+  const nativeIdentity = research || Boolean(l.four);
+  if (nativeIdentity) permissionsTable.filesystem[identityModule] = 'read';
   const entries = Object.entries(permissionsTable.filesystem).map(([file, mode]) => JSON.stringify(file) + '=' + JSON.stringify(mode));
   const args = [...common, '-c', 'plugins."' + pluginId + '".enabled=' + sp, '-c', 'model_reasoning_effort="' + EFFORT + '"',
     '-c', 'permissions.fyld={filesystem={' + entries.join(',') + '},network={enabled=false}}', '-c', 'default_permissions="fyld"'];
   if (!sp) args.push('--disable', 'plugins');
   const env = environment(l);
-  const shellHome = arm === 'candidate' ? l.template : l.root;
-  const nodeOptions = '--preserve-symlinks --preserve-symlinks-main' + (research ? ' --require="' + identityModule + '"' : '');
-  const vars = { HOME: shellHome, USERPROFILE: shellHome, ...(!research && { CODEX_SESSION_ID: identity, CLAUDE_CODE_SESSION_ID: identity }),
+  const shellHome = l.four && hasFyld(arm) ? l.four[arm].home : arm === 'candidate' ? l.template : l.root;
+  if (l.four && hasFyld(arm)) Object.assign(env, { HOME: shellHome, USERPROFILE: shellHome });
+  const nodeOptions = '--preserve-symlinks --preserve-symlinks-main' + (nativeIdentity ? ' --require="' + identityModule + '"' : '');
+  const vars = { HOME: shellHome, USERPROFILE: shellHome, ...(!nativeIdentity && { CODEX_SESSION_ID: identity, CLAUDE_CODE_SESSION_ID: identity }),
     NODE_OPTIONS: nodeOptions, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: 'NUL', GIT_TERMINAL_PROMPT: '0' };
   args.push('-c', 'shell_environment_policy.set={' + Object.entries(vars).map(([k, v]) => k + '=' + JSON.stringify(v)).join(',') + '}');
   return { args, spawn: { cwd, env } };
 }
 
-module.exports = { Client, MODEL, EFFORT, candidateCliLayout, common, configureSkills, environment, inside, instructions, location, options, permissions, pluginId, prepare };
+module.exports = { Client, MODEL, EFFORT, candidateCliLayout, common, configureSkills, environment, hasFyld, inside, instructions, location, options, permissions, pluginId, prepare, switchInstructions };

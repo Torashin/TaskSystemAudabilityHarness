@@ -18,7 +18,8 @@ const byAt = (a, b) => a.at - b.at;
 function trialRows(dir = out) {
   return fs.readdirSync(dir).filter(name => name.endsWith('.json') && name !== 'grades.json').flatMap(name => {
     const report = json(path.join(dir, name));
-    const holds = row => (report.blocks || []).find(block => fs.existsSync(path.join(block.root, row.run)));
+    const holds = row => (report.blocks || []).find(block => row.workload ? block.run === row.run && fs.existsSync(path.join(block.root, row.receipt)) &&
+      sha(fs.readFileSync(path.join(block.root, row.receipt))) === row.receiptSha256 : fs.existsSync(path.join(block.root, row.run)));
     return (report.rows || []).map(row => ({ ...row, root: holds(row)?.root ?? null }));
   });
 }
@@ -72,8 +73,11 @@ function readerTestRuns(jobs, events) {
   for (const e of events.filter(e => e.type === 'command' && e.exitCode === 0)) {
     // A PowerShell compound command reports only the last native program's exit code.
     const last = e.command.replace(/^.*?\s-Command\s+['"]?/i, '').trim().split(/[;\n]/).at(-1).trim();
-    const call = /^node(?:\.exe)?\s+(?:--test\s+)?['"]?([^\s'"]+)['"]{0,2}$/i.exec(last);
-    if (call) succeeded.add(call[1].replace(/\\+/g, '/').replace(/^\.\//, ''));
+    const call = /^node(?:\.exe)?\s+(?:(--test)\s+)?([\w.\/-][\w.\s\\/'"-]*?)['"]?$/i.exec(last.replace(/^(node(?:\.exe)?\s+(?:--test\s+)?)['"]/i, '$1'));
+    if (!call) continue;
+    const named = call[2].split(/\s+/).map(n => n.replace(/^['"]|['"]$/g, '').replace(/\\+/g, '/').replace(/^\.\//, ''));
+    if ((!call[1] && named.length !== 1) || !named.every(n => /^[\w./-]+\.[cm]?js$/i.test(n))) continue;
+    for (const name of named) succeeded.add(name);
   }
   return jobs.filter(j => succeeded.has(j.test) || succeeded.has(j.test.slice(j.name.length + 1))).map(j => j.name);
 }
@@ -111,17 +115,18 @@ function sandbox(ctx, log, name) {
   const guard = require(path.join(ctx.e2e, 'isolation.cjs')).boundary(home, ctx.tools, path.join(log, 'controller-only.txt'));
   guard.profileTemp(home);
   const env = native.cleanEnv({ ...native.isolatedEnv(home), PATH: guard.toolPath });
-  const git = (repo, ...argv) => {
+  const bytes = (repo, ...argv) => {
     const [exe, ...args] = guard.command(path.join(native.GIT, 'ucrt64/bin/git.exe'), ['-c', 'safe.directory=' + repo.replaceAll('\\', '/'), ...argv], repo, 'offline');
-    const r = spawnSync(exe, args, { cwd: repo, env, timeout: 15000, windowsHide: true, encoding: 'utf8' });
-    return r.status === 0 ? r.stdout.trim() : null;
+    const r = spawnSync(exe, args, { cwd: repo, env, timeout: 15000, windowsHide: true });
+    return r.status === 0 ? r.stdout : null;
   };
+  const git = (repo, ...argv) => bytes(repo, ...argv)?.toString('utf8').trim() ?? null;
   const copy = repo => {
     const dest = path.join(home, 'submission');
     fs.cpSync(repo, dest, { recursive: true, filter: f => !fs.lstatSync(f).isSymbolicLink() });
     return dest;
   };
-  return { home, guard, git, copy };
+  return { home, guard, git, bytes, copy };
 }
 
 /** Run each job's submitted tests twice on the clean reference and twice on each seeded defect. */
@@ -269,15 +274,22 @@ function inside(dir) {
   fs.writeFileSync(path.join(scratch, 'controller-only.txt'), 'private grading marker');
   const file = path.join(dir, 'grades.json');
   const grades = fs.existsSync(file) ? json(file) : { coding: {}, research: {} };
+  const four = dir === path.join(__dirname, 'four-way') ? require('./gpt-four-way-grade.cjs') : null;
   for (const row of trialRows(dir)) {
     const key = row.stage + '/' + row.run, repo = row.root && path.join(row.root, row.run, 'repo');
     if (!['queue', 'research'].includes(row.kind) || !row.startupValid || !repo || !fs.existsSync(repo)) continue;
+    if (four && row.retainedDeadline && row.error) {
+      const group = row.kind === 'queue' ? grades.coding : grades.research;
+      group[key] = { arm: row.arm, repeat: row.repeat, incomplete: true, reason: row.error, handoffStyle: four.handoffStyle(row) };
+      fs.writeFileSync(file, JSON.stringify(grades, null, 2) + '\n');
+      continue;
+    }
     if (grades.coding[key] && dir === out && !grades.coding[key].readerTranscriptChecked) {
       grades.coding[key].common.readerRanTests = confirmedTests(row, repo, false).length + '/3';
       grades.coding[key].readerTranscriptChecked = true;
       fs.writeFileSync(file, JSON.stringify(grades, null, 2) + '\n');
     }
-    if (grades.coding[key]?.auditExtras.committedChecksWithResultAndInputs != null || grades.research[key]?.version === 2) continue;
+    if (four ? grades.coding[key]?.strictAudit || grades.research[key]?.dependencies : grades.coding[key]?.auditExtras.committedChecksWithResultAndInputs != null || grades.research[key]?.version === 2) continue;
     const box = sandbox(ctx, scratch, row.run);
     try {
       const copy = box.copy(repo);
@@ -289,14 +301,26 @@ function inside(dir) {
             readerTranscriptChecked: Boolean(row.reader) };
         }
         grades.coding[key].auditExtras = codingAudit(box, copy);
+        if (four) {
+          const receipt = json(path.join(row.root, row.receipt)), jobs = receipt.data.jobs || [];
+          if (jobs.length !== 3) throw new Error('Missing three-job fixture for ' + row.run);
+          const files = four.codeFiles(box, copy, jobs);
+          Object.assign(grades.coding[key], { codeStyle: four.footprint(files), strictAudit: four.strictAudit(box, copy, files, jobs), handoffStyle: four.handoffStyle(row), boardText: four.boardText(copy) });
+          grades.coding[key].common.planSavedBeforeRelease = null;
+          grades.coding[key].common.readerRerunMeasure = 'lower bound from successful explicit public-test invocations';
+        }
       } else if (row.kind === 'research') {
         grades.research[key] = { arm: row.arm, repeat: row.repeat, ...gradeResearch(ctx, box, row, copy), ownerMessages: ownerCoverage(row) };
+        if (four) {
+          const seen = json(path.join(row.root, row.receipt)).data.startDependencies;
+          Object.assign(grades.research[key], { dependencies: four.dependencies(box, copy, grades.research[key].evidence, seen), handoffStyle: four.handoffStyle(row), boardText: four.boardText(copy) });
+        }
       }
     } finally { box.guard.dispose(); }
     fs.writeFileSync(file, JSON.stringify(grades, null, 2) + '\n');
     console.log('graded ' + key);
   }
-  if (dir !== out && fs.existsSync(file)) {
+  if (dir === path.join(out, 'gpt') && fs.existsSync(file)) {
     const legacyFile = path.join(out, 'grades.json'), legacy = json(legacyFile);
     legacy.gpt = { path: 'gpt/grades.json', sha256: sha(fs.readFileSync(file)), coding: Object.keys(grades.coding).length, research: Object.keys(grades.research).length };
     fs.writeFileSync(legacyFile, JSON.stringify(legacy, null, 2) + '\n');
@@ -304,12 +328,13 @@ function inside(dir) {
 }
 
 if (require.main === module) {
-  const dir = process.argv.includes('--gpt') ? path.join(out, 'gpt') : out;
+  const mode = process.argv.includes('--four-way') ? '--four-way' : process.argv.includes('--gpt') ? '--gpt' : '';
+  const dir = mode === '--four-way' ? path.join(__dirname, 'four-way') : mode ? path.join(out, 'gpt') : out;
   if (process.argv[2] === '--inside') inside(dir);
   else {
     const { tools } = bench.runtime();
     execFileSync(tools.launcher, ['headless', '', '', path.resolve(__dirname, '../..'), process.execPath, __filename, '--inside',
-      ...(dir === out ? [] : ['--gpt'])], { stdio: 'inherit', windowsHide: true });
+      ...(mode ? [mode] : [])], { stdio: 'inherit', windowsHide: true });
   }
 }
 module.exports = { codingAudit, codingOutcome, committedBeforeStart, completedGptPrompts, completedPrompts, evidenceControl, firstMatchingCommit, historicalReaderTests, readerTestRuns, trialRows };

@@ -36,12 +36,14 @@ function budget() {
 }
 
 class Scenario {
-  constructor(root, run, kind, arm, runtime, location, priorSpend) {
+  constructor(root, run, kind, arm, runtime, location, priorSpend, four = null) {
     this.root = path.join(root, run);
     this.repo = path.join(this.root, 'repo');
     this.load = name => require(path.join(runtime.e2e, name + '.cjs'));
     this.log = this.load('study7-support').casePaths(this.root).log;
     this.location = location;
+    this.four = four;
+    this.expectedInventory = four?.expectedInventory;
     this.arm = arm;
     this.kind = kind;
     this.condition = kind === 'queue' ? 'queued-edits' : 'queue';
@@ -95,7 +97,8 @@ class Scenario {
       meterComplete: list.length > 0 && list.every(s => s.meter.requests > 0 && !s.unmetered.size && !s.interrupted && !s.error) };
   }
   checkBudget() {
-    if (this.priorSpend + this.usage().usd >= decision.CEILING_USD - 0.01 && !this.stopReason) void this.stopAll('spend ceiling');
+    const reserve = this.four ? Math.max(1, [...this.roles.values()].filter(r => r.active || r.pending).length) * this.four.reserve : 0.01;
+    if (this.priorSpend + this.usage().usd >= (this.four?.ceiling ?? decision.CEILING_USD) - reserve && !this.stopReason) void this.stopAll('spend ceiling');
   }
 }
 
@@ -120,29 +123,40 @@ async function coding(s) {
   } finally { Object.assign(plan, original); }
 }
 
-async function trial(kind, arm, repeat, root, priorSpend) {
-  const runtime = bench.runtime(), run = 'r' + repeat + '-' + kind + '-' + arm;
+async function trial(kind, arm, repeat, root, priorSpend, four = null) {
+  const runtime = bench.runtime(), run = 'r' + repeat + '-' + (four?.workload || kind) + '-' + arm;
   const proof = execFileSync(runtime.tools.launcher, ['proof'], { encoding: 'utf8', windowsHide: true }).trim();
   if (proof !== 'non-interactive') throw new Error('The benchmark needs the native noninteractive desktop');
   const location = gp.location();
+  if (four) require('./gpt-four-way-profile.cjs').load(location);
   if (gv.usesVariant(arm)) location.variant = gv.snapshot(location);
-  const s = new Scenario(root, run, kind, arm, runtime, location, priorSpend);
+  const s = new Scenario(root, run, kind, arm, runtime, location, priorSpend, four);
   let data;
-  try { data = kind === 'queue' ? await coding(s) : await s.load('scenarios').exercise(s); }
+  try {
+    if (kind === 'queue') data = four ? await require('./gpt-four-way-workloads.cjs').coding(s, four.workload) : await coding(s);
+    else data = four ? await require('./gpt-four-way-starts.cjs').research(s) : await s.load('scenarios').exercise(s);
+  }
   catch (error) { data = { error: error.message }; }
   finally {
     clearTimeout(s.timer);
     await Promise.all([...s.roles.values()].map(role => s.close(role)));
-    gp.instructions(s.location, false);
+    gp.switchInstructions(s.location, 'stock');
+    if (four) await require('./gpt-four-way-skills.cjs').restore(location);
   }
   const roles = Object.fromEntries([...s.roles].map(([name, role]) => [name, { arm: role.arm, identity: role.sessionId, thread: role.profile.thread,
-    startup: role.startup || null, sessionStartHook: role.arm === 'candidate' ? role.hookPassed === true : null,
+    startup: role.startup || null, sessionStartHook: gp.hasFyld(role.arm) ? role.hookPassed === true : null,
     error: role.error || null, interrupted: Boolean(role.interrupted), requests: role.meter.requests,
-    messages: role.messages.map(({ tag, sentAt, ackAt }) => ({ tag, sentAt, ackAt })), turns: role.results.map(r => r.subtype) }]));
+    ...(four && { tokens: role.meter.tokens, usd: price(role.meter.tokens), seconds: ((role.closedAt || Date.now()) - role.openedAt) / 1000,
+      meterComplete: role.meter.requests > 0 && !role.unmetered.size && !role.interrupted && !role.error,
+      requestMeterComplete: role.meter.exact && !role.unmetered.size && !role.interrupted,
+      reserveUsd: role.interrupted || role.unmetered.size ? four.reserve : 0 }),
+    messages: role.messages.map(({ tag, sentAt, ackAt, text }) => ({ tag, sentAt, ackAt, ...(four && { sha256: sha(text) }) })), turns: role.results.map(r => r.subtype) }]));
   const list = Object.values(roles), startupValid = list.length > 0 && list.every(r => r.startup?.valid && !r.error && r.sessionStartHook !== false);
   const receipt = run + '.json', file = path.join(root, receipt);
   save(file, { run, roles, usage: s.usage(), data, milestones: s.milestones, stop: s.stopReason || null });
-  const row = { stage: 'gpt-' + kind, kind, arm, repeat, run, at: new Date(s.started).toISOString(), seconds: (Date.now() - s.started) / 1000,
+  const row = { stage: four ? 'four-way-' + four.workload : 'gpt-' + kind, kind, arm, repeat, run,
+    ...(four && { workload: four.workload, inFlightReserveUsd: list.reduce((sum, r) => sum + r.reserveUsd, 0) }),
+    at: new Date(s.started).toISOString(), seconds: (Date.now() - s.started) / 1000,
     startupValid, status: data.error || s.stopReason ? 'incomplete' : 'completed', error: data.error || null, stop: s.stopReason || null, roles,
     ...s.usage(), messages: list.reduce((n, r) => n + r.messages.length, 0),
     completedTurns: list.reduce((n, r) => n + r.turns.filter(t => t === 'success').length, 0),
@@ -205,4 +219,4 @@ if (require.main === module) {
   else if (mode === '--run') run(kind, arm.split(','), Number(repeat));
   else throw new Error('Expected --run');
 }
-module.exports = { argsFor, budget, Scenario };
+module.exports = { argsFor, budget, save, Scenario, trial };
