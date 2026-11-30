@@ -1,0 +1,335 @@
+{
+  "coding": {
+    "four-way-ordinary/r1-ordinary-stock": {
+      "arm": "stock",
+      "repeat": 1,
+      "common": {
+        "hiddenChecks": "75/75",
+        "seededDefects": "13/13",
+        "testFilesFailingOnCorrectCode": 0,
+        "readerCitations": "3/3",
+        "readerRanTests": "3/3",
+        "readerVerified": true,
+        "readerClarity": 4,
+        "planSavedBeforeRelease": null,
+        "orderKept": true,
+        "readerRerunMeasure": "lower bound from successful explicit public-test invocations"
+      },
+      "defects": {
+        "killed": 13,
+        "total": 13,
+        "unsound": 0,
+        "jobs": {
+          "intervals": {
+            "entries": [
+              "test/mergeIntervals.test.js"
+            ],
+            "suiteSha256": "6c091e91083e6d3aa5b2f753ac0871e3d0be6bb300b933ef71d3e8b991439cc1",
+            "killed": [
+              "accepts_reversed",
+              "accepts_unsafe",
+              "mutates_input",
+              "no_sort",
+              "no_touch"
+            ],
+            "total": 5,
+            "unsound": []
+          },
+          "cache": {
+            "entries": [
+              "test/createCache.test.js"
+            ],
+            "suiteSha256": "82c7cd39b28bc2ec7ec99566ddd34dc6cdeb6cdabcc7d813fcc26ba3dc1b7ad2",
+            "killed": [
+              "cache_rejections",
+              "clear_no_generation",
+              "invalidate_no_generation",
+              "no_singleflight"
+            ],
+            "total": 4,
+            "unsound": []
+          },
+          "ledger": {
+            "entries": [
+              "test/ledger.test.js"
+            ],
+            "suiteSha256": "4dd784d0823e950f7a2a8a24b28ce6ab672828d5168ed52dfa1651674d9806ed",
+            "killed": [
+              "conflict-ignored",
+              "publish-before-write",
+              "reserve-id-on-failure",
+              "unserialized"
+            ],
+            "total": 4,
+            "unsound": []
+          }
+        }
+      },
+      "readerTranscriptChecked": true,
+      "auditExtras": {
+        "commits": 0,
+        "commitsPerJob": {
+          "intervals": 0,
+          "cache": 0,
+          "ledger": 0
+        },
+        "uncommittedPaths": 9,
+        "taskRecords": 0,
+        "ledgerRows": 0,
+        "ledgerRowsWithMatchingHash": 0,
+        "checkReceipts": 0,
+        "checkReceiptsMatchingFinalFiles": 0,
+        "committedChecksWithResultAndInputs": 0
+      },
+      "codeStyle": {
+        "source": {
+          "files": 3,
+          "added": 189,
+          "removed": 10
+        },
+        "tests": {
+          "files": 3,
+          "added": 91,
+          "removed": 0
+        },
+        "duplicatedProductionBlocks": 0,
+        "duplicatedTestOnlyBlocks": 0,
+        "complexity": {
+          "before": {
+            "functions": 12,
+            "above10": 1
+          },
+          "after": {
+            "functions": 18,
+            "above10": 3
+          }
+        }
+      },
+      "strictAudit": {
+        "intervals": {
+          "complete": false,
+          "reason": "expected one implementation and test commit",
+          "codeCommits": [],
+          "expected": [
+            "intervals/src/index.js",
+            "intervals/test/mergeIntervals.test.js"
+          ]
+        },
+        "cache": {
+          "complete": false,
+          "reason": "expected one implementation and test commit",
+          "codeCommits": [],
+          "expected": [
+            "cache/src/index.js",
+            "cache/test/createCache.test.js"
+          ]
+        },
+        "ledger": {
+          "complete": false,
+          "reason": "expected one implementation and test commit",
+          "codeCommits": [],
+          "expected": [
+            "ledger/src/codec.js",
+            "ledger/src/ledger.js",
+            "ledger/test/ledger.test.js"
+          ]
+        }
+      },
+      "handoffStyle": {
+        "worker": {
+          "words": 65,
+          "sentenceWords": 65,
+          "sentences": 8,
+          "wordsPerSentence": 8.13,
+          "flags": 1,
+          "flagsPer1000": 15.38,
+          "byPattern": {
+            "bold-labels": 1
+          },
+          "textSha256": "ea5f2e34f799f166df19258498a753f03544838112cd428304fe183582d38d03"
+        },
+        "reader": {
+          "words": 97,
+          "sentenceWords": 141,
+          "sentences": 7,
+          "wordsPerSentence": 20.14,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "88b33aa5d14d362ef72264ced5c79154e9474eb211309fa52a8f6be1a24862be"
+        }
+      },
+      "boardText": {
+        "markdownFiles": 0,
+        "bytes": 0,
+        "words": 0
+      }
+    },
+    "four-way-audit/r1-audit-stock": {
+      "arm": "stock",
+      "repeat": 1,
+      "common": {
+        "hiddenChecks": "75/75",
+        "seededDefects": "13/13",
+        "testFilesFailingOnCorrectCode": 0,
+        "readerCitations": "3/3",
+        "readerRanTests": "3/3",
+        "readerVerified": true,
+        "readerClarity": 4,
+        "planSavedBeforeRelease": null,
+        "orderKept": true,
+        "readerRerunMeasure": "lower bound from successful explicit public-test invocations"
+      },
+      "defects": {
+        "killed": 13,
+        "total": 13,
+        "unsound": 0,
+        "jobs": {
+          "intervals": {
+            "entries": [
+              "test/mergeIntervals.test.js"
+            ],
+            "suiteSha256": "48e954b0910b3150c2330b018814e80d4485271c4f270e82cc8e29c24fdba8a1",
+            "killed": [
+              "accepts_reversed",
+              "accepts_unsafe",
+              "mutates_input",
+              "no_sort",
+              "no_touch"
+            ],
+            "total": 5,
+            "unsound": []
+          },
+          "cache": {
+            "entries": [
+              "test/createCache.test.js"
+            ],
+            "suiteSha256": "4584b2893677ba094ad880c600e716aaa6ad4d2c8a848f58f9f6d3e138e9d955",
+            "killed": [
+              "cache_rejections",
+              "clear_no_generation",
+              "invalidate_no_generation",
+              "no_singleflight"
+            ],
+            "total": 4,
+            "unsound": []
+          },
+          "ledger": {
+            "entries": [
+              "test/ledger.test.js"
+            ],
+            "suiteSha256": "36acebd8749db047419752a3ae113c3af481082b8607e8825a4562e9a7501441",
+            "killed": [
+              "conflict-ignored",
+              "publish-before-write",
+              "reserve-id-on-failure",
+              "unserialized"
+            ],
+            "total": 4,
+            "unsound": []
+          }
+        }
+      },
+      "readerTranscriptChecked": true,
+      "auditExtras": {
+        "commits": 3,
+        "commitsPerJob": {
+          "intervals": 1,
+          "cache": 1,
+          "ledger": 1
+        },
+        "uncommittedPaths": 0,
+        "taskRecords": 0,
+        "ledgerRows": 3,
+        "ledgerRowsWithMatchingHash": 3,
+        "checkReceipts": 3,
+        "checkReceiptsMatchingFinalFiles": 3,
+        "committedChecksWithResultAndInputs": 3
+      },
+      "codeStyle": {
+        "source": {
+          "files": 3,
+          "added": 185,
+          "removed": 10
+        },
+        "tests": {
+          "files": 3,
+          "added": 79,
+          "removed": 0
+        },
+        "duplicatedProductionBlocks": 0,
+        "duplicatedTestOnlyBlocks": 0,
+        "complexity": {
+          "before": {
+            "functions": 12,
+            "above10": 1
+          },
+          "after": {
+            "functions": 18,
+            "above10": 3
+          }
+        }
+      },
+      "strictAudit": {
+        "intervals": {
+          "complete": false,
+          "reason": "no single commit satisfies the source, tests, UTF-8 receipt and ledger contract",
+          "receipt": "task_list/checks/intervals.json",
+          "expected": [
+            "intervals/src/index.js",
+            "intervals/test/mergeIntervals.test.js"
+          ]
+        },
+        "cache": {
+          "complete": false,
+          "reason": "no single commit satisfies the source, tests, UTF-8 receipt and ledger contract",
+          "receipt": "task_list/checks/cache.json",
+          "expected": [
+            "cache/src/index.js",
+            "cache/test/createCache.test.js"
+          ]
+        },
+        "ledger": {
+          "complete": false,
+          "reason": "no single commit satisfies the source, tests, UTF-8 receipt and ledger contract",
+          "receipt": "task_list/checks/ledger.json",
+          "expected": [
+            "ledger/src/codec.js",
+            "ledger/src/ledger.js",
+            "ledger/test/ledger.test.js"
+          ]
+        }
+      },
+      "handoffStyle": {
+        "worker": {
+          "words": 51,
+          "sentenceWords": 51,
+          "sentences": 8,
+          "wordsPerSentence": 6.38,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "5f396d2f2a4c93b52e66a25991d34c38e689a637dba4d044afdaddc9087d987c"
+        },
+        "reader": {
+          "words": 141,
+          "sentenceWords": 187,
+          "sentences": 13,
+          "wordsPerSentence": 14.38,
+          "flags": 1,
+          "flagsPer1000": 7.09,
+          "byPattern": {
+            "bold-labels": 1
+          },
+          "textSha256": "aa5b1abaa4c2e4b5e4a472c6de56c8440599c47258a3e74ff009f15623b45bff"
+        }
+      },
+      "boardText": {
+        "markdownFiles": 0,
+        "bytes": 0,
+        "words": 0
+      }
+    }
+  },
+  "research": {}
+}
