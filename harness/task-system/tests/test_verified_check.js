@@ -29,6 +29,7 @@ function fixture(t, script) {
 test('one passing execution closes the repaired item and its committed evidence releases the reader', t => {
   const root = fixture(t, [
     "const fs = require('node:fs');",
+    "if (fs.readFileSync(0).length) throw new Error('Unexpected check input');",
     "fs.appendFileSync('runs.log', 'run\\n');",
     "if (!fs.readFileSync('a.py', 'utf8').includes('x = 2')) process.exit(1);",
     "console.log('1 contract passed');",

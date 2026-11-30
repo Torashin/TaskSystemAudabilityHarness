@@ -43,7 +43,7 @@ function inputs(root, scope) {
 }
 
 function git(root, args) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true });
+  const r = spawnSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', windowsHide: true });
   if (r.status !== 0) throw new Error('Git could not verify the coding inputs: ' + (r.error?.message || r.stderr.trim()));
   return r.stdout.trim().split(/\r?\n/).filter(Boolean);
 }
@@ -90,7 +90,9 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior) {
     if (prior.verified?.digest !== digest || data.cwd !== where || JSON.stringify(data.argv) !== JSON.stringify(argv) ||
       JSON.stringify(data.inputs) !== JSON.stringify(before)) throw new Error('The earlier receipt belongs to different inputs or a different command.');
   } else {
-    const child = spawnSync(argv[0], argv.slice(1), { cwd, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+    const child = spawnSync(argv[0], argv.slice(1), {
+      cwd, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024,
+    });
     if (child.error) throw child.error;
     if (child.status !== 0) throw new Error('Check failed (' + (child.signal || 'exit ' + child.status) + '). Task stays open.\n' +
       [child.stdout, child.stderr].filter(Boolean).join('\n').slice(-3000));

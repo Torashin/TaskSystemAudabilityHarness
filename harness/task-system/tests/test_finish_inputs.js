@@ -67,3 +67,26 @@ test('a missing temporary folder leaves the approximate score available', t => {
   assert.equal(result.method, 'approximate (scoring input unavailable)');
   assert.equal(result.functions['score.py'][0].cc, 1);
 });
+
+test('the board lists tracked and public records without piping private names to Git', t => {
+  const root = repo(t);
+  const board = path.join(root, 'task_list'), folder = path.join(board, 'done');
+  fs.mkdirSync(folder, { recursive: true });
+  const names = ['00_public.md', '01_private [old].md', '02_private tracked.md'];
+  for (const name of names) fs.writeFileSync(path.join(folder, name), '# ' + name + '\n');
+  fs.appendFileSync(path.join(root, '.git', 'info', 'exclude'), '*private*\n');
+  ok(git(root, 'add', '-f', 'task_list/done/' + names[2]));
+  fs.mkdirSync(path.join(board, 'nested'));
+  fs.writeFileSync(path.join(board, 'nested/03_record.md'), '# Nested title\n');
+  const otherCommit = ok(git(root, 'rev-parse', 'HEAD')).trim();
+  ok(git(root, 'update-index', '--add', '--cacheinfo', '160000,' + otherCommit + ',task_list/nested'));
+  const spawn = child.spawnSync;
+  t.mock.method(child, 'spawnSync', (command, args, options) => {
+    if (command === 'git') assert.equal(options.stdio[0], 'ignore');
+    return spawn(command, args, options);
+  });
+  const page = fs.readFileSync(require('../board-page.js').update(board), 'utf8');
+  assert.ok(page.includes(encodeURI(names[0])) && page.includes(encodeURI(names[2])));
+  assert.equal(page.includes(encodeURI(names[1])), false);
+  assert.doesNotMatch(page, /in nested\//);
+});

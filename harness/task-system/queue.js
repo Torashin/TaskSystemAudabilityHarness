@@ -648,7 +648,9 @@ function boardChanges(root, taskRoot, known) {
   const split = (own, others) => ({ mine: own.filter(p => !reserved(p)), others: others.filter(p => !reserved(p)),
     reserved: [...own, ...others].filter(reserved) });
   const ownsHold = () => session && holdChangedBy(taskRoot) === session;
-  const r = spawnSync("git", ["status", "--porcelain", "-z", "--no-renames", "-uall", "--", rel(taskRoot) || "."], { cwd: root, encoding: "utf8", windowsHide: true });
+  const r = spawnSync("git", ["status", "--porcelain", "-z", "--no-renames", "-uall", "--", rel(taskRoot) || "."], {
+    cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true,
+  });
   if (r.error || r.status !== 0) {
     const present = mine.filter(p => fs.existsSync(p));
     if (ownsHold() && stateDiffers(root, state, rel(state))) present.push(state);
