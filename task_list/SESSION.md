@@ -17,7 +17,7 @@ SESSION.md names a setup for everyday coding and one for owner-steered research.
 
 ## Queue status
 
-Queue: 1 ready, 3 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 priced tokens.
+Queue: 0 ready, 4 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 priced tokens.
 
 ## Latest changes
 
@@ -26,6 +26,7 @@ Queue: 1 ready, 3 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 p
 
 ## Now
 
+- research Test a Superpowers hybrid on the owner-steered research queue (task 94)
 - reverse Repeat the deciding comparison in reverse order (task 91)
 - grade Grade quality independently for every setup (task 86)
 - decision Select daily and long-session defaults (task 92)
@@ -40,7 +41,7 @@ Queue: 1 ready, 3 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 p
 
 ## Next
 
-1. research Test a Superpowers hybrid on the owner-steered research queue
+- nothing ready
 
 ## Waiting on you
 
@@ -72,6 +73,66 @@ Queue: 1 ready, 3 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 p
 15 archived items. 15 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### Short repair
+
+Twelve live runs with a 180-second limit. Every run finished its turn, passed 4/4 hidden checks and committed its handoff. Each arm adds one line to the arm above it. Runs 3 and 4 are a later matched block against unchanged Superpowers.
+
+| Setup | Run | Requests | Cache reads | Raw tokens | Est. dollars | Seconds | Turns done | Hidden checks | Committed handoff | Committed hashed receipt | Requests before edit | Green checks on final source | Failed commits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 3 | 9 | 227,642 | 248,720 | $0.0079 | 35 | 1/1 | 4/4 | yes | — | 5 | 1 | 0 |
+| superpowers | 4 | 11 | 274,714 | 293,210 | $0.0076 | 38 | 1/1 | 4/4 | yes | — | 7 | 1 | 0 |
+| base | 1 | 12 | 352,525 | 383,468 | $0.0119 | 56 | 1/1 | 4/4 | yes | yes | 6 | 2 | 1 |
+| base | 2 | 16 | 497,624 | 532,696 | $0.0149 | 75 | 1/1 | 4/4 | yes | yes | 7 | 2 | 0 |
+| claim | 1 | 11 | 314,480 | 344,499 | $0.0111 | 53 | 1/1 | 4/4 | yes | yes | 4 | 2 | 0 |
+| claim | 2 | 12 | 336,493 | 362,460 | $0.0105 | 61 | 1/1 | 4/4 | yes | yes | 3 | 1 | 2 |
+| close | 1 | 9 | 234,491 | 255,281 | $0.0076 | 36 | 1/1 | 4/4 | yes | yes | 4 | 1 | 0 |
+| close | 2 | 10 | 276,077 | 300,241 | $0.0092 | 49 | 1/1 | 4/4 | yes | yes | 4 | 1 | 1 |
+| commit | 1 | 8 | 204,569 | 225,561 | $0.0074 | 35 | 1/1 | 4/4 | yes | yes | 3 | 1 | 0 |
+| commit | 2 | 7 | 174,440 | 193,480 | $0.0066 | 33 | 1/1 | 4/4 | yes | yes | 3 | 1 | 0 |
+| commit | 3 | 8 | 201,070 | 218,852 | $0.0065 | 31 | 1/1 | 4/4 | yes | yes | 3 | 1 | 0 |
+| commit | 4 | 8 | 202,826 | 222,243 | $0.0071 | 33 | 1/1 | 4/4 | yes | yes | 3 | 1 | 0 |
+
+| Line added | Run | Requests saved | Raw tokens saved |
+| --- | ---: | ---: | ---: |
+| claim | 1 | 1 | 38,969 |
+| claim | 2 | 4 | 170,236 |
+| close | 1 | 2 | 89,218 |
+| close | 2 | 2 | 62,219 |
+| commit | 1 | 1 | 29,720 |
+| commit | 2 | 3 | 106,761 |
+
+With all three lines the candidate averaged 215,034 raw tokens and 7.8 requests over four runs. Superpowers averaged 270,965 and 10.0 over two runs on this controller, and 240,191 in its two saved runs. The candidate with no added line averaged 458,082 and 14.0. The commit line removed every failed commit: 0 in four runs against 4 across the six runs without it. Only the candidate leaves a committed receipt that hashes the source and the test. [Claim](../follow-up/fyld-queue/decision/claim.json) · [close](../follow-up/fyld-queue/decision/close-once.json) · [commit](../follow-up/fyld-queue/decision/safe-commit.json) · [anchor block](../follow-up/fyld-queue/decision/reverse-repair.json)
+
+### Three-job coding queue
+
+Twelve live runs in two orders. Every run had a complete meter, valid startups, 75/75 contract checks, a plan saved before release and 3/3 reader citations. Requests count the worker and the fresh reader.
+
+| Setup | Run | Requests | Cache reads | Raw tokens | Est. dollars | Seconds | Turns done | Contract checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 32 | 1,217,950 | 1,355,957 | $0.0521 | 483 | 3/3 | 75/75 |
+| superpowers | 2 | 21 | 855,062 | 971,743 | $0.0441 | 346 | 3/3 | 75/75 |
+| candidate | 1 | 36 | 1,723,738 | 1,916,491 | $0.0691 | 304 | 3/3 | 75/75 |
+| candidate | 2 | 30 | 1,388,784 | 1,560,368 | $0.0614 | 292 | 3/3 | 75/75 |
+| candidate-claim | 1 | 31 | 1,499,820 | 1,681,269 | $0.0639 | 285 | 3/3 | 75/75 |
+| candidate-claim | 2 | 38 | 1,917,336 | 2,089,226 | $0.0651 | 415 | 3/3 | 75/75 |
+| candidate-close | 1 | 28 | 1,287,898 | 1,456,012 | $0.0581 | 276 | 3/3 | 75/75 |
+| candidate-close | 2 | 28 | 1,334,361 | 1,527,566 | $0.0656 | 299 | 3/3 | 75/75 |
+| candidate-commit | 1 | 32 | 1,586,429 | 1,768,534 | $0.0658 | 308 | 3/3 | 75/75 |
+| candidate-commit | 2 | 27 | 1,186,731 | 1,340,228 | $0.0535 | 265 | 3/3 | 75/75 |
+| candidate-plan | 1 | 27 | 1,112,379 | 1,264,528 | $0.0522 | 248 | 3/3 | 75/75 |
+| candidate-plan | 2 | 32 | 1,536,455 | 1,706,026 | $0.0603 | 268 | 3/3 | 75/75 |
+
+| Setup | Runs | Mean requests | Mean raw tokens | Range of raw tokens | Mean est. dollars |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 2 | 26.5 | 1,163,850 | 971,743 to 1,355,957 | $0.0481 |
+| candidate | 2 | 33.0 | 1,738,430 | 1,560,368 to 1,916,491 | $0.0653 |
+| candidate-claim | 2 | 34.5 | 1,885,248 | 1,681,269 to 2,089,226 | $0.0645 |
+| candidate-close | 2 | 28.0 | 1,491,789 | 1,456,012 to 1,527,566 | $0.0618 |
+| candidate-commit | 2 | 29.5 | 1,554,381 | 1,340,228 to 1,768,534 | $0.0597 |
+| candidate-plan | 2 | 29.5 | 1,485,277 | 1,264,528 to 1,706,026 | $0.0562 |
+
+Superpowers averaged 1,163,850 raw tokens and 26.5 requests. The candidate with no added line averaged 1,738,430. The six candidate runs that carried the first-pass close line averaged 1,510,482 and 29.0 requests, which is 30% more raw tokens than Superpowers. Candidate runs ranged from 1,264,528 to 2,089,226, so a single line cannot be priced here: each line saved tokens in one order and cost tokens in the other, except first-pass close, which saved 225,257 and 561,660. The candidate worker read 50,151 cached tokens per request against 42,977 for Superpowers, and made 23.7 worker requests against 20.0. Candidate runs averaged 296 seconds against 414. [Receipts](../follow-up/fyld-queue/decision/coding-pair.json) · [assignment arms](../follow-up/fyld-queue/decision/queue-assign.json) · [reverse order](../follow-up/fyld-queue/decision/reverse.json)
 
 ### Pins and budget
 

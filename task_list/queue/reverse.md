@@ -1,7 +1,9 @@
 ---
+session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+task: 91
 id: reverse
 title: Repeat the deciding comparison in reverse order
-status: queued
+status: taken
 rank: 7
 waits_on: 
 adopt_if: 

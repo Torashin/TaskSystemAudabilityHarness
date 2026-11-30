@@ -1,7 +1,9 @@
 ---
+session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+task: 94
 id: research
 title: Test a Superpowers hybrid on the owner-steered research queue
-status: queued
+status: taken
 rank: 6
 waits_on: 
 adopt_if: 

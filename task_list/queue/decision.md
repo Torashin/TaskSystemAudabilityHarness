@@ -1,7 +1,9 @@
 ---
+session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+task: 92
 id: decision
 title: Select daily and long-session defaults
-status: queued
+status: taken
 rank: 9
 waits_on: 
 adopt_if: 
