@@ -17,6 +17,9 @@ const queue = {
     ' finish --item <that job\'s item id> --verdict adopted --run node <job>/test/<its public test file>.' +
     ' Run it once the edits are in. A pass closes the job, so write no separate result note and rerun no passing test.',
   commit: ' Write each commit as git commit -q -m "<one line>" with no double quotes inside the message.',
+  // The only line that goes on the owner's first message: the worker builds its queue before the release.
+  plan: ' Save that queue with exactly these commands: ' + T + ' queue goal --goal "<objective>" --target "<this run>" --done "<success test>", then ' +
+    T + ' queue add "<job title>" --id <job folder> --rank <n> once per job, then ' + T + ' queue pause "<my words>".',
 };
 
 /** The hybrid's whole Fyld surface: one message ahead of each chat's first owner message. No hook, skill or instruction file. */

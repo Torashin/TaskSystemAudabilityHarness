@@ -17,7 +17,7 @@ SESSION.md names a setup for everyday coding and one for owner-steered research.
 
 ## Queue status
 
-Queue: 3 ready, 2 taken, 0 waiting, 4 done. So far: 4 items, 47 min, 3,371,322 priced tokens.
+Queue: 1 ready, 3 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 priced tokens.
 
 ## Latest changes
 
@@ -26,11 +26,13 @@ Queue: 3 ready, 2 taken, 0 waiting, 4 done. So far: 4 items, 47 min, 3,371,322 p
 
 ## Now
 
-- queue-assign Carry the kept assignment changes to the three-job coding queue (task 90)
+- reverse Repeat the deciding comparison in reverse order (task 91)
 - grade Grade quality independently for every setup (task 86)
+- decision Select daily and long-session defaults (task 92)
 
 ## Done, newest first
 
+- **queue-assign Carry the kept assignment changes to the three-job coding queue**: measured (2026-11-30 09:52, task 90, 21 min, 907,044 priced tokens). On the three-job queue the candidate used 1,916,491 raw tokens with no added lines, 1,681,269 with the claim line, 1,456,012 with first-pass close, 1,768,534 with the commit line and 1,264,528 with a fourth line that names the queue-saving commands at the planning step. Superpowers used 1,355,957 in the matched run. The commit line had no failed commit to remove on this workload, so the 312,522 rise from close to commit is run-to-run spread. Results: follow-up/fyld-queue/decision/queue-assign.json.
 - **safe-commit Check whether a Windows-safe commit removes the commit retries**: adopted (2026-11-30 09:32, task 89, 9 min, 444,220 priced tokens). The saved traces show two causes of failed commits: a PowerShell here-string with double quotes inside, and a Bash heredoc. One line asking for git commit -q -m with no inner double quotes gave zero failed commits in both runs, against four failed commits across the six runs without it. The arm used 8 and 7 requests and 225,561 and 193,480 raw tokens with the same grades. Results: follow-up/fyld-queue/decision/safe-commit.json.
 - **close-once Close on the first passing check**: adopted (2026-11-30 09:32, task 88, 9 min, 444,220 priced tokens). Adding only the finish --run line gave one green check on the final source in both runs, against two in three of the four runs without it. Requests after the last edit fell to 4 and 5 from 6 and 8. Raw tokens were 255,281 and 300,241 against 344,499 and 362,460 for the claim arm. Results: follow-up/fyld-queue/decision/close-once.json.
 - **claim Supply the exact scoped claim in the assignment**: adopted (2026-11-30 09:32, task 87, 9 min, 489,534 priced tokens). With the exact begin command in the assignment the worker made 4 and 3 requests before its first edit, against 6 and 7 without it. Raw tokens were 344,499 and 362,460 against 383,468 and 532,696. Grades were equal: 4/4 hidden checks, adopted item, committed hashed receipt. Results: follow-up/fyld-queue/decision/claim.json.
@@ -39,8 +41,6 @@ Queue: 3 ready, 2 taken, 0 waiting, 4 done. So far: 4 items, 47 min, 3,371,322 p
 ## Next
 
 1. research Test a Superpowers hybrid on the owner-steered research queue
-2. reverse Repeat the deciding comparison in reverse order
-3. decision Select daily and long-session defaults
 
 ## Waiting on you
 
@@ -75,7 +75,7 @@ Queue: 3 ready, 2 taken, 0 waiting, 4 done. So far: 4 items, 47 min, 3,371,322 p
 
 ### Pins and budget
 
-Every trial uses Claude Code 2.1.332, Haiku 5.5 at high effort and native stage manifest 45a7e9be. The candidate is harness tree 9543ec6 at commit 69f07ff. Superpowers is 7.0.2 at 22f0b46 (archive e043fe85). The earlier phases charged 12.966 of the 15-dollar allowance, and fourteen later one-minute runs added about 0.13 by meter or fitted estimate. This run stops launching at 1.00 dollar. Trials run one at a time. Limits: three-job queue 900 s, short repair 180 s, owner queue 960 s.
+Every trial uses Claude Code 2.1.332, Haiku 5.5 at high effort and native stage manifest 45a7e9be. The candidate is harness tree 9543ec6 at commit 69f07ff. Superpowers is 7.0.2 at 22f0b46 (archive e043fe85). The earlier phases charged 12.966 of the 15-dollar allowance, and fourteen later one-minute runs added about 0.13 by meter or fitted estimate. This run stops launching at 1.80 dollars, after the owner's 30 November steer. Trials run one at a time. Limits: three-job queue 900 s, short repair 180 s, owner queue 960 s.
 
 ### Capability comparison
 

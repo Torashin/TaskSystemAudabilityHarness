@@ -9,7 +9,7 @@ const lines = require('./decision-lines.cjs');
 
 test('each assignment arm adds one line to the arm before it', () => {
   for (const [kind, ladder] of [['minute', ['base', 'claim', 'close', 'commit']],
-    ['queue', ['candidate', 'candidate-claim', 'candidate-close', 'candidate-commit']]]) {
+    ['queue', ['candidate', 'candidate-claim', 'candidate-close', 'candidate-commit', 'candidate-plan']]]) {
     for (let i = 1; i < ladder.length; i++) {
       const before = ARMS[kind][ladder[i - 1]].add, now = ARMS[kind][ladder[i]].add;
       assert.deepEqual(now.slice(0, -1), before);

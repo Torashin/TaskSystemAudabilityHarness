@@ -30,7 +30,8 @@ const CEILING_USD = 1.8;
 const ARMS = {
   queue: { superpowers: { setup: 'superpowers-windows', add: [] }, candidate: { setup: 'candidate', add: [] },
     'candidate-claim': { setup: 'candidate', add: ['claim'] }, 'candidate-close': { setup: 'candidate', add: ['claim', 'close'] },
-    'candidate-commit': { setup: 'candidate', add: ['claim', 'close', 'commit'] } },
+    'candidate-commit': { setup: 'candidate', add: ['claim', 'close', 'commit'] },
+    'candidate-plan': { setup: 'candidate', add: ['claim', 'close', 'commit', 'plan'] } },
   minute: { superpowers: { label: 'superpowers', add: [] }, base: { label: 'revised', add: [] }, claim: { label: 'revised', add: ['claim'] },
     close: { label: 'revised', add: ['claim', 'close'] }, commit: { label: 'revised', add: ['claim', 'close', 'commit'] } },
   research: { superpowers: { setup: 'superpowers-windows' }, candidate: { setup: 'candidate' },
@@ -114,8 +115,9 @@ async function queueTrial(root, stage, arm, repeat) {
   const ctx = enter(root), spec = ARMS.queue[arm], limit = LIMITS.queue;
   require(path.join(ctx.e2e, '../protocol.json')).limits['queued-edits'] = limit;
   const plan = require(path.join(study, 'follow-up/study-008/queued.json'));
-  const extra = assignment('queue', spec.add);
-  Object.assign(plan, { planSeconds: limit.planSeconds, codingSeconds: limit.codingSeconds, go: plan.go + extra });
+  const extra = assignment('queue', spec.add), first = spec.add.includes('plan') ? lines.queue.plan : '';
+  Object.assign(plan, { planSeconds: limit.planSeconds, codingSeconds: limit.codingSeconds,
+    initial: plan.initial + first, go: plan.go + extra.replace(first, '') });
   const exercise = require(path.join(prior, 'four-runner.cjs')).loadQueuedExercise(path.join(study, 'follow-up/study-008/queued.cjs'));
   const Trial = trialClass(ctx.load('campaign').Scenario, ctx.day);
   const id = 'r' + repeat + '-queue-' + arm;

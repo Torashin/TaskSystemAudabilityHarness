@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+task: 90
 id: queue-assign
 title: Carry the kept assignment changes to the three-job coding queue
-status: queued
+status: done
 rank: 5
 waits_on: 
 adopt_if: 
