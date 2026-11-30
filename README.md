@@ -9,6 +9,8 @@
 
 For a coding task, it saves the goal, changes and test results in your repository. For a queue, it also saves the order of work and gives you a live page where you can follow each result.
 
+The lean Codex profile pairs Superpowers 7.0.2 with Fyld’s task records and verified queue handoffs. The four-way comparison covers everyday coding, audited coding and owner-steered research. [Install the lean profile](harness/README.md#lean-codex-profile-for-coding-and-queues) · [Before and after](follow-up/fyld-queue/four-way/before-and-after.md)
+
 <details>
 <summary><strong>What you want to do</strong></summary>
 
