@@ -59,6 +59,10 @@ Queue: 0 ready, 0 taken, 0 waiting, 10 done, 2 proposed. So far: 10 items, 90 mi
 
 ## Stage updates
 
+### Capability comparison
+
+The [capability comparison](../follow-up/fyld-queue/capability-costs.html) shows outcomes and request-level token use for 29 runs, 12 owner controls and 48 earlier case summaries. On the three-job queue, frozen and Superpowers passed 75/75. Cache reads account for 1,115,120 of the 1,169,227 extra raw tokens. The frozen worker spent 170,658 cache reads on the three claim requests, 206,376 writing the three results and 208,858 on the three requests that repeated passing checks and attempted closure. On the one-minute repair, eight of ten extra revised requests came before the edit. Frozen and revised each committed both handoffs near the 60-second cutoff. Both later direct workers finished. Per-feature savings still need matched trials. [Download the ledger](../follow-up/fyld-queue/capability-costs.json).
+
 ### Worker comparison
 
 Both workers completed the same 984-byte coding assignment, passed 4/4 hidden checks and committed hashes of the source and test. Task-only used 525,510 raw tokens, 13 requests and one public pass in 54.1 seconds. Full used 277,890 raw tokens, 10 requests and two public passes in 37.8 seconds. This was one run per entry point. [Receipts and 388 Windows regression checks](../follow-up/fyld-queue/worker-brief.json).

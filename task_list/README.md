@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 58 in done/):
+Finished, newest first (25 of 59 in done/):
+- [84](done/84_attribute_benchmark_tokens_to_the_capabilities_the.md) Attribute benchmark tokens to the capabilities they exercised (2026-11-30 08:37)
 - [83](done/83_let_the_research_board_finish_updating_in_the_offl.md) Let the research board finish updating in the offline Linux worker (2026-11-30 00:16)
 - [81](done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (2026-11-29 23:59)
 - [82](done/82_refresh_saved_session_pages_when_the_coverage_form.md) Refresh saved session pages when the coverage format changes (2026-11-29 23:51)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 58 in done/):
 - [68](done/68_style_the_harness_readme.md) Style the harness README (2026-11-27)
 - [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
 - [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
-- [65](done/65_verify_two_sequential_queue_plans.md) Verify two sequential queue plans (2026-11-27)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 12 in queue/.
 <!-- task.js board: end -->
