@@ -6,5 +6,5 @@
 - Report requests, cache reads, total raw tokens, estimated dollars, elapsed time and completed turns. Mark an incomplete meter as a lower bound.
 - Score the common outcome for every setup. List extra audit benefit apart from it.
 - The exploration dial stays parked.
-- Stop launching at the existing $1.80 ceiling. Count earlier charges, interrupted runs and GPT usage. Label GPT dollar amounts as estimates at the benchmark's fixed rates.
+- The four-way GPT campaign has a $3.40 cumulative ceiling and a $0.01 launch reserve. Carry forward the earlier $1.7498506078 estimate, count interrupted and incomplete runs, and use the benchmark's fixed rates.
 - Repeat each deciding comparison in the reverse order before recommending.
