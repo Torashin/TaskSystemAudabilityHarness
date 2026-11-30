@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+task: 87
 id: claim
 title: Supply the exact scoped claim in the assignment
-status: queued
+status: done
 rank: 2
 waits_on: 
 adopt_if: The claim arm passes 4/4 with a committed handoff and uses fewer requests before the edit than the matched baseline.

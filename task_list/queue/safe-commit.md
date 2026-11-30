@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+task: 89
 id: safe-commit
 title: Check whether a Windows-safe commit removes the commit retries
-status: queued
+status: done
 rank: 4
 waits_on: 
 adopt_if: Zero failed commit commands with the same grade and no more requests than the first-pass arm.

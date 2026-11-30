@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+task: 88
 id: close-once
 title: Close on the first passing check
-status: queued
+status: done
 rank: 3
 waits_on: 
 adopt_if: One green check on the final source, a committed hashed receipt, and fewer requests after the edit than the claim arm.

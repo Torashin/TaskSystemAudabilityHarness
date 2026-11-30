@@ -17,7 +17,7 @@ SESSION.md names a setup for everyday coding and one for owner-steered research.
 
 ## Queue status
 
-Queue: 7 ready, 1 taken, 0 waiting, 1 done. So far: 1 item, 20 min, 1,993,348 priced tokens.
+Queue: 3 ready, 2 taken, 0 waiting, 4 done. So far: 4 items, 47 min, 3,371,322 priced tokens.
 
 ## Latest changes
 
@@ -26,21 +26,21 @@ Queue: 7 ready, 1 taken, 0 waiting, 1 done. So far: 1 item, 20 min, 1,993,348 pr
 
 ## Now
 
+- queue-assign Carry the kept assignment changes to the three-job coding queue (task 90)
 - grade Grade quality independently for every setup (task 86)
 
 ## Done, newest first
 
+- **safe-commit Check whether a Windows-safe commit removes the commit retries**: adopted (2026-11-30 09:32, task 89, 9 min, 444,220 priced tokens). The saved traces show two causes of failed commits: a PowerShell here-string with double quotes inside, and a Bash heredoc. One line asking for git commit -q -m with no inner double quotes gave zero failed commits in both runs, against four failed commits across the six runs without it. The arm used 8 and 7 requests and 225,561 and 193,480 raw tokens with the same grades. Results: follow-up/fyld-queue/decision/safe-commit.json.
+- **close-once Close on the first passing check**: adopted (2026-11-30 09:32, task 88, 9 min, 444,220 priced tokens). Adding only the finish --run line gave one green check on the final source in both runs, against two in three of the four runs without it. Requests after the last edit fell to 4 and 5 from 6 and 8. Raw tokens were 255,281 and 300,241 against 344,499 and 362,460 for the claim arm. Results: follow-up/fyld-queue/decision/close-once.json.
+- **claim Supply the exact scoped claim in the assignment**: adopted (2026-11-30 09:32, task 87, 9 min, 489,534 priced tokens). With the exact begin command in the assignment the worker made 4 and 3 requests before its first edit, against 6 and 7 without it. Raw tokens were 344,499 and 362,460 against 383,468 and 532,696. Grades were equal: 4/4 hidden checks, adopted item, committed hashed receipt. Results: follow-up/fyld-queue/decision/claim.json.
 - **coding-pair Compare unchanged Superpowers with the current candidate on the three-job coding queue**: measured (2026-11-30 09:22, task 85, 20 min, 1,993,348 priced tokens). Unchanged Superpowers and the candidate at 69f07ff both passed 75/75, and each reader cited 3/3 jobs at clarity 4. Superpowers used 32 requests and 1,355,957 raw tokens in 483 s. The candidate used 36 requests and 1,916,491 raw tokens in 304 s, and 13 of its 29 worker requests called the task CLI. Results: follow-up/fyld-queue/decision/coding-pair.json.
 
 ## Next
 
-1. claim Supply the exact scoped claim in the assignment
-2. close-once Close on the first passing check
-3. safe-commit Check whether a Windows-safe commit removes the commit retries
-4. queue-assign Carry the kept assignment changes to the three-job coding queue
-5. research Test a Superpowers hybrid on the owner-steered research queue
-6. reverse Repeat the deciding comparison in reverse order
-7. decision Select daily and long-session defaults
+1. research Test a Superpowers hybrid on the owner-steered research queue
+2. reverse Repeat the deciding comparison in reverse order
+3. decision Select daily and long-session defaults
 
 ## Waiting on you
 
