@@ -8,6 +8,7 @@ files:
   - follow-up/fyld-queue/four-way/before-and-after.md
   - follow-up/fyld-queue/four-way/full-results.md
   - follow-up/fyld-queue/four-way/release.json
+  - follow-up/fyld-queue/four-way/plan-2026-12-01.md
 created: 2026-11-30
 ---
 # Document the before and after and consolidate branches

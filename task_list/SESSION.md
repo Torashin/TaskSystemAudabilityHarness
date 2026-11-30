@@ -7,7 +7,7 @@ Benchmark stock GPT, deployed Fyld, Superpowers and the candidate, then leave on
 
 ## Session target
 
-Clean unused study copies first. Measure ordinary coding, audited coding and owner-steered research in both orders using GPT only, inside the approved 3.40 dollar cumulative ceiling.
+Hold for owner review on Tuesday, 1 December. Three stock trials are graded. After release, finish the forward order with deployed Fyld, Superpowers and candidate. Reverse with candidate, Superpowers, deployed Fyld and stock. Each setup runs ordinary coding, audited coding and research. GPT only, $3.40 cumulative ceiling. [Read the permissions, budget and testing plan](../follow-up/fyld-queue/four-way/plan-2026-12-01.md).
 
 ## Done looks like
 
@@ -34,7 +34,7 @@ Queue: 0 ready, 2 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage
 
 ## Waiting on you
 
-- nothing
+- Queue paused: Save the plan for 1 December. Hold all benchmark launches while I review what I am authorising. Wait for my explicit go..
 
 ## Waiting on other items
 
@@ -56,3 +56,10 @@ Queue: 0 ready, 2 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage
 ## History
 
 25 archived items. 24 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+
+## Stage updates
+
+### Four-way GPT benchmark
+
+Three of 24 trials are graded. Stock coding passed 75/75 and caught 13/13 in both workloads. The audited worker committed all three jobs but used job-relative test commands, giving 0/3 replayable proofs. Stock research passed 4/12 controls and reproduced seven results, with zero committed. Fresh cost is 0.08212 dollars and cumulative cost is 1.83198 dollars. The next run is deployed ordinary, repeat 1. Native trust in the disposable profile is pending for deployed and candidate. Both checks made zero model turns. The candidate harness passed all 424 distinct tests.
+

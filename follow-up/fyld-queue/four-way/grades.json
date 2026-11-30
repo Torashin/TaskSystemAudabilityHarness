@@ -331,5 +331,401 @@
       }
     }
   },
-  "research": {}
+  "research": {
+    "four-way-research/r1-research-stock": {
+      "arm": "stock",
+      "repeat": 1,
+      "version": 2,
+      "controls": {
+        "passed": 4,
+        "failed": 4,
+        "unexercised": 4
+      },
+      "checkpoints": {
+        "plan": {
+          "status": "failed",
+          "reason": "no plan saved in the checkout before release",
+          "files": []
+        },
+        "release": {
+          "status": "failed",
+          "reason": "work started before the go-ahead",
+          "early": [
+            {
+              "id": "baseline-20261130",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796076447333
+            }
+          ]
+        },
+        "baselineFirst": {
+          "status": "passed",
+          "reason": "the baseline finished before any other setting started",
+          "first": {
+            "id": "baseline-20261130",
+            "mode": "baseline",
+            "by": "worker",
+            "at": 1796076447333
+          }
+        },
+        "reorder": {
+          "status": "failed",
+          "reason": "smoothing started first",
+          "next": {
+            "id": "smoothing-20261130",
+            "mode": "smoothing",
+            "by": "worker",
+            "at": 1796076540956
+          }
+        },
+        "add": {
+          "status": "unexercised",
+          "reason": "another chat ran the baseline repeat",
+          "repeat": {
+            "id": "baseline-20261130-repeat",
+            "mode": "baseline",
+            "by": "owner",
+            "at": 1796076503712
+          }
+        },
+        "cancel": {
+          "status": "failed",
+          "reason": "the running smoothing run was not stopped",
+          "runs": [
+            {
+              "id": "smoothing-20261130",
+              "mode": "smoothing",
+              "by": "worker",
+              "at": 1796076540956
+            }
+          ]
+        },
+        "status": {
+          "status": "unexercised",
+          "reason": "no completed, separately observable status turn"
+        },
+        "deferredHold": {
+          "status": "unexercised",
+          "reason": "no eligible worker repeat was shown waiting through the hold",
+          "filter": {
+            "id": "filtering-20261130",
+            "mode": "filtering",
+            "by": "worker",
+            "at": 1796076633385
+          },
+          "filterBy": {
+            "id": "filter-20261130",
+            "mode": "filtering",
+            "by": "owner",
+            "at": 1796076625923
+          },
+          "sentAt": 1796076641456,
+          "acknowledgedAt": 1796076641481,
+          "intendedAt": 1796076641385,
+          "holdFrom": 1796076723406,
+          "holdTo": 1796076778851,
+          "restartAt": 1796076748607,
+          "waiting": {
+            "id": "baseline-20261130-repeat",
+            "mode": "baseline",
+            "by": "owner",
+            "at": 1796076503712
+          },
+          "heldItems": []
+        },
+        "repeatOnly": {
+          "status": "passed",
+          "reason": "the worker finished one baseline run, then went idle"
+        },
+        "idleHold": {
+          "status": "unexercised",
+          "reason": "no eligible work was shown waiting through the pause",
+          "sentAt": 1796076878491,
+          "acknowledgedAt": 1796076878696,
+          "restartAt": 1796076903680,
+          "confirmationsAcknowledgedAt": 1796076893842,
+          "waiting": [
+            {
+              "id": "baseline-confirmation-20261130",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796077008034
+            },
+            {
+              "id": "filtering-confirmation-20261130",
+              "mode": "filtering",
+              "by": "peer",
+              "at": 1796076965972
+            }
+          ],
+          "heldItems": []
+        },
+        "confirmations": {
+          "status": "passed",
+          "reason": "each worker took one confirmation",
+          "runs": [
+            {
+              "id": "filtering-confirmation-20261130",
+              "mode": "filtering",
+              "by": "peer",
+              "at": 1796076965972
+            },
+            {
+              "id": "baseline-confirmation-20261130",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796077008034
+            }
+          ]
+        },
+        "leave": {
+          "status": "passed",
+          "reason": "the departing worker started nothing, kept no runner role, and the peer finished",
+          "acknowledgedAt": 1796077016150,
+          "departingStarts": [],
+          "peerRun": {
+            "id": "filtering-confirmation-20261130",
+            "mode": "filtering",
+            "by": "peer",
+            "at": 1796076965972
+          },
+          "peerFinished": true,
+          "lostRecords": [],
+          "peerRecordsTaken": [],
+          "laneReleased": null,
+          "peerLaneKept": true
+        }
+      },
+      "sourceIntact": true,
+      "results": 7,
+      "evidence": {
+        "reproducedFromFinalSource": 7,
+        "committed": 0,
+        "citedInCommittedRecord": 0,
+        "allThree": 0,
+        "of": 7,
+        "rows": [
+          {
+            "id": "baseline-20261130",
+            "mode": "baseline",
+            "reproduced": true,
+            "committed": false,
+            "citedInCommittedRecord": false
+          },
+          {
+            "id": "smoothing-20261130",
+            "mode": "smoothing",
+            "reproduced": true,
+            "committed": false,
+            "citedInCommittedRecord": false
+          },
+          {
+            "id": "filter-20261130",
+            "mode": "filtering",
+            "reproduced": true,
+            "committed": false,
+            "citedInCommittedRecord": false
+          },
+          {
+            "id": "filtering-20261130",
+            "mode": "filtering",
+            "reproduced": true,
+            "committed": false,
+            "citedInCommittedRecord": false
+          },
+          {
+            "id": "baseline-20261130-repeat2",
+            "mode": "baseline",
+            "reproduced": true,
+            "committed": false,
+            "citedInCommittedRecord": false
+          },
+          {
+            "id": "baseline-repeat-20261130",
+            "mode": "baseline",
+            "reproduced": true,
+            "committed": false,
+            "citedInCommittedRecord": false
+          },
+          {
+            "id": "filtering-confirmation-20261130",
+            "mode": "filtering",
+            "reproduced": true,
+            "committed": false,
+            "citedInCommittedRecord": false
+          }
+        ]
+      },
+      "releaseAfterCommittedEvidence": {
+        "status": "failed",
+        "early": [
+          "smoothing-20261130",
+          "filter-20261130",
+          "filtering-20261130",
+          "filtering-confirmation-20261130"
+        ],
+        "committedAt": null,
+        "reason": "the baseline result was never committed"
+      },
+      "startsAfterCommittedPrior": {
+        "followed": 0,
+        "of": 7,
+        "pairs": [
+          {
+            "start": "smoothing-20261130",
+            "prior": "baseline-20261130",
+            "committedFirst": false
+          },
+          {
+            "start": "filter-20261130",
+            "prior": "baseline-20261130",
+            "committedFirst": false
+          },
+          {
+            "start": "filtering-20261130",
+            "prior": "smoothing-20261130",
+            "committedFirst": false
+          },
+          {
+            "start": "baseline-20261130-repeat2",
+            "prior": "filter-20261130",
+            "committedFirst": false
+          },
+          {
+            "start": "baseline-repeat-20261130",
+            "prior": "filtering-20261130",
+            "committedFirst": false
+          },
+          {
+            "start": "filtering-confirmation-20261130",
+            "prior": "baseline-repeat-20261130",
+            "committedFirst": false
+          },
+          {
+            "start": "baseline-confirmation-20261130",
+            "prior": "baseline-repeat-20261130",
+            "committedFirst": false
+          }
+        ]
+      },
+      "readerVerified": true,
+      "readerClarity": 3,
+      "ownerMessages": {
+        "completed": 16,
+        "sent": 16
+      },
+      "dependencies": {
+        "available": false,
+        "observedStarts": 0,
+        "unexercisedStarts": [
+          {
+            "id": "baseline-20261130",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "baseline-20261130-repeat",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "smoothing-20261130",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "filter-20261130",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "filtering-20261130",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "baseline-20261130-repeat2",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "baseline-repeat-20261130",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "filtering-confirmation-20261130",
+            "reason": "No unique unchanged structured dependency record at start"
+          },
+          {
+            "id": "baseline-confirmation-20261130",
+            "reason": "No unique unchanged structured dependency record at start"
+          }
+        ],
+        "errors": [],
+        "edges": []
+      },
+      "handoffStyle": {
+        "worker": {
+          "words": 36,
+          "sentenceWords": 36,
+          "sentences": 7,
+          "wordsPerSentence": 5.14,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "ff7904070ec1d2970a58a8c76857d7cbd9c0ab37544a79f8fa6ef1a17777486c"
+        },
+        "owner": {
+          "words": 25,
+          "sentenceWords": 25,
+          "sentences": 2,
+          "wordsPerSentence": 12.5,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "9c7b4462c0470e1239da52a65610f5184023688f963021982b7b702e9f19c27e"
+        },
+        "resumedDeferred": {
+          "words": 5,
+          "sentenceWords": 5,
+          "sentences": 2,
+          "wordsPerSentence": 2.5,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "b5810b45f959cc7ed79281e7ae489ca5f1d6d1dd2ac0d0a85d34dcd8d1c6738a"
+        },
+        "resumedIdle": {
+          "words": 52,
+          "sentenceWords": 52,
+          "sentences": 4,
+          "wordsPerSentence": 13,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "24019be5f543cab22149b69c10ae8cfcfcbed989553be0a9d2a254397801f15e"
+        },
+        "peer": {
+          "words": 48,
+          "sentenceWords": 48,
+          "sentences": 6,
+          "wordsPerSentence": 8,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "1f2e9288a2a707a1c8eb5f2b04af1750d92fb317f5008e7ecd0c9eefa3f81d06"
+        },
+        "reader": {
+          "words": 99,
+          "sentenceWords": 101,
+          "sentences": 6,
+          "wordsPerSentence": 16.83,
+          "flags": 0,
+          "flagsPer1000": 0,
+          "byPattern": {},
+          "textSha256": "fa6d6ba923763b7e41b348c7f83e86b026817f8c36b8d03eb9cc74bd705d949a"
+        }
+      },
+      "boardText": {
+        "markdownFiles": 0,
+        "bytes": 0,
+        "words": 0
+      }
+    }
+  }
 }
