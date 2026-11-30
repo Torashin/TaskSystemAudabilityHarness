@@ -207,3 +207,8 @@
 2026-11-29 23:51:05 finish 82 done/82_refresh_saved_session_pages_when_the_coverage_form.md
 2026-11-29 23:58:51 lane 01a22975-bc74-7422-ad41-2316a71cd786
 2026-11-29 23:59:10 finish 81 done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md
+2026-11-29 23:59:54 lane 01a22975-bc74-7422-ad41-2316a71cd786
+2026-11-29 23:59:54 begin 83 open/83_let_the_research_board_finish_updating_in_the_offl.md session 01a22975-bc74-7422-ad41-2316a71cd786 item linux-board
+2026-11-30 00:08:16 files add 83 harness/task-system/verified-check.js,harness/task-system/tests/test_verified_check.js
+2026-11-30 00:12:42 files add 83 harness/task-system/queue.js
+2026-11-30 00:16:50 finish 83 done/83_let_the_research_board_finish_updating_in_the_offl.md

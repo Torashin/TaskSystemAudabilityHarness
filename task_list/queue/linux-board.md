@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a22975-bc74-7422-ad41-2316a71cd786
+task: 83
 id: linux-board
 title: Let the research board finish updating in the offline Linux worker
-status: queued
+status: done
 rank: 10
 waits_on: worker-brief
 adopt_if: Git filters the same names, the actual sandbox returns successfully, and every existing board visibility check passes.

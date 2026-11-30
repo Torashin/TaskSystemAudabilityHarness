@@ -17,7 +17,7 @@ Each stage has a command and outcome. The comparison identifies the setup, grade
 
 ## Queue status
 
-Queue: 1 ready, 0 taken, 0 waiting, 9 done, 2 proposed. So far: 9 items, 73 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 0 waiting, 10 done, 2 proposed. So far: 10 items, 90 min, token usage unmeasured.
 
 ## Now
 
@@ -25,6 +25,7 @@ Queue: 1 ready, 0 taken, 0 waiting, 9 done, 2 proposed. So far: 9 items, 73 min,
 
 ## Done, newest first
 
+- **linux-board Let the research board finish updating in the offline Linux worker**: adopted (2026-11-30 00:16, task 83, 17 min). Ordinary and verified task closure returned in the native Linux worker. The board kept the private title out. Windows and Linux both kept a failed check open and released the reader after the verified commit. All 389 Windows checks and 42 Linux cases passed. Results: follow-up/fyld-queue/linux-board.json.
 - **worker-brief Compare a full worker with a task-only worker on the repaired candidate**: measured (2026-11-29 23:59, task 81, 14 min). Both workers passed 4/4 hidden cases and committed input-bound receipts. The full worker used 277,890 raw tokens and ran two green checks. The task-only worker used 525,510 and closed on its first green. Results: follow-up/fyld-queue/worker-brief.json.
 - **meter-coverage Show missing token meters on the session page and in reports**: adopted (2026-11-29 23:44, task 80, 3 min). Queue totals now say when token usage is unmeasured. Partial totals give the number of items with a meter, and a measured zero stays zero on the page and in reports. Results: follow-up/fyld-queue/meter-coverage.json.
 - **native-check Exercise verified closure in the real Windows worker sandbox**: adopted (2026-11-29 23:41, task 79, 3 min). The real Windows sandbox can verify regular inputs through the native path resolver. A red check stayed open, the first green closed it, and the dependent waited for the proof commit. Results: follow-up/fyld-queue/native-check.json.
@@ -37,7 +38,7 @@ Queue: 1 ready, 0 taken, 0 waiting, 9 done, 2 proposed. So far: 9 items, 73 min,
 
 ## Next
 
-1. linux-board Let the research board finish updating in the offline Linux worker
+- nothing ready
 
 ## Proposed, waiting for the queue session
 
@@ -81,7 +82,9 @@ All ten one-minute Haiku runs repaired 4/4 hidden cases and ran one passing publ
 7. **Verify evidence in the real Windows worker.** Two live runs could read their source but failed to verify it. Correct path resolution and repeat a red check, a green check and a commit. Expect correct file hashes and release only after commit.
 8. **Show which costs were measured.** The page displayed absent token meters as zero. Report coverage on new and previously cached boards. Expect owners to see the denominator behind every partial total.
 9. **Compare a full worker with a task-only worker.** Give each the same compact assignment and standalone task command. Expect the smaller startup to save context. Measure raw tokens, repeated checks and committed proof independently.
-10. **Finish board updates inside the Linux sandbox.** A two-name Git lookup hung on piped input and returned the right ignored name from a regular file. Reuse that input method for board privacy checks. Expect ordinary task commands to exit and ignored titles to stay private.
+10. **Finish board updates inside the Linux sandbox.** A two-name Git lookup hung on piped input and returned the right ignored name from a regular file. Ask Git which records it can publish. Disconnect unused stdin for Git and the verified check. Expect task commands to exit, ignored titles to stay private and a green check to release its reader after commit.
 
 Exploration levels and autonomous probes are parked for a later decision.
+
+The three worktrees supplied the installed harness, the [four-setup diagnostic](../private/claude-day-benchmark/follow-up/study-009/GPT-6-diagnostic.md), the [independent review](../private/claude-day-benchmark/follow-up/study-009/Claude-Fable-5.2-review.md), the [routing proposal](../private/claude-day-benchmark/experiments/exploration-and-model-routing/PROPOSAL.md) and the [Linux pilot](../private/harness-fixes/follow-up/study-008-scbench/README.md).
 
