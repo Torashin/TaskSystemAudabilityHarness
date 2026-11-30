@@ -17,7 +17,7 @@ SESSION.md names a setup for everyday coding and one for owner-steered research.
 
 ## Queue status
 
-Queue: 0 ready, 4 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 priced tokens.
+Queue: 0 ready, 3 taken, 0 waiting, 6 done. So far: 6 items, 136 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -26,13 +26,13 @@ Queue: 0 ready, 4 taken, 0 waiting, 5 done. So far: 5 items, 68 min, 4,278,366 p
 
 ## Now
 
-- research Test a Superpowers hybrid on the owner-steered research queue (task 94)
 - reverse Repeat the deciding comparison in reverse order (task 91)
 - grade Grade quality independently for every setup (task 86)
 - decision Select daily and long-session defaults (task 92)
 
 ## Done, newest first
 
+- **research Test a Superpowers hybrid on the owner-steered research queue**: measured (2026-11-30 11:35, task 94, 68 min, 1,647,734 priced tokens). On the owner-steered research queue the full candidate passed 8 of 12 controls, the Superpowers hybrid 7 and plain Superpowers 2. The hybrid used 77 requests and 3,313,228 raw tokens, the candidate 77 and at least 2,644,354 because one worker process was cut off mid-turn, and Superpowers 67 and 2,404,341. Only the hybrid committed and cited all six results before the next start; the candidate committed 1 of 5 and Superpowers none. Results: follow-up/fyld-queue/decision/research.json.
 - **queue-assign Carry the kept assignment changes to the three-job coding queue**: measured (2026-11-30 09:52, task 90, 21 min, 907,044 priced tokens). On the three-job queue the candidate used 1,916,491 raw tokens with no added lines, 1,681,269 with the claim line, 1,456,012 with first-pass close, 1,768,534 with the commit line and 1,264,528 with a fourth line that names the queue-saving commands at the planning step. Superpowers used 1,355,957 in the matched run. The commit line had no failed commit to remove on this workload, so the 312,522 rise from close to commit is run-to-run spread. Results: follow-up/fyld-queue/decision/queue-assign.json.
 - **safe-commit Check whether a Windows-safe commit removes the commit retries**: adopted (2026-11-30 09:32, task 89, 9 min, 444,220 priced tokens). The saved traces show two causes of failed commits: a PowerShell here-string with double quotes inside, and a Bash heredoc. One line asking for git commit -q -m with no inner double quotes gave zero failed commits in both runs, against four failed commits across the six runs without it. The arm used 8 and 7 requests and 225,561 and 193,480 raw tokens with the same grades. Results: follow-up/fyld-queue/decision/safe-commit.json.
 - **close-once Close on the first passing check**: adopted (2026-11-30 09:32, task 88, 9 min, 444,220 priced tokens). Adding only the finish --run line gave one green check on the final source in both runs, against two in three of the four runs without it. Requests after the last edit fell to 4 and 5 from 6 and 8. Raw tokens were 255,281 and 300,241 against 344,499 and 362,460 for the claim arm. Results: follow-up/fyld-queue/decision/close-once.json.
