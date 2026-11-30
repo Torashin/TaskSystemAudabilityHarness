@@ -16,11 +16,12 @@ Keep a documented, tested candidate for daily coding and queued work. Publish pe
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage unmeasured.
 
 ## Now
 
 - four-trials Run the four-way GPT comparison (task 98)
+- four-release Document the before and after and consolidate branches (task 100)
 
 ## Done, newest first
 
@@ -29,7 +30,7 @@ Queue: 1 ready, 1 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage
 
 ## Next
 
-1. four-release Document the before and after and consolidate branches
+- nothing ready
 
 ## Waiting on you
 

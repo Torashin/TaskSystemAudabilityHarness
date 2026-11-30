@@ -1,7 +1,9 @@
 ---
+session: 01a22c43-d26b-7553-b4a3-9046cda8b950
+task: 100
 id: four-release
 title: Document the before and after and consolidate branches
-status: queued
+status: taken
 rank: 4
 waits_on: 
 adopt_if: 
