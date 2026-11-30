@@ -3,9 +3,21 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [86](open/86_grade_quality_independently_for_every_setup.md) Grade quality independently for every setup (session 8d519d93, begun 2026-11-30 09:09)
+- [91](open/91_repeat_the_deciding_comparison_in_reverse_order.md) Repeat the deciding comparison in reverse order (session 8d519d93, begun 2026-11-30 09:48)
+- [92](open/92_select_daily_and_long_session_defaults.md) Select daily and long-session defaults (session 8d519d93, begun 2026-11-30 09:48)
 
-Finished, newest first (25 of 59 in done/):
+Finished, newest first (25 of 68 in done/):
+- [96](done/96_test_five_token_savings_on_the_fyld_hybrid_against.md) Test five token savings on the Fyld hybrid against GPT baselines (2026-11-30 16:34)
+- [94](done/94_test_a_superpowers_hybrid_on_the_owner_steered_res.md) Test a Superpowers hybrid on the owner-steered research queue (2026-11-30 11:35)
+- [95](done/95_count_shared_token_usage_once_in_harness_totals.md) Count shared token usage once in harness totals (2026-11-30 11:17)
+- [93](done/93_render_the_queue_as_a_time_and_worker_flow_map.md) Render the queue as a time and worker flow map (2026-11-30 10:16)
+- [90](done/90_carry_the_kept_assignment_changes_to_the_three_job.md) Carry the kept assignment changes to the three-job coding queue (2026-11-30 09:52)
+- [89](done/89_check_whether_a_windows_safe_commit_removes_the_co.md) Check whether a Windows-safe commit removes the commit retries (2026-11-30 09:32)
+- [88](done/88_close_on_the_first_passing_check.md) Close on the first passing check (2026-11-30 09:32)
+- [87](done/87_supply_the_exact_scoped_claim_in_the_assignment.md) Supply the exact scoped claim in the assignment (2026-11-30 09:32)
+- [85](done/85_compare_unchanged_superpowers_with_the_current_can.md) Compare unchanged Superpowers with the current candidate on the three-job coding queue (2026-11-30 09:22)
 - [84](done/84_attribute_benchmark_tokens_to_the_capabilities_the.md) Attribute benchmark tokens to the capabilities they exercised (2026-11-30 08:37)
 - [83](done/83_let_the_research_board_finish_updating_in_the_offl.md) Let the research board finish updating in the offline Linux worker (2026-11-30 00:16)
 - [81](done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (2026-11-29 23:59)
@@ -22,17 +34,8 @@ Finished, newest first (25 of 59 in done/):
 - [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
 - [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
 - [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
-- [55](done/55_supply_only_the_state_a_long_running_worker_needs.md) Supply only the state a long-running worker needs (2026-11-27 14:41)
-- [54](done/54_separate_record_closure_from_queue_membership.md) Separate record closure from queue membership (2026-11-27 14:27)
-- [53](done/53_name_the_regression_test_and_commit_in_each_record.md) Name the regression test and commit in each record (2026-11-27 14:21)
-- [52](done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md) Freeze the everyday, stock and pure ECC profiles (2026-11-27 14:13)
-- [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
-- [69](done/69_use_the_octopus_clerk_for_the_readme_cover.md) Use the octopus clerk for the README cover (2026-11-27)
-- [68](done/68_style_the_harness_readme.md) Style the harness README (2026-11-27)
-- [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
-- [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 12 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 4 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

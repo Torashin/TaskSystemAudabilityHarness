@@ -31,7 +31,9 @@ const ARMS = {
   queue: { superpowers: { setup: 'superpowers-windows', add: [] }, candidate: { setup: 'candidate', add: [] },
     'candidate-claim': { setup: 'candidate', add: ['claim'] }, 'candidate-close': { setup: 'candidate', add: ['claim', 'close'] },
     'candidate-commit': { setup: 'candidate', add: ['claim', 'close', 'commit'] },
-    'candidate-plan': { setup: 'candidate', add: ['claim', 'close', 'commit', 'plan'] } },
+    'candidate-plan': { setup: 'candidate', add: ['claim', 'close', 'commit', 'plan'] },
+    // Superpowers does the coding, and the same four lines point at a staged copy of the task CLI.
+    hybrid: { setup: 'superpowers-windows', add: ['claim', 'close', 'commit', 'plan'], hybrid: true } },
   minute: { superpowers: { label: 'superpowers', add: [] }, base: { label: 'revised', add: [] }, claim: { label: 'revised', add: ['claim'] },
     close: { label: 'revised', add: ['claim', 'close'] }, commit: { label: 'revised', add: ['claim', 'close', 'commit'] } },
   research: { superpowers: { setup: 'superpowers-windows' }, candidate: { setup: 'candidate' },
@@ -115,13 +117,19 @@ async function queueTrial(root, stage, arm, repeat) {
   const ctx = enter(root), spec = ARMS.queue[arm], limit = LIMITS.queue;
   require(path.join(ctx.e2e, '../protocol.json')).limits['queued-edits'] = limit;
   const plan = require(path.join(study, 'follow-up/study-008/queued.json'));
-  const extra = assignment('queue', spec.add), first = spec.add.includes('plan') ? lines.queue.plan : '';
+  const id = 'r' + repeat + '-queue-' + arm, caseRoot = path.join(root, id);
+  // The hybrid has no installed harness, so its lines name a staged copy of the CLI inside the worker's folder.
+  const cli = path.join(caseRoot, 'fyld/task-system/task.js').replaceAll('\\', '/');
+  const place = text => spec.hybrid ? text.replaceAll('$env:CLAUDE_CONFIG_DIR/task-system/task.js', cli) : text;
+  const extra = place(assignment('queue', spec.add)), first = spec.add.includes('plan') ? place(lines.queue.plan) : '';
   Object.assign(plan, { planSeconds: limit.planSeconds, codingSeconds: limit.codingSeconds,
     initial: plan.initial + first, go: plan.go + extra.replace(first, '') });
   const exercise = require(path.join(prior, 'four-runner.cjs')).loadQueuedExercise(path.join(study, 'follow-up/study-008/queued.cjs'));
   const Trial = trialClass(ctx.load('campaign').Scenario, ctx.day);
-  const id = 'r' + repeat + '-queue-' + arm;
-  const s = new Trial({ root: path.join(root, id), condition: 'queued-edits', repeat, setup: spec.setup, tools: ctx.tools });
+  const s = new Trial({ root: caseRoot, condition: 'queued-edits', repeat, setup: spec.setup, tools: ctx.tools });
+  if (spec.hybrid) for (const rel of ['task-system', 'checks', 'core', 'scripts/lib']) {
+    fs.cpSync(path.join(ctx.candidate.root, rel), path.join(caseRoot, 'fyld', rel), { recursive: true });
+  }
   let data;
   try { data = await exercise(s, { load: ctx.load }); }
   catch (error) { data = { status: 'failed', error: error.message, verifiedOutcomes: null }; }

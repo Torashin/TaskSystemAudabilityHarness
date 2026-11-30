@@ -1,10 +1,10 @@
 - Pin the harness commit and the Superpowers revision in every trial.
-- Within one comparison use the same model, effort, fixture and grader. Trials run on Haiku 5.5 at high effort, one at a time.
+- Run new trials on GPT only, one at a time. Within each comparison use the same model, effort, fixture and grader. Keep earlier Haiku receipts in their own block.
 - Change one thing at a time. Price a feature from a matched change and label shared request costs as shared.
 - Use saved receipts first. Spend live calls only on a comparison that could change the decision.
 - Incremental code tests finish inside one minute. Live benchmarks get enough time to finish.
 - Report requests, cache reads, total raw tokens, estimated dollars, elapsed time and completed turns. Mark an incomplete meter as a lower bound.
 - Score the common outcome for every setup. List extra audit benefit apart from it.
 - The exploration dial stays parked.
-- Stop launching when this run's live spend reaches $1.80 of Claude Code's estimate.
+- Stop launching at the existing $1.80 ceiling. Count earlier charges, interrupted runs and GPT usage. Label GPT dollar amounts as estimates at the benchmark's fixed rates.
 - Repeat each deciding comparison in the reverse order before recommending.

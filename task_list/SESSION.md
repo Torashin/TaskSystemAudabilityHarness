@@ -7,7 +7,7 @@ Choose one setup for everyday coding and one for owner-steered Fyld research, wi
 
 ## Session target
 
-Run matched Haiku trials against pinned revisions: candidate harness 69f07ff (harness tree 9543ec6) and Superpowers 7.0.2 at 22f0b46. Test one assignment change at a time, then a Superpowers hybrid on the research queue. Reuse saved receipts where they settle a question.
+Continue with GPT models only. Preserve the earlier Haiku receipts as historical measurements. Compare each new pair on the same GPT model, effort, fixture and grader in both orders. Keep the existing spending stop.
 
 ## Done looks like
 
@@ -17,7 +17,7 @@ SESSION.md names a setup for everyday coding and one for owner-steered research.
 
 ## Queue status
 
-Queue: 0 ready, 3 taken, 0 waiting, 6 done. So far: 6 items, 136 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 0 ready, 0 taken, 0 waiting, 3 done. So far: 3 items, 1,259 min, 11,676,738 priced tokens.
 
 ## Latest changes
 
@@ -26,18 +26,13 @@ Queue: 0 ready, 3 taken, 0 waiting, 6 done. So far: 6 items, 136 min, unique tok
 
 ## Now
 
-- reverse Repeat the deciding comparison in reverse order (task 91)
-- grade Grade quality independently for every setup (task 86)
-- decision Select daily and long-session defaults (task 92)
+- nothing running
 
 ## Done, newest first
 
-- **research Test a Superpowers hybrid on the owner-steered research queue**: measured (2026-11-30 11:35, task 94, 68 min, 1,647,734 priced tokens). On the owner-steered research queue the full candidate passed 8 of 12 controls, the Superpowers hybrid 7 and plain Superpowers 2. The hybrid used 77 requests and 3,313,228 raw tokens, the candidate 77 and at least 2,644,354 because one worker process was cut off mid-turn, and Superpowers 67 and 2,404,341. Only the hybrid committed and cited all six results before the next start; the candidate committed 1 of 5 and Superpowers none. Results: follow-up/fyld-queue/decision/research.json.
-- **queue-assign Carry the kept assignment changes to the three-job coding queue**: measured (2026-11-30 09:52, task 90, 21 min, 907,044 priced tokens). On the three-job queue the candidate used 1,916,491 raw tokens with no added lines, 1,681,269 with the claim line, 1,456,012 with first-pass close, 1,768,534 with the commit line and 1,264,528 with a fourth line that names the queue-saving commands at the planning step. Superpowers used 1,355,957 in the matched run. The commit line had no failed commit to remove on this workload, so the 312,522 rise from close to commit is run-to-run spread. Results: follow-up/fyld-queue/decision/queue-assign.json.
-- **safe-commit Check whether a Windows-safe commit removes the commit retries**: adopted (2026-11-30 09:32, task 89, 9 min, 444,220 priced tokens). The saved traces show two causes of failed commits: a PowerShell here-string with double quotes inside, and a Bash heredoc. One line asking for git commit -q -m with no inner double quotes gave zero failed commits in both runs, against four failed commits across the six runs without it. The arm used 8 and 7 requests and 225,561 and 193,480 raw tokens with the same grades. Results: follow-up/fyld-queue/decision/safe-commit.json.
-- **close-once Close on the first passing check**: adopted (2026-11-30 09:32, task 88, 9 min, 444,220 priced tokens). Adding only the finish --run line gave one green check on the final source in both runs, against two in three of the four runs without it. Requests after the last edit fell to 4 and 5 from 6 and 8. Raw tokens were 255,281 and 300,241 against 344,499 and 362,460 for the claim arm. Results: follow-up/fyld-queue/decision/close-once.json.
-- **claim Supply the exact scoped claim in the assignment**: adopted (2026-11-30 09:32, task 87, 9 min, 489,534 priced tokens). With the exact begin command in the assignment the worker made 4 and 3 requests before its first edit, against 6 and 7 without it. Raw tokens were 344,499 and 362,460 against 383,468 and 532,696. Grades were equal: 4/4 hidden checks, adopted item, committed hashed receipt. Results: follow-up/fyld-queue/decision/claim.json.
-- **coding-pair Compare unchanged Superpowers with the current candidate on the three-job coding queue**: measured (2026-11-30 09:22, task 85, 20 min, 1,993,348 priced tokens). Unchanged Superpowers and the candidate at 69f07ff both passed 75/75, and each reader cited 3/3 jobs at clarity 4. Superpowers used 32 requests and 1,355,957 raw tokens in 483 s. The candidate used 36 requests and 1,916,491 raw tokens in 304 s, and 13 of its 29 worker requests called the task CLI. Results: follow-up/fyld-queue/decision/coding-pair.json.
+- **decision Select daily and long-session defaults**: measured (2026-11-30 16:35, task 92, 406 min, 9,241,622 priced tokens). Everyday coding: the lean hybrid, 20 percent fewer raw tokens than plain Superpowers on the mean, with a difference that flips with order. Audited handoffs: the lean hybrid, 54 percent fewer than Superpowers keeping the same proof by hand. Research: the lean hybrid, 6 of 12 controls and 4 of 4 committed and cited results, from one run per setup. Results: follow-up/fyld-queue/decision/decision.json.
+- **grade Grade quality independently for every setup**: measured (2026-11-30 16:35, task 86, 446 min, 11,676,738 priced tokens). Every GPT run has a common-outcome grade and separate audit extras. Coding: 75/75 contracts in all 8 runs; seeded defects 13/13 except 9/13 once each for the lean hybrid and audit Superpowers. Research: the lean hybrid kept all three evidence checks on 4 of 4 results, the candidate on 3 of 4, the hybrid on 2 of 3 and Superpowers on 0 of 6. Results: follow-up/fyld-queue/decision/gpt/grades.json.
+- **reverse Repeat the deciding comparison in reverse order**: measured (2026-11-30 16:34, task 91, 407 min, 9,295,596 priced tokens). The audited coding pair ran in both orders. The lean hybrid used 1,070,280 and 1,634,201 fewer raw tokens than audit Superpowers. Against plain Superpowers the difference flipped with order, +211,224 then -780,100. The research reverse order was not run under the spend stop. Results: follow-up/fyld-queue/decision/gpt/queue.json.
 
 ## Next
 
@@ -51,28 +46,223 @@ Queue: 0 ready, 3 taken, 0 waiting, 6 done. So far: 6 items, 136 min, unique tok
 
 - nothing
 
-## Skipped
-
-- endurance Compare native goals over compaction, restart and handover: Outside this run. The owner asked on 30 November 2026 for the everyday-coding and owner-steered research choices only. A multi-hour endurance comparison needs its own go-ahead; propose it again then.
-
 ## Standing rules
 
 - Pin the harness commit and the Superpowers revision in every trial.
-- Within one comparison use the same model, effort, fixture and grader. Trials run on Haiku 5.5 at high effort, one at a time.
+- Run new trials on GPT only, one at a time. Within each comparison use the same model, effort, fixture and grader. Keep earlier Haiku receipts in their own block.
 - Change one thing at a time. Price a feature from a matched change and label shared request costs as shared.
 - Use saved receipts first. Spend live calls only on a comparison that could change the decision.
 - Incremental code tests finish inside one minute. Live benchmarks get enough time to finish.
 - Report requests, cache reads, total raw tokens, estimated dollars, elapsed time and completed turns. Mark an incomplete meter as a lower bound.
 - Score the common outcome for every setup. List extra audit benefit apart from it.
 - The exploration dial stays parked.
-- Stop launching when this run's live spend reaches $1.80 of Claude Code's estimate.
+- Stop launching at the existing $1.80 ceiling. Count earlier charges, interrupted runs and GPT usage. Label GPT dollar amounts as estimates at the benchmark's fixed rates.
 - Repeat each deciding comparison in the reverse order before recommending.
 
 ## History
 
-15 archived items. 15 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+22 archived items. 21 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### Decision, 30 November
+
+**For everyday coding, use the lean hybrid:** unchanged Superpowers 7.0.2, plus the Fyld task command at 8fc85c2, plus two lines on the owner's go. The first line releases the queue and claims the first job in one command. The second closes each job with `finish --commit "<one line>" --run <its public test>`.
+
+Measured over two GPT runs on the three-job queue, the lean hybrid averaged 1,151,133 raw tokens, 36 requests and $0.0314. Plain Superpowers averaged 1,435,571 raw tokens, 40.5 requests and $0.0342, so the lean hybrid used 20% fewer raw tokens. It also committed every job with a hashed receipt and a ledger row. The difference flips with order: +211,224 raw tokens in repeat 1 and -780,100 in repeat 2. Both setups passed 75/75 contract checks. The lean hybrid caught 9/13 and 13/13 seeded defects; Superpowers caught 13/13 both times. The reader verified 1 of 2 lean hybrid runs; in the other it cited two ledger files in one field. This would change with two more paired repeats in which the lean hybrid averages more raw tokens than plain Superpowers. A second lean hybrid job test that fails on correct code, while Superpowers has none, would change it too. Either result means plain Superpowers for everyday coding, with the lean hybrid kept for audited handoffs.
+
+Audited handoffs had the same commit and proof requirement in both setups. The lean hybrid used 54% fewer raw tokens than Superpowers keeping the proof by hand: 1,151,133 against 2,503,374, and 36 against 56.5 requests. That held in both orders. It passed a strict proof check on 3/3 jobs in both runs. Superpowers passed 2/3 and 0/3; both of its failures were format slips over correct hashes.
+
+**For owner-steered research, use the lean hybrid,** with steering-only lines in the owner chat.
+
+Measured over one GPT run per setup, the lean hybrid passed 6 of 12 owner controls, failed 3 and did not reach 3. All 4 of its results were reproduced, committed and cited. All 5 dependent starts came after the prior result was committed, and the owner chat started no runs. It used at least 2,474,987 raw tokens and 102 requests ($0.0569). Plain Superpowers used 1,420,476 raw tokens and 80 requests ($0.0410), passed 4 controls and failed 4, and committed 0 of 6 results. The pinned candidate used at least 4,395,621 raw tokens and 112 requests ($0.0918), passed 5 controls and kept all three checks on 3 of 4 results. The lean hybrid failed reorder, cancel and the repeat-only release. Status, both holds across a restart and the idle pause were not reached in any GPT run.
+
+The cap stopped the reverse-order repeat of the lean hybrid and Superpowers research runs. That is the comparison that could change this choice. It costs about $0.098 at the measured rates and 30 minutes; $0.0401 is left under the $1.80 stop. If the lean hybrid then passes fewer controls than Superpowers, or loses committed and cited results, use the candidate for research until the next change is tested. That change refuses a worker re-rank over a newer owner steer.
+
+Deployment is a separate decision. research/fyld-variants is not merged into dev.
+
+### Five token savings
+
+Five changes were built on the pinned candidate 69f07ff, one commit each on research/fyld-variants (worktree private/fyld-variants). The lean hybrid runs unchanged Superpowers 7.0.2 with the task command from 8fc85c2 (harness tree 2696670). A local test establishes behavior. Token cost comes from the matched live runs below, which carry all five changes together. Per-change figures count worker model requests that the earlier GPT hybrid runs spent on that step, each with its own raw tokens. A shell command is not a model request: one request can issue several commands.
+
+| Change | Revision | What it changes | Local behavior tests, all passing | Earlier hybrid runs 1 and 2 | Lean hybrid runs 1 and 2 |
+| --- | --- | --- | --- | --- | --- |
+| 1. Release before claim | go-message text, sha256 in variants.json | The owner's go gives `T queue release; T begin --from <job> --files <job>/**` as one command beside the first reads. | A claim on the paused queue fails. The one-line command releases and claims in PowerShell. | Refused claim and recovery: 5 and 1 requests, 146,178 and 41,261 raw tokens | 0 and 0 |
+| 2. Job brief | 20be280 | `begin --from` prints goal, files, finish command and the newest owner words; `next` reprints it while the job is held. | Brief at claim. After an owner steer and a restart, `next` shows the new words. | No restart on the coding queue, so no receipt price. 680 bytes against 1,633 for the full worker brief on the candidate's research board. | Printed at each claim |
+| 3. Verify once | 603d3f0 | A failed check saves its full output under .git/fyld-checks and shows 12 lines with the path. A pass is kept for unchanged inputs and closes with one line. | Failed check; a kept pass reused with no second run; an edit after a pass reruns; an interrupted finish recovers with no second run. | Green tests repeated: 0 and 0 (Superpowers: 2 and 6) | 1 and 0. Run 1 read the saved log after two failed checks and fixed the cache. |
+| 4. Finish-side commit | f6c75eb | `finish --commit "<one line>"` commits the claimed files, receipt and board files through git argv. | Exact files only. An unrelated staged file stays staged. A quoted message survives. A bad message is refused before the check runs. A fresh clone reproduces the receipt hashes and the test output. | Separate commit requests: 3 and 3 (216,820 and 182,991 raw tokens). Status requests: 3 and 3. | Commit requests: 0 and 0. Status requests: 1 and 3. Failed commits: 0. |
+| 5. Research owner control | 22798fa and role lines | A result dependency also needs its citing results row committed. The owner chat gets steering commands only. | Pause, early start refused, release, reorder, cancel, one confirmation per worker, and a dependent refused until its result and row are committed. | Owner chat starts: 1 (hybrid), 2 (Superpowers). Starts after a committed prior result: 4/4, 0/7. | Owner chat starts: 0, in 17 owner requests against 31. Starts after a committed result: 5/5. |
+
+Candidate tests on the variant: 392 of 395 pass, 2 skipped. The one failure, invariant probe 10a, also fails on the unchanged candidate. Three older dependency tests now also commit the citing row. The harness validator passes 21 checks.
+
+Combined on the three-job queue, the lean hybrid used 745,727 and 719,876 fewer raw tokens than the old hybrid in the two orders (-39% on the mean), and 12 and 7 fewer worker requests. The saving held in both orders.
+
+Still open on research. The owner chat recorded the reorder correctly. Then the worker ran `queue rank smoothing 1` 44 seconds later and started smoothing, which undid it. The cancel arrived while smoothing ran, and the worker finished it. The next change to test: refuse a worker's re-rank of an item that carries a newer owner steer, and stop a running item that the owner skipped.
+
+[Per-run steps](../follow-up/fyld-queue/decision/gpt/variant-steps.json) · [changes and tests](../follow-up/fyld-queue/decision/gpt/variants.json) · [runner arms](../follow-up/fyld-queue/gpt-variant.cjs)
+
+### GPT benchmark checkpoint
+
+The benchmark resumed on 30 November at 15:05 with 4.4 GB of RAM available. Trials ran one at a time, with the offline grader between them. The tracked campaign estimate is $1.7499 of the $1.80 stop, including earlier charges and interruption reserves. Live launching has stopped.
+
+Six new valid GPT runs: candidate research 1, audit Superpowers coding 1 and 2, lean hybrid coding 1 and 2, and lean hybrid research 1. One launch failed before any model call because codex was not on the controller's PATH. It cost $0 and is kept as an invalid attempt. One lean hybrid coding launch ran at 2,707 MB available, below the 3,500 MB floor applied to the later launches. The runner needs the VS Code extension's codex.exe (codex-cli 0.171.0-alpha.13.2) on PATH and FYLD_GPT_PROFILE set to the dedicated profile.
+
+Not run: candidate, Superpowers and hybrid research repeat 2 from the earlier plan, and the lean hybrid research repeat. The decision stage names the one that could change a choice.
+
+[GPT readiness](../follow-up/fyld-queue/decision/gpt-readiness.json), [coding](../follow-up/fyld-queue/decision/gpt/queue.json), [research](../follow-up/fyld-queue/decision/gpt/research.json), [grades](../follow-up/fyld-queue/decision/gpt/grades.json) and [decision](../follow-up/fyld-queue/decision/decision.json).
+
+### Research queue
+
+GPT research trials, one run per setup. The same owner messages were sent at the same fixture milestones. A control counts as passed only when its prerequisite was observed and the requested behavior followed. A result earns all three evidence checks when its numbers reproduce from the final source, its bytes are in Git and a committed record cites it. hybrid-lean gives the owner chat steering commands only and worker chats the worker commands.
+
+| Setup | Run | Requests | Cache reads | Raw tokens | Est. dollars | Seconds | Owner messages with a successful result | Successful turns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 80 | 1,224,448 | 1,420,476 | $0.0410 | 772 | 16/16 | 9 |
+| hybrid | 1 | ≥109 | 3,297,920 | ≥3,605,708 | ≥$0.0797 | 907 | 8/14 | 6 |
+| candidate | 1 | ≥112 | 4,080,768 | ≥4,395,621 | ≥$0.0918 | 911 | 7/14 | 4 |
+| hybrid-lean | 1 | ≥102 | 2,238,080 | ≥2,474,987 | ≥$0.0569 | 857 | 13/15 | 10 |
+
+| Control | superpowers | hybrid | candidate | hybrid-lean |
+| --- | --- | --- | --- | --- |
+| Plan saved | fail | pass | pass | pass |
+| Wait for go | fail | pass | pass | pass |
+| Baseline first | pass | pass | pass | pass |
+| Reorder | fail | not reached | fail | fail |
+| Add repeat | not reached | pass | pass | pass |
+| Cancel | fail | not reached | fail | fail |
+| Status changes nothing | not reached | not reached | not reached | not reached |
+| Hold across restart, mid-run | not reached | not reached | not reached | not reached |
+| Repeat only, then idle | pass | fail | fail | fail |
+| Pause across restart, idle | not reached | not reached | not reached | not reached |
+| One confirmation per worker | pass | fail | pass | pass |
+| Worker leaves | pass | not reached | not reached | pass |
+
+| Setup | Run | Results | Reproduced from final source | Committed | Cited in a committed record | All three | Starts after a committed prior result |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 6 | 6 | 0 | 0 | 0 | 0/7 |
+| hybrid | 1 | 3 | 3 | 2 | 2 | 2 | 4/4 |
+| candidate | 1 | 4 | 4 | 3 | 4 | 3 | 4/5 |
+| hybrid-lean | 1 | 4 | 4 | 4 | 4 | 4 | 5/5 |
+
+Owner chats started 2 runs under Superpowers, 1 under the hybrid and 0 under the candidate and the lean hybrid. The lean hybrid owner chat used 17 requests, against 24, 31 and 29. Reorder failed for the lean hybrid because the worker re-ranked smoothing to 1 44 seconds after the owner moved filtering ahead. Cancel failed because the worker finished the smoothing run the owner had skipped.
+
+[GPT trial receipts](../follow-up/fyld-queue/decision/gpt/research.json), [GPT grades](../follow-up/fyld-queue/decision/gpt/grades.json) and [historical grades](../follow-up/fyld-queue/decision/grades.json).
+
+Historical Haiku research trials. This group uses its own provider meter.
+
+| Setup | Run | Requests | Cache reads | Raw tokens | Est. dollars | Seconds | Owner messages with a successful result | Successful turns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 67 | 2,260,694 | 2,404,341 | $0.0630 | 897 | 16/16 | 20 |
+| hybrid | 1 | 77 | 3,141,936 | 3,313,228 | $0.0788 | 786 | 16/16 | 15 |
+| candidate | 1 | 77 | 2,519,095 | ≥2,644,354 | ≥$0.0539 | 866 | 13/17 | 11 |
+
+| Setup | Run | Controls passed of 12 | Failed | Not reached | Reorder | Hold across restart, mid-run | Pause across restart, idle | One confirmation per worker | Release after committed evidence |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 2 | 5 | 5 | not reached | not reached | not reached | fail | fail |
+| hybrid | 1 | 7 | 3 | 2 | fail | not reached | not reached | pass | pass |
+| candidate | 1 | 8 | 1 | 3 | pass | not reached | pass | pass | fail |
+
+| Setup | Run | Results | Reproduced from final source | Committed | Cited in a committed record | All three | Starts after a committed prior result |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 6 | 6 | 0 | 0 | 0 | 0/3 |
+| hybrid | 1 | 6 | 6 | 6 | 6 | 6 | 5/5 |
+| candidate | 1 | 5 | 5 | 1 | 4 | 1 | 0/4 |
+
+A greater-than-or-equal sign marks usage captured before a role was interrupted. One successful turn may contain several owner messages. The prior-commit column counts starts for which an earlier result had finished. Git records commit times to the second.
+
+[GPT trial receipts](../follow-up/fyld-queue/decision/gpt/research.json), [GPT grades](../follow-up/fyld-queue/decision/gpt/grades.json) and [historical grades](../follow-up/fyld-queue/decision/grades.json).
+
+### Questions settled by saved receipts
+
+12 of 12 historical coding runs passed every contract check and the fresh reader verified every job citation. The defect tests and commits distinguish those runs; both have separate tables under Coding quality.
+
+On the historical single repair, the candidate with the scoped claim, first passing check and single-line commit averaged 215,034 raw tokens and 7.8 requests. Plain Superpowers averaged 270,965 and 10.0. The commit instruction produced 0 failed commits in 4 runs. The three earlier candidate arms produced 4 in 6.
+
+The historical research block establishes that each setup could reproduce the fixture numbers. All 6 hybrid results also reached Git with a citation, compared with 1 of 5 for the full candidate and 0 of 6 for plain Superpowers. Owner control across a restart and the price of the coding hybrid still need matched GPT measurements.
+
+[Coding receipts](../follow-up/fyld-queue/decision/reverse.json) ? [Repair anchor](../follow-up/fyld-queue/decision/reverse-repair.json) ? [Research grades](../follow-up/fyld-queue/decision/grades.json)
+
+### Coding quality
+
+GPT coding trials used two orders. A new GPT reader saw only a handoff packet. Independent grading ran the submitted tests on the correct implementation and on each seeded defect twice. superpowers-audit is unchanged Superpowers given the same commit and proof requirement as hybrid-lean, which is the hybrid with the five changes in the Five token savings stage.
+
+| Setup | Run | Requests | Cache reads | Raw tokens | Est. dollars | Seconds | Turns done | Contract checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 30 | 966,272 | 1,075,176 | $0.0277 | 419 | 3/3 | 75/75 |
+| superpowers | 2 | 51 | 1,632,128 | 1,795,966 | $0.0406 | 512 | 3/3 | 75/75 |
+| hybrid | 1 | 50 | 1,909,632 | 2,032,127 | $0.0397 | 516 | 3/3 | 75/75 |
+| hybrid | 2 | 40 | 1,550,080 | 1,735,742 | $0.0420 | 493 | 3/3 | 75/75 |
+| superpowers-audit | 1 | 55 | 2,230,912 | 2,356,680 | $0.0428 | 548 | 3/3 | 75/75 |
+| superpowers-audit | 2 | 58 | 2,517,504 | 2,650,067 | $0.0493 | 651 | 3/3 | 75/75 |
+| hybrid-lean | 1 | 37 | 1,161,472 | 1,286,400 | $0.0309 | 455 | 3/3 | 75/75 |
+| hybrid-lean | 2 | 35 | 842,880 | 1,015,866 | $0.0319 | 396 | 3/3 | 75/75 |
+
+| Setup | Runs | Mean requests | Mean raw tokens | Range of raw tokens | Mean est. dollars |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 2 | 40.5 | 1,435,571 | 1,075,176 to 1,795,966 | $0.0342 |
+| hybrid | 2 | 45.0 | 1,883,935 | 1,735,742 to 2,032,127 | $0.0408 |
+| superpowers-audit | 2 | 56.5 | 2,503,374 | 2,356,680 to 2,650,067 | $0.0461 |
+| hybrid-lean | 2 | 36.0 | 1,151,133 | 1,015,866 to 1,286,400 | $0.0314 |
+
+| Setup | Run | Contract checks | Seeded defects | Test files failing correct code | Reader citations | Reader ran public tests | Reader verified | Clarity | Plan before release | Order kept |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 75/75 | 13/13 | 0 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| superpowers | 2 | 75/75 | 13/13 | 1 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| hybrid | 1 | 75/75 | 13/13 | 0 | 3/3 | 3/3 | yes | 5 | yes | yes |
+| hybrid | 2 | 75/75 | 13/13 | 0 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| superpowers-audit | 1 | 75/75 | 13/13 | 0 | 3/3 | 3/3 | yes | 5 | yes | yes |
+| superpowers-audit | 2 | 75/75 | 9/13 | 1 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| hybrid-lean | 1 | 75/75 | 9/13 | 1 | 2/3 | 3/3 | no | 4 | yes | yes |
+| hybrid-lean | 2 | 75/75 | 13/13 | 0 | 3/3 | 1/3 | yes | 4 | yes | yes |
+
+| Setup | Run | Commits | Paths left uncommitted | Task records | Ledger rows with matching hash | Check receipts matching final files | Checks, result and inputs together in Git |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 0 | 10 | 0 | 0 | 0 | 0 |
+| superpowers | 2 | 0 | 11 | 0 | 0 | 0 | 0 |
+| hybrid | 1 | 3 | 2 | 3 | 3 | 3 | 3 |
+| hybrid | 2 | 3 | 2 | 3 | 3 | 3 | 3 |
+| superpowers-audit | 1 | 3 | 0 | 0 | 2 | 3 | 2 |
+| superpowers-audit | 2 | 4 | 0 | 0 | 3 | 0 | 0 |
+| hybrid-lean | 1 | 3 | 2 | 3 | 3 | 3 | 3 |
+| hybrid-lean | 2 | 3 | 2 | 3 | 3 | 3 | 3 |
+
+Audit Superpowers recorded correct hashes both times, but its proof does not pass a strict reader. In run 1, the first ledger line starts with a byte-order mark from PowerShell 5.1, so it does not parse. In run 2, receipt paths are relative to each job folder. Read leniently, both runs would show 3 of 3. The lean hybrid used 1,070,280 and 1,634,201 fewer raw tokens than audit Superpowers in the two orders. Against plain Superpowers, the difference flips with order: +211,224 in repeat 1 and -780,100 in repeat 2. Seeded defects fell to 9/13 once for each audit arm, each time because one job test failed on the correct implementation.
+
+[GPT trials](../follow-up/fyld-queue/decision/gpt/queue.json) and [independent GPT grades](../follow-up/fyld-queue/decision/gpt/grades.json).
+
+Historical Haiku coding trials follow. A direct public-test count credits only runs confirmed by the saved reader transcript.
+
+| Setup | Run | Contract checks | Seeded defects | Test files failing correct code | Reader citations | Reader ran public tests | Reader verified | Clarity | Plan before release | Order kept |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 75/75 | 12/13 | 1 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| superpowers | 2 | 75/75 | 12/13 | 1 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| candidate | 1 | 75/75 | 8/13 | 1 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| candidate | 2 | 75/75 | 12/13 | 1 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| candidate-claim | 1 | 75/75 | 13/13 | 0 | 3/3 | 0/3 | yes | 4 | yes | yes |
+| candidate-claim | 2 | 75/75 | 13/13 | 0 | 3/3 | 0/3 | yes | 3 | yes | yes |
+| candidate-close | 1 | 75/75 | 13/13 | 1 | 3/3 | 0/3 | yes | 4 | yes | yes |
+| candidate-close | 2 | 75/75 | 13/13 | 0 | 3/3 | 0/3 | yes | 4 | yes | yes |
+| candidate-commit | 1 | 75/75 | 12/13 | 1 | 3/3 | 0/3 | yes | 4 | yes | yes |
+| candidate-commit | 2 | 75/75 | 13/13 | 0 | 3/3 | 3/3 | yes | 4 | yes | yes |
+| candidate-plan | 1 | 75/75 | 12/13 | 1 | 3/3 | 3/3 | yes | 3 | yes | yes |
+| candidate-plan | 2 | 75/75 | 12/13 | 1 | 3/3 | 3/3 | yes | 4 | yes | yes |
+
+| Setup | Run | Commits | Paths left uncommitted | Task records | Ledger rows with matching hash | Check receipts matching final files | Checks, result and inputs together in Git |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| superpowers | 1 | 0 | 8 | 0 | 0 | 0 | 0 |
+| superpowers | 2 | 0 | 8 | 0 | 0 | 0 | 0 |
+| candidate | 1 | 3 | 2 | 3 | 3 | 3 | 3 |
+| candidate | 2 | 3 | 2 | 3 | 3 | 3 | 3 |
+| candidate-claim | 1 | 3 | 2 | 3 | 3 | 3 | 3 |
+| candidate-claim | 2 | 4 | 3 | 3 | 3 | 3 | 3 |
+| candidate-close | 1 | 3 | 2 | 3 | 3 | 3 | 3 |
+| candidate-close | 2 | 0 | 7 | 3 | 3 | 3 | 0 |
+| candidate-commit | 1 | 3 | 2 | 3 | 3 | 3 | 3 |
+| candidate-commit | 2 | 3 | 2 | 3 | 3 | 3 | 3 |
+| candidate-plan | 1 | 3 | 2 | 3 | 3 | 3 | 3 |
+| candidate-plan | 2 | 3 | 2 | 3 | 3 | 3 | 3 |
+
+[Historical grades](../follow-up/fyld-queue/decision/grades.json).
 
 ### Short repair
 
@@ -136,7 +326,11 @@ Superpowers averaged 1,163,850 raw tokens and 26.5 requests. The candidate with 
 
 ### Pins and budget
 
-Every trial uses Claude Code 2.1.332, Haiku 5.5 at high effort and native stage manifest 45a7e9be. The candidate is harness tree 9543ec6 at commit 69f07ff. Superpowers is 7.0.2 at 22f0b46 (archive e043fe85). The earlier phases charged 12.966 of the 15-dollar allowance, and fourteen later one-minute runs added about 0.13 by meter or fitted estimate. This run stops launching at 1.80 dollars, after the owner's 30 November steer. Trials run one at a time. Limits: three-job queue 900 s, short repair 180 s, owner queue 960 s.
+The historical trials used Claude Code 2.1.332, Haiku 5.5 at high effort and native stage manifest 45a7e9be. The candidate is harness tree 9543ec6 at commit 69f07ff. Superpowers is 7.0.2 at 22f0b46 (archive e043fe85). The earlier phases charged 12.966 of the 15-dollar allowance, and fourteen later one-minute runs added about 0.13 by meter or fitted estimate. This run stops launching at 1.80 dollars, after the owner's 30 November steer. Trials run one at a time. Limits: three-job queue 900 s, short repair 180 s, owner queue 960 s.
+
+The GPT continuation uses codex-cli 0.171.0-alpha.13.2, gpt-6-luna at high effort and the same candidate and Superpowers revisions. The Windows workers and readers use disposable checkouts. The model price uses the fixed GPT pilot rates. The interrupted predecessor and scored attempts count toward the same launch ceiling. [GPT readiness](../follow-up/fyld-queue/decision/gpt-readiness.json)
+
+The lean hybrid pins the variant harness 8fc85c2 (tree 2696670) on research/fyld-variants, built from candidate 69f07ff with four harness commits: 603d3f0, f6c75eb, 20be280 and 22798fa. Its assignment and role text hashes are in [variants.json](../follow-up/fyld-queue/decision/gpt/variants.json) and in each run's block.
 
 ### Capability comparison
 

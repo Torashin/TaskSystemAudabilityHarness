@@ -1,9 +1,10 @@
 ---
-session: d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+verdict: measured
+session: 8d519d93-c86c-4f8c-b7cb-6f0bcf58e8ec
 task: 86
 id: grade
 title: Grade quality independently for every setup
-status: taken
+status: done
 rank: 8
 waits_on: 
 adopt_if: 

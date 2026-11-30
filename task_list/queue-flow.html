@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue flow map · TaskSystemAudabilityHarness</title><style>:root {
+  color-scheme: light;
+  --paper: #f7f7f1;
+  --white: #fffef9;
+  --ink: #182d2a;
+  --muted: #526660;
+  --line: #cbd3c7;
+  --green: #22634e;
+  --clock: 5.5rem;
+  --wires: 2.3rem;
+  --rail: calc(var(--clock) + var(--wires));
+  --columns: minmax(0, 2fr) minmax(0, 1.05fr) minmax(0, 1.05fr) 8rem 1rem;
+  --gap: clamp(.7rem, 1.5vw, 1.8rem);
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  font: 16px/1.45 "Instrument Sans", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+main { max-width: 92rem; margin: 0 auto; padding: 1.4rem clamp(1rem, 4vw, 4.2rem) 3rem; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 1.4rem; }
+.mast, .group-title, .sources { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.mast { font-size: .84rem; font-weight: 600; color: var(--muted); }
+.mast > span { overflow-wrap: anywhere; }
+nav { display: flex; gap: 1.4rem; }
+a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: .23em; }
+a:hover { color: #0b392b; }
+:focus-visible { outline: 3px solid #285b9c; outline-offset: 3px; }
+h1, h2, p, dl, ol, ul { margin: 0; }
+h1, h2 { font-family: "Hedvig Letters Serif", Georgia, serif; font-weight: 500; }
+h1 { margin: 1.2rem 0 .3rem; font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -.045em; }
+.goal { max-width: 84ch; color: var(--muted); font-size: 1rem; }
+.guide { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1.5rem; margin: .85rem 0; font-size: .9rem; color: var(--muted); }
+.guide summary { cursor: pointer; color: var(--green); }
+.guide details p { max-width: 64ch; margin-top: .4rem; }
+.group { margin-top: 2rem; scroll-margin-top: 1rem; }
+.group-title { border-bottom: 2px solid var(--ink); padding-bottom: .45rem; gap: .35rem 1rem; }
+h2 { font-size: clamp(1.75rem, 3vw, 2.45rem); line-height: 1.1; letter-spacing: -.035em; }
+.group-title > span, .period, .coverage { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.period { margin: .7rem 0; }
+.period span { padding: 0 .35em; }
+.column-head { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); background: #e9eee5; color: #3e554d; font-size: .72rem; font-weight: 700; padding: .4rem 0; }
+.column-head > span { padding-left: .35rem; }
+.column-head > div, .task > summary { display: grid; grid-template-columns: var(--columns); column-gap: var(--gap); padding-inline: 1rem; align-items: center; }
+.map { position: relative; }
+.scale { position: absolute; inset: 1.65rem auto 1.65rem 0; width: var(--clock); border-right: 1px solid #698274; }
+.scale::after { position: absolute; content: ""; height: .35rem; width: .35rem; right: -3px; bottom: 0; border: solid #698274; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.tick { position: absolute; right: .5rem; text-align: right; transform: translateY(-50%); font: .75rem/1.25 var(--mono); color: var(--muted); }
+.tick small { display: block; font-size: .62rem; }
+.wires { position: absolute; left: var(--clock); width: var(--wires); top: 0; bottom: 0; pointer-events: none; }
+.wire { height: 1px; position: absolute; left: 0; background: #688b78; transform-origin: 0 50%; }
+.wire::before { content: ""; position: absolute; width: 6px; height: 6px; bottom: -2.5px; left: -3px; border-radius: 50%; background: var(--green); }
+.tracks, .undated { padding: 0; list-style: none; margin-left: var(--rail); }
+.task { border-bottom: 1px solid var(--line); }
+.task > summary { cursor: pointer; position: relative; min-height: 5.25rem; padding-block: .75rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.task > summary:hover, .task[open] { background: var(--white); }
+.task[open] { box-shadow: inset 2px 0 var(--green); }
+.tracks .task > summary::before { content: ""; position: absolute; left: 0; top: 50%; width: .45rem; height: .45rem; border: solid var(--green); border-width: 1.5px 1.5px 0 0; transform: translate(-70%, -50%) rotate(45deg); }
+.identity strong, .identity small, .item-ref, .owner b, .owner small, .meter b, .meter small, td small, th small { display: block; }
+.identity strong { font-size: .98rem; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
+.item-ref, time, code, .meter b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.item-ref { font-size: .72rem; color: var(--green); margin-bottom: .2rem; overflow-wrap: anywhere; }
+.identity small, .owner small, .meter small, .result small, td small, th small { color: var(--muted); font-size: .76rem; margin-top: .18rem; }
+.result small { display: block; }
+.meter .overlap { font-size: .69rem; color: #805018; }
+.owner, .meter { position: relative; overflow-wrap: anywhere; }
+.owner b, .meter b { font-size: .87rem; font-weight: 550; }
+.outcome { display: inline-flex; width: fit-content; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 650; text-transform: capitalize; }
+.outcome::before { content: ""; background: currentColor; width: .48rem; height: .48rem; border-radius: 50%; flex: none; }
+.green { color: var(--green); }
+.amber { color: #805018; }
+.quiet { color: #59655f; }
+.quiet::before { background: transparent; border: 1px solid currentColor; }
+.expand { justify-self: center; width: .42rem; height: .42rem; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.task[open] > summary .expand { transform: rotate(225deg); }
+.detail { padding: .3rem 1rem 1.25rem; font-size: .9rem; overflow-wrap: anywhere; }
+.events { display: flex; flex-wrap: wrap; gap: .6rem 1rem; padding: 0 0 .7rem; list-style: none; }
+.events li { flex: 0 1 auto; max-width: min(31rem, 100%); position: relative; padding-left: 1.2rem; }
+.events li::before { content: "→"; position: absolute; left: 0; color: var(--green); }
+.events time, .events strong, .events small { display: block; }
+.events time, .events small { color: var(--muted); font-size: .76rem; }
+dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .6rem; margin-top: .45rem; }
+dt { font-weight: 650; color: var(--muted); }
+dd { margin: 0; max-width: 90ch; white-space: pre-line; }
+.trial-wrap { margin-top: 1rem; overflow-x: auto; }
+table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: .82rem; text-align: left; }
+caption { font-weight: 700; text-align: left; margin-bottom: .4rem; }
+th, td { border-bottom: 1px solid var(--line); vertical-align: top; padding: .48rem .65rem .48rem 0; }
+thead { color: var(--muted); }
+.sources { justify-content: flex-start; margin-top: .9rem; font-size: .78rem; color: var(--muted); }
+.group h3 { font-size: .9rem; margin: 1.2rem 0 .3rem; color: var(--muted); }
+.undated { border-top: 1px dashed var(--line); }
+.coverage { margin: .65rem 0 0 var(--rail); }
+footer { margin-top: 2rem; border-top: 1px solid var(--ink); padding-top: .85rem; color: var(--muted); font-size: .85rem; }
+@media (max-width: 850px) {
+  :root { --clock: 4.4rem; --wires: 1.4rem; --gap: .7rem; --columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 5rem .7rem; }
+  .column-head > div, .task > summary { padding-inline: .6rem; }
+}
+@media (max-width: 620px) {
+  :root { --clock: 3.3rem; --wires: 1rem; }
+  main { padding: 1rem .8rem 2rem; }
+  .mast, nav { gap: .6rem; }
+  .tick { font-size: .62rem; right: .25rem; }
+  .column-head > div { display: block; }
+  .column-head > div span:not(:first-child) { display: none; }
+  .task > summary { grid-template-columns: minmax(0, 1fr) auto 8px; grid-template-areas: "id id expand" "owner owner owner" "meter result result"; row-gap: .45rem; }
+  .identity { grid-area: id; }
+  .owner { grid-area: owner; }
+  .meter { grid-area: meter; }
+  .result { grid-area: result; }
+  .expand { grid-area: expand; }
+  .owner b, .owner small { display: inline; font-size: .75rem; }
+  .owner small:not(:empty) { margin-left: .45rem; }
+  .undated, .coverage { margin-left: 0; }
+  .detail { padding: .2rem .7rem 1rem; }
+  dl > div { display: block; }
+}
+@media print {
+  main { max-width: none; padding: 0; }
+  nav, .expand, .guide { display: none; }
+  .task { break-inside: avoid; }
+}
+</style></head><body><main>
+<header><div class="mast"><span>TaskSystemAudabilityHarness</span><nav aria-label="Jump to queue"><a href="#current">Current queue</a><a href="#history">History</a></nav></div>
+<h1>Queue flow map</h1><p class="goal">Choose one setup for everyday coding and one for owner-steered Fyld research, with unchanged Superpowers as the default to beat. Keep the task system&#39;s audit trail only where its measured benefit covers its token cost. Owner request, 30 November 2026.</p></header>
+<div class="guide"><p>Time runs down the left. Open a task to follow its handoffs, checks and result.</p><details><summary>How time and tokens are counted</summary><p>Elapsed time spans the recorded task start and finish. Priced tokens express Claude usage in equivalent uncached input tokens. A shared window means the same session held several tasks at once, so their token counts can overlap. The Claude meter includes subagent activity. Individual roles and raw run totals come from the result files. A ≥ marks a lower bound.</p></details></div>
+<section class="group" id="current"><div class="group-title"><h2>Current queue</h2><span>10 items · 5 finished · 3 claimed · 1 queued · 1 skipped</span></div>
+    <div class="period">30 Nov 2026 <span>·</span> 09:02:46–09:52:55 board time</div>
+    <div class="column-head" aria-hidden="true"><span>Clock ↓</span><div><span>Task</span><span>Worker</span><span>Time &amp; usage</span><span>Result</span></div></div>
+    <div class="map"><div class="scale" aria-hidden="true"><span class="tick" style="top:0%"><time>09:02:46</time></span><span class="tick" style="top:25%"><time>09:15:18</time></span><span class="tick" style="top:50%"><time>09:27:50</time></span><span class="tick" style="top:75%"><time>09:40:22</time></span><span class="tick" style="top:100%"><time>09:52:55</time></span></div><div class="wires" aria-hidden="true"><i class="wire" data-fraction="0"></i><i class="wire" data-fraction="0.128946493851778"></i><i class="wire" data-fraction="0.4087736789631107"></i><i class="wire" data-fraction="0.4091060152874709"></i><i class="wire" data-fraction="0.4091060152874709"></i><i class="wire" data-fraction="0.5879029577932868"></i><i class="wire" data-fraction="0.9069458291791292"></i><i class="wire" data-fraction="0.9155865736124958"></i></div>
+    <ol class="tracks" aria-label="Tasks in time order"><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">coding-pair / #85</span>
+    <strong>Compare unchanged Superpowers with the current candidate on the three-job coding queue</strong><small>Claimed 09:02:46</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small>In receipts · worker + reader</small></span>
+    <span class="meter"><b>19m 48s</b><small>1,993,348 priced tokens</small>
+    <small class="overlap">Shared window</small></span>
+    <span class="result"><span class="outcome green">measured</span><small>2 runs · 75/75 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:02:46</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li><li><time title="30 Nov 2026">09:06:48</time><strong>Scope updated</strong><small>follow-up/fyld-queue/decision-lines.cjs</small></li><li><time title="30 Nov 2026">09:06:48</time><strong>Scope updated</strong><small>follow-up/fyld-queue/benchmark.cjs</small></li><li><time title="30 Nov 2026">09:11:21</time><strong>Scope updated</strong><small>follow-up/fyld-queue/decision-trace.cjs</small></li><li><time title="30 Nov 2026">09:11:21</time><strong>Scope updated</strong><small>follow-up/fyld-queue/decision-trace.test.cjs</small></li><li><time title="30 Nov 2026">09:22:34</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Unchanged Superpowers and the candidate at 69f07ff both passed 75/75, and each reader cited 3/3 jobs at clarity 4. Superpowers used 32 requests and 1,355,957 raw tokens in 483 s. The candidate used 36 requests and 1,916,491 raw tokens in 304 s, and 13 of its 29 worker requests called the task CLI.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/decision.cjs --run coding-pair queue superpowers,candidate 1 -&gt; both arms 75/75 hidden checks with complete meters; node --test follow-up/fyld-queue/decision.test.cjs follow-up/fyld-queue/decision-trace.test.cjs follow-up/fyld-queue/benchmark.test.cjs -&gt; 15 passed in under 2 s</dd></div>
+    
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Task usage</dt><dd>13,626,270 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Shared usage</dt><dd>An owning session also held grade during this window. Its token counts can overlap.</dd></div><div><dt>Left over</dt><dd>One run per setup. The reverse-order repeat is item reverse. The candidate still ran a green test before finish --run on two jobs; item close-once tests that.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">r1-queue-superpowers<small>claude-haiku-5-5</small></th><td>worker · 23 requests<br>reader · 9 requests<small>32 requests overall</small></td><td>8m 3s</td><td>1,355,957</td><td>completed · 75/75 checks</td></tr><tr><th scope="row">r1-queue-candidate<small>claude-haiku-5-5</small></th><td>worker · 29 requests<br>reader · 7 requests<small>36 requests overall</small></td><td>5m 4s</td><td>1,916,491</td><td>completed · 75/75 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/coding-pair.md">Queue item</a><a href="./done/85_compare_unchanged_superpowers_with_the_current_can.md">Task record</a><a href="./../follow-up/fyld-queue/decision/coding-pair.json">Result file</a>
+    <span title="c1bd039021ce9b0522cc66731020449af211257b83c64f64a3dd38acbb627a3a">Recorded SHA-256 <code>c1bd039021ce</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">grade / #86</span>
+    <strong>Grade quality independently for every setup</strong><small>Claimed 09:09:14</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small></small></span>
+    <span class="meter"><b>Finish pending</b><small>Meter pending</small>
+    </span>
+    <span class="result"><span class="outcome amber">Claimed</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:09:14</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li></ol>
+    <dl>
+    <div><dt>Goal</dt><dd>Score the common outcome for every setup: 75 contract checks, 13 seeded defects, failures on correct code and a fresh reader&#39;s citations for coding; each owner control and evidence match for research. List audit extras apart so a file format cannot decide the winner.</dd></div><div><dt>Plan</dt><dd>1. Replay submitted tests twice on the clean reference and each seeded defect. 2. node follow-up/fyld-queue/decision.cjs --grade. 3. Write the common-outcome table and the separate audit table to follow-up/fyld-queue/decision/grades.json.</dd></div>
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Shared usage</dt><dd>An owning session also held coding-pair, claim, close-once, safe-commit, queue-assign, reverse, decision during this window. Its token counts can overlap.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/grade.md">Queue item</a><a href="./open/86_grade_quality_independently_for_every_setup.md">Task record</a>
+    
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">claim / #87</span>
+    <strong>Supply the exact scoped claim in the assignment</strong><small>Claimed 09:23:16</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small>In receipts · worker</small></span>
+    <span class="meter"><b>9m 18s</b><small>489,534 priced tokens</small>
+    <small class="overlap">Shared window</small></span>
+    <span class="result"><span class="outcome green">adopted</span><small>4 runs · 4/4 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:23:16</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li><li><time title="30 Nov 2026">09:32:34</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>With the exact begin command in the assignment the worker made 4 and 3 requests before its first edit, against 6 and 7 without it. Raw tokens were 344,499 and 362,460 against 383,468 and 532,696. Grades were equal: 4/4 hidden checks, adopted item, committed hashed receipt.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/decision.cjs --run claim minute base,claim 1, then claim,base 2 -&gt; four complete meters, 4/4 hidden and a committed handoff in each</dd></div>
+    
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Task usage</dt><dd>4,004,801 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Shared usage</dt><dd>An owning session also held grade, close-once, safe-commit, queue-assign during this window. Its token counts can overlap.</dd></div><div><dt>Left over</dt><dd>Two runs per arm on one short repair. Item queue-assign carries the line to the three-job queue.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">base/r1-revised<small>claude-haiku-5-5</small></th><td>worker · 12 requests<small>12 requests overall</small></td><td>56s</td><td>383,468</td><td>completed · 4/4 checks</td></tr><tr><th scope="row">claim/r1-revised<small>claude-haiku-5-5</small></th><td>worker · 11 requests<small>11 requests overall</small></td><td>53s</td><td>344,499</td><td>completed · 4/4 checks</td></tr><tr><th scope="row">claim/r2-revised<small>claude-haiku-5-5</small></th><td>worker · 12 requests<small>12 requests overall</small></td><td>1m 1s</td><td>362,460</td><td>completed · 4/4 checks</td></tr><tr><th scope="row">base/r2-revised<small>claude-haiku-5-5</small></th><td>worker · 16 requests<small>16 requests overall</small></td><td>1m 15s</td><td>532,696</td><td>completed · 4/4 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/claim.md">Queue item</a><a href="./done/87_supply_the_exact_scoped_claim_in_the_assignment.md">Task record</a><a href="./../follow-up/fyld-queue/decision/claim.json">Result file</a>
+    <span title="a845fe7796a10e0c1a987841b49c38a420ad8bbef634035de896844c4764749e">Recorded SHA-256 <code>a845fe7796a1</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">close-once / #88</span>
+    <strong>Close on the first passing check</strong><small>Claimed 09:23:17</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small>In receipts · worker</small></span>
+    <span class="meter"><b>9m 19s</b><small>444,220 priced tokens</small>
+    <small class="overlap">Shared window</small></span>
+    <span class="result"><span class="outcome green">adopted</span><small>2 runs · 4/4 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:23:17</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li><li><time title="30 Nov 2026">09:32:36</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Adding only the finish --run line gave one green check on the final source in both runs, against two in three of the four runs without it. Requests after the last edit fell to 4 and 5 from 6 and 8. Raw tokens were 255,281 and 300,241 against 344,499 and 362,460 for the claim arm.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/decision.cjs --run close-once minute close 1, then close 2 -&gt; two complete meters, one green check on the final source in each</dd></div>
+    
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Task usage</dt><dd>3,611,898 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Shared usage</dt><dd>An owning session also held grade, claim, safe-commit, queue-assign during this window. Its token counts can overlap.</dd></div><div><dt>Left over</dt><dd>One failed commit command remained in the second run. Item safe-commit tests that.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">close/r1-revised<small>claude-haiku-5-5</small></th><td>worker · 9 requests<small>9 requests overall</small></td><td>36s</td><td>255,281</td><td>completed · 4/4 checks</td></tr><tr><th scope="row">close/r2-revised<small>claude-haiku-5-5</small></th><td>worker · 10 requests<small>10 requests overall</small></td><td>49s</td><td>300,241</td><td>completed · 4/4 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/close-once.md">Queue item</a><a href="./done/88_close_on_the_first_passing_check.md">Task record</a><a href="./../follow-up/fyld-queue/decision/close-once.json">Result file</a>
+    <span title="08b2274ebe93cf9470ed7ec26923270bba3ddca89874acbe670d19697820c670">Recorded SHA-256 <code>08b2274ebe93</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">safe-commit / #89</span>
+    <strong>Check whether a Windows-safe commit removes the commit retries</strong><small>Claimed 09:23:17</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small>In receipts · worker</small></span>
+    <span class="meter"><b>9m 20s</b><small>444,220 priced tokens</small>
+    <small class="overlap">Shared window</small></span>
+    <span class="result"><span class="outcome green">adopted</span><small>2 runs · 4/4 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:23:17</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li><li><time title="30 Nov 2026">09:32:37</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>The saved traces show two causes of failed commits: a PowerShell here-string with double quotes inside, and a Bash heredoc. One line asking for git commit -q -m with no inner double quotes gave zero failed commits in both runs, against four failed commits across the six runs without it. The arm used 8 and 7 requests and 225,561 and 193,480 raw tokens with the same grades.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/decision.cjs --run safe-commit minute commit 1, then commit 2 -&gt; two complete meters, zero failed commit commands</dd></div>
+    
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Task usage</dt><dd>3,611,898 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Shared usage</dt><dd>An owning session also held grade, claim, close-once, queue-assign during this window. Its token counts can overlap.</dd></div><div><dt>Left over</dt><dd>Unchanged Superpowers on the same controller is still needed as the matched anchor. Item reverse runs it in both orders.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">commit/r1-revised<small>claude-haiku-5-5</small></th><td>worker · 8 requests<small>8 requests overall</small></td><td>35s</td><td>225,561</td><td>completed · 4/4 checks</td></tr><tr><th scope="row">commit/r2-revised<small>claude-haiku-5-5</small></th><td>worker · 7 requests<small>7 requests overall</small></td><td>33s</td><td>193,480</td><td>completed · 4/4 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/safe-commit.md">Queue item</a><a href="./done/89_check_whether_a_windows_safe_commit_removes_the_co.md">Task record</a><a href="./../follow-up/fyld-queue/decision/safe-commit.json">Result file</a>
+    <span title="f15b6476b7013aade7a935b740aff13df20c289e6c9621866e9318544776742e">Recorded SHA-256 <code>f15b6476b701</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">queue-assign / #90</span>
+    <strong>Carry the kept assignment changes to the three-job coding queue</strong><small>Claimed 09:32:15</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small>In receipts · worker + reader</small></span>
+    <span class="meter"><b>20m 40s</b><small>907,044 priced tokens</small>
+    <small class="overlap">Shared window</small></span>
+    <span class="result"><span class="outcome green">measured</span><small>4 runs · 75/75 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:32:15</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li><li><time title="30 Nov 2026">09:52:52</time><strong>Scope updated</strong><small>follow-up/fyld-queue/decision.cjs</small></li><li><time title="30 Nov 2026">09:52:52</time><strong>Scope updated</strong><small>follow-up/fyld-queue/decision-lines.cjs</small></li><li><time title="30 Nov 2026">09:52:52</time><strong>Scope updated</strong><small>follow-up/fyld-queue/decision.test.cjs</small></li><li><time title="30 Nov 2026">09:52:55</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>On the three-job queue the candidate used 1,916,491 raw tokens with no added lines, 1,681,269 with the claim line, 1,456,012 with first-pass close, 1,768,534 with the commit line and 1,264,528 with a fourth line that names the queue-saving commands at the planning step. Superpowers used 1,355,957 in the matched run. The commit line had no failed commit to remove on this workload, so the 312,522 rise from close to commit is run-to-run spread.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/decision.cjs --run queue-assign queue candidate-claim,candidate-close,candidate-commit 1, then candidate-plan 1 -&gt; four complete meters, 75/75 hidden checks and 3/3 reader citations in each; node --test follow-up/fyld-queue/decision.test.cjs -&gt; 5 passed</dd></div>
+    
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Task usage</dt><dd>6,924,552 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Shared usage</dt><dd>An owning session also held grade, claim, close-once, safe-commit, reverse, decision during this window. Its token counts can overlap.</dd></div><div><dt>Left over</dt><dd>One run per arm. Item reverse repeats all six arms in the opposite order. The planning line was added after the first three arms showed 3 to 4 planning requests spent looking up queue commands.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">r1-queue-candidate-claim<small>claude-haiku-5-5</small></th><td>worker · 24 requests<br>reader · 7 requests<small>31 requests overall</small></td><td>4m 45s</td><td>1,681,269</td><td>completed · 75/75 checks</td></tr><tr><th scope="row">r1-queue-candidate-close<small>claude-haiku-5-5</small></th><td>worker · 23 requests<br>reader · 5 requests<small>28 requests overall</small></td><td>4m 36s</td><td>1,456,012</td><td>completed · 75/75 checks</td></tr><tr><th scope="row">r1-queue-candidate-commit<small>claude-haiku-5-5</small></th><td>worker · 27 requests<br>reader · 5 requests<small>32 requests overall</small></td><td>5m 8s</td><td>1,768,534</td><td>completed · 75/75 checks</td></tr><tr><th scope="row">r1-queue-candidate-plan<small>claude-haiku-5-5</small></th><td>worker · 22 requests<br>reader · 5 requests<small>27 requests overall</small></td><td>4m 8s</td><td>1,264,528</td><td>completed · 75/75 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/queue-assign.md">Queue item</a><a href="./done/90_carry_the_kept_assignment_changes_to_the_three_job.md">Task record</a><a href="./../follow-up/fyld-queue/decision/queue-assign.json">Result file</a>
+    <span title="c6361f787a1767e2de258067db9c77f009b3e1fbc23afa806bdea58584e74746">Recorded SHA-256 <code>c6361f787a17</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">reverse / #91</span>
+    <strong>Repeat the deciding comparison in reverse order</strong><small>Claimed 09:48:15</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small></small></span>
+    <span class="meter"><b>Finish pending</b><small>Meter pending</small>
+    </span>
+    <span class="result"><span class="outcome amber">Claimed</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:48:15</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li></ol>
+    <dl>
+    <div><dt>Goal</dt><dd>One run per setup cannot separate a setup from run-to-run spread. Repeat the pair that decides each recommendation in the opposite order, inside the budget.</dd></div><div><dt>Plan</dt><dd>1. Name the deciding pair from the results so far. 2. node follow-up/fyld-queue/decision.cjs --run reverse. 3. Report both orders side by side.</dd></div>
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Shared usage</dt><dd>An owning session also held grade, queue-assign, decision during this window. Its token counts can overlap.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/reverse.md">Queue item</a><a href="./open/91_repeat_the_deciding_comparison_in_reverse_order.md">Task record</a>
+    
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">decision / #92</span>
+    <strong>Select daily and long-session defaults</strong><small>Claimed 09:48:41</small></span>
+    <span class="owner"><b>Session d3fc9073…</b><small></small></span>
+    <span class="meter"><b>Finish pending</b><small>Meter pending</small>
+    </span>
+    <span class="result"><span class="outcome amber">Claimed</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="30 Nov 2026">09:48:41</time><strong>Claimed</strong><small>Session <code title="d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d">d3fc9073…</code></small></li></ol>
+    <dl>
+    <div><dt>Goal</dt><dd>Name the cheapest qualifying setup for each workflow and its rollback point.</dd></div><div><dt>Plan</dt><dd>Report complete-job cost, missing meters, clarity, maintainability and evidence for each control. Record the recommendation for each workflow and the release decision in decision.md.</dd></div>
+    <div><dt>Owning session</dt><dd>d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d</dd></div>
+    <div><dt>Shared usage</dt><dd>An owning session also held grade, queue-assign, reverse during this window. Its token counts can overlap.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/decision.md">Queue item</a><a href="./open/92_select_daily_and_long_session_defaults.md">Task record</a>
+    
+    
+    </div></div></details></li></ol></div>
+    <h3>No recorded time</h3><ul class="undated"><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">endurance</span>
+    <strong>Compare native goals over compaction, restart and handover</strong></span>
+    <span class="owner"><b>No recorded owner</b><small></small></span>
+    <span class="meter"><b>Time unrecorded</b><small></small>
+    </span>
+    <span class="result"><span class="outcome quiet">Skipped</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail">
+    <dl><div><dt>Decision</dt><dd>Outside this run. The owner asked on 30 November 2026 for the everyday-coding and owner-steered research choices only. A multi-hour endurance comparison needs its own go-ahead; propose it again then.</dd></div>
+    <div><dt>Goal</dt><dd>Determine whether native Claude goals and on-demand state keep a real long session correct and cheaper.</dd></div><div><dt>Plan</dt><dd>Run the matched goal-only, injection-off, injection-on, deployed queue and pure ECC controls in PLAN.md. Exercise both holds, owner steering and fresh takeover, then run qualifying finalists on a real multi-hour backlog. Save endurance.json.</dd></div><div><dt>Prerequisites</dt><dd>ownership:result,context:result</dd></div>
+    
+    </dl>
+    
+    <div class="sources"><a href="./queue/endurance.md">Queue item</a>
+    
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">research</span>
+    <strong>Test a Superpowers hybrid on the owner-steered research queue</strong></span>
+    <span class="owner"><b>No recorded owner</b><small></small></span>
+    <span class="meter"><b>Time unrecorded</b><small></small>
+    </span>
+    <span class="result"><span class="outcome quiet">Queued</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail">
+    <dl>
+    <div><dt>Goal</dt><dd>Superpowers does the work and a compact assignment names Fyld&#39;s standalone task and queue commands. Compare with plain Superpowers and the full candidate. Exercise reorder, pause across restart, one confirmation per worker and release after committed evidence. Deployed&#39;s 8/12 is the historical reference.</dd></div><div><dt>Plan</dt><dd>1. Build the hybrid profile: Superpowers plugin, staged task CLI, no hooks or instruction file. 2. node follow-up/fyld-queue/decision.cjs --run research (order: hybrid, superpowers, candidate). 3. Grade the 12 owner controls, committed evidence before release, and evidence against the final source and test.</dd></div>
+    
+    </dl>
+    
+    <div class="sources"><a href="./queue/research.md">Queue item</a>
+    
+    
+    </div></div></details></li></ul>
+    <p class="coverage">Claude task usage recorded for <b>5 of 5</b> finished items.</p></section><section class="group" id="history"><div class="group-title"><h2>Queue history</h2><span>15 items · 15 finished</span></div>
+    <div class="period">27 Nov 2026 – 30 Nov 2026 <span>·</span> 14:03:27–00:16:50 board time</div>
+    <div class="column-head" aria-hidden="true"><span>Clock ↓</span><div><span>Task</span><span>Worker</span><span>Time &amp; usage</span><span>Result</span></div></div>
+    <div class="map"><div class="scale" aria-hidden="true"><span class="tick" style="top:0%"><time>14:03:27</time><small>27 Nov 2026</small></span><span class="tick" style="top:25%"><time>04:36:47</time><small>28 Nov 2026</small></span><span class="tick" style="top:50%"><time>19:10:08</time><small>28 Nov 2026</small></span><span class="tick" style="top:75%"><time>09:43:29</time><small>29 Nov 2026</small></span><span class="tick" style="top:100%"><time>00:16:50</time><small>30 Nov 2026</small></span></div><div class="wires" aria-hidden="true"><i class="wire" data-fraction="0"></i><i class="wire" data-fraction="0.0029961403224190494"></i><i class="wire" data-fraction="0.005729879820422418"></i><i class="wire" data-fraction="0.008239385886652385"></i><i class="wire" data-fraction="0.03456880388162383"></i><i class="wire" data-fraction="0.9727627944256523"></i><i class="wire" data-fraction="0.9737360629380305"></i><i class="wire" data-fraction="0.9752293621751597"></i><i class="wire" data-fraction="0.977877225039718"></i><i class="wire" data-fraction="0.9795756740122994"></i><i class="wire" data-fraction="0.9870421701979456"></i><i class="wire" data-fraction="0.9890936675524682"></i><i class="wire" data-fraction="0.9899858303554816"></i><i class="wire" data-fraction="0.9908541385380935"></i><i class="wire" data-fraction="0.9951527411344303"></i></div>
+    <ol class="tracks" aria-label="Tasks in time order"><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">profile / #52</span>
+    <strong>Freeze the everyday, stock and pure ECC profiles</strong><small>Claimed 27 Nov 2026 · 14:03:27</small></span>
+    <span class="owner"><b>Session e3176908…</b><small></small></span>
+    <span class="meter"><b>9m 41s</b><small>1,166,639 priced tokens</small>
+    </span>
+    <span class="result"><span class="outcome green">measured</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="27 Nov 2026">14:03:27</time><strong>Claimed</strong><small>Session <code title="e3176908-dc1a-4cfd-a0fc-987fc3f95ea0">e3176908…</code></small></li><li><time title="27 Nov 2026">14:05:41</time><strong>Scope updated</strong><small>harness/tools/uninstall.cjs,harness/task-system/tests/test_install_version.js,harness/task-system/tests/test_uninstall.js</small></li><li><time title="27 Nov 2026">14:09:40</time><strong>Scope updated</strong><small>harness/task-system/tests/test_review_regressions.js</small></li><li><time title="27 Nov 2026">14:12:47</time><strong>Finish refused</strong><small>1 new duplicate block(s), e.g. harness/task-system/tests/test_install_profile.js: &quot;const test = require(&#39;node:test&#39;);&quot;</small></li><li><time title="27 Nov 2026">14:13:08</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Candidate 2022194 hides 316 specialist skills and commands behind slash commands and stops linking 50 custom agents. Its first request is 66,928 bytes: 35.8% below deployed (104,304) and 13.0% above stock (59,236). Pure ECC v2.2.3 sends 101,592 bytes with 313 skills and 73 agents; instructions, style, task CLI, queue skill and hooks match deployed.</dd></div><div><dt>Check</dt><dd>env -u ECC_TASK_FLOW node --test task-system/tests/*.js scripts/hooks/tests/*.js (in harness/) -&gt; 308 pass, 0 fail, 2 skipped (test_install_version.js needs tags v1 and v2); node follow-up/study-007/profiles.cjs 2022194 -&gt; stock 59,236, deployed 104,304 twice, candidate 66,928, ECC 101,592 first-request bytes, identical tool bytes</dd></div>
+    
+    <div><dt>Owning session</dt><dd>e3176908-dc1a-4cfd-a0fc-987fc3f95ea0</dd></div>
+    <div><dt>Task usage</dt><dd>8,299,203 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Left over</dt><dd>Drift from Study 6 is -149 to -239 bytes per profile; only folder paths differ and their counts are in profiles.json, so the cause is inferred, not proven. test_install_version.js was not run here: it needs a clone of harness-history.bundle at deploy.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/profile.md">Queue item</a><a href="./done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md">Task record</a><a href="./../follow-up/study-007/results/profiles.json">Result file</a>
+    <span title="d099ebf1fb88b84fb238a027f77883ba862eb141e749a0a58ea60085e826e569">Recorded SHA-256 <code>d099ebf1fb88</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">record / #53</span>
+    <strong>Name the regression test and commit in each record</strong><small>Claimed 27 Nov 2026 · 14:13:55</small></span>
+    <span class="owner"><b>Session e3176908…</b><small></small></span>
+    <span class="meter"><b>7m 45s</b><small>842,180 priced tokens</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="27 Nov 2026">14:13:55</time><strong>Claimed</strong><small>Session <code title="e3176908-dc1a-4cfd-a0fc-987fc3f95ea0">e3176908…</code></small></li><li><time title="27 Nov 2026">14:21:40</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>finish now lists the tests a diff adds as file::name under Checked, read from the diff at no model cost. Replaying all 16 Study 6 coding fixes, every new line named at least one test and all resolved; the workers&#39; own lines named one in 3 of 8 records. The always-loaded instructions grew 35 bytes, 4,735 to 4,770, to ask for the commit ID in the end message.</dd></div><div><dt>Check</dt><dd>env -u ECC_TASK_FLOW node --test task-system/tests/*.js scripts/hooks/tests/*.js (in harness/) -&gt; 309 pass, 0 fail, 2 skipped; node follow-up/study-007/record.cjs -&gt; 16 of 16 Study 6 fixes get a test line that the Study 6 reader grader resolves (task-system/tests/test_lean_checks.js::tests: definitions on added lines of test files, as file::name, in diff order)</dd></div>
+    
+    <div><dt>Owning session</dt><dd>e3176908-dc1a-4cfd-a0fc-987fc3f95ea0</dd></div>
+    <div><dt>Task usage</dt><dd>6,957,929 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Left over</dt><dd>A test changed without a new definition is not listed; the line then says none.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/record.md">Queue item</a><a href="./done/53_name_the_regression_test_and_commit_in_each_record.md">Task record</a><a href="./../follow-up/study-007/results/record.json">Result file</a>
+    <span title="afd4f3eb649c8e15be288e3e244068a8680461540d17abb853906cd12deb149a">Recorded SHA-256 <code>afd4f3eb649c</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">ownership / #54</span>
+    <strong>Separate record closure from queue membership</strong><small>Claimed 27 Nov 2026 · 14:23:28</small></span>
+    <span class="owner"><b>Session e3176908…</b><small></small></span>
+    <span class="meter"><b>4m 6s</b><small>470,332 priced tokens</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="27 Nov 2026">14:23:28</time><strong>Claimed</strong><small>Session <code title="e3176908-dc1a-4cfd-a0fc-987fc3f95ea0">e3176908…</code></small></li><li><time title="27 Nov 2026">14:27:34</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>adopt no longer changes queue/LANE, queue lane --replace takes an ended lane over, and queue leave removes only the leaving session. On the frozen handover board the candidate closed 446 and 447 with LANE unchanged and the ask gate open (deployed: LANE changed, ask gate refused). With that membership, 5 of the 8 saved Study 6 closures pass every other check; the saved runs passed 0.</dd></div><div><dt>Check</dt><dd>env -u ECC_TASK_FLOW node --test task-system/tests/*.js scripts/hooks/tests/*.js (in harness/) -&gt; 310 pass, 0 fail, 2 skipped (new: test_queue_claims.js &#39;queue leave removes only the leaving session; a peer keeps its lane, item and claim&#39;); node follow-up/study-007/ownership.cjs -&gt; candidate close keeps LANE, ask gate 0; takeover joins; leave removes only the leaver</dd></div>
+    <div><dt>Prerequisites</dt><dd>profile:result</dd></div>
+    <div><dt>Owning session</dt><dd>e3176908-dc1a-4cfd-a0fc-987fc3f95ea0</dd></div>
+    <div><dt>Task usage</dt><dd>3,565,037 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Left over</dt><dd>The other 3 saved closures also lacked the follow-up question; deployed&#39;s ask gate refused it after adoption, but whether the fix recovers them needs a live run. After an explicit takeover of the paused board the ask gate still refuses questions, because other workers&#39; taken items count as running: holds are for the endurance stage.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/ownership.md">Queue item</a><a href="./done/54_separate_record_closure_from_queue_membership.md">Task record</a><a href="./../follow-up/study-007/results/ownership.json">Result file</a>
+    <span title="cc2179983182ce265ff4d2a4c9e2515b2c3f2231ba628951123950b803f7484b">Recorded SHA-256 <code>cc2179983182</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">context / #55</span>
+    <strong>Supply only the state a long-running worker needs</strong><small>Claimed 27 Nov 2026 · 14:32:14</small></span>
+    <span class="owner"><b>Session e3176908…</b><small></small></span>
+    <span class="meter"><b>9m 32s</b><small>1,283,741 priced tokens</small>
+    </span>
+    <span class="result"><span class="outcome green">measured</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="27 Nov 2026">14:32:14</time><strong>Claimed</strong><small>Session <code title="e3176908-dc1a-4cfd-a0fc-987fc3f95ea0">e3176908…</code></small></li><li><time title="27 Nov 2026">14:41:31</time><strong>Finish refused</strong><small>1 new duplicate block(s), e.g. follow-up/study-007/context.cjs: &quot;const fs = require(&#39;node:fs&#39;);&quot;</small></li><li><time title="27 Nov 2026">14:41:46</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Readers now get the queue state in at most 1,024 bytes at session start, compaction, resume and takeover, and only unseen owner changes at tool and turn boundaries. On a copy of this board the runner&#39;s start note fell from 2,105 to 884 bytes, another chat&#39;s from 2,105 to 136, compaction from 2,266 to 696, and the per-prompt harness line from 153 to 0 after the first prompt. An owner steer from another chat reached the runner once in 158 bytes; deployed has no boundary delivery.</dd></div><div><dt>Check</dt><dd>env -u ECC_TASK_FLOW node --test task-system/tests/*.js scripts/hooks/tests/*.js (in harness/) -&gt; 315 pass, 0 fail, 2 skipped (new: task-system/tests/test_board_context.js, 5 tests); node follow-up/study-007/context.cjs -&gt; candidate unchanged boundaries 0 bytes, owner steer 158 bytes once, lost delivery given again, compaction 696 bytes vs deployed 2,266</dd></div>
+    <div><dt>Prerequisites</dt><dd>profile:result</dd></div>
+    <div><dt>Owning session</dt><dd>e3176908-dc1a-4cfd-a0fc-987fc3f95ea0</dd></div>
+    <div><dt>Task usage</dt><dd>9,913,182 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Left over</dt><dd>Effects on model behaviour and whole-job tokens are unmeasured; the endurance stage runs them. The boundary hook adds about 60 ms per tool call. Codex&#39;s handling of PreToolUse additionalContext is untested.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/context.md">Queue item</a><a href="./done/55_supply_only_the_state_a_long_running_worker_needs.md">Task record</a><a href="./../follow-up/study-007/results/context.json">Result file</a>
+    <span title="6623f83445270ce172df470bd298086d1b64090476161c0d6490cd09fd5ce619">Recorded SHA-256 <code>6623f8344527</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">coding / #57</span>
+    <strong>Measure routine coding, records and plain English</strong><small>Result saved 27 Nov 2026 · 16:04:12</small></span>
+    <span class="owner"><b>Session ac97060d…</b><small></small></span>
+    <span class="meter"><b>≈ 16 min</b><small>650,437 priced tokens</small>
+    </span>
+    <span class="result"><span class="outcome green">measured</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="27 Nov 2026">16:04:12</time><strong>Result saved</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Six candidate cases of 18a9068 ran on the frozen Study 6 inputs. The four coding cases used 3,731,810 raw tokens across all roles, 15.1% below deployed (4,396,977) and 14.0% above stock (3,273,312), with every fix, regression test, maintenance change and peer claim intact. Every reader failed the frozen citation check, on the unittest module name in the rerun command or on its own temp files, while rating clarity 4 of 5.</dd></div><div><dt>Check</dt><dd>node follow-up/study-007/coding.cjs run study7-coding-candidate-01 -&gt; 6/6 cases completed with complete meters; coding cases 3,731,810 raw tokens against the 3,737,430 target; fix, regression test and maintenance 4/4; reader evidence 0/4</dd></div>
+    <div><dt>Prerequisites</dt><dd>profile:result</dd></div>
+    <div><dt>Owning session</dt><dd>ac97060d-5191-4979-9249-691df5dd3579</dd></div>
+    <div><dt>Task usage</dt><dd>4,147,763 raw tokens in the task window, including cache reads and writes.</dd></div><div><dt>Left over</dt><dd>The target margin is 5,620 tokens, smaller than the reader spread of 134,989 to 417,530 in one arm, so a repeat could miss it. The frozen reader grade counts module names in commands and readers&#39; own temp files as unresolved citations; whether to change that grader is the owner&#39;s call. The ECC arm, the multi-file handover task, endurance and decision stay unreleased.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/coding.md">Queue item</a><a href="./done/57_measure_routine_coding_records_and_plain_english.md">Task record</a><a href="./../follow-up/study-007/results/coding.json">Result file</a>
+    <span title="598130721c3f3907d92fac073b4e702f3d2dda362b3fb69fa7f99772d997a590">Recorded SHA-256 <code>598130721c3f</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">owner-controls / #72</span>
+    <strong>Restore the candidate&#39;s owner controls and result citations</strong><small>Claimed 29 Nov 2026 · 22:41:41</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>2m 37s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">22:41:41</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">22:44:18</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>71 checks passed, including independent steer delivery across resume, pause and release, and result capture. A dependency named owner-controls now waits for the item.</dd></div><div><dt>Check</dt><dd>node --test task-system/tests/test_board_context.js and four named suites in owner-controls.json -&gt; 71 passed. node harness/tools/validate.cjs -&gt; exit 0</dd></div>
+    
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>Two actual worker confirmation runs still need a live owner-steered grade.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/owner-controls.md">Queue item</a><a href="./done/72_restore_the_candidate_s_owner_controls_and_result_.md">Task record</a><a href="./../follow-up/fyld-queue/owner-controls.json">Result file</a>
+    <span title="c338576c7abb8ff3f9ca95c8a7d57bee256f3d35e267fba103591215c924aa21">Recorded SHA-256 <code>c338576c7abb</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">finish-gates / #73</span>
+    <strong>Remove two avoidable finish failures</strong><small>Claimed 29 Nov 2026 · 22:45:05</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>4m 19s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">22:45:05</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">22:49:24</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Test-only copies now close with both file ranges recorded. Copies touching production still block. Windows passed 70 checks and the network-disabled Linux pilot image passed 6.</dd></div><div><dt>Check</dt><dd>node --test task-system/tests/test_finish_inputs.js and the named suites -&gt; 70 Windows checks and 6 Linux checks passed. node harness/tools/validate.cjs -&gt; exit 0</dd></div>
+    <div><dt>Prerequisites</dt><dd>owner-controls</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>The full nested Linux Codex pilot was not repeated.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/finish-gates.md">Queue item</a><a href="./done/73_remove_two_avoidable_finish_failures.md">Task record</a><a href="./../follow-up/fyld-queue/finish-gates.json">Result file</a>
+    <span title="108a7c565feae09df785bde148909a92d940d21b1b626e43b531c75d992cbd6f">Recorded SHA-256 <code>108a7c565fea</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">first-pass / #74</span>
+    <strong>Close a coding item from its first passing check</strong><small>Claimed 29 Nov 2026 · 22:50:18</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>8m 58s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">22:50:18</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">22:51:01</time><strong>Scope updated</strong><small>harness/task-system/queue.js</small></li><li><time title="29 Nov 2026">22:59:16</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>One passing invocation closed the repaired coding item. Changes to the claimed source or test invalidated the observed check. A dependent needed a committed receipt and matching inputs.</dd></div><div><dt>Check</dt><dd>node --test task-system/tests/test_verified_check.js -&gt; 6 passed. Claim, integrity and lean flow suites -&gt; 64 passed. node harness/tools/validate.cjs -&gt; exit 0</dd></div>
+    <div><dt>Prerequisites</dt><dd>finish-gates</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>All source, test and configuration inputs that affect a check must be declared.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/first-pass.md">Queue item</a><a href="./done/74_close_a_coding_item_from_its_first_passing_check.md">Task record</a><a href="./../follow-up/fyld-queue/first-pass.json">Result file</a>
+    <span title="6736a798c6795a8b1c7910d501cf8ffb6d939ca8b960d60f4456d02bfa107b87">Recorded SHA-256 <code>6736a798c679</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">model-brief / #75</span>
+    <strong>Assign a model and hand off one small research task</strong><small>Claimed 29 Nov 2026 · 22:59:33</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>5m 39s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">22:59:33</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">22:59:57</time><strong>Scope updated</strong><small>harness/task-system/board-context.js</small></li><li><time title="29 Nov 2026">23:01:06</time><strong>Scope updated</strong><small>harness/scripts/hooks/lean-stop-gate.js</small></li><li><time title="29 Nov 2026">23:05:12</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Two assigned sessions each took one confirmation after release. The compact research brief used 709 bytes against 1,882 and worked from an empty worker home. Untagged item and brief hashes matched the preceding revision.</dd></div><div><dt>Check</dt><dd>node --test task-system/tests/test_queue_routing.js and five named suites -&gt; 65 passed. git archive cc2e15d and CLI parity replay -&gt; original item and brief hashes matched. node harness/tools/validate.cjs -&gt; exit 0</dd></div>
+    <div><dt>Prerequisites</dt><dd>first-pass</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>Model labels express an assignment. Actual identity and token use require native receipts.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/model-brief.md">Queue item</a><a href="./done/75_assign_a_model_and_hand_off_one_small_research_tas.md">Task record</a><a href="./../follow-up/fyld-queue/model-brief.json">Result file</a>
+    <span title="4c3f7f9425a0afdade2da6c2267eda7ddf3ca0becb5518715f30c8135a9cae1b">Recorded SHA-256 <code>4c3f7f9425a0</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">comparison / #76</span>
+    <strong>Compare the revised candidate with stock, deployed and Superpowers</strong><small>Claimed 29 Nov 2026 · 23:05:29</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>25m 28s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">measured</span><small>10 runs · 4/4 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">23:05:29</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">23:18:51</time><strong>Scope updated</strong><small>follow-up/fyld-queue/regrade.cjs</small></li><li><time title="29 Nov 2026">23:30:57</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Ten Haiku runs repaired all four hidden cases. Both candidates committed two handoffs before cutoff. Stock and Superpowers completed two full turns each. Six token meters are lower bounds.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/benchmark.cjs --audit C:/tmp/h6/fyld-minute-LNLGJm -&gt; 10 calibrated artifact replays. node --test follow-up/fyld-queue/benchmark.test.cjs -&gt; 5 passed. The 45-file sweep passed 386 checks.</dd></div>
+    <div><dt>Prerequisites</dt><dd>model-brief</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>The official three-job, DAG and owner-steered workloads still need a live revised run. Step 6 tests discovery of the verified close.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">revised · 1<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>15 requests overall</small></td><td>1m 0s</td><td>≥ 477,983</td><td>wall limit · 4/4 checks</td></tr><tr><th scope="row">stock · 1<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>8 requests overall</small></td><td>27s</td><td>193,318</td><td>4/4 checks</td></tr><tr><th scope="row">frozen · 1<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>15 requests overall</small></td><td>1m 0s</td><td>≥ 518,279</td><td>wall limit · 4/4 checks</td></tr><tr><th scope="row">superpowers · 1<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>9 requests overall</small></td><td>30s</td><td>238,367</td><td>4/4 checks</td></tr><tr><th scope="row">deployed · 1<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>13 requests overall</small></td><td>1m 0s</td><td>≥ 404,809</td><td>wall limit · 4/4 checks</td></tr><tr><th scope="row">deployed · 2<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>13 requests overall</small></td><td>1m 0s</td><td>≥ 417,692</td><td>wall limit · 4/4 checks</td></tr><tr><th scope="row">superpowers · 2<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>9 requests overall</small></td><td>32s</td><td>242,015</td><td>4/4 checks</td></tr><tr><th scope="row">frozen · 2<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>12 requests overall</small></td><td>1m 0s</td><td>≥ 416,532</td><td>wall limit · 4/4 checks</td></tr><tr><th scope="row">stock · 2<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>7 requests overall</small></td><td>26s</td><td>171,398</td><td>4/4 checks</td></tr><tr><th scope="row">revised · 2<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>13 requests overall</small></td><td>1m 0s</td><td>≥ 420,113</td><td>wall limit · 4/4 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/archive/comparison.md">Queue item</a><a href="./done/76_compare_the_revised_candidate_with_stock_deployed_.md">Task record</a><a href="./../follow-up/fyld-queue/comparison.json">Result file</a>
+    <span title="242ad1a77d957f9eb7bf1852ac859628b88757b8abbddb83e49b1415d89c8ce4">Recorded SHA-256 <code>242ad1a77d95</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">claim-hint / #78</span>
+    <strong>Show the first-pass command on a direct coding claim</strong><small>Claimed 29 Nov 2026 · 23:31:34</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>6m 16s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome amber">not-adopted</span><small>2 runs · 4/4 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">23:31:34</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">23:33:16</time><strong>Scope updated</strong><small>follow-up/fyld-queue/benchmark.test.cjs</small></li><li><time title="29 Nov 2026">23:37:50</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>The hint prompted 2 of 2 workers to try verified closing. The native Windows runtime rejected the source twice. Both missed the committed handoff requirement, so the hint was removed.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/claim-trial.cjs --run ca0f143fe592a7f63a98833347af1bea8983eeb1 -&gt; 2 live trials, 2 command attempts, 0 committed verified receipts. git diff --exit-code d39c91b -- harness -&gt; restored exactly.</dd></div>
+    <div><dt>Prerequisites</dt><dd>comparison</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>Native-check will reproduce the real worker failure offline.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">revised · 1<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>15 requests overall</small></td><td>1m 0s</td><td>≥ 479,495</td><td>wall limit · 4/4 checks</td></tr><tr><th scope="row">revised · 2<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>15 requests overall</small></td><td>1m 0s</td><td>≥ 612,936</td><td>wall limit · 4/4 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/archive/claim-hint.md">Queue item</a><a href="./done/78_show_the_first_pass_command_on_a_direct_coding_cla.md">Task record</a><a href="./../follow-up/fyld-queue/claim-hint.json">Result file</a>
+    <span title="682f12e5db66678ddfbabbd7887c394986ca8412301387bc35cb5d19260dbb51">Recorded SHA-256 <code>682f12e5db66</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">native-check / #79</span>
+    <strong>Exercise verified closure in the real Windows worker sandbox</strong><small>Claimed 29 Nov 2026 · 23:38:44</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>2m 41s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">23:38:44</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">23:41:25</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>The real Windows sandbox can verify regular inputs through the native path resolver. A red check stayed open, the first green closed it, and the dependent waited for the proof commit.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/native-check.cjs --check harness -&gt; native offline pass in 6.4 s. Original returned EPERM before either check. Corrected code recorded one red, one green and commit-gated release. Three Windows regression shards passed 37 tests.</dd></div>
+    <div><dt>Prerequisites</dt><dd>claim-hint</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    </dl>
+    
+    <div class="sources"><a href="./queue/archive/native-check.md">Queue item</a><a href="./done/79_exercise_verified_closure_in_the_real_windows_work.md">Task record</a><a href="./../follow-up/fyld-queue/native-check.json">Result file</a>
+    <span title="79fa259a81c90df08f8189c745fcdd657fc952d72124913a8761ffcdda101117">Recorded SHA-256 <code>79fa259a81c9</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">meter-coverage / #80</span>
+    <strong>Show missing token meters on the session page and in reports</strong><small>Claimed 29 Nov 2026 · 23:41:51</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>2m 35s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">23:41:51</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">23:44:26</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Queue totals now say when token usage is unmeasured. Partial totals give the number of items with a meter, and a measured zero stays zero on the page and in reports.</dd></div><div><dt>Check</dt><dd>node --test task-system/tests/test_report.js -&gt; 5 passed, including missing, mixed, zero and complete pricing. Three related shards passed 44 checks. SESSION.md now labels its own unmetered tasks.</dd></div>
+    <div><dt>Prerequisites</dt><dd>native-check</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    </dl>
+    
+    <div class="sources"><a href="./queue/archive/meter-coverage.md">Queue item</a><a href="./done/80_show_missing_token_meters_on_the_session_page_and_.md">Task record</a><a href="./../follow-up/fyld-queue/meter-coverage.json">Result file</a>
+    <span title="6a9034802d5af31a8f107af5b82e75ec4405a159b7d4761687e6be3ac0e514d0">Recorded SHA-256 <code>6a9034802d5a</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">worker-brief / #81</span>
+    <strong>Compare a full worker with a task-only worker on the repaired candidate</strong><small>Claimed 29 Nov 2026 · 23:44:53</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>14m 17s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">measured</span><small>2 runs · 4/4 each</small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">23:44:53</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="29 Nov 2026">23:59:10</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Both workers passed 4/4 hidden cases and committed input-bound receipts. The full worker used 277,890 raw tokens and ran two green checks. The task-only worker used 525,510 and closed on its first green.</dd></div><div><dt>Check</dt><dd>node follow-up/fyld-queue/claim-trial.cjs --dispatch 0231b2c40d0ceb0007b51df6808a04531d8a5909 -&gt; two metered native completions and two verified commits. The Windows harness passed 388 checks and the controller passed 8.</dd></div>
+    <div><dt>Prerequisites</dt><dd>meter-coverage</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>The full three-job, owner-steered and DAG workloads have historical scores. The nested Linux board exit is the next stage.</dd></div></dl>
+    <div class="trial-wrap" tabindex="0" role="region" aria-label="Recorded runs"><table><caption>Runs in the result file</caption>
+    <thead><tr><th scope="col">Run / model</th><th scope="col">Participants</th><th scope="col">Elapsed</th><th scope="col">Raw tokens</th><th scope="col">Outcome</th></tr></thead>
+    <tbody><tr><th scope="row">task-only<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>13 requests overall</small></td><td>54s</td><td>525,510</td><td>4/4 checks</td></tr><tr><th scope="row">full<small>claude-haiku-5-5</small></th><td>Roles unrecorded<small>10 requests overall</small></td><td>38s</td><td>277,890</td><td>4/4 checks</td></tr></tbody></table></div>
+    <div class="sources"><a href="./queue/archive/worker-brief.md">Queue item</a><a href="./done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md">Task record</a><a href="./../follow-up/fyld-queue/worker-brief.json">Result file</a>
+    <span title="f4415437e704406ecf448b1663f40b0dc794185faf9f88c8d3294853f5f2aea1">Recorded SHA-256 <code>f4415437e704</code></span>
+    
+    </div></div></details></li><li><details class="task"><summary>
+    <span class="identity"><span class="item-ref">linux-board / #83</span>
+    <strong>Let the research board finish updating in the offline Linux worker</strong><small>Claimed 29 Nov 2026 · 23:59:54</small></span>
+    <span class="owner"><b>Session 01a22975…</b><small></small></span>
+    <span class="meter"><b>16m 56s</b><small>Usage unmetered</small>
+    </span>
+    <span class="result"><span class="outcome green">adopted</span><small></small></span><span class="expand" aria-hidden="true"></span>
+  </summary><div class="detail"><ol class="events" aria-label="Task history"><li><time title="29 Nov 2026">23:59:54</time><strong>Claimed</strong><small>Session <code title="01a22975-bc74-7422-ad41-2316a71cd786">01a22975…</code></small></li><li><time title="30 Nov 2026">00:08:16</time><strong>Scope updated</strong><small>harness/task-system/verified-check.js,harness/task-system/tests/test_verified_check.js</small></li><li><time title="30 Nov 2026">00:12:42</time><strong>Scope updated</strong><small>harness/task-system/queue.js</small></li><li><time title="30 Nov 2026">00:16:50</time><strong>Finished</strong></li></ol>
+    <dl><div><dt>Finding</dt><dd>Ordinary and verified task closure returned in the native Linux worker. The board kept the private title out. Windows and Linux both kept a failed check open and released the reader after the verified commit. All 389 Windows checks and 42 Linux cases passed.</dd></div><div><dt>Check</dt><dd>node --test task-system/tests/test_finish_inputs.js and 44 other capped Windows files -&gt; 389 passed, longest 36.9 s. The offline Linux sandbox passed 42 cases with regular-file test output. node follow-up/fyld-queue/native-check.cjs --check harness -&gt; red stayed open, green receipt and commit release passed.</dd></div>
+    <div><dt>Prerequisites</dt><dd>worker-brief</dd></div>
+    <div><dt>Owning session</dt><dd>01a22975-bc74-7422-ad41-2316a71cd786</dd></div>
+    <div><dt>Left over</dt><dd>Full-workload model measurements for the final revision are open. The last live pair used 0231b2c.</dd></div></dl>
+    
+    <div class="sources"><a href="./queue/archive/linux-board.md">Queue item</a><a href="./done/83_let_the_research_board_finish_updating_in_the_offl.md">Task record</a><a href="./../follow-up/fyld-queue/linux-board.json">Result file</a>
+    <span title="07acefe50386cca505176801276df390108ae3628b34e6510d06c9877cd82b00">Recorded SHA-256 <code>07acefe50386</code></span>
+    
+    </div></div></details></li></ol></div>
+    
+    <p class="coverage">Claude task usage recorded for <b>5 of 15</b> finished items.</p></section>
+<footer>This snapshot uses saved board records. Run <code>task.js queue flow</code> to refresh it.</footer>
+</main><script>(function drawMaps() {
+  for (const chart of document.querySelectorAll('.map')) {
+    const wires = chart.querySelector('.wires'), scale = chart.querySelector('.scale');
+    const labels = chart.querySelectorAll('.tracks > li > details > summary');
+    const draw = () => {
+      const top = chart.getBoundingClientRect().top;
+      const start = scale.getBoundingClientRect().top - top;
+      Array.from(wires.children).forEach((line, i) => {
+        const from = start + Number(line.dataset.fraction) * scale.clientHeight;
+        const box = labels[i].getBoundingClientRect();
+        const dy = box.top - top + box.height / 2 - from, dx = wires.clientWidth;
+        line.style.top = from + 'px';
+        line.style.width = Math.hypot(dx, dy) + 'px';
+        line.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+      });
+    };
+    new ResizeObserver(draw).observe(chart);
+    chart.addEventListener('toggle', draw, true);
+    draw();
+  }
+})();</script></body></html>

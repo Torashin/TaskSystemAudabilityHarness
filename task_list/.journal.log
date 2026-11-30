@@ -215,3 +215,73 @@
 2026-11-30 08:11:57 begin 84 open/84_attribute_benchmark_tokens_to_the_capabilities_the.md session 01a22975-bc74-7422-ad41-2316a71cd786
 2026-11-30 08:14:41 files add 84 follow-up/fyld-queue/capability_costs.py,follow-up/fyld-queue/capability_catalog.py,follow-up/fyld-queue/test_capability_costs.py,follow-up/fyld-queue/capability-view.tmpl
 2026-11-30 08:37:20 finish 84 done/84_attribute_benchmark_tokens_to_the_capabilities_the.md
+2026-11-30 09:01:25 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:45 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:46 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:46 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:46 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:46 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:46 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:46 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:01:53 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:02:46 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:02:46 begin 85 open/85_compare_unchanged_superpowers_with_the_current_can.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item coding-pair
+2026-11-30 09:06:48 files add 85 follow-up/fyld-queue/decision-lines.cjs
+2026-11-30 09:06:48 files add 85 follow-up/fyld-queue/benchmark.cjs
+2026-11-30 09:09:14 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:09:14 begin 86 open/86_grade_quality_independently_for_every_setup.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item grade
+2026-11-30 09:11:21 files add 85 follow-up/fyld-queue/decision-trace.cjs
+2026-11-30 09:11:21 files add 85 follow-up/fyld-queue/decision-trace.test.cjs
+2026-11-30 09:22:34 finish 85 done/85_compare_unchanged_superpowers_with_the_current_can.md
+2026-11-30 09:23:16 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:23:16 begin 87 open/87_supply_the_exact_scoped_claim_in_the_assignment.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item claim
+2026-11-30 09:23:17 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:23:17 begin 88 open/88_close_on_the_first_passing_check.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item close-once
+2026-11-30 09:23:17 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:23:17 begin 89 open/89_check_whether_a_windows_safe_commit_removes_the_co.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item safe-commit
+2026-11-30 09:32:15 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:32:15 begin 90 open/90_carry_the_kept_assignment_changes_to_the_three_job.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item queue-assign
+2026-11-30 09:32:34 finish 87 done/87_supply_the_exact_scoped_claim_in_the_assignment.md
+2026-11-30 09:32:36 finish 88 done/88_close_on_the_first_passing_check.md
+2026-11-30 09:32:37 finish 89 done/89_check_whether_a_windows_safe_commit_removes_the_co.md
+2026-11-30 09:48:15 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:48:15 begin 91 open/91_repeat_the_deciding_comparison_in_reverse_order.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item reverse
+2026-11-30 09:48:41 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 09:48:41 begin 92 open/92_select_daily_and_long_session_defaults.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item decision
+2026-11-30 09:52:52 files add 90 follow-up/fyld-queue/decision.cjs
+2026-11-30 09:52:52 files add 90 follow-up/fyld-queue/decision-lines.cjs
+2026-11-30 09:52:52 files add 90 follow-up/fyld-queue/decision.test.cjs
+2026-11-30 09:52:55 finish 90 done/90_carry_the_kept_assignment_changes_to_the_three_job.md
+2026-11-30 09:57:56 begin 93 open/93_render_the_queue_as_a_time_and_worker_flow_map.md session 01a22be1-cd2a-74d2-80ea-301afd6b2131
+2026-11-30 10:00:20 files add 93 harness/task-system/report.js,harness/task-system/lean.js
+2026-11-30 10:16:11 finish 93 done/93_render_the_queue_as_a_time_and_worker_flow_map.md
+2026-11-30 10:27:45 lane d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d
+2026-11-30 10:27:45 begin 94 open/94_test_a_superpowers_hybrid_on_the_owner_steered_res.md session d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d item research
+2026-11-30 11:01:19 begin 95 open/95_count_shared_token_usage_once_in_harness_totals.md session 01a22be1-cd2a-74d2-80ea-301afd6b2131
+2026-11-30 11:11:16 files add 91 follow-up/fyld-queue/decision.cjs
+2026-11-30 11:11:16 files add 91 follow-up/fyld-queue/decision.test.cjs
+2026-11-30 11:13:11 files add 95 harness/README.md
+2026-11-30 11:17:09 finish 95 done/95_count_shared_token_usage_once_in_harness_totals.md
+2026-11-30 11:35:18 files add 91 follow-up/fyld-queue/decision/queue-hybrid.json
+2026-11-30 11:35:43 finish 94 done/94_test_a_superpowers_hybrid_on_the_owner_steered_res.md
+2026-11-30 11:44:35 lane 01a22c43-d26b-7553-b4a3-9046cda8b950
+2026-11-30 11:45:03 adopt 86 session 01a22c43-d26b-7553-b4a3-9046cda8b950 (was d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d)
+2026-11-30 11:45:03 adopt 91 session 01a22c43-d26b-7553-b4a3-9046cda8b950 (was d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d)
+2026-11-30 11:45:03 adopt 92 session 01a22c43-d26b-7553-b4a3-9046cda8b950 (was d3fc9073-846c-4f1b-8d2d-5fd7f5d0555d)
+2026-11-30 11:48:52 files add 91 task_list/queue/RULES.md,follow-up/fyld-queue/decision/gpt-readiness.json
+2026-11-30 11:59:46 files add 91 follow-up/fyld-queue/gpt-profile.cjs,follow-up/fyld-queue/gpt-session.cjs,follow-up/fyld-queue/gpt-decision.cjs,follow-up/fyld-queue/gpt-decision.test.cjs,follow-up/fyld-queue/decision/gpt-queue.json,follow-up/fyld-queue/decision/gpt-research.json
+2026-11-30 12:03:58 files add 91 follow-up/fyld-queue/gpt-rpc.cjs,follow-up/fyld-queue/decision/gpt/queue.json,follow-up/fyld-queue/decision/gpt/research.json
+2026-11-30 12:03:59 files add 86 follow-up/fyld-queue/decision/gpt/grades.json
+2026-11-30 12:10:17 files add 91 follow-up/fyld-queue/gpt-readiness.cjs
+2026-11-30 12:40:56 files add 91 follow-up/fyld-queue/gpt-research-identity.cjs
+2026-11-30 15:09:44 adopt 91 session 8d519d93-c86c-4f8c-b7cb-6f0bcf58e8ec (was 01a22c43-d26b-7553-b4a3-9046cda8b950)
+2026-11-30 15:09:44 adopt 86 session 8d519d93-c86c-4f8c-b7cb-6f0bcf58e8ec (was 01a22c43-d26b-7553-b4a3-9046cda8b950)
+2026-11-30 15:09:44 adopt 92 session 8d519d93-c86c-4f8c-b7cb-6f0bcf58e8ec (was 01a22c43-d26b-7553-b4a3-9046cda8b950)
+2026-11-30 15:09:44 begin 96 open/96_test_five_token_savings_on_the_fyld_hybrid_against.md session 8d519d93-c86c-4f8c-b7cb-6f0bcf58e8ec
+2026-11-30 15:23:48 files add 96 follow-up/fyld-queue/gpt-session.cjs
+2026-11-30 15:28:28 files add 96 follow-up/fyld-queue/decision/gpt/variant-steps.json
+2026-11-30 16:34:42 files add 96 follow-up/fyld-queue/decision-report.cjs,follow-up/fyld-queue/decision/decision.json
+2026-11-30 16:34:44 finish 96 done/96_test_five_token_savings_on_the_fyld_hybrid_against.md
+2026-11-30 16:34:56 finish 91 done/91_repeat_the_deciding_comparison_in_reverse_order.md
+2026-11-30 16:35:05 finish 86 done/86_grade_quality_independently_for_every_setup.md
+2026-11-30 16:35:06 finish 92 done/92_select_daily_and_long_session_defaults.md
