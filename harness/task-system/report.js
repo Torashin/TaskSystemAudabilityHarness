@@ -10,8 +10,9 @@
 const fs = require("fs");
 const path = require("path");
 const HARNESS = path.resolve(__dirname, "..");
-const { readText, section } = require("./lean-board.js");
+const { readText, section, field } = require("./lean-board.js");
 const usage = require("./usage.js");
+const { combinedPrice } = require("./usage-total.js");
 const queue = require("./queue.js");
 const { snapshot, snapshotAt, parseStructureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
 const { changes, CODE } = require(path.join(HARNESS, "checks", "run.cjs"));
@@ -45,12 +46,12 @@ function journal(taskRoot) {
 
 /** One finished task's numbers, read from its record's Checked section. */
 function taskFrom(file, finished) {
-  const checked = section(readText(file), "Checked");
+  const text = readText(file), checked = section(text, "Checked"), hash = field(text, "usage_receipt");
   const grab = re => (checked.match(re) || [])[1];
   const number = re => (grab(re) === undefined ? null : num(grab(re)));  // null: the record does not say
   const structure = grab(/^- (repo structure, (?:begin|last commit) → now: .*)$/m);
   return {
-    file: path.basename(file), finished, minutes: number(/^- cost: (\d+) min/m), priced: number(/priced as ([\d,]+) input tokens/),
+    file: path.basename(file), finished, ...(hash ? { usageReceipt: hash } : {}), minutes: number(/^- cost: (\d+) min/m), priced: number(/priced as ([\d,]+) input tokens/),
     duplicates: number(/^- new duplicate blocks: (\d+)/m), structure: structure ? parseStructureLine(structure) : null,
   };
 }
@@ -121,13 +122,14 @@ function queueStats(taskRoot, since) {
   const tally = list => list.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {});
   const finished = queue.rows(taskRoot).filter(r => r.item && r.finished && new Date(r.finished) >= since);
   const measured = finished.filter(r => r.metrics);
-  const values = key => measured.map(r => r.metrics[key]).filter(x => typeof x === "number");
+  const values = key => measured.map(r => r.metrics[key]).filter(Number.isFinite);
+  const prices = values("priced");
   const times = finished.map(r => new Date(r.finished).getTime()).sort((x, y) => x - y);
   const hours = times.length > 1 ? (times[times.length - 1] - times[0]) / 3600000 : 0;
   return {
     items: all.length, states: tally(all.map(state)), finished: finished.length, verdicts: tally(finished.map(r => r.verdict)), measured: measured.length,
     minutes: { median: median(values("minutes")), total: values("minutes").reduce((s, x) => s + x, 0) },
-    priced: { median: median(values("priced")), total: values("priced").reduce((s, x) => s + x, 0) },
+    pricedItems: prices.length, priced: { median: median(prices), total: combinedPrice(taskRoot, measured.map(r => ({ id: r.task, ...r.metrics }))) },
     perHour: hours ? (finished.length - 1) / hours : null, finishRefusals: values("finishRefusals").reduce((s, x) => s + x, 0),
     structure: Object.fromEntries(FIELDS.filter(([k]) => !["median", "p90", "depth"].includes(k)).map(([k]) => [k, measured.reduce((s, r) => s + (r.metrics.structure?.[k] || 0), 0)])),
   };
@@ -135,10 +137,12 @@ function queueStats(taskRoot, since) {
 
 function queueLines(q) {
   const list = obj => Object.entries(obj).map(([k, v]) => k + " " + v).join(", ");
+  const medianPrice = q.pricedItems ? " and " + n(q.priced.median) + " priced tokens" : "";
+  const cost = usage.queuePriceText(q.priced.total, q.pricedItems, q.finished);
   return ["Queue (task_list/queue/)",
     "  items: " + q.items + " (" + list(q.states) + ")",
     "  finished in this period: " + q.finished + (q.finished ? " (" + list(q.verdicts) + ")" : ""),
-    "  per item: " + (q.measured ? "median " + n(q.minutes.median) + " min and " + n(q.priced.median) + " priced tokens; total " + n(q.minutes.total) + " min and " + n(q.priced.total) + " priced tokens ("
+    "  per item: " + (q.measured ? "median " + n(q.minutes.median) + " min" + medianPrice + "; total " + n(q.minutes.total) + " min" + (q.pricedItems ? " and " : ", ") + cost + " ("
       + q.measured + " of " + q.finished + " items measured)" : "not measured (their rows were written before finish kept each item's measures)"),
     "  pace: " + (q.perHour === null ? "needs two finished items" : q.perHour.toFixed(1) + " items an hour, first to last finish") + "; finish refused " + q.finishRefusals + " time(s) on queue items",
     "  structure change from queue items: " + Object.entries(q.structure).map(([k, v]) => FIELDS.find(f => f[0] === k)[1] + " " + signed(v)).join("; "), ""];
@@ -173,7 +177,7 @@ function build(a, { root, taskRoot }) {
   let hookLines = [];
   try { hookLines = fs.readFileSync(path.join(HARNESS, "state", "hook-runs.jsonl"), "utf8").split("\n"); } catch (e) { if (e.code !== "ENOENT") throw e; }
   return {
-    repository: root.replace(/\\/g, "/"), days: a.days, since: day(since), tasks,
+    repository: root.replace(/\\/g, "/"), days: a.days, since: day(since), tasks, pricedTotal: combinedPrice(taskRoot, tasks),
     finishRefusals: { total: refused.length, duplicateBlocks: refused.filter(e => /duplicate block/.test(e.rest)).length, longFiles: refused.filter(e => /lines \(limit/.test(e.rest)).length },
     structure: { now: now.ok ? snapshot(now.code.after) : null, changeByRecordedTasks: change, recordedTasks: recorded.length },
     queue: queueStats(taskRoot, since), gates: gates(root, entries, since, hookLines), overhead: overhead(), history: a.history ? weeklyStructure(root, since) : null,
@@ -186,7 +190,7 @@ function print(r) {
   const out = ["Harness report for " + r.repository + (r.days ? ", last " + r.days + " days (since " + r.since + ")" : ", all time"), "",
     "Finished tasks: " + t.length,
     "  time: median " + n(median(timed.map(x => x.minutes))) + " min, total " + n(timed.reduce((a, x) => a + x.minutes, 0)) + " min",
-    "  Claude tokens priced as input tokens: median " + n(median(priced.map(x => x.priced))) + ", total " + n(priced.reduce((a, x) => a + x.priced, 0))
+    "  Claude tokens priced as input tokens: median " + n(median(priced.map(x => x.priced))) + ", " + (r.pricedTotal === null ? usage.queuePriceText(null, priced.length, t.length) : "total " + n(r.pricedTotal))
       + " (" + priced.length + " of " + t.length + " tasks: " + priced.filter(x => x.pricedFrom === "record").length + " from their records, "
       + priced.filter(x => x.pricedFrom === "transcripts").length + " priced again from Claude transcripts; the rest had no Claude transcript here)",
     "  finish refused " + r.finishRefusals.total + " time(s) before accepting the work: " + r.finishRefusals.duplicateBlocks + " for new duplicate blocks, " + r.finishRefusals.longFiles + " for a file over 800 lines",
@@ -215,4 +219,4 @@ function run(argv, board) {
   if (a.json) console.log(JSON.stringify(r, null, 2));
   else print(r);
 }
-module.exports = { run, build, taskFrom, gates, queueStats, queueLines };
+module.exports = { run, build, journal, taskFrom, gates, queueStats, queueLines };

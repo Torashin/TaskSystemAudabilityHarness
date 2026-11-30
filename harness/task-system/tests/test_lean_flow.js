@@ -427,7 +427,7 @@ test('a queue item keeps the measures finish takes: cost, refusals, changes, che
   assert.deepEqual({ files: metrics.files, added: metrics.added, duplicates: metrics.duplicates }, { files: 2, added: 4, duplicates: 0 }, 'pkg/core.py and the results file');
   assert.deepEqual({ codeFiles: metrics.structure.codeFiles, lines: metrics.structure.lines }, { codeFiles: 0, lines: 3 });
   const page = fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8');
-  assert.match(page, /So far: 1 item, \d+ min, 0 priced tokens\./);
+  assert.match(page, /So far: 1 item, \d+ min, token usage unmeasured\./);
   assert.match(page, /\*\*E1 Try a wider window\*\*: measured \(\d{4}-\d\d-\d\d \d\d:\d\d, task 00, \d+ min, finish refused 1 time\)/);
 });
 
@@ -494,10 +494,10 @@ test('a proposal waits until the queue session accepts it with rank or rejects i
   assert.match(out, /Queue: 1 ready, 0 taken, 2 waiting, 0 done, 2 proposed\./);
   assert.match(cli(root, 'begin', '--from', 'P1', '--files', 'pkg/core.py').stderr, /item P1 cannot start: proposed: accept it with task\.js queue rank P1 <n>/);
   assert.match(fs.readFileSync(path.join(root, 'task_list/SESSION.md'), 'utf8'), /## Proposed, waiting for the queue session\n\n- P1 Threshold 0\.45\n- P2 Window 7 again/);
-  assert.match(ok(cli(root, 'queue', 'rank', 'P1', '0')), /^Accepted P1 to rank 0\. Queued items in run order: P1, E1, E2, E3\./);
+  assert.match(ok(cli(root, 'queue', 'rank', 'P1', '0')), /^Accepted P1 to rank 0\. Queue by rank: P1, E1, E2, E3\./);
   ok(cli(root, 'queue', 'skip', 'P2', 'repeats E1'));
   assert.match(ok(cli(root, 'next')), /^Next: P1 Threshold 0\.45/);
-  assert.match(ok(cli(root, 'queue', 'rank', 'P1', '2.5')), /^Moved P1 to rank 2\.5\. Queued items in run order: E1, E2, P1, E3\./);
+  assert.match(ok(cli(root, 'queue', 'rank', 'P1', '2.5')), /^Moved P1 to rank 2\.5\. Queue by rank: E1, E2, P1, E3\./);
   assert.match(ok(cli(root, 'next')), /^Next: E1 /);
   assert.notEqual(cli(root, 'queue', 'rank', 'P1', 'soon').status, 0, 'a rank is a number');
   assert.match(cli(root, 'queue', 'rank', 'P2', '1').stderr, /item P2 is skipped, so it cannot be ranked/);

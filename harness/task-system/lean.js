@@ -26,15 +26,17 @@ const { runChecks } = require(path.join(HARNESS, "checks", "run.cjs"));
 const baseline = require(path.join(HARNESS, "checks", "baseline.cjs"));
 const { readText, section, replaceSection, title: titleOf, FILES_BLOCK, filesOf, sessionId, field, ownerOf, owns, journal, journalText, sessionActivity, tasks, readRecord, openTasks, openIn, othersIn, lastDoneIn, globMatch, claimedElsewhere } = require("./lean-board.js");
 const usage = require("./usage.js");
+const { receiptFile, saveReceipt } = require("./usage-total.js");
 const { structureLine, FIELDS } = require(path.join(HARNESS, "checks", "structure.cjs"));
-const { BLOCK } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
+const { BLOCK, describeBlock } = require(path.join(HARNESS, "checks", "duplicates.cjs"));
 const queue = require("./queue.js");
 const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
-const FLAGS = { begin: ["--files", "--goal", "--plan", "--from"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task"], files: ["--task"], adopt: [], next: ["--brief"],
-  queue: ["--id", "--waits-on", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode"] };
-const SWITCHES = ["--brief", "--proposed", "--full", "--archive"];  // flags that take no value
+const commits = require("./finish-commit.js");
+const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], next: ["--brief", "--compact", "--model"],
+  queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
+const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
@@ -43,6 +45,7 @@ function parse(cmd, argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (cmd === "finish" && arg === "--run") { a.run = argv.slice(i + 1); break; }
     if (FLAGS[cmd].includes(arg)) {
       const value = SWITCHES.includes(arg) || argv[++i];
       if (value === undefined || String(value).startsWith("--")) die(arg + " needs a value.");
@@ -54,14 +57,15 @@ function parse(cmd, argv) {
 }
 
 function begin(a, { root, taskRoot }) {
-  const item = a.from ? queue.itemToTake(taskRoot, a.from) : null;
-  const title = a._[0] || item?.title;
-  if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
-  if (item) { a.goal = a.goal || item.goal + (item.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""); a.plan = a.plan || item.plan; }
+  if (a.model && !a.from) die("--model belongs to a queue claim. Supply --from <item>.");
   const files = String(a.files || "").split(",").map(s => s.trim()).filter(Boolean);
-  if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
   const session = sessionId();
   const start = () => {
+    const item = a.from ? queue.itemToTake(taskRoot, a.from, a.model) : null;
+    const title = a._[0] || item?.title;
+    if (!title) die('begin needs a title:  task.js begin "<title>" --files a,b --goal "<one line>" --plan "<steps>"');
+    if (!files.length) die("begin needs --files: the paths (or globs) this task will change, comma-separated.");
+    if (item) { a.goal = a.goal || item.goal + (item.adoptIf ? "\n\nAdopt if: " + item.adoptIf : ""); a.plan = a.plan || item.plan; }
     const held = !item && openIn(taskRoot, session).find(t => !field(t.text, "item"));
     if (held) die("Task " + held.id + " is still open" + (session ? " in this session" : "") + ". Finish it first:  task.js finish --task " + held.id + " --checked \"<command> -> <result>\" --left \"<what is left>\"");
     const id = claimId(taskRoot);
@@ -78,12 +82,9 @@ function begin(a, { root, taskRoot }) {
     };
     if (item) queue.claim(taskRoot, item, id, writeRecord);
     else writeRecord();
-    return { id, dest };
+    return { id, dest, item, gone: item && queue.take(item, id, taskRoot) };
   };
-  const { id, dest, gone } = item ? whileRunning(taskRoot, () => {
-    const record = start();
-    return { ...record, gone: queue.take(item, record.id, taskRoot) };
-  }) : withBoardLock(taskRoot, "begin", start);
+  const { id, dest, item, gone } = a.from ? whileRunning(taskRoot, start) : withBoardLock(taskRoot, "begin", start);
   if (gone) {
     fs.unlinkSync(dest);
     queue.release(taskRoot, item, id);
@@ -91,6 +92,7 @@ function begin(a, { root, taskRoot }) {
   }
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
+  if (item) say(require("./job-brief.js").claimBrief(taskRoot, item, files, queue));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
@@ -167,6 +169,7 @@ function checkedLines(checked, c) {
     "- " + checked,
     "- tests the diff adds: " + (tests.join(", ") || "none"),
     "- new duplicate blocks: " + c.duplicates.count,
+    ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
     "- complexity share (functions over 10): " + share(c.complexity.after) + " (was " + share(c.complexity.before) + ")" + (c.complexity.note ? "; " + c.complexity.note : ""),
     "- dead code on added lines: " + dead,
     "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : ""),
@@ -179,20 +182,34 @@ function checkedLines(checked, c) {
 }
 function finish(a, { root, taskRoot }) {
   const session = sessionId();
-  const t = selectedTask(a, openIn(taskRoot, session), true);
+  const open = openIn(taskRoot, session), pending = commits.pendingTasks(taskRoot, session);
+  const t = selectedTask(a, [...open, ...pending.filter(p => !open.some(t => t.id === p.id))], true);
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
+  if (a.commit) { try { commits.ready(root); } catch (error) { die(error.message); } }
+  if (pending.some(p => p.id === t.id)) {
+    if (!a.commit) die("Task " + t.id + " still needs its requested Git commit. Retry finish --task " + t.id + " with --commit.");
+    return withBoardLock(taskRoot, "finish-" + t.id, () => closeRecord(root, taskRoot, t, true));
+  }
+  if (a.commit !== undefined) {
+    if (!field(t.text, "item") && !a.item) die("--commit closes a queue item. Commit an ordinary task with git.");
+    try { a.commit = commits.message(a.commit); } catch (e) { die(e.message); }
+  }
+  const verifier = a.run && require("./verified-check.js");
+  if (verifier) Object.assign(a, verifier.describe(a, t, taskRoot));
   if (!a.checked) die('finish needs --checked "<command you ran> -> <its result>", for example --checked "python -m pytest -q -> 42 passed".');
   const named = namesACheck(a.checked);
   const unchecked = "finish-unchecked " + t.id;
   if (!named && !journaled(taskRoot, unchecked)) {
     journal(taskRoot, unchecked);
     die("Task " + t.id + " not finished: --checked names no check that ran. Run one and say what it showed, for example\n" +
-      '  node "$HOME/.claude/task-system/task.js" finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
+      '  ' + require("./job-brief.js").CLI + ' finish --checked "<command you ran> -> <result>" --left "<what is left, or none>"\n' +
       'or, if this change has nothing to test:  --checked "no test exists: <why>"');
   }
   const shown = "`" + a.checked + "`" + (named ? "" : " (no check named; accepted after one refusal)");
   let text = t.text;
-  const itemId = queue.checkVerdict(a, text, taskRoot, t.id);
+  const earlier = verifier && queue.rows(taskRoot).find(r => r.task === t.id && r.item === field(t.text, "item"));
+  const itemId = queue.checkVerdict(a, text, taskRoot, t.id, Boolean(verifier && !earlier));
+  const saveCheck = verifier && verifier.runCheck(root, t, a.run, process.cwd(), earlier?.result);
   if (itemId && !/^item:/m.test(text)) text = text.replace(/^files:/m, "item: " + itemId + "\nfiles:");
   const scope = filesOf(text);
   if (a.result) scope.push(path.relative(root, path.resolve(a.result)));
@@ -205,31 +222,71 @@ function finish(a, { root, taskRoot }) {
   const checkedBody = checkedLines(shown, c);
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
-  const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, measures(taskRoot, t.id, spent, c)) : null;
+  return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier));
+}
+function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier) {
+  if (!fs.existsSync(t.path)) die("Task " + t.id + " already closed.");
+  const dest = path.join(taskRoot, "done", t.file);
+  const save = () => saveFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, dest);
+  const { result, usageReceipt } = itemId ? queue.withPublication(taskRoot, itemId, save) : save();
+  if (!a.commit) closeRecord(root, taskRoot, t, false);
+  const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
+  const meterFiles = [receiptFile(taskRoot, usageReceipt)].filter(Boolean);
+  if (result) {
+    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files, ...meterFiles, ...(saveCheck ? [a.result] : [])]);
+    if (board.mine.length && !a.commit) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
+    if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
+    if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
+    if (a.commit) {
+      const claimed = filesOf(text), removed = c.git ? c.files.map(f => f.path).filter(p => claimed.some(g => globMatch(g, p))) : [];
+      const work = result.cancelled ? [] : [...require("./verified-check.js").claimedFiles(root, text), ...removed];
+      const evidence = a.result && !result.cancelled ? [path.resolve(a.result)] : [];
+      commits.prepare(root, taskRoot, t, a.commit, [...work.map(p => path.join(root, p)), ...evidence], board.mine, result.row);
+    }
+  } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
+  if (a.commit) closeRecord(root, taskRoot, t, true);
+  if (saveCheck) say("Check passed: " + a.checked + (saveCheck.reused ? " (kept pass, inputs unchanged)" : "") + ". Proof: " + rel(a.result));
+  else say(checkedBody.slice(1).join("\n"));
+  return Boolean(itemId);
+}
+function closeRecord(root, taskRoot, task, commit) {
+  if (commit) {
+    try { say(commits.publish(root, taskRoot, task)); } catch (error) { die(error.message); }
+  }
+  const entry = "finish " + task.id + " done/" + task.file;
+  if (!journaled(taskRoot, entry)) journal(taskRoot, entry);
+  if (!commit) fs.unlinkSync(task.path);
+  baseline.drop(root, task.id);
+  if (commit) fs.rmSync(commits.pendingFile(taskRoot, task.id), { force: true });
+  say("Task " + task.id + " done: " + path.relative(process.cwd(), path.join(taskRoot, "done", task.file)).replace(/\\/g, "/"));
+  return Boolean(field(task.text, "item"));
+}
+function saveFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier, dest) {
+  if (itemId) queue.checkVerdict(a, t.text, taskRoot, t.id, Boolean(saveCheck && !earlier));
+  if (saveCheck) {
+    if (!earlier && queue.rows(taskRoot).some(r => r.task === t.id)) die("A concurrent finish recorded this task. Retry to recover its evidence.");
+    a.verified = saveCheck(a.result);
+  }
+  // A crash after publishing the row can leave both records. Keep the meter that produced that row.
+  const recovering = itemId !== null && fs.statSync(dest, { throwIfNoEntry: false })?.isFile()
+    && (earlier || queue.rows(taskRoot).some(r => r.task === t.id && r.item === itemId));
+  const saved = recovering ? readText(dest) : "";
+  const savedCost = section(saved, "Checked").split("\n").find(line => line.startsWith("- cost: "));
+  if (savedCost) checkedBody[1] = savedCost;
+  const usageReceipt = savedCost ? field(saved, "usage_receipt") : saveReceipt(taskRoot, spent.requests, spent.observedAt);
+  if (usageReceipt) text = text.replace(/^status:/m, "usage_receipt: " + usageReceipt + "\nstatus:");
+  const metrics = itemId !== null && measures(taskRoot, t.id, spent, c);
+  if (metrics && usageReceipt) metrics.usageReceipt = usageReceipt;
+  const result = itemId !== null ? queue.recordResult(a, { root, taskRoot }, t.id, titleOf(text), itemId, metrics) : null;
   if (result) checkedBody.splice(1, 0, result.line);
   text = replaceSection(text, "Files", files);
   text = replaceSection(text, "Checked", checkedBody.join("\n"));
   text = replaceSection(text, "Left over", a.left || "None.");
   text = text.replace(/^status:.*$/m, "status: done").replace(/\n+$/, "\n");
-  const dest = path.join(taskRoot, "done", t.file);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, text);
   if (result) result.publish();
-  // A concurrent finish must see the peer either open or logged as complete.
-  const entry = "finish " + t.id + " done/" + t.file;
-  if (!journaled(taskRoot, entry)) journal(taskRoot, entry);
-  fs.unlinkSync(t.path);
-  baseline.drop(root, t.id);
-  const rel = p => path.relative(process.cwd(), p).replace(/\\/g, "/");
-  say("Task " + t.id + " done: " + rel(dest));
-  if (result) {
-    const board = queue.boardChanges(root, taskRoot, [dest, t.path, ...result.files]);
-    if (board.mine.length) say("Commit these task board files with the work: " + board.mine.map(rel).join(", "));
-    if (board.reserved.length) say("Board files reserved by " + rel(path.join(taskRoot, "queue", "RULES.md")) + ": " + board.reserved.map(rel).join(", "));
-    if (board.others.length) say("Also changed on the board, not by this finish (another task's work, or a rule or proposal change to commit on its own): " + board.others.map(rel).join(", "));
-  }
-  say(checkedBody.slice(1).join("\n"));
-  return Boolean(itemId);
+  return { result, usageReceipt };
 }
 
 // Minutes from begin to now and the Claude tokens used in that time (usage.js), measured here so
@@ -241,11 +298,11 @@ function cost(taskRoot, id) {
   const windows = usage.taskWindows(journalText(taskRoot), id);
   const minutes = windows.length ? Math.round(windows.reduce((sum, w) => sum + (w.to - w.from), 0) / 60000) : null;
   const time = minutes !== null ? minutes + " min from begin to finish" : "time not measured (no begin in the journal)";
-  let tokens, priced = null, sessions = null;
+  let tokens, priced = null, sessions = null, requests = null;
   try {
-    const r = usage.forTask(taskRoot, id);
+    const r = usage.forTask(taskRoot, id, true);
     const all = r.total;
-    if (all.messages) { priced = usage.priced(all); sessions = r.sessions.length; }
+    if (all.messages) { priced = usage.priced(all); sessions = r.sessions.length; requests = r.requests; }
     tokens = all.messages
       ? "Claude tokens " + usage.pricedText(all) + "; " + r.sessions.length + " session" + (r.sessions.length === 1 ? "" : "s")
       : "Claude tokens: none found (Codex sessions are not read)";
@@ -253,7 +310,7 @@ function cost(taskRoot, id) {
     if (!["EPERM", "EACCES", "ENOENT"].includes(e.code)) throw e;
     tokens = "Claude tokens not measured: " + e.code + " reading the transcripts";
   }
-  return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions };
+  return { line: "- cost: " + time + "; " + tokens, minutes, priced, sessions, requests, observedAt: Date.now() };
 }
 /** The measures task.js report and the session page read for a queue item: what it cost, what finish
  *  refused before accepting it, what the checks found, and how it changed the repository's structure. */
@@ -338,6 +395,11 @@ function elsewhereNote(taskRoot, session) {
 /** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
+  if (cmd === "queue" && argv[0] === "flow") {
+    if (argv.length !== 1) die("usage: task.js queue flow");
+    return say(require("./queue-flow.js").write(board));
+  }
+  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);

@@ -5,7 +5,7 @@
 - From the second code file you change in a session, at least one open task in that session must list the file under `files:`. Committing does not reset the count. If a write is refused, start a task with `begin` or add the file with `files add` before retrying.
 - No code file may grow past 800 lines. Put new code in a new module.
 - If you end a session with your task still open, you get one reminder to finish it or leave it for a later session.
-- `task.js finish` refuses a new duplicate block (6 or more repeated lines) or a changed code file over 800 lines. Fix it and run `finish` again.
+- `finish` records copies of 6 or more lines between tests. A copy involving production code or growth over 800 lines blocks closure.
 
 ## Task records
 
@@ -13,6 +13,8 @@ One record per piece of work, in `task_list/` at the repository's top folder: `o
 
     node "$HOME/.claude/task-system/task.js" begin "<title>" --files a.py,tests/test_a.py --goal "<one line>" --plan "1. ... 2. ..."
     node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>"
+
+Group `begin` with independent reads. Wait for the claim before editing.
 
 `begin` writes Goal and Plan. `finish` runs the end-of-task checks and writes Files (what changed), Checked (your command and result, then duplicate blocks, complexity share, dead code and prose patterns) and Left over, then moves the record to `done/`. `--checked` names a check you ran and what it showed; if the change has nothing to test, write `--checked "no test exists: <why>"`. "Not run" is not a check. If the work needs a file you did not list, add it to the open record (do not begin a new one):
 
@@ -38,6 +40,7 @@ Before writing code, stop at the first answer that works:
 1. Does this need to exist? 2. Is it already in this codebase? 3. Does the standard
 library or an installed dependency do it? 4. Then write the least code that works,
 plus one test for any branch, loop or parser.
+- Use an existing test when it covers that behavior. For a missing case, pick an input and expected outcome from the contract.
 - Change only what the request needs. Every changed line traces to the request.
 - No options, layers or error handling for cases that cannot happen.
 - Match the names and style already in the file.

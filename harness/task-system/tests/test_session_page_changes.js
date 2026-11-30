@@ -8,6 +8,21 @@ const { spawn } = require('node:child_process');
 const { publish, status, note } = require('../session-page.js');
 const { CLI, env, repo, as, git, ok, writeGoal } = require('./queue-fixture.js');
 
+test('an older cached page rebuilds once even if no queue files changed', t => {
+  const root = repo(t), board = path.join(root, 'task_list');
+  writeGoal(root);
+  const { file } = publish(board, 'Old zero-token total', {});
+  const index = path.join(board, '.ids/session-page.json'), old = JSON.parse(fs.readFileSync(index));
+  delete old.format;
+  fs.writeFileSync(index, JSON.stringify(old));
+  let rebuilt = 0;
+  const refresh = inputs => { rebuilt++; return publish(board, 'Token usage unmeasured', { Queue: 'ready' }, inputs); };
+  status(board, 'reader', false, refresh);
+  status(board, 'reader', false, refresh);
+  assert.equal(rebuilt, 1);
+  assert.equal(fs.readFileSync(file, 'utf8'), 'Token usage unmeasured');
+});
+
 test('an unchanged 40 KB page needs zero page reads or writes; a one-byte correction writes one byte', t => {
   const root = fs.mkdtempSync(path.join(tmpdir(), 'session-page-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
