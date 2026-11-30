@@ -35,14 +35,16 @@ function dispatchBrief(text, cli, repo) {
   const coding = text.trim().replace(absolute, local).replace(/T finish --item repair --verdict measured[^\n]*/, '').trimEnd();
   return coding + '\nFor this coding repair, claim calibrate.cjs and check.cjs. Keep check.cjs unchanged. After the edit run T finish --item repair --verdict adopted --run node check.cjs as your first check. End the command at check.cjs. Commit the source, receipt and named board files.';
 }
-async function one(root, label, repeat, revisedPin = revised, dispatch = false) {
+// options.prompt and a longer options.wallSeconds let a later trial reuse this controller on the same fixture.
+async function one(root, label, repeat, revisedPin = revised, dispatch = false, options = {}) {
   if (!Object.hasOwn(arms, label) || ![1, 2].includes(repeat)) throw new Error('Unknown scheduled trial');
   const { e2e, tools } = runtime(), setup = arms[label];
+  const { prompt: assigned, ...limit } = { ...(dispatch ? dispatchBudget : budget), ...options };
   const proof = execFileSync(tools.launcher, ['proof'], { encoding: 'utf8', windowsHide: true }).trim();
   if (process.env.STUDY6_HEADLESS !== '1' || proof !== 'non-interactive') throw new Error('Native headless desktop required');
   const load = name => require(path.join(e2e, name + '.cjs'));
   load('isolation').checkScratch(root);
-  require(path.join(e2e, '../protocol.json')).limits['fyld-minute'] = dispatch ? dispatchBudget : budget;
+  require(path.join(e2e, '../protocol.json')).limits['fyld-minute'] = limit;
   let candidate;
   if (setup === 'candidate' || dispatch) {
     const adapter = require(path.join(prior, 'four-profile.cjs'));
@@ -67,11 +69,11 @@ async function one(root, label, repeat, revisedPin = revised, dispatch = false) 
     }
     const command = cli && ((...args) => native.must(process.execPath, [cli, ...args], { cwd: s.repo, env }));
     fixture.prepare(s.repo, command);
-    const prompt = dispatch ? dispatchBrief(command('next', 'repair', '--brief', '--compact'), cli, s.repo) : fixture.prompt;
+    const prompt = assigned || (dispatch ? dispatchBrief(command('next', 'repair', '--brief', '--compact'), cli, s.repo) : fixture.prompt);
     native.initRepo(s.repo);
     s.started = Date.now();
-    s.deadline = s.started + budget.wallSeconds * 1000;
-    s.timer = setTimeout(() => void s.stopAll('wall limit'), budget.wallSeconds * 1000);
+    s.deadline = s.started + limit.wallSeconds * 1000;
+    s.timer = setTimeout(() => void s.stopAll('wall limit'), limit.wallSeconds * 1000);
     const w = s.start('worker', { profile: p });
     const observe = w.onEvent;
     w.onEvent = event => {

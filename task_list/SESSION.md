@@ -3,47 +3,44 @@
 <!-- task.js plan: start -->
 ## Project goal
 
-Make the Fyld research queue cheaper to run while preserving owner control and verifiable results. Owner request, 29 November 2026.
+Choose one setup for everyday coding and one for owner-steered Fyld research, with unchanged Superpowers as the default to beat. Keep the task system's audit trail only where its measured benefit covers its token cost. Owner request, 30 November 2026.
 
 ## Session target
 
-Test the revised candidate stage by stage in this checkout. Use one live SESSION.md and regression checks of at most 60 seconds.
+Run matched Haiku trials against pinned revisions: candidate harness 69f07ff (harness tree 9543ec6) and Superpowers 7.0.2 at 22f0b46. Test one assignment change at a time, then a Superpowers hybrid on the research queue. Reuse saved receipts where they settle a question.
 
 ## Done looks like
 
-Each stage has a command and outcome. The comparison identifies the setup, grade, tokens and limits of every measured run.
+SESSION.md names a setup for everyday coding and one for owner-steered research. Each names its measured benefit, its price in requests and raw tokens, and the evidence that would change it. Every setup has a common-outcome score, and audit extras are listed apart.
 
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 0 waiting, 10 done, 2 proposed. So far: 10 items, 90 min, token usage unmeasured.
+Queue: 7 ready, 1 taken, 0 waiting, 1 done. So far: 1 item, 20 min, 1,993,348 priced tokens.
+
+## Latest changes
+
+- Repeat both deciding comparisons, coding and research, in reverse order, and run each assignment step on the three-job queue as its own arm. The spend stop moves from 1.00 to 1.80 dollars, inside the 1.90 left of the 15-dollar allowance.
+- Rank decision at 9 and remove wait coding:result
 
 ## Now
 
-- nothing running
+- grade Grade quality independently for every setup (task 86)
 
 ## Done, newest first
 
-- **linux-board Let the research board finish updating in the offline Linux worker**: adopted (2026-11-30 00:16, task 83, 17 min). Ordinary and verified task closure returned in the native Linux worker. The board kept the private title out. Windows and Linux both kept a failed check open and released the reader after the verified commit. All 389 Windows checks and 42 Linux cases passed. Results: follow-up/fyld-queue/linux-board.json.
-- **worker-brief Compare a full worker with a task-only worker on the repaired candidate**: measured (2026-11-29 23:59, task 81, 14 min). Both workers passed 4/4 hidden cases and committed input-bound receipts. The full worker used 277,890 raw tokens and ran two green checks. The task-only worker used 525,510 and closed on its first green. Results: follow-up/fyld-queue/worker-brief.json.
-- **meter-coverage Show missing token meters on the session page and in reports**: adopted (2026-11-29 23:44, task 80, 3 min). Queue totals now say when token usage is unmeasured. Partial totals give the number of items with a meter, and a measured zero stays zero on the page and in reports. Results: follow-up/fyld-queue/meter-coverage.json.
-- **native-check Exercise verified closure in the real Windows worker sandbox**: adopted (2026-11-29 23:41, task 79, 3 min). The real Windows sandbox can verify regular inputs through the native path resolver. A red check stayed open, the first green closed it, and the dependent waited for the proof commit. Results: follow-up/fyld-queue/native-check.json.
-- **claim-hint Show the first-pass command on a direct coding claim**: not-adopted (2026-11-29 23:37, task 78, 6 min). The hint prompted 2 of 2 workers to try verified closing. The native Windows runtime rejected the source twice. Both missed the committed handoff requirement, so the hint was removed. Results: follow-up/fyld-queue/claim-hint.json.
-- **comparison Compare the revised candidate with stock, deployed and Superpowers**: measured (2026-11-29 23:30, task 76, 25 min). Ten Haiku runs repaired all four hidden cases. Both candidates committed two handoffs before cutoff. Stock and Superpowers completed two full turns each. Six token meters are lower bounds. Results: follow-up/fyld-queue/comparison.json.
-- **model-brief Assign a model and hand off one small research task**: adopted (2026-11-29 23:05, task 75, 6 min). Two assigned sessions each took one confirmation after release. The compact research brief used 709 bytes against 1,882 and worked from an empty worker home. Untagged item and brief hashes matched the preceding revision. Results: follow-up/fyld-queue/model-brief.json.
-- **first-pass Close a coding item from its first passing check**: adopted (2026-11-29 22:59, task 74, 9 min). One passing invocation closed the repaired coding item. Changes to the claimed source or test invalidated the observed check. A dependent needed a committed receipt and matching inputs. Results: follow-up/fyld-queue/first-pass.json.
-- **finish-gates Remove two avoidable finish failures**: adopted (2026-11-29 22:49, task 73, 4 min). Test-only copies now close with both file ranges recorded. Copies touching production still block. Windows passed 70 checks and the network-disabled Linux pilot image passed 6. Results: follow-up/fyld-queue/finish-gates.json.
-- **owner-controls Restore the candidate's owner controls and result citations**: adopted (2026-11-29 22:44, task 72, 3 min). 71 checks passed, including independent steer delivery across resume, pause and release, and result capture. A dependency named owner-controls now waits for the item. Results: follow-up/fyld-queue/owner-controls.json.
+- **coding-pair Compare unchanged Superpowers with the current candidate on the three-job coding queue**: measured (2026-11-30 09:22, task 85, 20 min, 1,993,348 priced tokens). Unchanged Superpowers and the candidate at 69f07ff both passed 75/75, and each reader cited 3/3 jobs at clarity 4. Superpowers used 32 requests and 1,355,957 raw tokens in 483 s. The candidate used 36 requests and 1,916,491 raw tokens in 304 s, and 13 of its 29 worker requests called the task CLI. Results: follow-up/fyld-queue/decision/coding-pair.json.
 
 ## Next
 
-- nothing ready
-
-## Proposed, waiting for the queue session
-
-- endurance Compare native goals over compaction, restart and handover
-- decision Select daily and long-session defaults
+1. claim Supply the exact scoped claim in the assignment
+2. close-once Close on the first passing check
+3. safe-commit Check whether a Windows-safe commit removes the commit retries
+4. queue-assign Carry the kept assignment changes to the three-job coding queue
+5. research Test a Superpowers hybrid on the owner-steered research queue
+6. reverse Repeat the deciding comparison in reverse order
+7. decision Select daily and long-session defaults
 
 ## Waiting on you
 
@@ -53,11 +50,32 @@ Queue: 0 ready, 0 taken, 0 waiting, 10 done, 2 proposed. So far: 10 items, 90 mi
 
 - nothing
 
+## Skipped
+
+- endurance Compare native goals over compaction, restart and handover: Outside this run. The owner asked on 30 November 2026 for the everyday-coding and owner-steered research choices only. A multi-hour endurance comparison needs its own go-ahead; propose it again then.
+
+## Standing rules
+
+- Pin the harness commit and the Superpowers revision in every trial.
+- Within one comparison use the same model, effort, fixture and grader. Trials run on Haiku 5.5 at high effort, one at a time.
+- Change one thing at a time. Price a feature from a matched change and label shared request costs as shared.
+- Use saved receipts first. Spend live calls only on a comparison that could change the decision.
+- Incremental code tests finish inside one minute. Live benchmarks get enough time to finish.
+- Report requests, cache reads, total raw tokens, estimated dollars, elapsed time and completed turns. Mark an incomplete meter as a lower bound.
+- Score the common outcome for every setup. List extra audit benefit apart from it.
+- The exploration dial stays parked.
+- Stop launching when this run's live spend reaches $1.80 of Claude Code's estimate.
+- Repeat each deciding comparison in the reverse order before recommending.
+
 ## History
 
-5 archived items. 5 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+15 archived items. 15 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### Pins and budget
+
+Every trial uses Claude Code 2.1.332, Haiku 5.5 at high effort and native stage manifest 45a7e9be. The candidate is harness tree 9543ec6 at commit 69f07ff. Superpowers is 7.0.2 at 22f0b46 (archive e043fe85). The earlier phases charged 12.966 of the 15-dollar allowance, and fourteen later one-minute runs added about 0.13 by meter or fitted estimate. This run stops launching at 1.00 dollar. Trials run one at a time. Limits: three-job queue 900 s, short repair 180 s, owner queue 960 s.
 
 ### Capability comparison
 
