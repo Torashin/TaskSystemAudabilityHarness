@@ -3,10 +3,11 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress:
-- [81](open/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (session 01a22975, begun 2026-11-29 23:44)
+In progress: none.
 
-Finished, newest first (25 of 56 in done/):
+Finished, newest first (25 of 58 in done/):
+- [83](done/83_let_the_research_board_finish_updating_in_the_offl.md) Let the research board finish updating in the offline Linux worker (2026-11-30 00:16)
+- [81](done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (2026-11-29 23:59)
 - [82](done/82_refresh_saved_session_pages_when_the_coverage_form.md) Refresh saved session pages when the coverage format changes (2026-11-29 23:51)
 - [80](done/80_show_missing_token_meters_on_the_session_page_and_.md) Show missing token meters on the session page and in reports (2026-11-29 23:44)
 - [79](done/79_exercise_verified_closure_in_the_real_windows_work.md) Exercise verified closure in the real Windows worker sandbox (2026-11-29 23:41)
@@ -30,10 +31,8 @@ Finished, newest first (25 of 56 in done/):
 - [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
 - [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
 - [65](done/65_verify_two_sequential_queue_plans.md) Verify two sequential queue plans (2026-11-27)
-- [64](done/64_compare_six_one_minute_harness_smoke_runs.md) Compare six one-minute harness smoke runs (2026-11-27)
-- [63](done/63_verify_the_four_additional_harness_reports.md) Verify the four additional harness reports (2026-11-27)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 11 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 12 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.
