@@ -43,6 +43,13 @@ plus one test for any branch, loop or parser.
 - Match the names and style already in the file.
 - Comments say why, never what. Delete a comment that repeats the code.
 
+## Kept data
+
+- A saved output that later code reads is an input. As soon as you know later code will read one, copy it into the project's kept-data folder, point the code at the copy, and add a line to the folder's `MANIFEST.md`: path, SHA-256, the command that made it, what reads it.
+- Never overwrite or delete a file in that folder. Write a new version beside it.
+- The project's README names the folder. If it names none, use `kept-data/` at the repository's top folder, add that to the README, and say so in Left over.
+- Other run outputs are throwaway. Delete them only with the owner's approval.
+
 ## Writing (messages, docs, task records, comments)
 
 - Plain words, one idea per sentence, numbers over adjectives.
