@@ -17,7 +17,7 @@ The morning report accounts for all 27 FYLD reports plus READ1 and the quality a
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 1 waiting, 3 done. So far: 3 items, 16 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 1 waiting, 4 done. So far: 4 items, 17 min, token usage unmeasured.
 
 ## Now
 
@@ -26,13 +26,14 @@ Queue: 1 ready, 2 taken, 1 waiting, 3 done. So far: 3 items, 16 min, token usage
 
 ## Done, newest first
 
+- **overnight-report Write the morning comparison and FYLD issue list**: measured (2026-12-04 22:25, task 104, 1 min). Hold deployment. Candidate 374a232 passed nine focused checks and loads 5774 fewer instruction bytes. No matched paid trial ran, so token savings and quality parity remain unmeasured. Results: kept-data/2026-12-04-overnight.md.
 - **overnight-freeze Freeze four profiles and verify overnight readiness**: inconclusive (2026-12-04 22:23, task 103, 9 min). Four profiles and the paired recording fixture were staged. The 12-minute preflight ended before native review of the two Fyld hook sets. The comparison cannot launch on this window. Results: kept-data/2026-12-04-freeze.json.
 - **candidate-patches Prepare the smallest candidate patches and focused checks**: adopted (2026-12-04 22:14, task 102, 5 min). Candidate 374a232 verifies a published Windows result and its citation. It carries the kept-data rule, checks experiment inputs first and gives the working steer command. Results: kept-data/2026-12-04-candidate.json.
 - **candidate-inputs Inventory the deployed behavior and candidate inputs**: measured (2026-12-04 22:07, task 101, 2 min). Four profiles inventoried. The 27 FYLD reports and READ1 each have evidence or a specific gap. Results: kept-data/2026-12-04-inventory.md.
 
 ## Next
 
-1. overnight-report Write the morning comparison and FYLD issue list
+- nothing ready
 
 ## Waiting on you
 

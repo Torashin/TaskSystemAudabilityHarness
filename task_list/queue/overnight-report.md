@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a24183-81e0-73b3-aa81-d73972987ce3
+task: 104
 id: overnight-report
 title: Write the morning comparison and FYLD issue list
-status: queued
+status: done
 rank: 9
 waits_on: 
 adopt_if: 
