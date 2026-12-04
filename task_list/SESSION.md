@@ -17,7 +17,7 @@ The morning report accounts for all 27 FYLD reports plus READ1 and the quality a
 
 ## Queue status
 
-Queue: 1 ready, 2 taken, 6 waiting, 1 done. So far: 1 item, 2 min, token usage unmeasured.
+Queue: 2 ready, 2 taken, 4 waiting, 2 done. So far: 2 items, 7 min, token usage unmeasured.
 
 ## Now
 
@@ -26,11 +26,13 @@ Queue: 1 ready, 2 taken, 6 waiting, 1 done. So far: 1 item, 2 min, token usage u
 
 ## Done, newest first
 
+- **candidate-patches Prepare the smallest candidate patches and focused checks**: adopted (2026-12-04 22:14, task 102, 5 min). Candidate 374a232 verifies a published Windows result and its citation. It carries the kept-data rule, checks experiment inputs first and gives the working steer command. Results: kept-data/2026-12-04-candidate.json.
 - **candidate-inputs Inventory the deployed behavior and candidate inputs**: measured (2026-12-04 22:07, task 101, 2 min). Four profiles inventoried. The 27 FYLD reports and READ1 each have evidence or a specific gap. Results: kept-data/2026-12-04-inventory.md.
 
 ## Next
 
-1. overnight-report Write the morning comparison and FYLD issue list
+1. overnight-freeze Freeze four profiles and verify overnight readiness
+2. overnight-report Write the morning comparison and FYLD issue list
 
 ## Waiting on you
 
@@ -38,8 +40,6 @@ Queue: 1 ready, 2 taken, 6 waiting, 1 done. So far: 1 item, 2 min, token usage u
 
 ## Waiting on other items
 
-- candidate-patches Prepare the smallest candidate patches and focused checks: waits on candidate-inputs (needs a result: kept-data/2026-12-04-inventory.md is not committed yet)
-- overnight-freeze Freeze four profiles and verify overnight readiness: waits on candidate-patches
 - overnight-audit Compare audited coding across all four harnesses: waits on overnight-freeze
 - overnight-read1 Check missing inputs and simple engineering on every harness: waits on overnight-audit
 - overnight-reverse Repeat the audited comparison in reverse order if time permits: waits on overnight-read1
@@ -62,6 +62,10 @@ Queue: 1 ready, 2 taken, 6 waiting, 1 done. So far: 1 item, 2 min, token usage u
 27 archived items. 26 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### Overnight clock
+
+First focused regression started 2026-12-04T22:11:19.6672903Z. Hard deadline 2026-12-05T00:11:19.6672903Z.
 
 ### Four-way GPT benchmark
 

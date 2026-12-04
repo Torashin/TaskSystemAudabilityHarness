@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a24183-81e0-73b3-aa81-d73972987ce3
+task: 102
 id: candidate-patches
 title: Prepare the smallest candidate patches and focused checks
-status: queued
+status: done
 rank: 2
 waits_on: candidate-inputs:result
 adopt_if: The selected changes pass their focused checks, preserve required behavior and have a named caller or concrete use. Record the exact candidate to compare.
