@@ -1,7 +1,8 @@
 ---
+skipped_because: December preflight ended with both Fyld hook sets awaiting native review. No audited coding trial launched.
 id: overnight-audit
 title: Compare audited coding across all four harnesses
-status: queued
+status: skipped
 rank: 6
 waits_on: overnight-freeze
 adopt_if: 

@@ -1,7 +1,8 @@
 ---
+skipped_because: The common preflight did not pass. The two-card fixture passed offline; no harness received the cards.
 id: overnight-read1
 title: Check missing inputs and simple engineering on every harness
-status: queued
+status: skipped
 rank: 7
 waits_on: overnight-audit
 adopt_if: 

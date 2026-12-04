@@ -1,7 +1,8 @@
 ---
+skipped_because: No eligible first-pass audited comparisons were completed for the reverse block.
 id: overnight-reverse
 title: Repeat the audited comparison in reverse order if time permits
-status: queued
+status: skipped
 rank: 8
 waits_on: overnight-read1
 adopt_if: 

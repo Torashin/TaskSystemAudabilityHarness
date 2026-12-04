@@ -1,7 +1,10 @@
 ---
+verdict: inconclusive
+session: 01a24183-81e0-73b3-aa81-d73972987ce3
+task: 103
 id: overnight-freeze
 title: Freeze four profiles and verify overnight readiness
-status: queued
+status: done
 rank: 5
 waits_on: candidate-patches
 adopt_if: 
