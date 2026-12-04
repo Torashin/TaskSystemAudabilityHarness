@@ -46,6 +46,10 @@ plus one test for any branch, loop or parser.
 - Match the names and style already in the file.
 - Comments say why, never what. Delete a comment that repeats the code.
 
+## Kept data
+
+When later code needs an output, copy it to the folder named in the project README and point the caller at the copy. If the README names none, use `kept-data/`, add it to the README and mention it in Left over. Add the path, SHA-256, producing command and reader to the folder's `MANIFEST.md`. Never delete or overwrite a kept file. Ask before deleting other run outputs.
+
 ## Writing (messages, docs, task records, comments)
 
 - Plain words, one idea per sentence, numbers over adjectives.

@@ -124,27 +124,19 @@ function proof(dep, need) {
   const row = rows(taskRoot).findLast(x => x.item === dep.id && (!dep.task || dep.task === x.task) && !x.captured), r = row?.result;
   if (!r) return { why: dep.id + " recorded no results file" };
   const file = path.join(root, r.path), bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
-  if (!r.blob) return { why: !bytes ? r.path + " is missing" : sha256(bytes) === r.sha256 ? "" : r.path + " changed since finish" };
   if (!heads.has(root)) { try { heads.set(root, require(GITREAD).headFiles(root).files); } catch { heads.set(root, new Map()); } }
-  if (heads.get(root).get(r.path) === r.blob) {
+  const published = heads.get(root).get(r.path), expectedBlob = r.blob || (published && r.localBlob);
+  if (!expectedBlob) return { why: !bytes ? r.path + " is missing" : sha256(bytes) === r.sha256 ? "" : r.path + " changed since finish" };
+  if (published === expectedBlob) {
     if (r.verified && !require("./verified-check.js").committed(root, r, heads.get(root))) return { why: dep.id + " needs the checked inputs committed with its evidence", pending: true };
     if (row.verdict !== dep.verdict || !require("./result-citation.js").citedAtHead(root, taskRoot, row)) return { why: dep.id + "'s results row is not committed yet", pending: true };
     return { why: "" };
   }
   // The blob git would store: the bytes as they are, or with CRLF turned into LF (core.autocrlf).
-  const asIs = bytes && [bytes, Buffer.from(bytes.toString("latin1").replace(/\r\n/g, "\n"), "latin1")].some(b => blobId(b) === r.blob);
+  const asIs = bytes && [bytes, Buffer.from(bytes.toString("latin1").replace(/\r\n/g, "\n"), "latin1")].some(b => blobId(b) === expectedBlob);
   return asIs ? { why: r.path + " is not committed yet", pending: true } : { why: r.path + (bytes ? " changed since finish" : " is missing") };
 }
 
-/** The id git gives `file` once committed (git hash-object applies the line-ending rules), or null
- *  when git ignores the file or cannot start: then the row's SHA-256 of the working file is the check. */
-function blobFor(root, file, requireCommit = false) {
-  const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true });
-  const rel = path.relative(root, file);
-  if (!requireCommit && git("check-ignore", "-q", "--", rel).status !== 1) return null;
-  const r = git("hash-object", "--", rel);
-  return r.status === 0 ? r.stdout.trim() : null;
-}
 const NEEDS = ["done", "result", "adopted"];
 
 /** Why no item may start: the owner's end goal is not written, or a dependency is a planning mistake
@@ -610,9 +602,10 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
     const file = path.resolve(a.result), bytes = fs.readFileSync(file);
     let data = null;
     try { if (bytes.length <= 20000) data = JSON.parse(bytes.toString("utf8")); } catch { /* not JSON: path and hash only */ }
-    const blob = blobFor(root, file, Boolean(a.verified));
-    if (a.verified && !blob) throw new Error("Git could not verify the coding receipt. The item stays open.");
-    result = { path: path.relative(root, file).replace(/\\/g, "/"), sha256: sha256(bytes), blob, data, ...(a.verified ? { verified: a.verified } : {}) };
+    const relativePath = path.relative(root, file).replace(/\\/g, "/");
+    const identity = require("./result-citation.js").resultIdentity(root, relativePath, bytes, Boolean(a.verified));
+    if (a.verified && !identity.blob) throw new Error("Git could not verify the coding receipt. The item stays open.");
+    result = { path: relativePath, sha256: sha256(bytes), ...identity, data, ...(a.verified ? { verified: a.verified } : {}) };
   }
   // The commit the work ran on. The row is written before the work is committed and results.jsonl is
   // in that commit, so no row can name the commit holding its own results: result.blob ties the two.

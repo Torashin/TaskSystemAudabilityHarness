@@ -190,6 +190,26 @@ const twoItems = (t, waits = '') => {
   return root;
 };
 
+test('an initially ignored CRLF result later published by Git needs its matching blob and citation', t => {
+  const root = twoItems(t, 'E1:result'), result = 'reading.json';
+  fs.writeFileSync(path.join(root, '.gitignore'), result + '\n');
+  fs.writeFileSync(path.join(root, '.gitattributes'), '*.json text eol=lf\n');
+  ok(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py'));
+  fs.writeFileSync(path.join(root, result), '{"value":1}\r\n');
+  ok(as(root, 'S', 'finish', ...CHECK, '--verdict', 'measured', '--result', result));
+  ok(git(root, 'add', '-f', result, '.gitattributes'));
+  ok(git(root, 'commit', '-qm', 'Publish the reading before its citation'));
+  assert.doesNotMatch(ok(as(root, 'S', 'next')), /^Next: E2/m);
+  commitAll(root, 'Publish the board and citation');
+  const clone = path.join(root, 'reader');
+  ok(git(root, 'clone', '-q', '--no-local', root, clone));
+  assert.equal(read(clone, result), '{"value":1}\n');
+  assert.match(ok(as(clone, 'R', 'next')), /^Next: E2/m);
+  fs.writeFileSync(path.join(clone, result), '{"value":2}\n');
+  ok(git(clone, '-c', 'user.name=T', '-c', 'user.email=t@example.invalid', 'commit', '-qam', 'Change the published measurement'));
+  assert.match(as(clone, 'R', 'next').stderr, /reading\.json changed since finish/);
+});
+
 test('a begin stopped after its claim: the same session retakes the item at once, another after the claim lapses', t => {
   const root = twoItems(t);
   fs.writeFileSync(path.join(root, 'task_list/open'), 'a file where the open folder goes');
