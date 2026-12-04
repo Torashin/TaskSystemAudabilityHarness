@@ -9,6 +9,8 @@
 
 For a coding task, it saves the goal, changes and test results in your repository. For a queue, it also saves the order of work and gives you a live page where you can follow each result.
 
+Study outputs used as inputs by later stages live in [kept-data](kept-data/MANIFEST.md). The manifest records each file's hash, origin and reader.
+
 <details>
 <summary><strong>What you want to do</strong></summary>
 

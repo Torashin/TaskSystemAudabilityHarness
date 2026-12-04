@@ -3,20 +3,21 @@
 <!-- task.js plan: start -->
 ## Project goal
 
-Benchmark stock GPT, deployed Fyld, Superpowers and the candidate, then leave one merge-ready candidate, dev and main.
+Compare stock Codex, deployed Fyld, Superpowers and the lean candidate. Preserve deployed behavior while reducing whole-job tokens, unnecessary layers and unclear handovers.
 
 ## Session target
 
-Hold for owner review on Tuesday, 1 December. Three stock trials are graded. After release, finish the forward order with deployed Fyld, Superpowers and candidate. Reverse with candidate, Superpowers, deployed Fyld and stock. Each setup runs ordinary coding, audited coding and research. GPT only, $3.40 cumulative ceiling. [Read the permissions, budget and testing plan](../follow-up/fyld-queue/four-way/plan-2026-12-01.md).
+On release, run [1 Inventory](queue/candidate-inputs.md), [2 Small patches](queue/candidate-patches.md), [3 Freeze and preflight](queue/overnight-freeze.md), [4 Audited coding](queue/overnight-audit.md), [5 READ1](queue/overnight-read1.md), [6 Reverse audit if it fits](queue/overnight-reverse.md), and [7 Morning report](queue/overnight-report.md). The four-setup overnight screen targets 110 minutes and ends by 120. After the report and owner nomination, [8 Final benchmark](queue/final-benchmark.md) compares that candidate with deployed Fyld on SlopCodeBench and live queue orchestration. The November campaign stays parked. [Run plan](../PLAN.md).
 
 ## Done looks like
 
-Keep a documented, tested candidate for daily coding and queued work. Publish per-setup token, code style, writing style and audit evidence, and preserve the old branch tips.
+The morning report accounts for all 27 FYLD reports plus READ1 and the quality and cost of accepted jobs. If a candidate is selected, the last test gives a deployment decision for that commit with independent coding and orchestration grades, complete token meters and replayable evidence.
+
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage unmeasured.
+Queue: 1 ready, 2 taken, 6 waiting, 1 done. So far: 1 item, 2 min, token usage unmeasured.
 
 ## Now
 
@@ -25,20 +26,23 @@ Queue: 0 ready, 2 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage
 
 ## Done, newest first
 
-- **four-product Build and verify the merge candidate**: measured (2026-11-30 21:54, task 99, 51 min). Pinned the lean harness at 5a65d69. The product-only merge preview on dev has the same harness tree. All 424 cases passed. Results: follow-up/fyld-queue/four-way/product.json.
-- **four-clean Remove verified redundant study data**: measured (2026-11-30 21:12, task 97, 11 min). Recovered 75.73 GB across 49 old rehearsal directories and one archived smoke log. Results: follow-up/fyld-queue/four-way/cleanup.json.
+- **candidate-inputs Inventory the deployed behavior and candidate inputs**: measured (2026-12-04 22:07, task 101, 2 min). Four profiles inventoried. The 27 FYLD reports and READ1 each have evidence or a specific gap. Results: kept-data/2026-12-04-inventory.md.
 
 ## Next
 
-- nothing ready
+1. overnight-report Write the morning comparison and FYLD issue list
 
 ## Waiting on you
 
-- Queue paused: Save the plan for 1 December. Hold all benchmark launches while I review what I am authorising. Wait for my explicit go..
+- final-benchmark Make the final deployment decision on two benchmarks: nominate the exact candidate commit for final benchmarking
 
 ## Waiting on other items
 
-- nothing
+- candidate-patches Prepare the smallest candidate patches and focused checks: waits on candidate-inputs (needs a result: kept-data/2026-12-04-inventory.md is not committed yet)
+- overnight-freeze Freeze four profiles and verify overnight readiness: waits on candidate-patches
+- overnight-audit Compare audited coding across all four harnesses: waits on overnight-freeze
+- overnight-read1 Check missing inputs and simple engineering on every harness: waits on overnight-audit
+- overnight-reverse Repeat the audited comparison in reverse order if time permits: waits on overnight-read1
 
 ## Standing rules
 
@@ -55,11 +59,11 @@ Queue: 0 ready, 2 taken, 0 waiting, 2 done. So far: 2 items, 62 min, token usage
 
 ## History
 
-25 archived items. 24 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+27 archived items. 26 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
 
 ### Four-way GPT benchmark
 
-Three of 24 trials are graded. Stock coding passed 75/75 and caught 13/13 in both workloads. The audited worker committed all three jobs but used job-relative test commands, giving 0/3 replayable proofs. Stock research passed 4/12 controls and reproduced seven results, with zero committed. Fresh cost is 0.08212 dollars and cumulative cost is 1.83198 dollars. The next run is deployed ordinary, repeat 1. Native trust in the disposable profile is pending for deployed and candidate. Both checks made zero model turns. The candidate harness passed all 424 distinct tests.
+The frozen November study is parked at 3/24. Tasks 98 and 100 retain their original claims. The December overnight cards have their own pins, time limits and receipts. New work follows the overnight order in PLAN.md.
 
