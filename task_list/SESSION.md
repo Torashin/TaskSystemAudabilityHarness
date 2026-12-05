@@ -17,12 +17,13 @@ The morning report accounts for all 27 FYLD reports plus READ1 and the quality a
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 1 waiting, 5 done. So far: 5 items, 687 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 1 waiting, 6 done. So far: 6 items, 699 min, token usage unmeasured.
 
 ## Latest changes
 
 - Run away-time work quietly. Record missing approvals, continue eligible trials and put outstanding decisions in the handover. Native review is a manual foreground action.
 - Queued december-resume
+- Rank final-benchmark at 10 and remove wait owner: nominate the exact candidate commit for final benchmarking
 
 ## Now
 
@@ -31,6 +32,7 @@ Queue: 0 ready, 2 taken, 1 waiting, 5 done. So far: 5 items, 687 min, token usag
 
 ## Done, newest first
 
+- **final-benchmark Make the final deployment decision on two benchmarks**: inconclusive (2026-12-05 12:52, task 106, 12 min). Hold deployment of 374a232. Both release suites passed. The candidate fixed premature queue release in the matched FYLD H13 test. Both native profiles reported four modified hooks, so neither submitted ordinary coding or live queue work. Results: kept-data/2026-12-05-final-qualification.json.
 - **december-resume Repair the runner and resume eligible December trials**: measured (2026-12-05 09:39, task 105, 670 min). The stock trial exposed a missing command host. The repaired study uses a pinned complete runtime. Unattended work records unavailable approvals and leaves manual review for an attended terminal. Results: kept-data/2026-12-04-resume.json.
 - **overnight-report Write the morning comparison and FYLD issue list**: measured (2026-12-04 22:25, task 104, 1 min). Hold deployment. Candidate 374a232 passed nine focused checks and loads 5774 fewer instruction bytes. No matched paid trial ran, so token savings and quality parity remain unmeasured. Results: kept-data/2026-12-04-overnight.md.
 - **overnight-freeze Freeze four profiles and verify overnight readiness**: inconclusive (2026-12-04 22:23, task 103, 9 min). Four profiles and the paired recording fixture were staged. The 12-minute preflight ended before native review of the two Fyld hook sets. The comparison cannot launch on this window. Results: kept-data/2026-12-04-freeze.json.
@@ -43,7 +45,7 @@ Queue: 0 ready, 2 taken, 1 waiting, 5 done. So far: 5 items, 687 min, token usag
 
 ## Waiting on you
 
-- final-benchmark Make the final deployment decision on two benchmarks: nominate the exact candidate commit for final benchmarking
+- final-live-pair Run the two live deployment benchmarks: disposable hook review completed for both Fyld profiles
 
 ## Waiting on other items
 
@@ -73,6 +75,10 @@ Queue: 0 ready, 2 taken, 1 waiting, 5 done. So far: 5 items, 687 min, token usag
 27 archived items. 26 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### Final qualification
+
+Test 374a232 against deployed manifest 953514c. Allow 120 minutes with USD 1.565034 remaining under the USD 3.40 campaign ceiling. Use GPT-6-luna high and the same permissions, first deployed then candidate, reversed on repeat. Require 33/33 SlopCodeBench, all 12 queue controls, a reproducible cited handover and fewer all-role tokens on accepted work in both orders.
 
 ### Overnight clock
 
