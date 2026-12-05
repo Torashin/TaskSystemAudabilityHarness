@@ -7,7 +7,9 @@ In progress:
 - [100](open/100_document_the_before_and_after_and_consolidate_bran.md) Document the before and after and consolidate branches (session 01a22c43, begun 2026-11-30 21:55)
 - [98](open/98_run_the_four_way_gpt_comparison.md) Run the four-way GPT comparison (session 01a22c43, begun 2026-11-30 21:03)
 
-Finished, newest first (25 of 81 in done/):
+Finished, newest first (25 of 83 in done/):
+- [110](done/110_run_the_two_live_deployment_benchmarks.md) Run the two live deployment benchmarks (2026-12-05 23:45)
+- [109](done/109_verify_the_unattended_fyld_benchmark_setup.md) Verify the unattended Fyld benchmark setup (2026-12-05 21:38)
 - [108](done/108_measure_four_current_harness_profiles_on_gpt_luna.md) Measure four current harness profiles on GPT Luna (2026-12-05 15:19)
 - [107](done/107_measure_the_current_coding_workflow_and_replay_the.md) Measure the current coding workflow and replay the public benchmark (2026-12-05 14:03)
 - [106](done/106_make_the_final_deployment_decision_on_two_benchmar.md) Make the final deployment decision on two benchmarks (2026-12-05 12:52)
@@ -31,8 +33,6 @@ Finished, newest first (25 of 81 in done/):
 - [87](done/87_supply_the_exact_scoped_claim_in_the_assignment.md) Supply the exact scoped claim in the assignment (2026-11-30 09:32)
 - [85](done/85_compare_unchanged_superpowers_with_the_current_can.md) Compare unchanged Superpowers with the current candidate on the three-job coding queue (2026-11-30 09:22)
 - [84](done/84_attribute_benchmark_tokens_to_the_capabilities_the.md) Attribute benchmark tokens to the capabilities they exercised (2026-11-30 08:37)
-- [83](done/83_let_the_research_board_finish_updating_in_the_offl.md) Let the research board finish updating in the offline Linux worker (2026-11-30 00:16)
-- [81](done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (2026-11-29 23:59)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 13 in queue/.
 <!-- task.js board: end -->

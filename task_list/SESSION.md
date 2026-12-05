@@ -17,13 +17,14 @@ The morning report accounts for all 27 FYLD reports plus READ1 and the quality a
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 1 waiting, 6 done. So far: 6 items, 699 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 0 waiting, 7 done. So far: 7 items, 826 min, token usage unmeasured.
 
 ## Latest changes
 
 - Run away-time work quietly. Record missing approvals, continue eligible trials and put outstanding decisions in the handover. Native review is a manual foreground action.
 - Queued december-resume
 - Rank final-benchmark at 10 and remove wait owner: nominate the exact candidate commit for final benchmarking
+- Rank final-live-pair at 11 and remove wait owner: disposable hook review completed for both Fyld profiles
 
 ## Now
 
@@ -32,6 +33,7 @@ Queue: 0 ready, 2 taken, 1 waiting, 6 done. So far: 6 items, 699 min, token usag
 
 ## Done, newest first
 
+- **final-live-pair Run the two live deployment benchmarks**: measured (2026-12-05 23:45, task 110, 127 min). Hold 374a232. It used 8.9% more ordinary coding tokens for the same 75 passing checks. It passed 16 then 19 of 33 public coding checks against 12 then 9 for deployed Fyld. It passed 6 then 5 of 12 queue controls against 5 then 4. Interrupted queue meters give lower bounds. Results: kept-data/2026-12-05-fyld-luna-results.json.
 - **final-benchmark Make the final deployment decision on two benchmarks**: inconclusive (2026-12-05 12:52, task 106, 12 min). Hold deployment of 374a232. Both release suites passed. The candidate fixed premature queue release in the matched FYLD H13 test. Both native profiles reported four modified hooks, so neither submitted ordinary coding or live queue work. Results: kept-data/2026-12-05-final-qualification.json.
 - **december-resume Repair the runner and resume eligible December trials**: measured (2026-12-05 09:39, task 105, 670 min). The stock trial exposed a missing command host. The repaired study uses a pinned complete runtime. Unattended work records unavailable approvals and leaves manual review for an attended terminal. Results: kept-data/2026-12-04-resume.json.
 - **overnight-report Write the morning comparison and FYLD issue list**: measured (2026-12-04 22:25, task 104, 1 min). Hold deployment. Candidate 374a232 passed nine focused checks and loads 5774 fewer instruction bytes. No matched paid trial ran, so token savings and quality parity remain unmeasured. Results: kept-data/2026-12-04-overnight.md.
@@ -45,7 +47,7 @@ Queue: 0 ready, 2 taken, 1 waiting, 6 done. So far: 6 items, 699 min, token usag
 
 ## Waiting on you
 
-- final-live-pair Run the two live deployment benchmarks: disposable hook review completed for both Fyld profiles
+- nothing
 
 ## Waiting on other items
 
@@ -78,7 +80,7 @@ Queue: 0 ready, 2 taken, 1 waiting, 6 done. So far: 6 items, 699 min, token usag
 
 ### GPT Luna comparison
 
-Stock and Superpowers each passed 75/75 ordinary checks and caught 13/13 seeded defects. Stock used 407,110 tokens in 305 seconds. Superpowers used 1,284,060 in 429 seconds. SlopCodeBench scored 17/33 and 18/33. Live queue controls scored 1/12 and 3/12. Neither setup committed a numerical result. Both Fyld profiles still need native hook review before a live trial. See kept-data/2026-12-05-luna-comparison.json.
+Stock and Superpowers each passed 75/75 ordinary checks and caught 13/13 seeded defects. Stock used 407,110 tokens in 305 seconds. Superpowers used 1,284,060 in 429 seconds. SlopCodeBench scored 17/33 and 18/33. Live queue controls scored 1/12 and 3/12. Neither setup committed a numerical result. The later final-live-pair run measured both Fyld setups with four approved hook hashes each. See kept-data/2026-12-05-luna-comparison.json.
 
 ### Coding replay
 

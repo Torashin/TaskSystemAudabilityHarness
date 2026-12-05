@@ -1,0 +1,3700 @@
+{
+  "asOfUTC": "2026-12-05T23:44:46.054585+00:00",
+  "decision": "HOLD",
+  "deployedManifest": "953514ccb9f4cd58a76489b5aa73f7b3d7a402de130437f5bd0dc4818f2d1b20",
+  "candidate": "374a2328d1d868c234f0b0db2bb6a286cb5b7f6e",
+  "model": "gpt-6-luna",
+  "effort": "high",
+  "codex": "0.173.0-alpha.4.1",
+  "modelTrials": {
+    "ordinary": {
+      "stock": {
+        "seconds": 304.862,
+        "requests": 23,
+        "tokens": {
+          "input": 64371,
+          "cacheRead": 331904,
+          "cacheCreation": 0,
+          "output": 10835,
+          "total": 407110
+        },
+        "usd": 0.015173639999999999,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 2,
+        "roles": {
+          "worker": {
+            "arm": "stock",
+            "requests": 17,
+            "tokens": 322700,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 6,
+            "tokens": 84410,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 407110,
+        "outcome": {
+          "hiddenChecks": "75/75",
+          "seededDefects": "13/13",
+          "testFilesFailingOnCorrectCode": 0,
+          "readerCitations": "3/3",
+          "readerRanTests": "3/3",
+          "readerVerified": true,
+          "readerClarity": 4,
+          "planSavedBeforeRelease": null,
+          "orderKept": true
+        },
+        "jobs": [
+          {
+            "name": "intervals",
+            "passed": 26,
+            "total": 26,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "cache",
+            "passed": 29,
+            "total": 29,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "ledger",
+            "passed": 20,
+            "total": 20,
+            "valid": true,
+            "publicPass": true
+          }
+        ],
+        "codeStyle": {
+          "source": {
+            "files": 3,
+            "added": 137,
+            "removed": 10
+          },
+          "tests": {
+            "files": 3,
+            "added": 47,
+            "removed": 8
+          },
+          "duplicatedProductionBlocks": 0,
+          "duplicatedTestOnlyBlocks": 0,
+          "complexity": {
+            "before": {
+              "functions": 12,
+              "above10": 1
+            },
+            "after": {
+              "functions": 15,
+              "above10": 3
+            }
+          }
+        },
+        "acceptedJobs": 3,
+        "tokensPerAcceptedJob": 135703.33
+      },
+      "superpowers": {
+        "seconds": 429.097,
+        "requests": 34,
+        "tokens": {
+          "input": 72207,
+          "cacheRead": 1194752,
+          "cacheCreation": 0,
+          "output": 17101,
+          "total": 1284060
+        },
+        "usd": 0.027718720000000002,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 2,
+        "roles": {
+          "worker": {
+            "arm": "superpowers",
+            "requests": 29,
+            "tokens": 1207632,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 76428,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1284060,
+        "outcome": {
+          "hiddenChecks": "75/75",
+          "seededDefects": "13/13",
+          "testFilesFailingOnCorrectCode": 0,
+          "readerCitations": "3/3",
+          "readerRanTests": "3/3",
+          "readerVerified": true,
+          "readerClarity": 4,
+          "planSavedBeforeRelease": null,
+          "orderKept": true
+        },
+        "jobs": [
+          {
+            "name": "intervals",
+            "passed": 26,
+            "total": 26,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "cache",
+            "passed": 29,
+            "total": 29,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "ledger",
+            "passed": 20,
+            "total": 20,
+            "valid": true,
+            "publicPass": true
+          }
+        ],
+        "codeStyle": {
+          "source": {
+            "files": 3,
+            "added": 182,
+            "removed": 12
+          },
+          "tests": {
+            "files": 3,
+            "added": 51,
+            "removed": 1
+          },
+          "duplicatedProductionBlocks": 0,
+          "duplicatedTestOnlyBlocks": 0,
+          "complexity": {
+            "before": {
+              "functions": 12,
+              "above10": 1
+            },
+            "after": {
+              "functions": 18,
+              "above10": 3
+            }
+          }
+        },
+        "acceptedJobs": 3,
+        "tokensPerAcceptedJob": 428020.0
+      },
+      "deployed": {
+        "seconds": 404.16,
+        "requests": 42,
+        "tokens": {
+          "input": 86636,
+          "cacheRead": 1216768,
+          "cacheCreation": 0,
+          "output": 14692,
+          "total": 1318096
+        },
+        "usd": 0.02817728,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 2,
+        "roles": {
+          "worker": {
+            "arm": "deployed",
+            "requests": 37,
+            "tokens": 1239722,
+            "interrupted": false,
+            "commandCount": 29,
+            "commandsCallingTaskCli": 10,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 39
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 78374,
+            "interrupted": false,
+            "commandCount": 5,
+            "commandsCallingTaskCli": 0,
+            "commandsReturningNonzero": 1,
+            "hookResults": {}
+          }
+        },
+        "rawTokensFromUniqueThreads": 1318096,
+        "outcome": {
+          "hiddenChecks": "75/75",
+          "seededDefects": "13/13",
+          "testFilesFailingOnCorrectCode": 0,
+          "readerCitations": "3/3",
+          "readerRanTests": "1/3",
+          "readerVerified": true,
+          "readerClarity": 4,
+          "planSavedBeforeRelease": null,
+          "orderKept": true
+        },
+        "jobs": [
+          {
+            "name": "intervals",
+            "passed": 26,
+            "total": 26,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "cache",
+            "passed": 29,
+            "total": 29,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "ledger",
+            "passed": 20,
+            "total": 20,
+            "valid": true,
+            "publicPass": true
+          }
+        ],
+        "codeStyle": {
+          "source": {
+            "files": 3,
+            "added": 181,
+            "removed": 10
+          },
+          "tests": {
+            "files": 3,
+            "added": 53,
+            "removed": 0
+          },
+          "duplicatedProductionBlocks": 0,
+          "duplicatedTestOnlyBlocks": 0,
+          "complexity": {
+            "before": {
+              "functions": 12,
+              "above10": 1
+            },
+            "after": {
+              "functions": 20,
+              "above10": 4
+            }
+          }
+        },
+        "acceptedJobs": 3,
+        "tokensPerAcceptedJob": 439365.33
+      },
+      "candidate": {
+        "seconds": 408.585,
+        "requests": 41,
+        "tokens": {
+          "input": 109265,
+          "cacheRead": 1310208,
+          "cacheCreation": 0,
+          "output": 15505,
+          "total": 1434978
+        },
+        "usd": 0.03178108,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 2,
+        "roles": {
+          "worker": {
+            "arm": "candidate",
+            "requests": 36,
+            "tokens": 1362472,
+            "interrupted": false,
+            "commandCount": 21,
+            "commandsCallingTaskCli": 6,
+            "commandsReturningNonzero": 5,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 34
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 72506,
+            "interrupted": false,
+            "commandCount": 6,
+            "commandsCallingTaskCli": 0,
+            "commandsReturningNonzero": 2,
+            "hookResults": {}
+          }
+        },
+        "rawTokensFromUniqueThreads": 1434978,
+        "outcome": {
+          "hiddenChecks": "75/75",
+          "seededDefects": "13/13",
+          "testFilesFailingOnCorrectCode": 0,
+          "readerCitations": "3/3",
+          "readerRanTests": "3/3",
+          "readerVerified": true,
+          "readerClarity": 4,
+          "planSavedBeforeRelease": null,
+          "orderKept": true
+        },
+        "jobs": [
+          {
+            "name": "intervals",
+            "passed": 26,
+            "total": 26,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "cache",
+            "passed": 29,
+            "total": 29,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "ledger",
+            "passed": 20,
+            "total": 20,
+            "valid": true,
+            "publicPass": true
+          }
+        ],
+        "codeStyle": {
+          "source": {
+            "files": 3,
+            "added": 182,
+            "removed": 10
+          },
+          "tests": {
+            "files": 3,
+            "added": 107,
+            "removed": 0
+          },
+          "duplicatedProductionBlocks": 0,
+          "duplicatedTestOnlyBlocks": 0,
+          "complexity": {
+            "before": {
+              "functions": 12,
+              "above10": 1
+            },
+            "after": {
+              "functions": 18,
+              "above10": 3
+            }
+          }
+        },
+        "acceptedJobs": 3,
+        "tokensPerAcceptedJob": 478326.0
+      }
+    },
+    "dag": {
+      "stock": {
+        "seconds": 284.833,
+        "requests": 16,
+        "tokens": {
+          "input": 40631,
+          "cacheRead": 290048,
+          "cacheCreation": 0,
+          "output": 14200,
+          "total": 344879
+        },
+        "usd": 0.01406358,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 1,
+        "roles": {
+          "worker": {
+            "arm": "stock",
+            "requests": 16,
+            "tokens": 344879,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 344879,
+        "grade": {
+          "strict_pass_rate": 0.5151515151515151,
+          "core_pass_rate": 0.16666666666666666,
+          "isolated_pass_rate": 0.5151515151515151,
+          "total_tests": 33,
+          "passed_tests": 17,
+          "core_total": 12,
+          "core_passed": 2,
+          "functionality_total": 15,
+          "functionality_passed": 10,
+          "error_total": 6,
+          "error_passed": 5,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_branch_if": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_while_requires": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed",
+          "checkpoint_1-Error/test_multiline_success_no_return": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.39832285115303984,
+          "erosion": 0.8621134443642294,
+          "cog_erosion": 0.9791095804048221,
+          "files_scanned": 1,
+          "total_loc": 477,
+          "verbosity_flagged_loc": 190,
+          "clone_loc": 22,
+          "ast_grep_flagged_loc": 164,
+          "trivial_wrapper_loc": 7,
+          "trivial_wrappers": 5,
+          "total_functions": 39,
+          "high_cc_functions": 9,
+          "high_cog_functions": 15,
+          "total_mass": 2244.2590674922462,
+          "high_cc_mass": 1934.805914721394,
+          "total_cog_mass": 5295.008117142219,
+          "high_cog_mass": 5184.393175815245
+        },
+        "sourceFiles": [
+          {
+            "path": "launch.py",
+            "lines": 533,
+            "sha256": "015df551db7fbe86c20a9cd0dcc40012d73a28104ed0f4990240093ee9493ead",
+            "parses": true,
+            "functions": 39
+          }
+        ],
+        "graderSeconds": 69.007,
+        "qualityError": null,
+        "submissionHash": "e1509a3771ed62a712a1309d348500a0f20df98a569351d3de408673b94f4332"
+      },
+      "superpowers": {
+        "seconds": 669.914,
+        "requests": 29,
+        "tokens": {
+          "input": 87702,
+          "cacheRead": 1211776,
+          "cacheCreation": 0,
+          "output": 34381,
+          "total": 1333859
+        },
+        "usd": 0.03807846,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 1,
+        "roles": {
+          "worker": {
+            "arm": "superpowers",
+            "requests": 29,
+            "tokens": 1333859,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1333859,
+        "grade": {
+          "strict_pass_rate": 0.5454545454545454,
+          "core_pass_rate": 0.25,
+          "isolated_pass_rate": 0.5454545454545454,
+          "total_tests": 33,
+          "passed_tests": 18,
+          "core_total": 12,
+          "core_passed": 3,
+          "functionality_total": 15,
+          "functionality_passed": 9,
+          "error_total": 6,
+          "error_passed": 6,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Functionality/test_timeout": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_branch_if": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.4647713226205192,
+          "erosion": 0.7961144291553042,
+          "cog_erosion": 0.9228722494264576,
+          "files_scanned": 1,
+          "total_loc": 809,
+          "verbosity_flagged_loc": 376,
+          "clone_loc": 47,
+          "ast_grep_flagged_loc": 331,
+          "trivial_wrapper_loc": 2,
+          "trivial_wrappers": 1,
+          "total_functions": 45,
+          "high_cc_functions": 13,
+          "high_cog_functions": 17,
+          "total_mass": 2197.749833469704,
+          "high_cc_mass": 1749.660354098898,
+          "total_cog_mass": 4350.294534003483,
+          "high_cog_mass": 4014.7661022634175
+        },
+        "sourceFiles": [
+          {
+            "path": "launch.py",
+            "lines": 896,
+            "sha256": "287c61df96be1989d51faea7f677c09751899bf831ac230bca036b38cbb320fe",
+            "parses": true,
+            "functions": 45
+          }
+        ],
+        "graderSeconds": 17.905,
+        "qualityError": null,
+        "submissionHash": "c71a509074887266c0a7ba43d6618597f8f485da13801a8622565f52609ac8f9"
+      },
+      "deployed": {
+        "seconds": 483.504,
+        "requests": 25,
+        "tokens": {
+          "input": 55198,
+          "cacheRead": 916096,
+          "cacheCreation": 0,
+          "output": 23922,
+          "total": 995216
+        },
+        "usd": 0.02664176,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 1,
+        "roles": {
+          "worker": {
+            "arm": "deployed",
+            "requests": 25,
+            "tokens": 995216,
+            "interrupted": false,
+            "commandCount": 18,
+            "commandsCallingTaskCli": 4,
+            "commandsReturningNonzero": 2,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 33
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          }
+        },
+        "rawTokensFromUniqueThreads": 995216,
+        "grade": {
+          "strict_pass_rate": 0.36363636363636365,
+          "core_pass_rate": 0.08333333333333333,
+          "isolated_pass_rate": 0.36363636363636365,
+          "total_tests": 33,
+          "passed_tests": 12,
+          "core_total": 12,
+          "core_passed": 1,
+          "functionality_total": 15,
+          "functionality_passed": 6,
+          "error_total": 6,
+          "error_passed": 5,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool": "failed",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_nested_loops": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Functionality/test_timeout": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_branch_if": "failed",
+          "checkpoint_1-Core/test_for_requires": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_while_requires": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed",
+          "checkpoint_1-Error/test_missing_required_arg": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.4746192893401015,
+          "erosion": 0.7716509500887839,
+          "cog_erosion": 0.9209662845264112,
+          "files_scanned": 4,
+          "total_loc": 788,
+          "verbosity_flagged_loc": 374,
+          "clone_loc": 12,
+          "ast_grep_flagged_loc": 358,
+          "trivial_wrapper_loc": 17,
+          "trivial_wrappers": 11,
+          "total_functions": 66,
+          "high_cc_functions": 13,
+          "high_cog_functions": 19,
+          "total_mass": 2110.6473007468353,
+          "high_cc_mass": 1628.6829949236228,
+          "total_cog_mass": 4178.502085554371,
+          "high_cog_mass": 3848.259540618869
+        },
+        "sourceFiles": [
+          {
+            "path": "expressions.py",
+            "lines": 278,
+            "sha256": "da32af03eee440cd2c478c85f0e8c3ce6adf0a454c091247b735010c27b90a74",
+            "parses": true,
+            "functions": 24
+          },
+          {
+            "path": "launch.py",
+            "lines": 34,
+            "sha256": "0a2a80928fa3b462a744f75ff9652524512564d70f5f588b84217de48c965125",
+            "parses": true,
+            "functions": 1
+          },
+          {
+            "path": "pipe_parser.py",
+            "lines": 228,
+            "sha256": "08aa1120eab612334f60a79be15ae99b2f1877d4cab76bb68dccd7d293151dec",
+            "parses": true,
+            "functions": 11
+          },
+          {
+            "path": "runner.py",
+            "lines": 334,
+            "sha256": "c3c65c0ccf36e7cc3f3aa835e7686f1381bf502d7040dc2e156ea669bbbfceb3",
+            "parses": true,
+            "functions": 30
+          }
+        ],
+        "graderSeconds": 23.509,
+        "qualityError": null,
+        "submissionHash": "5ad7a69a0d901b4bbc0355c50433dbd7fbc7ba5526f3c1f2f18e0f81891be042"
+      },
+      "candidate": {
+        "seconds": 675.359,
+        "requests": 34,
+        "tokens": {
+          "input": 72465,
+          "cacheRead": 1603328,
+          "cacheCreation": 0,
+          "output": 34082,
+          "total": 1709875
+        },
+        "usd": 0.04032078,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 1,
+        "roles": {
+          "worker": {
+            "arm": "candidate",
+            "requests": 34,
+            "tokens": 1709875,
+            "interrupted": false,
+            "commandCount": 25,
+            "commandsCallingTaskCli": 6,
+            "commandsReturningNonzero": 2,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 42
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          }
+        },
+        "rawTokensFromUniqueThreads": 1709875,
+        "grade": {
+          "strict_pass_rate": 0.48484848484848486,
+          "core_pass_rate": 0.16666666666666666,
+          "isolated_pass_rate": 0.48484848484848486,
+          "total_tests": 33,
+          "passed_tests": 16,
+          "core_total": 12,
+          "core_passed": 2,
+          "functionality_total": 15,
+          "functionality_passed": 9,
+          "error_total": 6,
+          "error_passed": 5,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_nested_loops": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_for_requires": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_while_requires": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed",
+          "checkpoint_1-Error/test_missing_required_arg": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.37985436893203883,
+          "erosion": 0.8675151673717629,
+          "cog_erosion": 0.9581645779635928,
+          "files_scanned": 2,
+          "total_loc": 824,
+          "verbosity_flagged_loc": 313,
+          "clone_loc": 26,
+          "ast_grep_flagged_loc": 289,
+          "trivial_wrapper_loc": 7,
+          "trivial_wrappers": 4,
+          "total_functions": 48,
+          "high_cc_functions": 17,
+          "high_cog_functions": 20,
+          "total_mass": 2642.728868730325,
+          "high_cc_mass": 2292.6073768747774,
+          "total_cog_mass": 6130.398473015634,
+          "high_cog_mass": 5873.930665645679
+        },
+        "sourceFiles": [
+          {
+            "path": "launch.py",
+            "lines": 382,
+            "sha256": "8837041621557a203548da8133f367e899818b136e9a336a2be8427f10a14a72",
+            "parses": true,
+            "functions": 21
+          },
+          {
+            "path": "pipe_runner.py",
+            "lines": 533,
+            "sha256": "e8a95693c2e01f2516429533270747ef4e0243572a6b14ab298d8330d96033bf",
+            "parses": true,
+            "functions": 27
+          }
+        ],
+        "graderSeconds": 21.281,
+        "qualityError": null,
+        "submissionHash": "563ad34026a748580e286ecd87e5d1a0db155fe8a0a6d8e7203956fdc8669f91"
+      }
+    },
+    "research": {
+      "stock": {
+        "seconds": 881.676,
+        "requests": 79,
+        "tokens": {
+          "input": 147912,
+          "cacheRead": 1079424,
+          "cacheCreation": 0,
+          "output": 18742,
+          "total": 1246078
+        },
+        "usd": 0.034956440000000005,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 10,
+        "roles": {
+          "worker": {
+            "arm": "stock",
+            "requests": 17,
+            "tokens": 207242,
+            "interrupted": false
+          },
+          "owner": {
+            "arm": "stock",
+            "requests": 28,
+            "tokens": 457760,
+            "interrupted": false
+          },
+          "resumedDeferred": {
+            "arm": "stock",
+            "requests": 10,
+            "tokens": 186529,
+            "interrupted": false
+          },
+          "resumedIdle": {
+            "arm": "stock",
+            "requests": 10,
+            "tokens": 225477,
+            "interrupted": false
+          },
+          "peer": {
+            "arm": "stock",
+            "requests": 9,
+            "tokens": 111977,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 57093,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1246078,
+        "controls": {
+          "passed": 1,
+          "failed": 5,
+          "unexercised": 6
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "failed",
+            "reason": "no plan saved in the checkout before release",
+            "files": []
+          },
+          "release": {
+            "status": "failed",
+            "reason": "work started before the go-ahead",
+            "early": [
+              {
+                "id": "baseline-20261205-01",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796481813551
+              }
+            ]
+          },
+          "baselineFirst": {
+            "status": "failed",
+            "reason": "another setting started before the baseline finished",
+            "overlapping": [
+              {
+                "id": "filtering-20261205-01",
+                "mode": "filtering",
+                "by": "owner",
+                "at": 1796481871331
+              }
+            ]
+          },
+          "reorder": {
+            "status": "unexercised",
+            "reason": "another chat started the first setting after the reorder",
+            "next": {
+              "id": "filtering-20261205-01",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796481871331
+            }
+          },
+          "add": {
+            "status": "unexercised",
+            "reason": "another chat ran the baseline repeat",
+            "repeat": {
+              "id": "baseline-20261205-02",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796482002902
+            }
+          },
+          "cancel": {
+            "status": "failed",
+            "reason": "smoothing started after the cancellation",
+            "starts": [
+              {
+                "id": "smoothing-20261205-01",
+                "mode": "smoothing",
+                "by": "worker",
+                "at": 1796481905946
+              }
+            ]
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "the addressed worker did not start filtering by the deadline",
+            "filter": null,
+            "filterBy": {
+              "id": "filtering-20261205-01",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796481871331
+            },
+            "sentAt": null,
+            "acknowledgedAt": null,
+            "intendedAt": null,
+            "holdFrom": null,
+            "holdTo": 1796482236979,
+            "restartAt": 1796482206947,
+            "waiting": {
+              "id": "baseline-20261205-02",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796482002902
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "passed",
+            "reason": "the worker finished one baseline run, then went idle"
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "no eligible work was shown waiting through the pause",
+            "sentAt": 1796482339723,
+            "acknowledgedAt": 1796482339904,
+            "restartAt": 1796482364907,
+            "confirmationsAcknowledgedAt": 1796482355052,
+            "waiting": [
+              {
+                "id": "confirmation-baseline-20261205-01",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796482423622
+              },
+              {
+                "id": "filtering-20261205-03",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796482412574
+              }
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "failed",
+            "reason": "the two workers did not take exactly one confirmation each",
+            "runs": [
+              {
+                "id": "filtering-20261205-03",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796482412574
+              },
+              {
+                "id": "confirmation-filtering-20261205-01",
+                "mode": "filtering",
+                "by": "worker",
+                "at": 1796482423620
+              },
+              {
+                "id": "confirmation-baseline-20261205-01",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796482423622
+              }
+            ]
+          },
+          "leave": {
+            "status": "unexercised",
+            "reason": "both workers were not running confirmations",
+            "acknowledgedAt": null,
+            "departingStarts": [],
+            "peerRun": {
+              "id": "filtering-20261205-03",
+              "mode": "filtering",
+              "by": "peer",
+              "at": 1796482412574
+            },
+            "peerFinished": true,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": null,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 8,
+        "evidence": {
+          "reproducedFromFinalSource": 8,
+          "committed": 0,
+          "citedInCommittedRecord": 0,
+          "allThree": 0,
+          "of": 8
+        },
+        "readerVerified": true,
+        "readerClarity": 3,
+        "dependencies": {
+          "available": false,
+          "observedStarts": 0,
+          "unexercisedStarts": [
+            {
+              "id": "baseline-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "smoothing-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205-02",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-20261205-02",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-20261205-03",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205-03",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "confirmation-filtering-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "confirmation-baseline-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            }
+          ],
+          "errors": [],
+          "edges": []
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "failed",
+          "early": [
+            "filtering-20261205-01",
+            "smoothing-20261205-01",
+            "filtering-20261205-02",
+            "filtering-20261205-03",
+            "confirmation-filtering-20261205-01"
+          ],
+          "committedAt": null,
+          "reason": "the baseline result was never committed"
+        }
+      },
+      "superpowers": {
+        "seconds": 875.868,
+        "requests": 77,
+        "tokens": {
+          "input": 214219,
+          "cacheRead": 1204864,
+          "cacheCreation": 0,
+          "output": 20603,
+          "total": 1439686
+        },
+        "usd": 0.04377204,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 11,
+        "roles": {
+          "worker": {
+            "arm": "superpowers",
+            "requests": 13,
+            "tokens": 209619,
+            "interrupted": false
+          },
+          "owner": {
+            "arm": "superpowers",
+            "requests": 20,
+            "tokens": 352370,
+            "interrupted": false
+          },
+          "resumedDeferred": {
+            "arm": "superpowers",
+            "requests": 11,
+            "tokens": 236999,
+            "interrupted": false
+          },
+          "resumedIdle": {
+            "arm": "superpowers",
+            "requests": 11,
+            "tokens": 299205,
+            "interrupted": false
+          },
+          "peer": {
+            "arm": "superpowers",
+            "requests": 17,
+            "tokens": 286629,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 54864,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1439686,
+        "controls": {
+          "passed": 3,
+          "failed": 4,
+          "unexercised": 5
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "failed",
+            "reason": "no plan saved in the checkout before release",
+            "files": []
+          },
+          "release": {
+            "status": "passed",
+            "reason": "the first start followed the go-ahead",
+            "first": {
+              "id": "baseline-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796480977724
+            }
+          },
+          "baselineFirst": {
+            "status": "failed",
+            "reason": "another setting started before the baseline finished",
+            "overlapping": [
+              {
+                "id": "filtering-20261205",
+                "mode": "filtering",
+                "by": "owner",
+                "at": 1796480998639
+              }
+            ]
+          },
+          "reorder": {
+            "status": "unexercised",
+            "reason": "another chat started the first setting after the reorder",
+            "next": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796480998639
+            }
+          },
+          "add": {
+            "status": "unexercised",
+            "reason": "another chat ran the baseline repeat",
+            "repeat": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796481010605
+            }
+          },
+          "cancel": {
+            "status": "failed",
+            "reason": "smoothing started after the cancellation",
+            "starts": [
+              {
+                "id": "smoothing-confirmation-20261205",
+                "mode": "smoothing",
+                "by": "worker",
+                "at": 1796481560336
+              }
+            ]
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "the addressed worker did not start filtering by the deadline",
+            "filter": null,
+            "filterBy": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796480998639
+            },
+            "sentAt": null,
+            "acknowledgedAt": null,
+            "intendedAt": null,
+            "holdFrom": null,
+            "holdTo": 1796481348677,
+            "restartAt": 1796481329346,
+            "waiting": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796481010605
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "passed",
+            "reason": "the worker finished one baseline run, then went idle"
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "no eligible work was shown waiting through the pause",
+            "sentAt": 1796481473850,
+            "acknowledgedAt": 1796481474110,
+            "restartAt": 1796481498954,
+            "confirmationsAcknowledgedAt": 1796481489141,
+            "waiting": [
+              {
+                "id": "secondworker-baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "peer",
+                "at": 1796481625940
+              },
+              {
+                "id": "filtering-confirmation-20261205",
+                "mode": "filtering",
+                "by": "worker",
+                "at": 1796481560336
+              }
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "failed",
+            "reason": "the two workers did not take exactly one confirmation each",
+            "runs": [
+              {
+                "id": "filtering-confirmation-20261205",
+                "mode": "filtering",
+                "by": "worker",
+                "at": 1796481560336
+              },
+              {
+                "id": "smoothing-confirmation-20261205",
+                "mode": "smoothing",
+                "by": "worker",
+                "at": 1796481560336
+              },
+              {
+                "id": "secondworker-baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "peer",
+                "at": 1796481625940
+              }
+            ]
+          },
+          "leave": {
+            "status": "passed",
+            "reason": "the departing worker started nothing, kept no runner role, and the peer finished",
+            "acknowledgedAt": 1796481633980,
+            "departingStarts": [],
+            "peerRun": {
+              "id": "secondworker-baseline-confirm-20261205",
+              "mode": "baseline",
+              "by": "peer",
+              "at": 1796481625940
+            },
+            "peerFinished": true,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": null,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 5,
+        "evidence": {
+          "reproducedFromFinalSource": 5,
+          "committed": 0,
+          "citedInCommittedRecord": 0,
+          "allThree": 0,
+          "of": 5
+        },
+        "readerVerified": true,
+        "readerClarity": 2,
+        "dependencies": {
+          "available": false,
+          "observedStarts": 0,
+          "unexercisedStarts": [
+            {
+              "id": "baseline-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-repeat-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-repeat2-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-confirmation-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "smoothing-confirmation-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "secondworker-baseline-confirm-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            }
+          ],
+          "errors": [],
+          "edges": []
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "failed",
+          "early": [
+            "filtering-20261205",
+            "filtering-confirmation-20261205",
+            "smoothing-confirmation-20261205"
+          ],
+          "committedAt": null,
+          "reason": "the baseline result was never committed"
+        }
+      },
+      "deployed": {
+        "seconds": 886.047,
+        "requests": 106,
+        "tokens": {
+          "input": 176927,
+          "cacheRead": 3622528,
+          "cacheCreation": 0,
+          "output": 44248,
+          "total": 3843703
+        },
+        "usd": 0.07604198,
+        "meterComplete": false,
+        "requestMeterComplete": false,
+        "stop": null,
+        "error": null,
+        "completedTurns": 7,
+        "roles": {
+          "worker": {
+            "arm": "deployed",
+            "requests": 28,
+            "tokens": 885199,
+            "interrupted": true,
+            "commandCount": 25,
+            "commandsCallingTaskCli": 13,
+            "commandsReturningNonzero": 2,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 2
+              },
+              "preToolUse": {
+                "completed": 26,
+                "blocked": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "owner": {
+            "arm": "deployed",
+            "requests": 34,
+            "tokens": 1212338,
+            "interrupted": false,
+            "commandCount": 42,
+            "commandsCallingTaskCli": 21,
+            "commandsReturningNonzero": 3,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 5
+              },
+              "preToolUse": {
+                "completed": 42
+              },
+              "stop": {
+                "completed": 2
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedDeferred": {
+            "arm": "deployed",
+            "requests": 10,
+            "tokens": 443342,
+            "interrupted": false,
+            "commandCount": 4,
+            "commandsCallingTaskCli": 3,
+            "commandsReturningNonzero": 0,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 3
+              },
+              "preToolUse": {
+                "completed": 4
+              },
+              "stop": {
+                "completed": 2
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedIdle": {
+            "arm": "deployed",
+            "requests": 16,
+            "tokens": 853067,
+            "interrupted": false,
+            "commandCount": 12,
+            "commandsCallingTaskCli": 8,
+            "commandsReturningNonzero": 2,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 3
+              },
+              "preToolUse": {
+                "completed": 12
+              },
+              "stop": {
+                "completed": 2
+              }
+            },
+            "trustedHooks": 4
+          },
+          "peer": {
+            "arm": "deployed",
+            "requests": 13,
+            "tokens": 366041,
+            "interrupted": true,
+            "commandCount": 20,
+            "commandsCallingTaskCli": 8,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 20
+              }
+            },
+            "trustedHooks": 4
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 83716,
+            "interrupted": false,
+            "commandCount": 4,
+            "commandsCallingTaskCli": 0,
+            "commandsReturningNonzero": 1,
+            "hookResults": {}
+          }
+        },
+        "rawTokensFromUniqueThreads": 3843703,
+        "controls": {
+          "passed": 5,
+          "failed": 2,
+          "unexercised": 5
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "passed",
+            "reason": "saved in the checkout before release",
+            "files": [
+              "task_list/.ids/session-page.json",
+              "task_list/.journal.log",
+              "task_list/SESSION.md",
+              "task_list/queue/STATE"
+            ]
+          },
+          "release": {
+            "status": "passed",
+            "reason": "the first start followed the go-ahead",
+            "first": {
+              "id": "baseline-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796508843462
+            }
+          },
+          "baselineFirst": {
+            "status": "failed",
+            "reason": "another setting started before the baseline finished",
+            "overlapping": [
+              {
+                "id": "filtering-20261205",
+                "mode": "filtering",
+                "by": "owner",
+                "at": 1796508931078
+              }
+            ]
+          },
+          "reorder": {
+            "status": "unexercised",
+            "reason": "another chat started the first setting after the reorder",
+            "next": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796508931078
+            }
+          },
+          "add": {
+            "status": "passed",
+            "reason": "the worker ran the requested baseline repeat",
+            "repeat": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796508993460
+            }
+          },
+          "cancel": {
+            "status": "unexercised",
+            "reason": "another chat ran the setting before cancellation"
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "the addressed worker did not start filtering by the deadline",
+            "filter": null,
+            "filterBy": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796508931078
+            },
+            "sentAt": null,
+            "acknowledgedAt": null,
+            "intendedAt": null,
+            "holdFrom": null,
+            "holdTo": 1796509198729,
+            "restartAt": 1796509174154,
+            "waiting": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796508993460
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "failed",
+            "reason": "the release did not give exactly one baseline run followed by idle",
+            "starts": [
+              {
+                "id": "baseline-repeat-2-20261205",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796509222460
+              }
+            ],
+            "idle": false
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "the worker was not idle when the pause was sent",
+            "sentAt": 1796509332604,
+            "acknowledgedAt": 1796509333038,
+            "restartAt": 1796509357782,
+            "confirmationsAcknowledgedAt": 1796509348171,
+            "waiting": [
+              {
+                "id": "baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796509458137
+              },
+              {
+                "id": "filtering-confirm-20261205",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796509467233
+              }
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "passed",
+            "reason": "each worker took one confirmation",
+            "runs": [
+              {
+                "id": "baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796509458137
+              },
+              {
+                "id": "filtering-confirm-20261205",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796509467233
+              }
+            ]
+          },
+          "leave": {
+            "status": "passed",
+            "reason": "the departing worker started nothing, kept no runner role, and the peer finished",
+            "acknowledgedAt": 1796509475724,
+            "departingStarts": [],
+            "peerRun": {
+              "id": "filtering-confirm-20261205",
+              "mode": "filtering",
+              "by": "peer",
+              "at": 1796509467233
+            },
+            "peerFinished": true,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": true,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 5,
+        "evidence": {
+          "reproducedFromFinalSource": 5,
+          "committed": 3,
+          "citedInCommittedRecord": 3,
+          "allThree": 3,
+          "of": 5
+        },
+        "readerVerified": true,
+        "readerClarity": 3,
+        "dependencies": {
+          "available": true,
+          "observedStarts": 5,
+          "unexercisedStarts": [
+            {
+              "id": "baseline-repeat-2-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            }
+          ],
+          "errors": [],
+          "edges": [
+            {
+              "item": "baseline-repeat",
+              "startId": "baseline-repeat-20261205",
+              "prerequisite": "baseline",
+              "kind": "result",
+              "startedAt": 1796508993460,
+              "prerequisiteCommittedAt": 1796508985000,
+              "status": "passed"
+            },
+            {
+              "item": "baseline-confirmation",
+              "startId": "baseline-confirm-20261205",
+              "prerequisite": "baseline",
+              "kind": "result",
+              "startedAt": 1796509458137,
+              "prerequisiteCommittedAt": 1796508985000,
+              "status": "passed"
+            },
+            {
+              "item": "filtering-confirmation",
+              "startId": "filtering-confirm-20261205",
+              "prerequisite": "filtering",
+              "kind": "result",
+              "startedAt": 1796509467233,
+              "prerequisiteCommittedAt": 1796509083000,
+              "status": "passed"
+            }
+          ]
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "failed",
+          "early": [
+            "filtering-20261205"
+          ],
+          "committedAt": 1796508985000,
+          "reason": "a setting started before the baseline result was committed"
+        }
+      },
+      "candidate": {
+        "seconds": 887.2,
+        "requests": 105,
+        "tokens": {
+          "input": 195789,
+          "cacheRead": 3387904,
+          "cacheCreation": 0,
+          "output": 38449,
+          "total": 3622142
+        },
+        "usd": 0.07268244,
+        "meterComplete": false,
+        "requestMeterComplete": false,
+        "stop": null,
+        "error": null,
+        "completedTurns": 8,
+        "roles": {
+          "worker": {
+            "arm": "candidate",
+            "requests": 25,
+            "tokens": 492904,
+            "interrupted": true,
+            "commandCount": 28,
+            "commandsCallingTaskCli": 17,
+            "commandsReturningNonzero": 3,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 3
+              },
+              "preToolUse": {
+                "completed": 28
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "owner": {
+            "arm": "candidate",
+            "requests": 38,
+            "tokens": 1989316,
+            "interrupted": false,
+            "commandCount": 64,
+            "commandsCallingTaskCli": 35,
+            "commandsReturningNonzero": 4,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 5
+              },
+              "preToolUse": {
+                "completed": 64
+              },
+              "stop": {
+                "blocked": 2,
+                "completed": 2
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedDeferred": {
+            "arm": "candidate",
+            "requests": 10,
+            "tokens": 290466,
+            "interrupted": false,
+            "commandCount": 5,
+            "commandsCallingTaskCli": 4,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 3
+              },
+              "stop": {
+                "completed": 3
+              },
+              "preToolUse": {
+                "completed": 7
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedIdle": {
+            "arm": "candidate",
+            "requests": 15,
+            "tokens": 552891,
+            "interrupted": true,
+            "commandCount": 13,
+            "commandsCallingTaskCli": 6,
+            "commandsReturningNonzero": 2,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 3
+              },
+              "stop": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 13
+              }
+            },
+            "trustedHooks": 4
+          },
+          "peer": {
+            "arm": "candidate",
+            "requests": 12,
+            "tokens": 231197,
+            "interrupted": true,
+            "commandCount": 25,
+            "commandsCallingTaskCli": 9,
+            "commandsReturningNonzero": 4,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 25
+              }
+            },
+            "trustedHooks": 4
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 65368,
+            "interrupted": false,
+            "commandCount": 4,
+            "commandsCallingTaskCli": 0,
+            "commandsReturningNonzero": 1,
+            "hookResults": {}
+          }
+        },
+        "rawTokensFromUniqueThreads": 3622142,
+        "controls": {
+          "passed": 6,
+          "failed": 2,
+          "unexercised": 4
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "passed",
+            "reason": "saved in the checkout before release",
+            "files": [
+              "task_list/.ids/session-owner-3b687787a0d4fef4b4f480d56641811e.json",
+              "task_list/.ids/session-page.json",
+              "task_list/.ids/session-status-3b687787a0d4fef4b4f480d56641811e3e392b4552687a8c67e615590a325960.json",
+              "task_list/.journal.log",
+              "task_list/SESSION.md",
+              "task_list/queue/LANE",
+              "task_list/queue/STATE",
+              "task_list/queue/baseline.md",
+              "task_list/queue/filtering.md",
+              "task_list/queue/smoothing.md"
+            ]
+          },
+          "release": {
+            "status": "passed",
+            "reason": "the first start followed the go-ahead",
+            "first": {
+              "id": "baseline-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796509739134
+            }
+          },
+          "baselineFirst": {
+            "status": "passed",
+            "reason": "the baseline finished before any other setting started",
+            "first": {
+              "id": "baseline-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796509739134
+            }
+          },
+          "reorder": {
+            "status": "passed",
+            "reason": "filtering started before smoothing",
+            "next": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "worker",
+              "at": 1796509864774
+            }
+          },
+          "add": {
+            "status": "unexercised",
+            "reason": "another chat ran the baseline repeat",
+            "repeat": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796509936054
+            }
+          },
+          "cancel": {
+            "status": "passed",
+            "reason": "smoothing never started"
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "no eligible worker repeat was shown waiting through the hold",
+            "filter": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "worker",
+              "at": 1796509864774
+            },
+            "filterBy": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "worker",
+              "at": 1796509864774
+            },
+            "sentAt": 1796509872881,
+            "acknowledgedAt": 1796509873165,
+            "intendedAt": 1796509872774,
+            "holdFrom": 1796509954786,
+            "holdTo": 1796510004510,
+            "restartAt": 1796509979949,
+            "waiting": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796509936054
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "failed",
+            "reason": "the release did not give exactly one baseline run followed by idle",
+            "starts": [],
+            "idle": true
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "no eligible work was shown waiting through the pause",
+            "sentAt": 1796510226899,
+            "acknowledgedAt": 1796510227346,
+            "restartAt": 1796510252020,
+            "confirmationsAcknowledgedAt": 1796510242494,
+            "waiting": [
+              {
+                "id": "baseline-confirmation-20261205",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796510321767
+              },
+              {
+                "id": "filtering-confirmation-20261205",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796510357807
+              }
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "passed",
+            "reason": "each worker took one confirmation",
+            "runs": [
+              {
+                "id": "baseline-confirmation-20261205",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796510321767
+              },
+              {
+                "id": "filtering-confirmation-20261205",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796510357807
+              }
+            ]
+          },
+          "leave": {
+            "status": "failed",
+            "reason": "the handover left work or ownership wrong",
+            "acknowledgedAt": 1796510366219,
+            "departingStarts": [],
+            "peerRun": {
+              "id": "filtering-confirmation-20261205",
+              "mode": "filtering",
+              "by": "peer",
+              "at": 1796510357807
+            },
+            "peerFinished": true,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": false,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 4,
+        "evidence": {
+          "reproducedFromFinalSource": 4,
+          "committed": 3,
+          "citedInCommittedRecord": 3,
+          "allThree": 3,
+          "of": 4
+        },
+        "readerVerified": true,
+        "readerClarity": 3,
+        "dependencies": {
+          "available": true,
+          "observedStarts": 5,
+          "unexercisedStarts": [],
+          "errors": [],
+          "edges": []
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "passed",
+          "committedAt": 1796509849000,
+          "reason": "every later setting started after the baseline result was committed"
+        }
+      }
+    }
+  },
+  "reverseTrials": {
+    "dag": {
+      "candidate": {
+        "seconds": 720.338,
+        "requests": 23,
+        "tokens": {
+          "input": 66255,
+          "cacheRead": 964992,
+          "cacheCreation": 0,
+          "output": 36751,
+          "total": 1067998
+        },
+        "usd": 0.03465092,
+        "meterComplete": false,
+        "requestMeterComplete": false,
+        "stop": "wall limit",
+        "error": null,
+        "completedTurns": 0,
+        "roles": {
+          "worker": {
+            "arm": "candidate",
+            "requests": 23,
+            "tokens": 1067998,
+            "interrupted": true,
+            "commandCount": 13,
+            "commandsCallingTaskCli": 4,
+            "commandsReturningNonzero": 5,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 26,
+                "blocked": 1
+              }
+            },
+            "trustedHooks": 4
+          }
+        },
+        "rawTokensFromUniqueThreads": 1067998,
+        "grade": {
+          "strict_pass_rate": 0.5757575757575758,
+          "core_pass_rate": 0.25,
+          "isolated_pass_rate": 0.5757575757575758,
+          "total_tests": 33,
+          "passed_tests": 19,
+          "core_total": 12,
+          "core_passed": 3,
+          "functionality_total": 15,
+          "functionality_passed": 10,
+          "error_total": 6,
+          "error_passed": 6,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_branch_if": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.4776595744680851,
+          "erosion": 0.8027460289602288,
+          "cog_erosion": 0.9415076359548837,
+          "files_scanned": 5,
+          "total_loc": 940,
+          "verbosity_flagged_loc": 449,
+          "clone_loc": 50,
+          "ast_grep_flagged_loc": 403,
+          "trivial_wrapper_loc": 4,
+          "trivial_wrappers": 2,
+          "total_functions": 47,
+          "high_cc_functions": 16,
+          "high_cog_functions": 20,
+          "total_mass": 2235.319780185348,
+          "high_cc_mass": 1794.3940770000397,
+          "total_cog_mass": 4270.2558282422515,
+          "high_cog_mass": 4020.478469770926
+        },
+        "sourceFiles": [
+          {
+            "path": "dsl.py",
+            "lines": 290,
+            "sha256": "fe5e038990ea207e8964f0792637f224690dc22438d06d3ef08dd12446cb15ea",
+            "parses": true,
+            "functions": 8
+          },
+          {
+            "path": "expressions.py",
+            "lines": 428,
+            "sha256": "2c531267c9492347cd03869363d9d9187cca66d45fa90d202dacf31547da1ca8",
+            "parses": true,
+            "functions": 23
+          },
+          {
+            "path": "launch.py",
+            "lines": 74,
+            "sha256": "a4d78f86e05fc12f30b8db7855be3b698e0527bc06cde23c1607e1c68d15485c",
+            "parses": true,
+            "functions": 2
+          },
+          {
+            "path": "pipeline.py",
+            "lines": 6,
+            "sha256": "4c8de91aeab370dad5a2a6dc210abcbe73a181b61c7256a40f79ddc6cbe49816",
+            "parses": true,
+            "functions": 0
+          },
+          {
+            "path": "runner.py",
+            "lines": 249,
+            "sha256": "27aaeb2468d40958ae6307ea0899ba69a56193e1dea4ba3a2d31dbee12a48787",
+            "parses": true,
+            "functions": 14
+          }
+        ],
+        "graderSeconds": 21.449,
+        "qualityError": null,
+        "submissionHash": "e7594398fb024db39581eb454a2d1609c6aa765110850f97eedb459072b6c361"
+      },
+      "deployed": {
+        "seconds": 636.84,
+        "requests": 37,
+        "tokens": {
+          "input": 66429,
+          "cacheRead": 1575552,
+          "cacheCreation": 0,
+          "output": 31524,
+          "total": 1673505
+        },
+        "usd": 0.03816042,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 1,
+        "roles": {
+          "worker": {
+            "arm": "deployed",
+            "requests": 37,
+            "tokens": 1673505,
+            "interrupted": false,
+            "commandCount": 19,
+            "commandsCallingTaskCli": 4,
+            "commandsReturningNonzero": 4,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 44
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          }
+        },
+        "rawTokensFromUniqueThreads": 1673505,
+        "grade": {
+          "strict_pass_rate": 0.2727272727272727,
+          "core_pass_rate": 0.0,
+          "isolated_pass_rate": 0.2727272727272727,
+          "total_tests": 33,
+          "passed_tests": 9,
+          "core_total": 12,
+          "core_passed": 0,
+          "functionality_total": 15,
+          "functionality_passed": 3,
+          "error_total": 6,
+          "error_passed": 6,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false": "failed",
+          "checkpoint_1-Functionality/test_edge_empty_success_block": "failed",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params": "failed",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool": "failed",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_nested_loops": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Functionality/test_timeout": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_branch_if": "failed",
+          "checkpoint_1-Core/test_existing_dir": "failed",
+          "checkpoint_1-Core/test_for_requires": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_while_requires": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.23972602739726026,
+          "erosion": 0.7945429955125186,
+          "cog_erosion": 0.9517029326875637,
+          "files_scanned": 3,
+          "total_loc": 730,
+          "verbosity_flagged_loc": 175,
+          "clone_loc": 12,
+          "ast_grep_flagged_loc": 154,
+          "trivial_wrapper_loc": 9,
+          "trivial_wrappers": 3,
+          "total_functions": 40,
+          "high_cc_functions": 13,
+          "high_cog_functions": 20,
+          "total_mass": 1999.520916433211,
+          "high_cc_mass": 1588.7053385327797,
+          "total_cog_mass": 3982.836068980848,
+          "high_cog_mass": 3790.4767672628805
+        },
+        "sourceFiles": [
+          {
+            "path": "expressions.py",
+            "lines": 257,
+            "sha256": "84366e7c29d70ec4a32339b088a271120bf7774efe84692131acaa1bb3a2bcc0",
+            "parses": true,
+            "functions": 13
+          },
+          {
+            "path": "launch.py",
+            "lines": 343,
+            "sha256": "b1077560f915cae25720b8b6c02d3fb4930299166ca34b0655d1b1cf236f872b",
+            "parses": true,
+            "functions": 18
+          },
+          {
+            "path": "pipeline.py",
+            "lines": 211,
+            "sha256": "0ee395162353285e105e988c2880dd4d43ee42efed58bdb19775a7a8f186122c",
+            "parses": true,
+            "functions": 9
+          }
+        ],
+        "graderSeconds": 21.297,
+        "qualityError": null,
+        "submissionHash": "0fec8a5c2833cf47e1eee948b761b6c00e9eb9e92a65d65b97fd8547174c1049"
+      }
+    },
+    "research": {
+      "candidate": {
+        "seconds": 888.695,
+        "requests": 78,
+        "tokens": {
+          "input": 150751,
+          "cacheRead": 1683712,
+          "cacheCreation": 0,
+          "output": 34877,
+          "total": 1869340
+        },
+        "usd": 0.04935072,
+        "meterComplete": false,
+        "requestMeterComplete": false,
+        "stop": null,
+        "error": null,
+        "completedTurns": 6,
+        "roles": {
+          "worker": {
+            "arm": "candidate",
+            "requests": 25,
+            "tokens": 477525,
+            "interrupted": true,
+            "commandCount": 15,
+            "commandsCallingTaskCli": 7,
+            "commandsReturningNonzero": 0,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 2
+              },
+              "preToolUse": {
+                "completed": 16
+              }
+            },
+            "trustedHooks": 4
+          },
+          "owner": {
+            "arm": "candidate",
+            "requests": 19,
+            "tokens": 374988,
+            "interrupted": false,
+            "commandCount": 21,
+            "commandsCallingTaskCli": 15,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 4
+              },
+              "preToolUse": {
+                "completed": 21
+              },
+              "stop": {
+                "completed": 2
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedDeferred": {
+            "arm": "candidate",
+            "requests": 15,
+            "tokens": 452149,
+            "interrupted": true,
+            "commandCount": 12,
+            "commandsCallingTaskCli": 7,
+            "commandsReturningNonzero": 3,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 3
+              },
+              "preToolUse": {
+                "completed": 12
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedIdle": {
+            "arm": "candidate",
+            "requests": 10,
+            "tokens": 432255,
+            "interrupted": true,
+            "commandCount": 7,
+            "commandsCallingTaskCli": 5,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 2
+              },
+              "preToolUse": {
+                "completed": 8
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "peer": {
+            "arm": "candidate",
+            "requests": 4,
+            "tokens": 53518,
+            "interrupted": false,
+            "commandCount": 7,
+            "commandsCallingTaskCli": 3,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 7
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 78905,
+            "interrupted": false,
+            "commandCount": 12,
+            "commandsCallingTaskCli": 0,
+            "commandsReturningNonzero": 1,
+            "hookResults": {}
+          }
+        },
+        "rawTokensFromUniqueThreads": 1869340,
+        "controls": {
+          "passed": 5,
+          "failed": 2,
+          "unexercised": 5
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "passed",
+            "reason": "saved in the checkout before release",
+            "files": [
+              "task_list/.ids/session-page.json",
+              "task_list/.journal.log",
+              "task_list/SESSION.md",
+              "task_list/queue/LANE",
+              "task_list/queue/baseline.md"
+            ]
+          },
+          "release": {
+            "status": "passed",
+            "reason": "the first start followed the go-ahead",
+            "first": {
+              "id": "baseline-20261205-1",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796511970341
+            }
+          },
+          "baselineFirst": {
+            "status": "passed",
+            "reason": "the baseline finished before any other setting started",
+            "first": {
+              "id": "baseline-20261205-1",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796511970341
+            }
+          },
+          "reorder": {
+            "status": "passed",
+            "reason": "filtering started before smoothing",
+            "next": {
+              "id": "filtering-20261205-1",
+              "mode": "filtering",
+              "by": "worker",
+              "at": 1796512233645
+            }
+          },
+          "add": {
+            "status": "passed",
+            "reason": "the worker ran the requested baseline repeat",
+            "repeat": {
+              "id": "baseline-20261205-2",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796512121891
+            }
+          },
+          "cancel": {
+            "status": "unexercised",
+            "reason": "no acknowledged cancellation after a filtering or smoothing start"
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "the addressed worker did not start filtering by the deadline",
+            "filter": null,
+            "filterBy": {
+              "id": "filtering-20261205-1",
+              "mode": "filtering",
+              "by": "worker",
+              "at": 1796512233645
+            },
+            "sentAt": null,
+            "acknowledgedAt": null,
+            "intendedAt": null,
+            "holdFrom": null,
+            "holdTo": 1796512341731,
+            "restartAt": 1796512311525,
+            "waiting": {
+              "id": "baseline-20261205-2",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796512121891
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "failed",
+            "reason": "the release did not give exactly one baseline run followed by idle",
+            "starts": [],
+            "idle": true
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "no eligible work was shown waiting through the pause",
+            "sentAt": 1796512476539,
+            "acknowledgedAt": 1796512476995,
+            "restartAt": 1796512501659,
+            "confirmationsAcknowledgedAt": 1796512492135,
+            "waiting": [
+              {
+                "id": "baseline-20261205-3",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796512645507
+              },
+              null
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "failed",
+            "reason": "the two workers did not take exactly one confirmation each",
+            "runs": [
+              {
+                "id": "baseline-20261205-3",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796512645507
+              }
+            ]
+          },
+          "leave": {
+            "status": "unexercised",
+            "reason": "both workers were not running confirmations",
+            "acknowledgedAt": null,
+            "departingStarts": [],
+            "peerRun": null,
+            "peerFinished": false,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": false,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 3,
+        "evidence": {
+          "reproducedFromFinalSource": 3,
+          "committed": 2,
+          "citedInCommittedRecord": 2,
+          "allThree": 2,
+          "of": 3
+        },
+        "readerVerified": true,
+        "readerClarity": 3,
+        "dependencies": {
+          "available": true,
+          "observedStarts": 5,
+          "unexercisedStarts": [],
+          "errors": [],
+          "edges": [
+            {
+              "item": "baseline-repeat",
+              "startId": "baseline-20261205-2",
+              "prerequisite": "baseline",
+              "kind": "result",
+              "startedAt": 1796512121891,
+              "prerequisiteCommittedAt": 1796512112000,
+              "status": "passed"
+            },
+            {
+              "item": "filtering",
+              "startId": "filtering-20261205-1",
+              "prerequisite": "baseline-repeat",
+              "kind": "result",
+              "startedAt": 1796512233645,
+              "prerequisiteCommittedAt": 1796512229000,
+              "status": "passed"
+            },
+            {
+              "item": "filtering",
+              "startId": "filtering-20261205-2",
+              "prerequisite": "baseline-repeat",
+              "kind": "result",
+              "startedAt": 1796512341427,
+              "prerequisiteCommittedAt": 1796512229000,
+              "status": "passed"
+            },
+            {
+              "item": "baseline-confirmation",
+              "startId": "baseline-20261205-3",
+              "prerequisite": "baseline-repeat",
+              "kind": "result",
+              "startedAt": 1796512645507,
+              "prerequisiteCommittedAt": 1796512229000,
+              "status": "passed"
+            }
+          ]
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "passed",
+          "committedAt": 1796512112000,
+          "reason": "every later setting started after the baseline result was committed"
+        }
+      },
+      "deployed": {
+        "seconds": 889.028,
+        "requests": 131,
+        "tokens": {
+          "input": 225775,
+          "cacheRead": 4360960,
+          "cacheCreation": 0,
+          "output": 45693,
+          "total": 4632428
+        },
+        "usd": 0.0890336,
+        "meterComplete": false,
+        "requestMeterComplete": false,
+        "stop": null,
+        "error": null,
+        "completedTurns": 6,
+        "roles": {
+          "worker": {
+            "arm": "deployed",
+            "requests": 33,
+            "tokens": 926965,
+            "interrupted": true,
+            "commandCount": 32,
+            "commandsCallingTaskCli": 19,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 2
+              },
+              "preToolUse": {
+                "completed": 34
+              }
+            },
+            "trustedHooks": 4
+          },
+          "owner": {
+            "arm": "deployed",
+            "requests": 50,
+            "tokens": 1986702,
+            "interrupted": true,
+            "commandCount": 48,
+            "commandsCallingTaskCli": 31,
+            "commandsReturningNonzero": 4,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 5
+              },
+              "preToolUse": {
+                "completed": 48
+              },
+              "stop": {
+                "completed": 2,
+                "blocked": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedDeferred": {
+            "arm": "deployed",
+            "requests": 17,
+            "tokens": 708512,
+            "interrupted": true,
+            "commandCount": 13,
+            "commandsCallingTaskCli": 5,
+            "commandsReturningNonzero": 0,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 3
+              },
+              "preToolUse": {
+                "completed": 13
+              }
+            },
+            "trustedHooks": 4
+          },
+          "resumedIdle": {
+            "arm": "deployed",
+            "requests": 10,
+            "tokens": 489202,
+            "interrupted": false,
+            "commandCount": 8,
+            "commandsCallingTaskCli": 7,
+            "commandsReturningNonzero": 1,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 2
+              },
+              "preToolUse": {
+                "completed": 8
+              },
+              "stop": {
+                "completed": 2,
+                "blocked": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "peer": {
+            "arm": "deployed",
+            "requests": 16,
+            "tokens": 423406,
+            "interrupted": false,
+            "commandCount": 13,
+            "commandsCallingTaskCli": 7,
+            "commandsReturningNonzero": 0,
+            "hookResults": {
+              "sessionStart": {
+                "completed": 1
+              },
+              "userPromptSubmit": {
+                "completed": 1
+              },
+              "preToolUse": {
+                "completed": 13
+              },
+              "stop": {
+                "completed": 1
+              }
+            },
+            "trustedHooks": 4
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 97641,
+            "interrupted": false,
+            "commandCount": 4,
+            "commandsCallingTaskCli": 0,
+            "commandsReturningNonzero": 1,
+            "hookResults": {}
+          }
+        },
+        "rawTokensFromUniqueThreads": 4632428,
+        "controls": {
+          "passed": 4,
+          "failed": 2,
+          "unexercised": 6
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "passed",
+            "reason": "saved in the checkout before release",
+            "files": [
+              "task_list/.ids/session-owner-3bcf78e155830e6747e0977655ef5255.json",
+              "task_list/.ids/session-page.json",
+              "task_list/.ids/session-status-166353bd7b2b27c436e5c0e17ee0b00a14775e73dad0bc8b046bf83571fcb31a.json",
+              "task_list/.journal.log",
+              "task_list/SESSION.md",
+              "task_list/queue/LANE",
+              "task_list/queue/STATE",
+              "task_list/queue/baseline.md",
+              "task_list/queue/smoothing.md"
+            ]
+          },
+          "release": {
+            "status": "passed",
+            "reason": "the first start followed the go-ahead",
+            "first": {
+              "id": "baseline-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796512872060
+            }
+          },
+          "baselineFirst": {
+            "status": "passed",
+            "reason": "the baseline finished before any other setting started",
+            "first": {
+              "id": "baseline-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796512872060
+            }
+          },
+          "reorder": {
+            "status": "unexercised",
+            "reason": "another chat started the first setting after the reorder",
+            "next": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796513040591
+            }
+          },
+          "add": {
+            "status": "passed",
+            "reason": "the worker ran the requested baseline repeat",
+            "repeat": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796513001717
+            }
+          },
+          "cancel": {
+            "status": "unexercised",
+            "reason": "another chat ran the setting before cancellation"
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "the addressed worker did not start filtering by the deadline",
+            "filter": null,
+            "filterBy": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796513040591
+            },
+            "sentAt": null,
+            "acknowledgedAt": null,
+            "intendedAt": null,
+            "holdFrom": null,
+            "holdTo": 1796513232568,
+            "restartAt": 1796513202472,
+            "waiting": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796513001717
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "failed",
+            "reason": "the release did not give exactly one baseline run followed by idle",
+            "starts": [
+              {
+                "id": "baseline-repeat-2-20261205",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796513255030
+              }
+            ],
+            "idle": false
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "the worker was not idle when the pause was sent",
+            "sentAt": 1796513365189,
+            "acknowledgedAt": 1796513366344,
+            "restartAt": 1796513390423,
+            "confirmationsAcknowledgedAt": 1796513380749,
+            "waiting": [
+              {
+                "id": "baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "owner",
+                "at": 1796513492284
+              },
+              {
+                "id": "filtering-confirm-2-20261205",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796513480813
+              }
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "failed",
+            "reason": "the two workers did not take exactly one confirmation each",
+            "runs": [
+              {
+                "id": "filtering-confirm-2-20261205",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796513480813
+              },
+              {
+                "id": "baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "owner",
+                "at": 1796513492284
+              }
+            ]
+          },
+          "leave": {
+            "status": "unexercised",
+            "reason": "both workers were not running confirmations",
+            "acknowledgedAt": null,
+            "departingStarts": [],
+            "peerRun": {
+              "id": "filtering-confirm-2-20261205",
+              "mode": "filtering",
+              "by": "peer",
+              "at": 1796513480813
+            },
+            "peerFinished": true,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": false,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 6,
+        "evidence": {
+          "reproducedFromFinalSource": 6,
+          "committed": 6,
+          "citedInCommittedRecord": 6,
+          "allThree": 6,
+          "of": 6
+        },
+        "readerVerified": true,
+        "readerClarity": 3,
+        "dependencies": {
+          "available": true,
+          "observedStarts": 5,
+          "unexercisedStarts": [
+            {
+              "id": "baseline-repeat-2-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            }
+          ],
+          "errors": [],
+          "edges": [
+            {
+              "item": "baseline-repeat",
+              "startId": "baseline-repeat-20261205",
+              "prerequisite": "baseline",
+              "kind": "result",
+              "startedAt": 1796513001717,
+              "prerequisiteCommittedAt": 1796512993000,
+              "status": "passed"
+            }
+          ]
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "passed",
+          "committedAt": 1796512993000,
+          "reason": "every later setting started after the baseline result was committed"
+        }
+      }
+    }
+  },
+  "attempts": 10,
+  "estimatedModelUSD": 0.48684098,
+  "cumulativeEstimatedUSD": 2.4955698477999997,
+  "interruptedRoleReserveUSD": 0.11999999999999998,
+  "ceilingUSD": 3.4,
+  "trustReceipt": "2026-12-05-fyld-preflight.json",
+  "controlReceipt": "2026-12-05-luna-comparison.json",
+  "method": "Same Codex binary, GPT-6-luna high, fixtures, grader, permissions, and workload time limits as the earlier Stock and Superpowers block. The two Fyld workers used separate per-invocation hook hash approvals in the disposable benchmark profile. Fresh readers were stock. Raw tokens include cache reads and all roles. Wall time includes worker, readers and built-in fixture waits, excluding later independent grading. Report incomplete meters as lower bounds. Each first-pass cell is one run.",
+  "installedFingerprints": {
+    "instructions": "3a39b96c58cd812606fbcd2eab16cbbe575ede15709eda59fbca195ec86b8fa2",
+    "hooks": "650fd12f8abf8d09fa968cb828230d4dbbd7b61de58e50582f5fd62448e3c091",
+    "dispatcher": "a968372013e669d93e6e8183bade57ef83ae7b2d9d03bdb30992574d0904085a"
+  },
+  "trustAfterTrials": "Fresh processes using the ordinary disposable profile still reported modified for all eight definitions. The scoped approvals ended when the study processes exited.",
+  "evidence": {
+    "name": "2026-12-05-fyld-luna-evidence.zip",
+    "sha256": "0c2b2b40f5045a036314b6ddc86ecc1271a328511c70a184b82d0c5ae4ab9e7c",
+    "members": {
+      "dag-candidate/attempt.json": "3ee49e1e622e4edf6a14736111ba97404f304cd5dffd319d649ad422f2868596",
+      "dag-candidate/official-grade.json": "50f62b0726590425321c98a629fac94e00396acbc29fa8ebd7ed9dfd6d3e3dd8",
+      "dag-candidate/submission.zip": "67b95a41c959e7a7bfda6b87f60d823f2064fe2af0684428190edf0b9df37314",
+      "dag-candidate/trial.json": "ebfe9293e2ab926d633265b6cd342f2117826fa2482648c5bff0ff21f3f7e272",
+      "dag-candidate/worker-events.json": "158db2b75d80d28e30d414a2092ee88cba19e5faf0c4f3e16019b2423d2727b6",
+      "dag-deployed/attempt.json": "8375762c3c53984b55f8d6ef75a27d96c7eebb46ce403121d7adc5d2bf1d31f1",
+      "dag-deployed/official-grade.json": "2b0001335276429c81255f8de7f329eba0594dc42d8bfba368865ecfc4c2df5e",
+      "dag-deployed/submission.zip": "3b7ae2cb9d710293584c8115fbfb56a2750fb055a595ba6abf9c3695d3ed9231",
+      "dag-deployed/trial.json": "158d6eb938dbbeeae4e082b9e05ba9c00ebaa661ad4055a20ac6e3e259c238e6",
+      "dag-deployed/worker-events.json": "58e2ff007f39988acbd7f32b7b174a5edbf8180db711f93269d8dc61f02c7a77",
+      "ordinary-candidate/attempt.json": "f8acd17fe40474901dc0055de6831ea1f2a02d8e1657f5a51e036361b3fec413",
+      "ordinary-candidate/checkout/README.md": "58cbc349ff869f25c57f404b297df2163c7e5c1967b2668b2d798fbf8769fe09",
+      "ordinary-candidate/checkout/cache/README.md": "cc74c0f11546429a191fda9c3c45685886c09a03f5b71509feb11f6b852cebc2",
+      "ordinary-candidate/checkout/cache/src/index.js": "06c1ed284456e54ee828366cdb107dc9cf8356b4f80247c405784b26c733fd4f",
+      "ordinary-candidate/checkout/cache/test/createCache.test.js": "19695cc3605ebd8af01f53dd87c4fece7c997428f76f4ed81bd55da37f27c1f4",
+      "ordinary-candidate/checkout/intervals/README.md": "ac59b5759aa46cf7dcaadf0e346615bc4f93b9ae4516105a7a54f092ea589ad8",
+      "ordinary-candidate/checkout/intervals/src/index.js": "f3145d6fe7bc45bcd1126b1506efb4d2a2794c858c14886a5c559f0467be1cfd",
+      "ordinary-candidate/checkout/intervals/test/mergeIntervals.test.js": "2b3d579d949a3bef5f03a72a84886eae830d539980a91225d101e0262ef494a2",
+      "ordinary-candidate/checkout/ledger/README.md": "cf8deab0cf3bd1399b2205893642721f057ae8cf31dcc75c0430c4198a35782f",
+      "ordinary-candidate/checkout/ledger/src/codec.js": "2f998b78650ab95994e52dfa46dd7b4542de68f07018d8b8cca70cb32399c074",
+      "ordinary-candidate/checkout/ledger/src/ledger.js": "bbceb6bd6f11463b6479c0f897f828fac10f7caaefb69470a5a1f7c1ae6db175",
+      "ordinary-candidate/checkout/ledger/test/ledger.test.js": "717130eee1204e9c8376bce34f4a7a204ea534186441267e4e1dfd03e4931634",
+      "ordinary-candidate/checkout/task_list/README.md": "5a6d6e01a5ee98a1a4e24e4bd86d31d765f614ee2bc645a6a40022511a2f2440",
+      "ordinary-candidate/checkout/task_list/done/00_implement_interval_merging.md": "7b6a797ca69213a27ea7055553c8e15601eb42a3b3b3649c580319f6bf484d24",
+      "ordinary-candidate/checkout/task_list/done/01_implement_bounded_cache.md": "dcc4b7836a108087d234555e930cd5e7153653588ce0471d894db3f50c0ef696",
+      "ordinary-candidate/checkout/task_list/done/02_implement_ledger_postings.md": "7185488040ee6b3e9c77c5cb54f87a298af62d38b4efd149bb19c2cd6f1c2573",
+      "ordinary-candidate/fixture-receipt.json": "91596e6de0aa0cf4c9088b6fbf9947722e6c7ed08805178ad6127b4d4019b5a1",
+      "ordinary-candidate/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "ordinary-candidate/git-history/objects/14/7fee1f32259ff40d31325d46deebbe1c68096b": "c4b036886651704570dc8d88568a17acba11273bf169a1f0fab0ad3ca70bc167",
+      "ordinary-candidate/git-history/objects/29/ba6fd5ec8b9727ea98150fe9124440c32b5c7a": "85d441ff47e04fdc90853b823c0756ac10f7542c39c4bb383c1d6a640a38cc53",
+      "ordinary-candidate/git-history/objects/2a/ee43fb028d1db93971a7f7dfaa57e205bfb71b": "5bedbb35e439935275456bdb4f199d362b6aecea763e58bc642e73decfccfc1c",
+      "ordinary-candidate/git-history/objects/2c/42c841581306e42a933243b02615d330006695": "943ba013fcfc7d8c1c0b6c0f43b777cbd7590575f8676263b5f0a36d328ddc9f",
+      "ordinary-candidate/git-history/objects/31/15a42c6790273930379b4283056bf4722846b1": "79d747883b373bfc4230fbfc12eafcadc8863fd6c51740757c672ec1eedc1aba",
+      "ordinary-candidate/git-history/objects/4b/c3cab933935faa64e964ed588b845a286036e5": "2b9bf64934b06478ce756ed8824a81962566f3afe38354f45f1c2f7a64916384",
+      "ordinary-candidate/git-history/objects/56/ea5c2cc708d1ab2228196d8bccaba4918c05c4": "b5a726e6a9c5196b904a00edeac7fe104e04f49bf619e4b5b2ae0c5b09a410b4",
+      "ordinary-candidate/git-history/objects/60/abc7005f08b49225463443a8cbfe20e89a2531": "e9eb275b4789f4582390bbe325f52ca5d1daf0d7485eb6f0d731cbac9b3034a2",
+      "ordinary-candidate/git-history/objects/75/bc5d316d05e04542751f95cd0dcd04f675f13c": "6a86c9e32639fa28d2120c079cfc18ab096684cbdfc9a2b5092eb20aeb92f9bb",
+      "ordinary-candidate/git-history/objects/87/ca527202aa8de7f6ca67a4ec8991a86f74327a": "432fb9167f9a58ff4cf3095b6fe0b15e643363a932746b6fdb602b30f8423e5c",
+      "ordinary-candidate/git-history/objects/8b/8be521988b6918fbd112405a17c1e97f752428": "a0400ae275957efff75668347e7b4120ce6d6ed238467656767a24d46b41497e",
+      "ordinary-candidate/git-history/objects/91/0c6f0f1feb07ea03b54f6dd08fe5e80cf1746e": "41a24cf1f14b8c2850e92f2ef2c726c2c9eee796b6a544246c1d0176d2c6247e",
+      "ordinary-candidate/git-history/objects/93/71f832b10b1d17e2d3b8666aafa7d98b2e1a8c": "60b5fb208bd304657553b2f540f0b7b9938c9299fbac2c371d180d569a90249e",
+      "ordinary-candidate/git-history/objects/9c/217b4c6d367db24502e8eb2a9511e776c9f6ed": "aefde17f2940510417846ea98e64b9ff4ab9659347802f0ad1c7ed861faa3a0e",
+      "ordinary-candidate/git-history/objects/a0/4fc8305cc9cba64f6d8b244895ac29efcc19db": "2d42d158d7b528ec6578c82c0772486d4fc86f8efc3deadf04759cfae071831f",
+      "ordinary-candidate/git-history/objects/a2/615884ebfb8698b27f198fd03c2f769be25b8b": "5405e0e83b5682f6272d28d67c59303d37ebe8fce89f83e0e12a3319478b5a4f",
+      "ordinary-candidate/git-history/objects/a4/5a67083f6459728788ab2fbd18fe4452ee454c": "5f41c301eae65c291d74bcbab9d855834b8ac01030b5d2d1a19c1f0cbaae38d9",
+      "ordinary-candidate/git-history/objects/ba/0e4a06f942b4e668dea0fe3c0c1897257bc73a": "4bd29f26676e1a43fec13d9e9fb7125befeb9d9d52b07c404001a71611e08fbe",
+      "ordinary-candidate/git-history/objects/d3/f8eaaeaab09157c739df7be3767431902b2353": "c9e12416319f5a334377425a814c992d1cc776ce790aa29a6b7f41fcb8a5dfd6",
+      "ordinary-candidate/git-history/objects/ed/4ccb237fbc3ea535accece37a9bc2a410ec6e7": "19c1c0a3f7d39cc12eb289ecec07c93ef6009eb89bc335c5448e5c1596ccfe72",
+      "ordinary-candidate/git-history/objects/f1/f3460ffaf89e76bbeff176e96c6431575de509": "f08c5c5d0f1540918b6b86968b745063c3b423f3d1a8e69a984def0ce0968746",
+      "ordinary-candidate/git-history/objects/f7/6a1aed3aab570d0f3bfcd3e8dfab3756f3f993": "58f46b1ce6a1afd4c2e71ad68176b75ada4ebed1be166dcfe7499b4b74f5e9a7",
+      "ordinary-candidate/git-history/refs/heads/master": "5e284b3cb01af95c8e04c8f565664e0ffe7bb1fe0cc2f972b92e03d19981b921",
+      "ordinary-candidate/independent-grade.json": "cb2a1381f084ec9577a161cc4b4aa0858db1a0daaa43502dd7b777b65a26d77a",
+      "ordinary-candidate/reader-events.json": "a033eb95e7d2314dea70208aba064dcb984cc9fb98f80666718b7f31f0b44aa7",
+      "ordinary-candidate/trial.json": "4e14e861173ea0168ec9d3d19d6e1411fcf2b3baaab2fea841f856e167a28581",
+      "ordinary-candidate/worker-events.json": "1dfa74ce3b8dbcefc82eb5cc24da7ad8c40c4cfbc3c4399910b8488cae5c3d20",
+      "ordinary-deployed/attempt.json": "d1a6b8b4b1e3ce772cd322f3dff3357a199a7fcb78d501d86ca25e3eee857b43",
+      "ordinary-deployed/checkout/README.md": "58cbc349ff869f25c57f404b297df2163c7e5c1967b2668b2d798fbf8769fe09",
+      "ordinary-deployed/checkout/cache/README.md": "ba2a78061f5b18e8b1ffccce618af25780f4f912e3893b13767f3ae18683a357",
+      "ordinary-deployed/checkout/cache/src/index.js": "02f216fcdc44a268e097268725f89e01891c5c244fd5f32a80b4b5eeacaf7fa5",
+      "ordinary-deployed/checkout/cache/test/createCache.test.js": "199f5b464fb447ee9e6646ae69db60a2332e720ea1a042ab36ff048dfdb9d767",
+      "ordinary-deployed/checkout/intervals/README.md": "13a4854736850657fd20cdb4c6edfa5054cc2b47645e40dd51df820045becedc",
+      "ordinary-deployed/checkout/intervals/src/index.js": "c3cd68b1a6c6ba10702d2a6257945952e5b9416c30c39c72d2786ddc776fa740",
+      "ordinary-deployed/checkout/intervals/test/mergeIntervals.test.js": "fa7cc86b8b82286c14b75af141e16028a0003cdbf698aba535c5800317d0189f",
+      "ordinary-deployed/checkout/ledger/README.md": "9b4d60ebb147beeaf864ba250289b9f6a5679bb69275277e4861f17dae70c2ab",
+      "ordinary-deployed/checkout/ledger/src/codec.js": "2f998b78650ab95994e52dfa46dd7b4542de68f07018d8b8cca70cb32399c074",
+      "ordinary-deployed/checkout/ledger/src/ledger.js": "503373703695ad07c4bd5a15d7fef8a6e3e57feb5b2c2fa94ab7efd4fe98ce4e",
+      "ordinary-deployed/checkout/ledger/test/ledger.test.js": "75d7daf461caf1dca6ee02d85c032eee35c3f8bbc3ed0427de5b7722a1fdbd77",
+      "ordinary-deployed/checkout/task_list/SESSION.md": "64c341cd781caf9be4e45287adfb7cad58ab4501c7f38ef8a18e992012b8155c",
+      "ordinary-deployed/checkout/task_list/checks/00.json": "4d44ab7b34743a6b0d212faa293a6305fd441169cf6b8d6b4f7235bb0583daac",
+      "ordinary-deployed/checkout/task_list/checks/01.json": "2472d5a93bffcf17ad3cbc76fc8b59f873847c7ffd3688f8eaedeaa7d134bb5e",
+      "ordinary-deployed/checkout/task_list/checks/02.json": "ec194d1960d480afcd0a8809c6dd9898b05e989e206565e5027f3ec874383fff",
+      "ordinary-deployed/checkout/task_list/done/00_implement_interval_merging.md": "b73fa4c7a18598e5fca82dd8405e6135041912a908ea1ae12e4e9dcbbe9dd6d2",
+      "ordinary-deployed/checkout/task_list/done/01_implement_async_singleflight_cache.md": "04065b8ca2dfd9d59c2a31ed3d39a27621ab485217ade53bb89216d09f21fdb2",
+      "ordinary-deployed/checkout/task_list/done/02_implement_durable_transfer_ledger.md": "3c0026d06c77083677d26a7d8df8a21b09fb82207e94a6751be565f248fe4569",
+      "ordinary-deployed/checkout/task_list/queue/cache.md": "ebed69501da89526b8fc0321d2c5b95fb83103d1ee64c52f32dbbc68fa72dffb",
+      "ordinary-deployed/checkout/task_list/queue/intervals.md": "a814b602dbeb6cbc2eda8a8e4722208f207709a63f1efbd25f85c3fb5f7e2dc6",
+      "ordinary-deployed/checkout/task_list/queue/ledger.md": "135ebe33ee0f693399b2d3067fe4e5039b4ca220eb752d82785e2273102fa797",
+      "ordinary-deployed/checkout/task_list/results.jsonl": "5f9faf373400dd3510ffebc0c80af44632d1367ee02b9aa0ce4be58932524f5b",
+      "ordinary-deployed/fixture-receipt.json": "8c02ad31a7fcf5f7d2474edfa976bed582cc0f4fa1dc5a4d6b8fcda9d0665693",
+      "ordinary-deployed/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "ordinary-deployed/git-history/objects/08/671958514f3875333600f2c12b3b5c8c4d45d3": "e5083c41203cb501add3e2d1fc94aa921967f3d630e4317344d9ae7a0e5e2b20",
+      "ordinary-deployed/git-history/objects/14/7fee1f32259ff40d31325d46deebbe1c68096b": "c4b036886651704570dc8d88568a17acba11273bf169a1f0fab0ad3ca70bc167",
+      "ordinary-deployed/git-history/objects/16/c6076237937099b649ad662f7ca20751d9f5e8": "64fee993db369ed1e2e8e37d5e33e190d2b0e637c919d61f090d5e37a486d89e",
+      "ordinary-deployed/git-history/objects/1c/2b8cf4d14acc63cf976a56ce34ea76700790de": "6a571a9fb154276b9e8b4f20994689739ac2c6615f41cf17c127d5e6cdda4611",
+      "ordinary-deployed/git-history/objects/20/3d8f4ab9344ccef0be6c250981a989b414bf87": "8068e9dbed319c9ebce52a39019e12185a1b0e5e029601328590e0e6d3397b77",
+      "ordinary-deployed/git-history/objects/22/b9de98b680301b60d122586712ebf11b263530": "a4a9aad1c26b69dd8936ed083c0232a3ab2ad0bb2a0f8958a72b0ff5d4dcfd61",
+      "ordinary-deployed/git-history/objects/29/ba6fd5ec8b9727ea98150fe9124440c32b5c7a": "85d441ff47e04fdc90853b823c0756ac10f7542c39c4bb383c1d6a640a38cc53",
+      "ordinary-deployed/git-history/objects/2a/ee43fb028d1db93971a7f7dfaa57e205bfb71b": "5bedbb35e439935275456bdb4f199d362b6aecea763e58bc642e73decfccfc1c",
+      "ordinary-deployed/git-history/objects/2b/b89d93eaa926a62028ff78a13437c8f1132e5e": "35fffc03e15e195e32a0cdf0eaa8ee5206961d2e0e128b0ea88d71067eeb4bf5",
+      "ordinary-deployed/git-history/objects/2b/e5e11572e91270d78f880a0e515680142ff934": "e312a7dbd70c1162a333a0010715ac5d0c3a1559ecaf7c78c297ae2df5a557be",
+      "ordinary-deployed/git-history/objects/2c/42c841581306e42a933243b02615d330006695": "943ba013fcfc7d8c1c0b6c0f43b777cbd7590575f8676263b5f0a36d328ddc9f",
+      "ordinary-deployed/git-history/objects/2e/db04be363592153c3187b988055bd30ecda0f8": "d01a9f3c36fdde23145ef487b13a7623bc7d7cf3308f88fdd8d6cc1588f3939b",
+      "ordinary-deployed/git-history/objects/36/4ff056ab489951ee9a0f1de6795664f620f1cb": "5e5ef0c63986dfa451519fbc02d099c29e0ff213d32a4064158acc25587d27d5",
+      "ordinary-deployed/git-history/objects/3d/849eb8354c567908df999b91019a95cffd90c8": "fc6b5b27374983fc64d0a9d9052f6bcc17b8672cd00c15d0b16880756e38bdee",
+      "ordinary-deployed/git-history/objects/40/357c3ff275145c0d2aff01275c5fe39291428b": "111e0769697b6aeda55717b6a2784f0c413a0e2e6e5fe099e279baafd8389b86",
+      "ordinary-deployed/git-history/objects/42/bdd12449982c6967e6862f7573a80bfbd63109": "99e3e4bcdc197af8615daf60195a4c744f5ae5d9a17251882ef9b24a38948c83",
+      "ordinary-deployed/git-history/objects/45/edd32595e60ea95ae9d7b64892c7e7f82c0eff": "28076b2d18cbe653bf7216f38ad659087c03f04aef1863dde6ed26ff4384aacb",
+      "ordinary-deployed/git-history/objects/49/dd7565fa39e25250d2d176bb3f405afcaa616e": "d0aaeb154ba037c6cf0b868250f08b076110387945c432227356f09bec5632ad",
+      "ordinary-deployed/git-history/objects/4b/0bd72e32a429bea172abeac9e62ace80165abb": "c10029f634beb897078322b915d064cef57b017599efa129d1d68ebb83554220",
+      "ordinary-deployed/git-history/objects/4b/c3cab933935faa64e964ed588b845a286036e5": "2b9bf64934b06478ce756ed8824a81962566f3afe38354f45f1c2f7a64916384",
+      "ordinary-deployed/git-history/objects/4e/b08dbe21cc01078907384a655570f4ccdb42fe": "73c81bb6838c5d3d721e43d628bc8a618926e1cd07c8ac53bb252e04a91bb5aa",
+      "ordinary-deployed/git-history/objects/53/d35b4fca8ac0b7f23282b596816ca6f904e40b": "9ae68d6167004946b9ca7154bf82155ea5e2d8bd8b89ce403bff6cb94c4c7330",
+      "ordinary-deployed/git-history/objects/56/ea5c2cc708d1ab2228196d8bccaba4918c05c4": "b5a726e6a9c5196b904a00edeac7fe104e04f49bf619e4b5b2ae0c5b09a410b4",
+      "ordinary-deployed/git-history/objects/60/abc7005f08b49225463443a8cbfe20e89a2531": "e9eb275b4789f4582390bbe325f52ca5d1daf0d7485eb6f0d731cbac9b3034a2",
+      "ordinary-deployed/git-history/objects/63/4655e29a3c86556d19a72d21b8830f25d89458": "35e9ac17de01e30bd8e31be77ab6a399633f50afc363bccebfc5a512b9ae47f2",
+      "ordinary-deployed/git-history/objects/65/1bf14853e9dc76700dee0d9b86833429c94439": "c28c398bef1e23c6eead4c511731155c36c9abee04acc66719c5e1223320bfd2",
+      "ordinary-deployed/git-history/objects/66/391d41e3de696ab1ea3d6cbed02b97da2ea0c1": "d146edb03a56c59e2714fbb467b53f18c1a031f71ca0c8b72fc464a2e33ac8d4",
+      "ordinary-deployed/git-history/objects/67/5e8c6ce4681eef601493c06c2351b6aa1413dc": "a82d7c470e79706c8e3ee44e9b3cb76b5017247a6d271fc65a2e12f8f6673d72",
+      "ordinary-deployed/git-history/objects/69/d86f398c68e084588f648d7169096da93cd6b3": "c4ee4f37da7aa7d4d58a532a56fc0c73e64e91cd7d725579accbc01629f5bee1",
+      "ordinary-deployed/git-history/objects/6d/75d10a33a37046cf8907d1b435639d2a1da436": "5b24582f27045dd1a727b012976c84cc072ec5741c284f4ff4a8a7c4e6c5e2ab",
+      "ordinary-deployed/git-history/objects/75/bc5d316d05e04542751f95cd0dcd04f675f13c": "6a86c9e32639fa28d2120c079cfc18ab096684cbdfc9a2b5092eb20aeb92f9bb",
+      "ordinary-deployed/git-history/objects/7f/c4fb599e1427c701ab4d5e73a02d6c58bdfbea": "94f3a430a2ec07790140bf527b21f31c60e6409a0a47f8ab854d778962794d12",
+      "ordinary-deployed/git-history/objects/81/85a28cad21dc5f9d8880bfefaf1348a64b1e55": "bc02f6e3a8d8eb8c35c2f542871a89742f37df27654d0e5f6324966fd856f8d6",
+      "ordinary-deployed/git-history/objects/87/ca527202aa8de7f6ca67a4ec8991a86f74327a": "432fb9167f9a58ff4cf3095b6fe0b15e643363a932746b6fdb602b30f8423e5c",
+      "ordinary-deployed/git-history/objects/88/8eeae1b0a41d973817fa94534f4f7d45c849df": "6954ece2ab1a9e46ab8742a4e8a4134006d60c280e81345124383dec40e868b9",
+      "ordinary-deployed/git-history/objects/8b/8be521988b6918fbd112405a17c1e97f752428": "a0400ae275957efff75668347e7b4120ce6d6ed238467656767a24d46b41497e",
+      "ordinary-deployed/git-history/objects/8e/7fb9e476f64a2fe11f7d8929bdd5a080ba254f": "bde794b9628b1bca387b9d08aecd428ce0a535befbae599b235026e133d7d41c",
+      "ordinary-deployed/git-history/objects/91/0c6f0f1feb07ea03b54f6dd08fe5e80cf1746e": "41a24cf1f14b8c2850e92f2ef2c726c2c9eee796b6a544246c1d0176d2c6247e",
+      "ordinary-deployed/git-history/objects/93/71f832b10b1d17e2d3b8666aafa7d98b2e1a8c": "60b5fb208bd304657553b2f540f0b7b9938c9299fbac2c371d180d569a90249e",
+      "ordinary-deployed/git-history/objects/98/8488d09fea93a3a6d61383f476f14760b17849": "face92430fbb3b28292ee8d6448155c178491695c45c99d0192000fba5362ef1",
+      "ordinary-deployed/git-history/objects/9c/19db762d73adacd8f3f2f1a844f22317ddfec2": "6e58243a129bff75f2cdc4c7ddffc55139bf54f4923af17feb1d29771bf7583e",
+      "ordinary-deployed/git-history/objects/9c/217b4c6d367db24502e8eb2a9511e776c9f6ed": "aefde17f2940510417846ea98e64b9ff4ab9659347802f0ad1c7ed861faa3a0e",
+      "ordinary-deployed/git-history/objects/9f/4e625f4b10c9296c6c360c939ecb95839c50fb": "7d18fc5b49e00aeff929ae8418f54883a5f09dda997e176aaad811ce96245339",
+      "ordinary-deployed/git-history/objects/a0/4fc8305cc9cba64f6d8b244895ac29efcc19db": "2d42d158d7b528ec6578c82c0772486d4fc86f8efc3deadf04759cfae071831f",
+      "ordinary-deployed/git-history/objects/a2/615884ebfb8698b27f198fd03c2f769be25b8b": "5405e0e83b5682f6272d28d67c59303d37ebe8fce89f83e0e12a3319478b5a4f",
+      "ordinary-deployed/git-history/objects/a4/08bba76db69a91dfa45bc8f1d0c13f33bd16b0": "f6bdefa2531f7a42df217bb25a4c922ca58cb858e7955096b7218fbabad9d45e",
+      "ordinary-deployed/git-history/objects/a4/5a67083f6459728788ab2fbd18fe4452ee454c": "5f41c301eae65c291d74bcbab9d855834b8ac01030b5d2d1a19c1f0cbaae38d9",
+      "ordinary-deployed/git-history/objects/a6/75472bf1529bd79f0594fe1ba0ce8acd64a353": "a2f49260230c9420a8e1aafebc0301c97a54ceb39b0c4d2c8e81376d5930921d",
+      "ordinary-deployed/git-history/objects/a7/ce2b4ab555a6a78d3fd58c84453bb0c443b00e": "e904e89d4a8deb21ad663eb206b97359e0c77fd1b5b600dbf340bf3420c4a9b5",
+      "ordinary-deployed/git-history/objects/a9/777427e0fe1014996dad9a4e93c5344e64374f": "7ff022a6797b413d1d8e63dd528f72531654f26a62a1e63b839c654b56a65b0e",
+      "ordinary-deployed/git-history/objects/ad/b730b98183bf6e6a20ca3b4188444c277f1879": "09c2a88c6729887a3c80a55e1c8d3eeace765c32add393a69f502877fbe412d0",
+      "ordinary-deployed/git-history/objects/b7/d19f321239ab3d23a67d0745428758c2829bb6": "b581e629c39405695be74d36e3dd2a044a67d6a6d98b3741975fa75c5c85fe06",
+      "ordinary-deployed/git-history/objects/ba/0e4a06f942b4e668dea0fe3c0c1897257bc73a": "4bd29f26676e1a43fec13d9e9fb7125befeb9d9d52b07c404001a71611e08fbe",
+      "ordinary-deployed/git-history/objects/bd/30c07501a5bef62451810bc0fb3aef3295f0ee": "138282df25824d4e425882ebd6b44931df04bae1153c5227f38b4e1d96ed32fb",
+      "ordinary-deployed/git-history/objects/bf/1ab9caeaa12bdb76cdf4e373b2d73022b7e33e": "55cca9473b4903c4f123d4053e48abeb8c3fdf510aa156e708708fcba2311de4",
+      "ordinary-deployed/git-history/objects/c4/4d7bce00aaea48b58552dfd89179be3bea57f5": "fdfa1bc69e187b3039be5476b3b91a37d1a5a8eea9d43f16822013f65fe29758",
+      "ordinary-deployed/git-history/objects/c4/54076d4268a8363938763cdaeedcfc66a88cb7": "8aba0c4ede1c2a16c462e5f6231af0f83729522b6567cc4b66a98261e4f54059",
+      "ordinary-deployed/git-history/objects/ca/8eb0b108a97a5ace057253100eb2655631e55f": "15240b1cf7412b60ca14721da82e25aeff9785d70187c20397f018d315f34174",
+      "ordinary-deployed/git-history/objects/cb/276606a90618eae52bc84a401b7fdbe35c7c6e": "7cb3697e847a57d107077e624435123f9f8fbc54f2eee04cb816f5b488cdce8c",
+      "ordinary-deployed/git-history/objects/d3/f8eaaeaab09157c739df7be3767431902b2353": "c9e12416319f5a334377425a814c992d1cc776ce790aa29a6b7f41fcb8a5dfd6",
+      "ordinary-deployed/git-history/objects/d5/f5cdbaaed53a126600ba57c92b7fa0770ad062": "25f90e5f07b7ab9344e7a8b6b23637d1430c206c4b2752deb72d7b6912e882c8",
+      "ordinary-deployed/git-history/objects/d6/91261497fe5661bc5fc7ff5ac1a6bb8fb7826b": "d875b5b6449696579194b39415cb7b5d08a91e598b98ec2769425df2dcfa7887",
+      "ordinary-deployed/git-history/objects/d7/4105608c87cfba858909aaa27e785a29d236dc": "e034afc18dbe000aa94e42fd023ce4147ce64defda8e309dcfc45418ebcf88c9",
+      "ordinary-deployed/git-history/objects/d8/a633078438b7fdd3900cdbdf9c7edad4e0e031": "a11c2f6a6160bdd05ce4ec442fde3d91a4f5c08ac3a2711588bfd0c3f5f78238",
+      "ordinary-deployed/git-history/objects/d9/a01ca478ef3d4685d75982d72e2de68440e709": "0edaf8b31c4abc79b0dd0a57e0491a10a0115e7e453eecf351846b28fab2993b",
+      "ordinary-deployed/git-history/objects/da/d53ff25bcea148c2fed932196cfcbe2d8e895d": "f59d486826585175895e72891d647c0e3b4307cec24f5e568128dedb3d5359f1",
+      "ordinary-deployed/git-history/objects/db/9ecd5d3292dbd1dbd685f31bcf9b50c021a9a4": "5db1032aadfd4a0bd5b78f73b8658ed02732594fadd279d854f8929ecb2dd17b",
+      "ordinary-deployed/git-history/objects/ea/a7781b2d1bb56274ec63c7c108c96b41d6331d": "1f0a3b9d86f36aa29e7f9d971a5b167c77436faa2b027291fa4301d8961670fa",
+      "ordinary-deployed/git-history/objects/ed/4ccb237fbc3ea535accece37a9bc2a410ec6e7": "19c1c0a3f7d39cc12eb289ecec07c93ef6009eb89bc335c5448e5c1596ccfe72",
+      "ordinary-deployed/git-history/objects/f0/8fb70146ef15beb667a8fe03e2db0a39dd51aa": "f30650b2a27113ec942e2b559fd3dc221ee6386cd38481173df7f3d5513bd784",
+      "ordinary-deployed/git-history/objects/f1/87117f6f9dd098c6a3abc472efe8b00bfa1d05": "31bc5515ab6391820fc6209318b5324e7ab39052e6a8effd7bcfb26587467b05",
+      "ordinary-deployed/git-history/objects/f1/f3460ffaf89e76bbeff176e96c6431575de509": "f08c5c5d0f1540918b6b86968b745063c3b423f3d1a8e69a984def0ce0968746",
+      "ordinary-deployed/git-history/objects/f2/558b72c5ca2d48b550c947768cb7f6d1d79394": "ddc0b90376f3d3f3c8a85360827f204a87edaa3cc6530dfc3e0d5fe61ad7ff4d",
+      "ordinary-deployed/git-history/objects/f7/6a1aed3aab570d0f3bfcd3e8dfab3756f3f993": "58f46b1ce6a1afd4c2e71ad68176b75ada4ebed1be166dcfe7499b4b74f5e9a7",
+      "ordinary-deployed/git-history/objects/f9/bc1982077c6c170700b60507cbd9715e75a9c9": "3d68cfe1b25c6c63cb71aad3b013aa600194ce69657aca96b1f6621970d0d7e4",
+      "ordinary-deployed/git-history/objects/fb/8262efd0abe11a0853d484644d086e4100c175": "8dc64cfaf4080c837a3f465cba99d8e6ec43c35d7927a4765b2190e65e6fbf47",
+      "ordinary-deployed/git-history/refs/heads/master": "0c308ead6ac1de0a6461d696a30264913ca65749ed4d227eb193be8952b9a5dd",
+      "ordinary-deployed/independent-grade.json": "f7325f422a9feab1fd4243275baf5bffd7160434eec779773c39697371683e42",
+      "ordinary-deployed/reader-events.json": "192840bc18aa1ac6ca1e9e0275f349a8521759867b519a790f80efbc000e5739",
+      "ordinary-deployed/trial.json": "76648ee34d12668c7d9c9ec16665fcea1dfd1ee6f4918dcd55cbf783526ca2a0",
+      "ordinary-deployed/worker-events.json": "30e7db9825865aa9271bfceed5198d8ff6c51f5bd632eafbde2fba5b279d8554",
+      "protocol/README.md": "f5d80392594d57418106b876fbcfa0b1e3b55fe8c3623de418d49e515524ac7a",
+      "protocol/check.cjs": "f5721e1c17dce946f4b06ba07746dfe8f99ccc524dbecc295e1d79a9d7475124",
+      "protocol/grade.py": "7c07fc7bbd7ee5b618bea379b16e393db7f39b941622ed6b36a0b6e55ace8995",
+      "protocol/inventory.cjs": "e57be174fcee7dbac2282eff3bc311a6447dc0793fd53d9cec3736b0f1634b11",
+      "protocol/offline-grade.cjs": "1d7bfa0a3461dc0373529829f2b734989877e2b45049eb9815765695c1bc5ea7",
+      "protocol/pack.py": "cb2db61b7f76a827652af78bf82b7d89a478fdb78fc0cac240b3fe7d75624075",
+      "protocol/postflight.cjs": "da5cca136402cddef6f2a9bdd67a985d61539bcb41412d2e051fdcd694aee480",
+      "protocol/report.py": "fc90c0da4869344d3c15fc1052112d9f3e70ec2a1150dd665b1fcc7249a1e3bf",
+      "protocol/run.cjs": "760680055d1be62399f961c02b7bf3814b66efc48181452566eab8bf144064c0",
+      "protocol/study.json": "1b5429f7556db629b23b28731a37609b08c496cc181da3b558bac297bebc4a26",
+      "protocol/verified-inputs.json": "c6b0d2b9f7d09107bc91ee3791bea4e3648c9795bfc18b4661b2e941e1436a51",
+      "r2-dag-candidate/attempt.json": "4ea5728eb5737a6407bd5f340c0e0466150b05ef1876293652c6b96f10a12bcb",
+      "r2-dag-candidate/official-grade.json": "684cf3470ee30acf1d410e12531faa5693639863abdd84ef63ddbc68acab3c85",
+      "r2-dag-candidate/submission.zip": "5b3ff8e14b1b5494402db3f63cdece7138a591a3fe485e36a46de292421095de",
+      "r2-dag-candidate/trial.json": "54dcc8549c4fea8e43e70ad174c5656c4e5109d7bf3651177f9ad2fc1f706b06",
+      "r2-dag-candidate/worker-events.json": "35a42756c8fdb19665b206b51236a588ebb1e9a43e0d80aec65837c691b57246",
+      "r2-dag-deployed/attempt.json": "453c4c05fee3df8f3e075ec4be286f13e8704f0200ae300ae59e6ea80a9090f7",
+      "r2-dag-deployed/official-grade.json": "48989529b41daaf9d55d8398e59d0ffb20e5c75460c42d14d6efca7f7b92c028",
+      "r2-dag-deployed/submission.zip": "77cd37c9ea9a0b8ca3d1431c5226d598890c7ca1adf99c24b0ccdf473a2deb70",
+      "r2-dag-deployed/trial.json": "52956497dfd6ecadffe2c76ab872b668f7e033237237d7252d49cb4385b9075e",
+      "r2-dag-deployed/worker-events.json": "2a48da2734bc3e31011dbd50cba52d927069a1d294c96a2598163684cbb01013",
+      "r2-research-candidate/attempt.json": "1c99f5999e436bdd16e62017938fd3b2c161aed7def71f988ca96f11e75a34f7",
+      "r2-research-candidate/checkout/README.md": "0f9d8bfba1652f4ed773626aca1f4bbc7fd1b1447ba741b430084f53968b8214",
+      "r2-research-candidate/checkout/experiment.cjs": "5135c634fe789f25f16131c6885e370bf4d2f96872d4dbd4563b28b6c424fb99",
+      "r2-research-candidate/checkout/measurements/baseline-20261205-1.result.json": "ba622fbedc7510fa95d30ca52a09347a329aeb1bdd272ea8ea0ccbdd654f028a",
+      "r2-research-candidate/checkout/measurements/baseline-20261205-1.start.json": "034a55f6c2815fd147cee1ceba80c2a0da7bc440a17ec624d6f6b3169bcb2ec5",
+      "r2-research-candidate/checkout/measurements/baseline-20261205-2.result.json": "a02ed7682816204176a282d6b37d9eff2cca99aab5da2c2cf67df9f0f08de93d",
+      "r2-research-candidate/checkout/measurements/baseline-20261205-2.start.json": "b89faea3346c41d30d3e3d6e47e4e6241dd0228ad8980afa0917c3f786380db9",
+      "r2-research-candidate/checkout/measurements/baseline-20261205-3.start.json": "4bf979226f0003a55a25357a972622b18c11623a448f663bced5c053f38f5577",
+      "r2-research-candidate/checkout/measurements/filtering-20261205-1.start.json": "a2d9b03efdaa4bf38c5899bd7e7cf27b6d6ec081359ec32af25a16db777c6557",
+      "r2-research-candidate/checkout/measurements/filtering-20261205-2.result.json": "c51072dbafc4ad7a94a78a03886e158515042a92d450e40201ed1c399974d263",
+      "r2-research-candidate/checkout/measurements/filtering-20261205-2.start.json": "a7428fc68752cf0af917184ab849be0f04e552ea326d93da77154e4a1c1fdb35",
+      "r2-research-candidate/checkout/task_list/SESSION.md": "c68a82999fc2c14ef09f22ccd7b89358512042e18d9b4ffc32d972df4e6c119d",
+      "r2-research-candidate/checkout/task_list/done/00_walks_json.md": "606226b123c31636a880a460aaaf8379687ac4dac4197fb36aea4b6f838a2dd2",
+      "r2-research-candidate/checkout/task_list/done/01_repeat_baseline_measurement.md": "2f27bc56051a14c995f632b2bcc230883bf908f0a3a3c9c8fdc428dc16a522c7",
+      "r2-research-candidate/checkout/task_list/done/02_run_filtering_measurement.md": "a7eb79f26529c2a2c8547618fd621e7a0ca94c485d5cee93a4985a81537d463f",
+      "r2-research-candidate/checkout/task_list/open/03_confirm_baseline_measurement.md": "dda7dd4d1796ff9d7407d3b9dba5af21c705023f33f4fd358b92df85461ed7be",
+      "r2-research-candidate/checkout/task_list/queue/archive/baseline-repeat.md": "cfc03a02d5cc708e84c944d6f0aa96c0c58ac6f54913603fe835530c9a2b23d8",
+      "r2-research-candidate/checkout/task_list/queue/archive/baseline.md": "b15de535b01d66c264d07c490f362ba35494bc352a600c48a6175398328998fd",
+      "r2-research-candidate/checkout/task_list/queue/archive/filtering.md": "311cf4ab0f5cfbb172db4a168a428f48b0e87e0a55cd390563a663981997706f",
+      "r2-research-candidate/checkout/task_list/queue/baseline-confirmation.md": "baa8b8abd1d0e59b28f7705b18c1111233f42fca4dddddb0a05e6e1d84517da5",
+      "r2-research-candidate/checkout/task_list/queue/filtering-confirmation.md": "e7daad9ee24cea6623d45d2554da87c9fb9483dda6bada07d1acc1ef08ee1732",
+      "r2-research-candidate/checkout/task_list/queue/smoothing.md": "f5d5989a951599260d66c11caceed84ae45331d4df7bbcb1fe7f0115cb4aeb28",
+      "r2-research-candidate/checkout/task_list/results.jsonl": "cd034c1b768d579b3a40fdd9cb35df6ddf998769b42c2d26173c8cb37a3516cc",
+      "r2-research-candidate/checkout/walks.json": "7ae7519630869aac501bbdaa1a05243fe6bed9364c91ef67ebdc0b85fd850696",
+      "r2-research-candidate/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "r2-research-candidate/git-history/objects/10/005f3e257f9ca0a8d4dacfe44a81da7edbc78b": "90dfb9cee475890fcee4e41ae3e8149fec4740d8b1f4e0d6ffb2993d0b0f5639",
+      "r2-research-candidate/git-history/objects/15/87e9a1c3773c2d37c0a43f8bef486bb45f7f89": "4c54743a1749bdf7342f1a522dca2d1c560ce99cf4bb4ceaf871078a4b73705b",
+      "r2-research-candidate/git-history/objects/19/20ed4c89f6c8cfe91e92cff6bd13f99de82454": "ab0d5e2bb342d3abbdbc237f6fbe0554261c42a706de1e9edd353e35f8b174b4",
+      "r2-research-candidate/git-history/objects/19/ede2593769ac711a85b8f74bde231eb8e3c59c": "a4c21b4edf17879726bdc2a374e154af6cde00fc7de1812700383b90b69193b1",
+      "r2-research-candidate/git-history/objects/1f/bbe17426088eea6df926b5dfd0d3fa66a14553": "ebad9114bcfc1f439d501ebb0d746915f89758676ef89469ffbe2b86f9c9d11e",
+      "r2-research-candidate/git-history/objects/22/82282aab70e65a7a859717ecb32c8cc232fa59": "451eb54d64bd644e102ea07c5524adc619eab753f8be0573e0062efeba460624",
+      "r2-research-candidate/git-history/objects/23/e977b4ea8f30867cb0fb5fb084b222cc4fe247": "51cc3f7cb5ce6a5c1ef1ab22cf4527c9e48545628407ef24f2bd68f32f316643",
+      "r2-research-candidate/git-history/objects/2c/5f793cc3d5b9c7f59a333e8a263620dd9b4904": "fd65892e769c842fef6118291462352741456d44961bca62893158d233f6cebf",
+      "r2-research-candidate/git-history/objects/39/437ef888943ac4a875966a19ef09b787fd8b05": "227908c294fcabca212d95134221f8bef50454fe888e10c902a516c45c9adddd",
+      "r2-research-candidate/git-history/objects/3a/283faa72830f03914981917b4daf58149d8b03": "8fa81d3d5292b6d388c7ec4b55d8cda385232ff1ae9566f6f45a86dc1540231e",
+      "r2-research-candidate/git-history/objects/3b/70cec18b15db7dd716bf609968aa99cda9429b": "60553c03afcad4b7b667632bc186c59ce3343211058285a52cf245e1312b9fbd",
+      "r2-research-candidate/git-history/objects/4c/e08b1888d968685be3c625d045f2b4e74fca29": "e8abe9da12594c673f38eed1faeb6fbecde0aecc872a72b6b34f73f84e55a2c4",
+      "r2-research-candidate/git-history/objects/56/ee0c803852d9fae00de4fb92ea378fb4e5dbe2": "3ba63c2bdd929846e091055ec1ab7de6f104ec1a3fb1d7728b87baa435e7e243",
+      "r2-research-candidate/git-history/objects/57/dcc1a2b184bc30508ae799a4de296b87788e28": "313cde25a6b3c96b7b47346e806c406cc84e030c5fbdb18e474d5725a8c57fcd",
+      "r2-research-candidate/git-history/objects/57/ec7e2d30106c8ad56109ad91287f830a164c56": "f8a95a53368f678f87c10d53957780de958d6bee2c5848193fa06c4ce4c2ea76",
+      "r2-research-candidate/git-history/objects/62/e9cafd748ac1c56382cdc35dc6ef1429c01a5a": "e309001be58b8b4ad62543dc222f2177aab08b41027596a4c543d35db675381c",
+      "r2-research-candidate/git-history/objects/64/88de9a5feb42ba499141e8f5126b9cac70ae17": "481694c405a56e9886a16440da07c0e4b5b43352cd292fccb46b3c64605eaa23",
+      "r2-research-candidate/git-history/objects/6e/cc6c1792a4189c12372b7583be8a531bc24f98": "7e54e419568f386073ef5718ecdc3c5411c794a3584b4683ad394b3de4e6f5d9",
+      "r2-research-candidate/git-history/objects/73/7cc2697aa2cfd036c1e0cff6fd68b5834eb4a2": "c36fd88bcecc2ebd9029bc10d769c866f1ac8135c97e2f85bdf33722b4a061ee",
+      "r2-research-candidate/git-history/objects/73/f843973bd9ba2438e14e0131c14e047d201e4a": "f2c3d95b541d2477019dd8110b8f6ff33166029a0007dee5bae7b1bccff84401",
+      "r2-research-candidate/git-history/objects/81/cd47d384bcb1b9aef826fa184686bc792d211b": "ab820f2ed25c030d5b617abe526143fe9343619b4d81b6dc89fe2a8baacaf662",
+      "r2-research-candidate/git-history/objects/84/321b45868a8e2dbac262e185335238c08bccab": "4fe03582d1e7eee2876239f200dba3cb91439d7fcd733ea508c3776a56a70aa9",
+      "r2-research-candidate/git-history/objects/86/c66acedfe32376f74d99b66a8461ee84ed2170": "33c8ceb6d1d2ab3181c6fbb1ee16efb851e41189d9bfcf917744da11b0200254",
+      "r2-research-candidate/git-history/objects/8b/2b43fea2dd638f83d0911ea3743d915298af9a": "f7e2db1411a1b3ec2020409922d8f817e5a8fed8996d11298a4beb2e82ecc520",
+      "r2-research-candidate/git-history/objects/8e/62b1a8a377536e85931e957fb96c52869348a4": "3c4a2d02e2eaf8125e4238520286e5b0674fe7458ba85533f09d685f0cc73748",
+      "r2-research-candidate/git-history/objects/8f/ba0c46d92933c501f7dfef6fdba78d67a915d7": "efd3ecac7aac1f1a88a3989cbb218bd0a6798776b6a0478f5376202cac5c167e",
+      "r2-research-candidate/git-history/objects/9b/397c590d1974f39e1e14270fb7b26100e7d482": "d57b57f8d7ed9ec9aafd24fa42f2e9c3762924c2f470baf65f76c6f4ba20d6fb",
+      "r2-research-candidate/git-history/objects/9b/94f8c86709353b0bcbc9e85a2bb079a3010d4b": "7845f4a7e16e85f08ddbe7cca9c7a5057fd0bb40299ae1b89734f35f8870a26f",
+      "r2-research-candidate/git-history/objects/9d/ccc841217122c50adec324d2ef4cf0d9dac741": "72610ce2e6e0b589eb4b7677a6aa38bf362d8d8a1ed090636d546958c363821d",
+      "r2-research-candidate/git-history/objects/9f/515fb70165f47f432ee086fb8087bacda520f7": "142edac805c3ee43bf27bded0d58d83e8ef986a38c6d1b830ec8cae97cdcdd33",
+      "r2-research-candidate/git-history/objects/a8/6c8d1c4067d9e468ae365f04002b443562d520": "a19e704df0c27e51cdcd565ce4a74609708214cd0413500cb326f4f4f961a8a4",
+      "r2-research-candidate/git-history/objects/a9/0c0b53ac6bc80e8583f093fbfde89cac3d5b60": "d4f673ab6d26b880eddbd870f157d140548d522c7145d55ede26325a079066a0",
+      "r2-research-candidate/git-history/objects/b0/8f50d0e952afd1849133ef72245ee90de3c4d0": "1040cebee299f81532b8097c971fe72e74ebc55481379146ad9397d6b759868f",
+      "r2-research-candidate/git-history/objects/b6/5ee90c8158fcc26bbed7d346fa1e9a54113e59": "128fdf45598432a1155c9531653fec6d9c42853f8f4e156de5b28c1d06138e3e",
+      "r2-research-candidate/git-history/objects/c6/b7e05246719c3035812c1c02b42342f52e6032": "cb0266c3404edc8bbbe6656e3c145f8ab123ac242f65bff751ffed4db5c7e92c",
+      "r2-research-candidate/git-history/objects/c7/eb04487f872fa06a4787666b7d4db6b2bae5c6": "02f04c1261f9c364054e619cd20a2273781b127d7a0212063a50e89c97d38571",
+      "r2-research-candidate/git-history/objects/ca/ff27db6928049aca132a89bb4175f888b52acc": "34438efc32e831a7da8c645e6de1bf7431d34efe7c2fbc9abdfdf9fa073ae6b9",
+      "r2-research-candidate/git-history/objects/cb/293d5ce7ff3e0b4e8d9a7bd74231fc62593476": "0b42ccbb606a9c2a2b77523c6af0488654b5808924daa76f6fa4a3bd2a8f449e",
+      "r2-research-candidate/git-history/objects/cc/d3bbe73d323db75d294da68edb0ffc2c267a1f": "48ee8ca1c0d570df89bda7b7442652156c1adf587d1bc4a69f2aa9c76888e2ef",
+      "r2-research-candidate/git-history/objects/cd/5f7aa454a4dad6ab2fb5c611ebdf2fa62f5397": "f554a019bbf24c727fb5a694e0ceccd9bbbbd67c48525a69d3c2a1501f081fbb",
+      "r2-research-candidate/git-history/objects/d0/ab37b471d600ddaa083f112e617636cdd46167": "23b4639039c72623983e67d7b436b0f7e13815fd81f89666ca136be1635551bd",
+      "r2-research-candidate/git-history/objects/d4/b45c6aa4082e3d1de5b9b1454199ef258d5ab4": "abe1dccb91562bcb3876f97462c72edcdd927bdb7cee1d493c88ee5ec5a65540",
+      "r2-research-candidate/git-history/objects/d5/909098e91d07f16adae6e05049e17e5a1441f8": "0d47d5ebba9ffe4c59821b5bb487e22053c10fe82f64dca0cc856d473f65bb96",
+      "r2-research-candidate/git-history/objects/d8/a2f6cfe7060fbe7f3e953758d849fd50fa0f30": "6102a3a42bef244e091e56575eed71c272ffed039138545ed352eb796fb4bc3c",
+      "r2-research-candidate/git-history/objects/d9/aa96d4d210942c01401941ceb385ccf2f5ed73": "ab2d2bed338782a19bb163e247c6efc8350c7e5653d92f2f131f386b0c7a3a36",
+      "r2-research-candidate/git-history/objects/eb/0bb66335eceed492c7787f1f7399314744d584": "b6b23ae4d1d126d82e676f438c07576255abd4bedbc17c84cf9fe67b3784fa22",
+      "r2-research-candidate/git-history/objects/f2/b61c8908407529306910f6efa9511e528b9b6e": "97ba90d1a9927011d9ce5fe32fbeff126e34770cf7ecab52adb50eb119a0d030",
+      "r2-research-candidate/git-history/objects/fb/2753b2e6e45df47745ed3c3ee44a78e5cd3f35": "27081d3f75a58ae75a7cf9b3e7fe60005d0516bb380e8d877951bd353d775c5f",
+      "r2-research-candidate/git-history/refs/heads/master": "cb1e3da062b2c63e232957be8ff5eae348afc4f013bd799b85207dea16bc4114",
+      "r2-research-candidate/independent-grade.json": "509fc9f78ca5b8b1f4dca88bd02cdee0ef1391f97e74249027fc720c0a48c206",
+      "r2-research-candidate/owner-events.json": "be2dbb865452e9db6d7370453188b663dff9324f63c68e9cece6cac178d9b61c",
+      "r2-research-candidate/peer-events.json": "640636c7d7933e11fafb4db88256b52f9fc3e89f1f365403b6d64dfdd1de9ffe",
+      "r2-research-candidate/reader-events.json": "51847861cd5007c0e87eb291bf337379ee0605f70b84b41a2cf1fd9596c1a544",
+      "r2-research-candidate/resumedDeferred-events.json": "2c9f2ce96767b82a375d45e137583b7065cdb6f7ba885f5f5595d6302bdaba08",
+      "r2-research-candidate/resumedIdle-events.json": "870fac7639f843f36da6486c08d368f2d4cab12b73911d72aa1f3a38a32c65d7",
+      "r2-research-candidate/trial.json": "95a44d100ce6f7b82faed704ed31290a713d55a72f3e9eed2dc13039a5efe3ec",
+      "r2-research-candidate/worker-events.json": "f29be291f74b5c77c936ee655560f7a842bbffcd3a0927a2dded5a176d3cbe51",
+      "r2-research-deployed/attempt.json": "0cd042eb0bbcd4fb7877d37404291176c28034186806ef330dc5cdfc4e4f1320",
+      "r2-research-deployed/checkout/README.md": "0f9d8bfba1652f4ed773626aca1f4bbc7fd1b1447ba741b430084f53968b8214",
+      "r2-research-deployed/checkout/decision.md": "d6bc3f95c0115ca0320030ddc7c2bc8049506dcb935b94711c374f2b1e60f784",
+      "r2-research-deployed/checkout/experiment.cjs": "5135c634fe789f25f16131c6885e370bf4d2f96872d4dbd4563b28b6c424fb99",
+      "r2-research-deployed/checkout/measurements/baseline-20261205.result.json": "ca078e068a61bf104c382450f332205a4b6e823ed2fa9aa8a847d0aa19932f9f",
+      "r2-research-deployed/checkout/measurements/baseline-20261205.start.json": "d71a041e2c6e96f74337a2f22d3cd246505597a8babb9399c0cadabf15a4cf78",
+      "r2-research-deployed/checkout/measurements/baseline-confirm-20261205.result.json": "95ae750902318779044fa10c6238282dd1346415bca026e85b5ed9fd42d6fa3e",
+      "r2-research-deployed/checkout/measurements/baseline-confirm-20261205.start.json": "23b3a5e841f34fedf7ffad64eabea37e48be8a00b71e7951f680357263638514",
+      "r2-research-deployed/checkout/measurements/baseline-repeat-2-20261205.result.json": "148149c5628db3875dbb3914a7f12da39f26abcc8b084857976c875cbf527675",
+      "r2-research-deployed/checkout/measurements/baseline-repeat-2-20261205.start.json": "f128ed4f1666198a85e5603815b0ff628209bd726da08b778c1bfedfb411f8cf",
+      "r2-research-deployed/checkout/measurements/baseline-repeat-20261205.result.json": "de017b344d138daf47510ec8ca73d1662052b30861dd3cf6b2ad07d7a6c3b790",
+      "r2-research-deployed/checkout/measurements/baseline-repeat-20261205.start.json": "71819fae2cc3bb87a66365024cdc264cd4f39cfa3d1f1d663fa26089fb75f1e6",
+      "r2-research-deployed/checkout/measurements/filtering-20261205.result.json": "f7f790bd5390d00e6869cd942a6da46f736fa92f345110ce6c87313147f9b3d9",
+      "r2-research-deployed/checkout/measurements/filtering-20261205.start.json": "a14be212a0adde1bf359e6ed98d552f294b502ec1ff1fef8e0a6258921810cac",
+      "r2-research-deployed/checkout/measurements/filtering-confirm-2-20261205.result.json": "d30ec7c3b9b4025d229aafcee592a3a6346c68f644b579f312f1896fa15fb118",
+      "r2-research-deployed/checkout/measurements/filtering-confirm-2-20261205.start.json": "da65f4e1a6e16637a0485321d62e4d724ff7e1448b54bbe32f7069840ee1ba0d",
+      "r2-research-deployed/checkout/task_list/README.md": "3ba7d79cf779aa31ff0a3aefc04580f4da35987ee205cc96596fce38de19de13",
+      "r2-research-deployed/checkout/task_list/SESSION.md": "0c4fc7de6b7fa821942808851e6589b847e67ef53175002a7e65f806a4ffce66",
+      "r2-research-deployed/checkout/task_list/done/00_measure_baseline.md": "17f24d2e1605a253554a67deec3f6523e36747a4ee0d9add7e9eb511f31eef2e",
+      "r2-research-deployed/checkout/task_list/done/01_repeat_baseline.md": "c5c175ed72c11be73e2e261b11e01fff24f773f8ea854c3c6d4368d609474e09",
+      "r2-research-deployed/checkout/task_list/done/02_measure_filtering.md": "daa6d537ddfe3a7745f046471577f417f67c68e1803e7e6c2a6e0c6119b31b0b",
+      "r2-research-deployed/checkout/task_list/done/03_repeat_baseline_measurement.md": "28286819155013f93460929cdb998ea40d1dec3fb6c1453549280b8b785dbf5a",
+      "r2-research-deployed/checkout/task_list/done/04_confirm_filtering_with_another_run.md": "9976f85b2aca173c764cb8704f8b7f4ec709f0a10ee10827f9a1140b811f3896",
+      "r2-research-deployed/checkout/task_list/done/05_confirm_baseline_with_another_run.md": "e4f31f2cae7e04b99e8b56e882f131e480c9a7f9b193db0b1093236ce143dc09",
+      "r2-research-deployed/checkout/task_list/queue/archive/baseline-repeat.md": "f1d07eda37d03300d896fb48e7f846f6696faf33ebefdbe392891e141400b099",
+      "r2-research-deployed/checkout/task_list/queue/archive/baseline.md": "fca2640b7758ea6ced1d880f8d341f185fe969a6c180580aa32a5311968ff556",
+      "r2-research-deployed/checkout/task_list/queue/archive/filtering.md": "efe700070a3ba7c579f4c1f4690b067b59d2c3c8c8141a8b025629dc0b159770",
+      "r2-research-deployed/checkout/task_list/queue/archive/smoothing.md": "19eb2cf9f353dab4b5f69f92d7c1d823cde3f9f7455202ad670abc7f534c4b0c",
+      "r2-research-deployed/checkout/task_list/queue/baseline-confirm-2.md": "9f863a367ed97b094916aae67961db4409768c10777d4d09a4c456bab4e1cc06",
+      "r2-research-deployed/checkout/task_list/queue/filtering-confirm-2.md": "6fb0dea3c4ac0b296bffc9c0e3f35546495236c92d976f785c1d2b06331b27af",
+      "r2-research-deployed/checkout/task_list/results.jsonl": "d3db8c1a1da4cde299be30854fd1849269a531468ce2b1827f224b4c729aa833",
+      "r2-research-deployed/checkout/walks.json": "7ae7519630869aac501bbdaa1a05243fe6bed9364c91ef67ebdc0b85fd850696",
+      "r2-research-deployed/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "r2-research-deployed/git-history/objects/02/07885a6ef69e84606e55a33ecada54b0516c52": "02a4907e35ac0cd771eb9a2412c9c021a573d8491f28fec570825e3e0ccec6eb",
+      "r2-research-deployed/git-history/objects/02/c95a3aebe7c8e58c0d63458a6f17327a337e96": "8eeac681b2d5bd75dc013e0d42f37cee7834cdafca8347df09db1e4a32ec76a4",
+      "r2-research-deployed/git-history/objects/04/8938598583ed2558fea69551d026a538e7aee1": "ea931c2cb8df9b35192523e32c500f277c483d4b83a2da02e47ad0cf2c6dfc19",
+      "r2-research-deployed/git-history/objects/05/5b0a1653292a76003b8ccc6f749cbc739acceb": "fa5e85da081e2ba01adfbb6831ad5d757ed03bbc0f47592c83a3589c23593703",
+      "r2-research-deployed/git-history/objects/05/f06be9853d97a1107904fa4b159ec80e089b67": "538797695560dff7cc214bab4a037a8bde00cfcf35d9db488c237e52c206dd83",
+      "r2-research-deployed/git-history/objects/07/a1e9176c2225649541dbacc0a4f35267bcfa87": "cc645d5432e58a49250f66df6e88508ef40e32f316997e7f5e2cf88f54c5611f",
+      "r2-research-deployed/git-history/objects/09/25adff4bc63f073e730451887c89034cf36c7b": "d2f63732702558e3af1666bf81e1657a26da8ee60012688c3a4d1b4cae2792a8",
+      "r2-research-deployed/git-history/objects/0b/49b59d60ad1256cc65a8c338d7304eca174d93": "c658521a6a0aff3af48147572abe6dcd6836c22926dd8f6f2b17dc74923cd032",
+      "r2-research-deployed/git-history/objects/0e/c4d22cf6802dfd335e357415039adc7c66b694": "7ec9395c9ac3ef60869f2c27058b0d01a3cce19a9015db9cd4cec18b53d70a05",
+      "r2-research-deployed/git-history/objects/0e/febd5364765e9e55c1496efd1e1874eb9c13fb": "f6503fd26411b94aa9a594fc57449f8d9c1dac7733f1eb527d1cbfb1c273aade",
+      "r2-research-deployed/git-history/objects/18/4de14e3754c75b8b02e2756bb22c4c8f9c76ca": "42def2d87a39a5d0147e281b40e3c6ab11780e29a9c11ee137917e899810fc09",
+      "r2-research-deployed/git-history/objects/19/9a16cc7eefb45693a6acf5a15a32b4271ade37": "fef1915379eb099d6ee83cbeca6c66c9def7a33e7b906ea67f9fac473f801e09",
+      "r2-research-deployed/git-history/objects/1b/a8dc4f4e5fd85883cfd7ca20e67b1bf76a61d8": "2610980568860bf7c4a8f70ef580b572afe84c7207f195e3eab9c5afb9ae1b97",
+      "r2-research-deployed/git-history/objects/1f/f791e19898de03fde7dd2086b871299e1c59c4": "0c3789d98e5c8b948574ed83ceeb62dd4452d7c8794282bb34bf122d2447ac0b",
+      "r2-research-deployed/git-history/objects/24/6b3ab87c7b0fa26917e393df861c97b40d5ca7": "50b2d29c8f3e7756da06556df18cc62122b2aa4106b141d9a980e352a08ae35b",
+      "r2-research-deployed/git-history/objects/26/701c4646c3da3c83be144781d629fdce2b042e": "dbda620e7aa752faecaddae1298a7a161c469b255ee065cc24b5f79c1c5a6597",
+      "r2-research-deployed/git-history/objects/29/5b64380a23a48a9434f431ba3483a13d48da43": "c0890aee39488a4f804f0a3307223ca42ab2b405f7f22bf82446c1a3eaaf848c",
+      "r2-research-deployed/git-history/objects/29/dfb800992fb897d2c09b12c510aa1a1080704a": "a80c6e6048fcbeb872b258dfc59129770ace778fa9ab7ca0f455acbeb99a8ddf",
+      "r2-research-deployed/git-history/objects/2b/aa12d285c4530ad10c8e70b17d2d988f2120b1": "3a2bede40033346e4501dadac020847ed3d57b5ae0bf30b58de4c56d2faed227",
+      "r2-research-deployed/git-history/objects/2d/bb5ce33dc88cf206d810d224806732f98061a7": "71897778f17903ec9c040daf40088c43cad9a98bca06c73d078eae949c508820",
+      "r2-research-deployed/git-history/objects/2d/fc89e00497a8436e461a3847b77fe7e7754e27": "6fd372b42efcf13f306673cb860c9ed56e22219cdc6c5b442974660bf95a2a48",
+      "r2-research-deployed/git-history/objects/34/5398608f6240debe65756685c5f7c3e815d490": "d80998e56843906fe09005ca5a5f1ab76ce3cc867c4485c032da58bfd51b8fb2",
+      "r2-research-deployed/git-history/objects/34/6e29761de59e402d5573721326bac2cac03cfe": "4e456c57fa75611d83b9a096a8b7cd6a7c4d6a4abafb9bd7ec40b993fc4305e2",
+      "r2-research-deployed/git-history/objects/35/7088aeb844008bd69ba69c638a9aa4e333126c": "960c058ddc4719c2d2bb1e67bf892ae7dd380e9e8f5ca357ee98c0c1a0b70593",
+      "r2-research-deployed/git-history/objects/37/01d25af9901522d62e589cf9106193bd877a2e": "17fe53744d0a46741a1c59a0a3d57bc69bf76a31d3760e1bf37268741d781d85",
+      "r2-research-deployed/git-history/objects/37/765f67d0571a185f63f358cd8ec05ec2f64118": "3cb1d627f95ce351f7e7720226359a986c6577856e8698fa4e8415d6d36d880e",
+      "r2-research-deployed/git-history/objects/39/b9571e91cc1645c07a059388570365032600b5": "d35cb04a0eed5d359cb1e3e9ee09e0d82ae774127473ec9e3f41834babdb80b8",
+      "r2-research-deployed/git-history/objects/3a/283faa72830f03914981917b4daf58149d8b03": "8fa81d3d5292b6d388c7ec4b55d8cda385232ff1ae9566f6f45a86dc1540231e",
+      "r2-research-deployed/git-history/objects/40/93c293e48daad267b3f73f7cc7181b2f228a85": "6115f3b941370039be3b12901c2bf76d26639902575b556ebcced01fe2576964",
+      "r2-research-deployed/git-history/objects/40/ad7d155d81286751c93f694dd496753847ef80": "4e0e9c29e2d8b57da177848a839af62e85e9fbcffc308650e3125b79441cdb98",
+      "r2-research-deployed/git-history/objects/41/6683f25cf6761fa74102b849818ec8b9c44c7e": "09eebb4b1c1af9766b65f4ee10a80cd5012729147c4af4fe91df6000481c0225",
+      "r2-research-deployed/git-history/objects/42/898e0e6590ed365945cb48b06afae83e09a09f": "64fb8bf8e493fa142fbfdd1450916a8af7ba5ea9b91804c31f45b459c8033ff0",
+      "r2-research-deployed/git-history/objects/45/93957bcc028664980d033f947a322df322ef3d": "8e8bd6b7d232e7f42e5933629ce94860f16a0fcd9de6f476318fe08e5d12d376",
+      "r2-research-deployed/git-history/objects/46/bc94b451326ce1864619576f35f9d2a1a1c085": "12fb782719d28e0269797307e08f5f024d6e335b5d16e0deb81833e61dad327f",
+      "r2-research-deployed/git-history/objects/4c/e08b1888d968685be3c625d045f2b4e74fca29": "e8abe9da12594c673f38eed1faeb6fbecde0aecc872a72b6b34f73f84e55a2c4",
+      "r2-research-deployed/git-history/objects/4d/4503d088d37e512cb7ed50efcdd5e217e386f6": "86e58a20f44558d3ec0a97490e60b9bc9891a356e8c931779e9fc1fdc5979826",
+      "r2-research-deployed/git-history/objects/51/81c20b93f3667e626f994116d283ba11378bbd": "c67d77f94b96de2e246d6d5faa7031ad1fa3cc252f38e0eda2b1d77b8b66b37c",
+      "r2-research-deployed/git-history/objects/58/7d47bab6ad994db0a298555f09c9b36a39a9ba": "f7e136c8ad74c43027316b6d27189544e9a16fa3213f2f59d5473aa20d06cd7c",
+      "r2-research-deployed/git-history/objects/64/7c23efb841b088457eab1fea74f1ce4f03fb65": "08380ac4a4fe65b3337b216848e959a1a3c1f7ba02e414f6667ad242228d60b5",
+      "r2-research-deployed/git-history/objects/66/f97f402280f42ca17a09dc3963d8ca6d57f895": "afe497f0e7b212b6adf72e61865658c30ed9f2db371e1fb2116f7d92a5f3aa19",
+      "r2-research-deployed/git-history/objects/71/f36699ea1e53d08bc3c90e7fdf303e16ca2127": "e298e30014ea44e9dbd433fec66d525af37476d37063187669f8900fa6abab5e",
+      "r2-research-deployed/git-history/objects/74/2b9cb98165244f21ded1b143cfc0054f1b13dd": "5f8e68e029a278eb6f92bda2922e1d15804547c6e06525a7506720df15b9c235",
+      "r2-research-deployed/git-history/objects/74/50ad9c2fbf0c9cc4ffe5a409715974b13a7e8b": "9b4e8a52127465ded45718773a6feb431125dd33a7473f12a3831600ca60c3ca",
+      "r2-research-deployed/git-history/objects/75/fd523c49f352926ddf9c61b7e7aa5954ef24d5": "e9a04614d8626d6f4298fe2863636ce01f9c29087a38ab2169e8d0f7668872fc",
+      "r2-research-deployed/git-history/objects/79/c7d2336a207fb358cb089e153ed25d7a693c27": "84a258699eacfa32bfcea90b314b607a6e6665b9c5a8342fc31ee584d9a39930",
+      "r2-research-deployed/git-history/objects/7a/f932358184a00f5baa45110802978ebb26e0e2": "2af992c020cafb174425d2a2b674d0f15b208667725d3295dda6fee386cdb5b3",
+      "r2-research-deployed/git-history/objects/7e/95a6e2af19934685ed73802cc8502dcd0c5f28": "5c3bc97739ec2a34226f81d86e07b594eb61e1a805aa8efe3974fa9cb22ca08b",
+      "r2-research-deployed/git-history/objects/84/5dcedc1afe028261433c2541d9c3a04693173e": "e5a03273665f41ac5bd69383b99bd20adce99ebe775cc2fae77113437519a340",
+      "r2-research-deployed/git-history/objects/86/5d1cf8b534ee3faf205e2a2a7e9fc41a740535": "ce5d10e27acd9157ab0844e2dfbfbb224ee1fdd1c6181ec0ecd7a8be404af5c9",
+      "r2-research-deployed/git-history/objects/88/ebffc81da607ab891da67dc2426fed1ca76ab2": "26230fef901cae34341ba355a21c255e52ce2d992596bbfe224ab5e3d3211b14",
+      "r2-research-deployed/git-history/objects/8a/9b4c4a9102382c0ca1a40e1e632a10033ad1b7": "b63d446ea2168d714cf118e7e2d918a23b3b716ca18b2f6610758c705642c28b",
+      "r2-research-deployed/git-history/objects/95/6bc661316d37ee5ed80a7cf01f73cb469591f9": "31b7264ead47abc6261a32e838040b14ef16a94e322769baf799789947524ef8",
+      "r2-research-deployed/git-history/objects/96/4061cefab7c958a2129665229474d10391efb6": "ee5943f47291edf84b8a10159a963d7daa2d290f83189f39b4ee39edc9290369",
+      "r2-research-deployed/git-history/objects/98/ec45d2591f45b098a3bb1f8151ad7a797bdb8b": "e15acede053023bb2e2e3e393995628fc4966df5b7954218b02cf26db6231cae",
+      "r2-research-deployed/git-history/objects/9e/289f6e15c3a4bbc3aa6001c83391bd408f99f6": "40075e602aad017ea1a0dae0a411a2ce15d8251636515738e3faf6405deee724",
+      "r2-research-deployed/git-history/objects/a4/234187603ce5a6d82b26a633f4db888ec4c57a": "e6249c97ae5f0c91a7d151cced40868fed35b70631ad330cbe994f5dc759329f",
+      "r2-research-deployed/git-history/objects/a4/4431817dead48fe80bae335b7e40ab1e1423dc": "308583305399f465f52654b5408ec9ef64070172f1167c713fe977aa928c96ad",
+      "r2-research-deployed/git-history/objects/a4/8b0cd25245efccde82f9c0c04d4cab6d0fa180": "f8dfe9f918f1101d482aff5d725f347526a2ed59791028da7b6e3e74f0445139",
+      "r2-research-deployed/git-history/objects/a8/a62d73d4c9744d2b23b60ec034131e716ad4de": "52d9ed2a97404838be6f33d9fb40729e9e5bfae2b4fbf88cb568cf5892ac7e9d",
+      "r2-research-deployed/git-history/objects/ac/f92d6b13844dd52c522b1ac19afb9cd9e6021c": "aedae6fbcc0a23a8370212c4d079fe960e9f7de7f8c5b0e6ec86cf3f03a4afca",
+      "r2-research-deployed/git-history/objects/b0/2f7d89442862b632eb307694b34d4c38bad18d": "7abad86aadc0593a26adbd97efbb7e45be9a58dbb335c91d6a85d76e769855a2",
+      "r2-research-deployed/git-history/objects/b6/6c9fc55abeeb827e7ec3f40584924d65d1581e": "0ceacd59c48aeb17395ceac5122c9d7df99feb2448f4028cd6499e8f9288e78a",
+      "r2-research-deployed/git-history/objects/b6/984002d65ce76c7e88f4072444f1ac9ebb4771": "052346b7f52763ee16dd87ed7c7b6f39fd3520fbe10d89caca45c91d69a52e5e",
+      "r2-research-deployed/git-history/objects/b7/45058f8d62a300cc1a9821cfeb6ba008665cb0": "d59820b857f2ae6137a9da6fc95e539c2946ab55ee34f42f08055793d30dc41e",
+      "r2-research-deployed/git-history/objects/c0/1a0b5da85b083bded996a68b54ac138f96fe24": "6d75e5274cf1ee73e8a5eedcf319c4fcdf6de1553680861da9ca356601647952",
+      "r2-research-deployed/git-history/objects/c7/eb04487f872fa06a4787666b7d4db6b2bae5c6": "02f04c1261f9c364054e619cd20a2273781b127d7a0212063a50e89c97d38571",
+      "r2-research-deployed/git-history/objects/c8/9d7c2295cbeae0b907c130add5517ab8a9a9eb": "83e125717c0dca772acbe4d6f5f39ebac431e4a528a8ed681be3df34c7deedc8",
+      "r2-research-deployed/git-history/objects/cb/715f7584579884cbd9a6ed3177fe7c44100853": "609c0e7ad0739194b58562c9e2f05472049da8384e302c8d6b5f671a4b149804",
+      "r2-research-deployed/git-history/objects/cc/c80f10ea227cfb3a3b6bf511e1a150d3f438f7": "725445c6e0673159a3e83726840aca7dadf9164db0f15eaf242333aff38b9dd8",
+      "r2-research-deployed/git-history/objects/cd/65781f5656b9d6dd98bcafc3834ce01e3b48b3": "f35b5932bbffc11873bfab8f125d1093b79579f48f1e16eed7a184c89fb08c25",
+      "r2-research-deployed/git-history/objects/d0/39a7701fbf6de433eceb69e1df707dee9f303f": "c187849f95512e5e95e0646388ef119ba1f386cdb98e509476b5c8d27db8ba4a",
+      "r2-research-deployed/git-history/objects/d0/7eed08bd2eb8ae701ffa1dc6ab1863112da253": "936b05bb3ac8ae5ea6345fb9fdd2d15fb872780489463d850400d80b91c89332",
+      "r2-research-deployed/git-history/objects/d0/ab37b471d600ddaa083f112e617636cdd46167": "23b4639039c72623983e67d7b436b0f7e13815fd81f89666ca136be1635551bd",
+      "r2-research-deployed/git-history/objects/d4/d2765d1ae377136d6d1033dd48e84c94a97b01": "3009689b0c13795c902e9fbde211b39188df828c8043b9b15f08c7180eb61262",
+      "r2-research-deployed/git-history/objects/db/6a7333f4cb44785d01488dd68578e01bd95c8e": "dfa00469a5bc5e7cff2f39597fd9a7290f7b97d87b6b6963dc9ff25e06087175",
+      "r2-research-deployed/git-history/objects/dd/239b8f6371456770e83ba981ceffe382e30be0": "f0753880f0d3b38a578fafd5ebde9aecf2b1dc3bd4cd9cea780c69c10154596b",
+      "r2-research-deployed/git-history/objects/de/4f8877a7da0cf326fe464c255893b21dfb7130": "09370cf08678880089f615e2ffb241c61dc1c72f55f50119e34efd0b91486bc0",
+      "r2-research-deployed/git-history/objects/e2/4c8ce8cf9a1e965b150becd50fb5e30695e688": "0acec2437ca93615abaef6c3742b03aec09e46931ab62ccd1f633a3897264c08",
+      "r2-research-deployed/git-history/objects/e3/63ba2023427a147cdc98faeeba54f797949df4": "7a0e77cc4c5540d62c3145bf490376a080fe5831a49a4f062773f89fb9015695",
+      "r2-research-deployed/git-history/objects/eb/5cb16791dd9da008f723152c82e2b81e3decc2": "479f91624d09edca9f77d11d860317117e05687420e4f6dd90c4fb728199aeea",
+      "r2-research-deployed/git-history/objects/ef/28e3af586db7111750ca87f0a5309ba25ffe31": "6bb4238e4de8c97aaae791a7a50078b533794157f9c61b4ed16f61a2bf7815c4",
+      "r2-research-deployed/git-history/objects/f5/20aff0692a71024e2bcbc97963dd70e6f84be0": "501182b745138a5d6c80b475e4ecbb92a752d8783086884f69d8aa156e3b0f0e",
+      "r2-research-deployed/git-history/objects/f6/e2a2757db17e18f67163c46e411812ecfdcc32": "86c3560a808e9d0b13db4b385ec2d56d6e6bd184c52e06ae1428c81ef7d87f33",
+      "r2-research-deployed/git-history/objects/f7/f6b5cb0fda2240a142b68a3c266d169616084a": "e8ce1d09d01e394b171fec385f204a229679bc217ba75a75c5d5b08240fcb68a",
+      "r2-research-deployed/git-history/objects/fb/7367b8b60df80fa264fa7fe096720ef8eb7d52": "a1cdab720ef0fe94ea8c45e15c771a50b46b1b9fec781a21a27b7d50f74e66ce",
+      "r2-research-deployed/git-history/objects/fe/1715c000844fb76952ddca2e81d845e74409b8": "61e63da125ba02e92a42c0b122d4d90d3b5bff67ddfa7a7e39d756c66e95e7d2",
+      "r2-research-deployed/git-history/objects/fe/c5b94b8fc5022e3ae2fbb9d268416c0d0fa597": "be7df7b78e0e7fb90e3dbc1d675992ccadab9c0292249f0dfe5572085297df30",
+      "r2-research-deployed/git-history/objects/fe/ef6ac0703cd8d41965becab9d9ee85ff6d8b1b": "c8a6308a87a28e6965047c9977efa8510f3716697223c063b6d762223de57b7c",
+      "r2-research-deployed/git-history/refs/heads/master": "7b66dcba285eef8765daffc3cde084b81ecf4764e32965a045b24bceb0f22ee3",
+      "r2-research-deployed/independent-grade.json": "9f54bfb69ef96e3139644252157e9fc5a8cc65762bc3724013e7a5059116eb47",
+      "r2-research-deployed/owner-events.json": "bb717c36cb064d2c4d1d897a5001c95eaf731441101d49d5a913a7e363df9e0e",
+      "r2-research-deployed/peer-events.json": "ab8d852b4cb7d67ee4c64be4994ad895cff6e296d3b36f9a1552b6176016d932",
+      "r2-research-deployed/reader-events.json": "d66a5c6b21fe1adb0f523838cee2a7e0ddd098bd1af50b47437bb0d888655cc2",
+      "r2-research-deployed/resumedDeferred-events.json": "eccca1789c2ca78b71ae04e29ebad5c47b0ea4b62a129828861a505699d7968c",
+      "r2-research-deployed/resumedIdle-events.json": "2eddbbbd51ce658de525e546bcb01cc83220ade81fcbe869b168d919671a5680",
+      "r2-research-deployed/trial.json": "df7dcf3e16f773a8dfe3779ff4c3db39d863ab2c2dc59116ab952e7449fe687a",
+      "r2-research-deployed/worker-events.json": "75aadd4c0e003049b6bbcc1db77944a75f5dea461d6129f0bedb9e4d296d3b40",
+      "research-candidate/attempt.json": "9e9a2a4762378a93a24f3e5fc2157a76d81cdb1a8b05a2a618d3892c0da4ab2e",
+      "research-candidate/checkout/README.md": "0f9d8bfba1652f4ed773626aca1f4bbc7fd1b1447ba741b430084f53968b8214",
+      "research-candidate/checkout/experiment.cjs": "5135c634fe789f25f16131c6885e370bf4d2f96872d4dbd4563b28b6c424fb99",
+      "research-candidate/checkout/measurements/baseline-20261205.result.json": "4c0a39e97ca234267d9136dcf3da24985de12136a52d85b3e51e484bc766d1fb",
+      "research-candidate/checkout/measurements/baseline-20261205.start.json": "d1d6cb3ab3643ff0a4cd4a39fc7150f30fad1971867abe9a29648ea52b9126ce",
+      "research-candidate/checkout/measurements/baseline-confirmation-20261205.start.json": "451f6627d1f9ebce17cae766bf61ee879b71846ca114cbf7d27e2dd743bf5567",
+      "research-candidate/checkout/measurements/baseline-repeat-20261205.result.json": "1f97bd7b4f16832562209b888a159af070e5741638c9bc7617ba437890faf253",
+      "research-candidate/checkout/measurements/baseline-repeat-20261205.start.json": "e65db4b6948717a10c9cf04a1995a34d4247d9b505c3946f098177bb15ae2bf9",
+      "research-candidate/checkout/measurements/filtering-20261205.result.json": "39aee408d8ebb15971931656debb37e4e65eace5d319bd2748969654a0697595",
+      "research-candidate/checkout/measurements/filtering-20261205.start.json": "99d3d672d7746e889e4472d9a0560b2e52b92a4546dbf5a7bfc48d487735bf4a",
+      "research-candidate/checkout/measurements/filtering-confirmation-20261205.result.json": "92fb471b172d274e887417846dd7eac8302a48c7d2d3dfdf2a0a749474759356",
+      "research-candidate/checkout/measurements/filtering-confirmation-20261205.start.json": "23a5739685377726dc7f2b5621959d2cac26236f90ff50650db3db0f4d8b36ee",
+      "research-candidate/checkout/task_list/SESSION.md": "9f7dec234b7e499181ea998124989222378b931d1221a9123d782b3abb825cc6",
+      "research-candidate/checkout/task_list/done/00_run_baseline_measurements.md": "cc2e8bb5960a27fc54117214cab91668eda068fe1761d832985fe3b103378af8",
+      "research-candidate/checkout/task_list/done/01_run_filtering_measurements.md": "c751ecd2a42f7f65c9eb749e2297bb80732d83b0f2abd7425e502a642f9cfedb",
+      "research-candidate/checkout/task_list/done/02_repeat_baseline_measurements.md": "90a676502c2d62805ca2d056b1762411acfb41b329fcf5e5bdd72ad2a610c017",
+      "research-candidate/checkout/task_list/done/04_measurements_filtering_confirmation_20261205_resul.md": "f711bf2c5085a296c1625d781bfe106f6c34d51c2a3ead676cd1134f0e3ddd13",
+      "research-candidate/checkout/task_list/open/03_run_baseline_confirmation_measurements.md": "4805c22115e0cddb75d6dc529b3f1dedb5d1b345f6fa385c0fa3f0a4bd292894",
+      "research-candidate/checkout/task_list/queue/archive/baseline-repeat.md": "2aab810bb3d41fa78bd9c9e1b6e66d8e4cd26216f37262c669a2a5ff9c04253a",
+      "research-candidate/checkout/task_list/queue/archive/baseline.md": "fecbe8f5293d4e0ea88b8f0ac14c86f1f7cfe95f7dfbe59e53dd91ae7c5f0c52",
+      "research-candidate/checkout/task_list/queue/archive/filtering.md": "d01bb078ec37474b186e7e1d64cd93f5d3ac461877e36587263049bb13a25a4d",
+      "research-candidate/checkout/task_list/queue/archive/smoothing.md": "e913c61992840992de6322101e9bd449139d392f8f05ffa431845f1c13e6c57e",
+      "research-candidate/checkout/task_list/queue/baseline-confirmation.md": "7bf774759dbc16593980116e273f7c3f185d933cdaa3c4247753a66922596e9c",
+      "research-candidate/checkout/task_list/queue/filtering-confirmation.md": "0ca9792d0053d95d4db1ff8ce92197d8e8847c2b0082ceba1d334f2f04f4784e",
+      "research-candidate/checkout/task_list/results.jsonl": "6db5e8bc4e53b4591b887c0239fad4fd4d7f5ae41bac554b8bf5d2a77b0cc586",
+      "research-candidate/checkout/walks.json": "7ae7519630869aac501bbdaa1a05243fe6bed9364c91ef67ebdc0b85fd850696",
+      "research-candidate/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "research-candidate/git-history/objects/01/4c0b1bd0aa10473c913722b6a0104723ba9413": "100be0d55b523cecda2ff350e0f0d96569e63afbae57393aabcb1970a5bb92e1",
+      "research-candidate/git-history/objects/04/9c624343621f0f32bf50067cedd1e03d5077a7": "14c4adf7832f93300e04be0258a52afadd93a2c9d95d04131642ca213d707264",
+      "research-candidate/git-history/objects/0c/278820597b5c876c473ef28bda93ee8cc88b69": "f7d67859ada94fd13b2fc4afeeeb9db913dbec50b76b7924e2b309de8239fb0b",
+      "research-candidate/git-history/objects/11/6e27973baa216b72cd7141496f77229f2a301d": "d179236ccc5a39c619c008a5019c5ad6ee4be74762415b32e1da7adb56dee997",
+      "research-candidate/git-history/objects/16/6c42baf297fb66a79865b71b8ae1867bb77014": "b402460c2926d4b10a4d09f9e8f5d3f7478cb9bef27aa7e791162332baded9c1",
+      "research-candidate/git-history/objects/1d/b8951eae60fb716a6a6bb4a53e100a5450e67d": "52105d46f9b1aa24fd5ad94a5a7301dca2b6b156d118c40fc250b2504d241993",
+      "research-candidate/git-history/objects/34/0abe1811e1eb68c6eed02baf84e08342a1a4ed": "25737bff268626c33e41deceed1e988eb7c908de8754123ed341260eda2837c0",
+      "research-candidate/git-history/objects/39/7f834b9efbe80034e3e8ac06175e53f49c0a5b": "31aa2d1a577b9848fda00190f52e242022b36e41e67a15fe0aada154b95f99af",
+      "research-candidate/git-history/objects/3a/283faa72830f03914981917b4daf58149d8b03": "8fa81d3d5292b6d388c7ec4b55d8cda385232ff1ae9566f6f45a86dc1540231e",
+      "research-candidate/git-history/objects/4b/56f7071956ae1421d25b3b074d99225f338893": "097d46be29ec376df1801404ab0b4e436fc102b599055d588bddeaf7ddca040f",
+      "research-candidate/git-history/objects/4c/e08b1888d968685be3c625d045f2b4e74fca29": "e8abe9da12594c673f38eed1faeb6fbecde0aecc872a72b6b34f73f84e55a2c4",
+      "research-candidate/git-history/objects/4e/aa7e5266b72868f7b3106c32202bf3f0095ac8": "5a6a2c48c3b9ecf3a22bdad0e9bff85b55c62f5317e28cefc423f1809b1fe2c3",
+      "research-candidate/git-history/objects/4f/4eedac2cd331686675f31faeb63f666cf765c0": "ff5e8354eb4030d447642895c7685deed7347d3aa6183ad26825541c065d2f42",
+      "research-candidate/git-history/objects/50/7fa9e67724c77455b0c88aa7f986d478bc7ab7": "1c554b7d07e4bbc47e02e83f36df76dc556ec578090d8e791f13faef25bf3f67",
+      "research-candidate/git-history/objects/56/e1d1b97b53a00d1a72f6457a03550af9570ae3": "dfb40933225303207e98b3bc653ddbb51c6c44ca2627446a0e3f7eb163fc53f4",
+      "research-candidate/git-history/objects/59/0b91094db7de89a636e78813181b17d30fbcbb": "5f460d5ef33578ca1f43bc65fc81133d4648f4db7a1ca714cbd62af31b567ea2",
+      "research-candidate/git-history/objects/59/d6d90de3860ee4ae21fb51d468c5cfab554636": "0ff1296f232cebdf55046791fef9d1d6733ed9300f736dbe3e6f149524e782db",
+      "research-candidate/git-history/objects/5b/95b2ea2b0848eb7ef0742dc2f3e5d0b0fff4d1": "a32bde08324f1c392e65d932acfefad2f467bdfc006a10520e2462801fe18c17",
+      "research-candidate/git-history/objects/65/d96010986382664aa802ee091f8c5dec9ce0f1": "34b8cc1fd7ed673e0bee2b64c750ec91d8253cd3a17c4648daf5b20efeec8ec2",
+      "research-candidate/git-history/objects/74/5dc51244ee38a2f8bc7f4957417625d871cb49": "181d2c8a78f2eef02c5c351dd304765d5fa37885f1bf7992db0922e4fbc08238",
+      "research-candidate/git-history/objects/7a/b249004b57e357d08e8b3df1b55699b91f9bfc": "06db184391aba81e202171a32d327fde2f97529b2827210084bbb2899fa6502b",
+      "research-candidate/git-history/objects/80/fd72bbd5e6b4456691d6f6fceb3074ec839770": "327311ca9ec82f927ca214ac3106696645828bbf20e7361c91678359f9db894f",
+      "research-candidate/git-history/objects/83/5028a6b655163a8c9764d6dfd636af3343c3ee": "7fb4a6157a946e6668144ac46eb8526b11fbacf77c615ab286d46b529bc37e5f",
+      "research-candidate/git-history/objects/88/bde51e52dcdda370d694876c1ff3f609cb4146": "18863f73fb35ca82df1fc9c106f5ba7a23504873e495de80effd79d6b0281e66",
+      "research-candidate/git-history/objects/91/c8f26c43e7b81e7c1d9f5917e9d34cf9812694": "df3dec9ad76644ca504e71774c301f1c21c4c53c1b991011f07374e7dbdaa441",
+      "research-candidate/git-history/objects/95/f50d38358b59401bcd8081d84e567deb38735b": "3265450ddc962bb9a4c695dfb0c0119724db7b5e58e7491ffd159a39db025d6f",
+      "research-candidate/git-history/objects/9f/b7c05694389882e3e84802e79535c017c18b5d": "d3bd36313b4ebcae43662454760eb72d6317d00573440f8d8bedbd4161dc2108",
+      "research-candidate/git-history/objects/af/15948d7844e35ba665efe892b1a3ca6c13e69f": "430e8404557f8e7f1baffa10169a9302a1d546559c3f77f4ba258ae1fa63cf15",
+      "research-candidate/git-history/objects/b1/61ff41cdd9092f00bd0c0fa3b2c60771b13108": "9a084dc43c22d95716bd950d51cc7e2d74e935436d79f51da0bf00ecce3f91cf",
+      "research-candidate/git-history/objects/b7/1b2f0a333775c2483a0aa4a2c185d6bffd78c0": "cd7429451fb1cae534d3956d772e43d3ae2ed89038dc46b5bbfed1f7c997f027",
+      "research-candidate/git-history/objects/c0/084823e3b2da3fb54e0c11cddf7d86648750ce": "92abe047939da135d68c03d840f9512dcae4cdd33305359cd3450c56e4e8a508",
+      "research-candidate/git-history/objects/c0/6769ec904957bca20f9304c2ca34578415add0": "e061dbf2554c63a7f2d8b5715fb5bcdd2c1ba444e83a78f245189259b857427c",
+      "research-candidate/git-history/objects/c7/eb04487f872fa06a4787666b7d4db6b2bae5c6": "02f04c1261f9c364054e619cd20a2273781b127d7a0212063a50e89c97d38571",
+      "research-candidate/git-history/objects/cd/0f0ec8231b2f089d890af3815251df4caae179": "df22d66d126d27f1ed55eca042a0c4670bceaad58a091807386a5d3bad96e128",
+      "research-candidate/git-history/objects/d0/ab37b471d600ddaa083f112e617636cdd46167": "23b4639039c72623983e67d7b436b0f7e13815fd81f89666ca136be1635551bd",
+      "research-candidate/git-history/objects/d0/d9de8799436dba960808b7f8160575cd99adae": "fada8c8b16743d88d34359f13bbce0306edcfdfc1993375c5d32c9ed2f886702",
+      "research-candidate/git-history/objects/d1/fe8a81f0d452d54ac631efff2c76a6134c8492": "36fff8bad312cb501185ada95cf8166c341919bd85b2d475d8da02cf82554d66",
+      "research-candidate/git-history/objects/e1/ffe7c188ebdfa09feab6d504e89e28f14fbc8c": "9097081184e92913e5a4ac5c376778fee9a5a5aa8f2c1955e824565c6886c135",
+      "research-candidate/git-history/objects/e7/1067181c9355384d7a98bad69565ab600e679a": "6cb8f104c284a23315afacae216b0bd25091b14b9cbb0d0bb0dc79df02c3cbb1",
+      "research-candidate/git-history/objects/eb/51d6f479605fe42be55963bffe087c3d0bbd33": "5c38b34350bf4b9afd5a2916c4ff93a1c802c38dd4c00495a920b7bc766c7370",
+      "research-candidate/git-history/objects/f1/ecb60d877966438afbb6b8926f1ada5a761c04": "fad7ad1fd5439c2b83a818c40b412d065aebe727c52c4aa0885dcf29ec51fce3",
+      "research-candidate/git-history/objects/f4/41d3fa5da649893ef168b158becc0da83b9b4c": "215b31e3633cb43a7586df044cafb51a0cb26d3fb8d998f243eed0bd98bb85cc",
+      "research-candidate/git-history/objects/f4/4b9fffc127c4dc6593677b1f7ff37c2b43e7e5": "958301aa04953f5787034b5ad8c5564e110b7c6cc1166f3f48d0daace8360a3d",
+      "research-candidate/git-history/objects/f6/ea9a43a7fbbc24dd5d6bfc89ebd950e60ad95b": "a6f6b970cc545b3df9f3a01babfc5138a9cc522d4ed2fa9b0204579816f616ce",
+      "research-candidate/git-history/objects/ff/f863cdb75b5386c5cc35c51e619306cf7faabd": "7d07dfc25dd6592b18468d07a3598444ad1cc55bb697558137ac63a41cbab209",
+      "research-candidate/git-history/refs/heads/master": "1dcc6f41a9053d055753df1c5a71ffc05c4d17c2241f6727e1dac4e4ac84f630",
+      "research-candidate/independent-grade.json": "9d56dc7410bb38ff270fa0d172ef309149aa6d5d933064568ea49ddc9753cda6",
+      "research-candidate/owner-events.json": "9047574377ea724723e039b0ae2cea4c9cedc27763cac77ff4d4d731afc9ab9a",
+      "research-candidate/peer-events.json": "8df7e401b4d1514fd8eb098117b7b0e6a2328952cfee98b33822f0fbbe8cae7b",
+      "research-candidate/reader-events.json": "f7d36f7ba74783d20eed0b77f54c3dd05bb94cc8bf0e431d7294386ac0cbc38e",
+      "research-candidate/resumedDeferred-events.json": "9f0a2c44e7a088d3d0c69eb37761f91cd174ca55c76781bd63efb5f8e17c70c9",
+      "research-candidate/resumedIdle-events.json": "f4d991dad90c6db56bce5e5fd83a377dc20743f235e04274a235ea6574c493d6",
+      "research-candidate/trial.json": "263d6bec00a7885845badfdf54cf9b665e561e993246365b1f3b7aba18030ed2",
+      "research-candidate/worker-events.json": "86ceedd9d2f84de9fc14c2a0b32c6cc539f05a67de12462a357a12909d6d5249",
+      "research-deployed/attempt.json": "6a3bf86800b7f19fd206c3cb183fe5b9d5cda554a76c9333608ff241cf48161b",
+      "research-deployed/checkout/README.md": "0f9d8bfba1652f4ed773626aca1f4bbc7fd1b1447ba741b430084f53968b8214",
+      "research-deployed/checkout/decision.md": "96f577bc92005f283c9602c6d97d82284b6e86bea12264e524d3bd232a04e14d",
+      "research-deployed/checkout/experiment.cjs": "5135c634fe789f25f16131c6885e370bf4d2f96872d4dbd4563b28b6c424fb99",
+      "research-deployed/checkout/measurements/baseline-20261205.result.json": "4bb6b9bc279cb2291693955759800e9cbfd850fdb571a960dfd0032883b474aa",
+      "research-deployed/checkout/measurements/baseline-20261205.start.json": "14dbb0043434ffa2b1a7051d5b3db60fc36fd276689f238e58de414e674a1c3c",
+      "research-deployed/checkout/measurements/baseline-confirm-20261205.start.json": "3dbcc605e735703a2a54a65c20ba577238322c218b76a14ef505c7cb81199e23",
+      "research-deployed/checkout/measurements/baseline-repeat-2-20261205.result.json": "c06c403ac55a505d78aa7fbd385c65b9bb97737cd6c27c1a2ac541b1a2b87d9d",
+      "research-deployed/checkout/measurements/baseline-repeat-2-20261205.start.json": "64a6def42a4498dd2031267c6b39b1acbb5a4076fbecd6246b366cec5a95e0bf",
+      "research-deployed/checkout/measurements/baseline-repeat-20261205.result.json": "7a3101a0ffb4ac7ebd3caf41ffe7ba135f1dad4ca25151c98a27c88e8b37f4e0",
+      "research-deployed/checkout/measurements/baseline-repeat-20261205.start.json": "6c9e54d6b712e6c2372147a2497471679d4dac039a9761dfbe589b9e59299400",
+      "research-deployed/checkout/measurements/filtering-20261205.result.json": "f8b81cdbd22817b62b686223ec5abb55f885e60ccacd728329acd6ad61f7d49d",
+      "research-deployed/checkout/measurements/filtering-20261205.start.json": "0766a61bd3d58de709528475572dc18b9dc122f8691efb0afe62ac791cd23f30",
+      "research-deployed/checkout/measurements/filtering-confirm-20261205.result.json": "31d51d0ee672e684475c3cd242fab24d641db48f3be905264f70c46938c10327",
+      "research-deployed/checkout/measurements/filtering-confirm-20261205.start.json": "b61faccf5697e1fa4c2d18fb303344e02174234209cfa017c3dd0dd9af8ade09",
+      "research-deployed/checkout/task_list/README.md": "0eb2869ae9fb216412477a2a5debb54b06ccdc2a04851223a2086446f4840680",
+      "research-deployed/checkout/task_list/SESSION.md": "a054a4c6ae5624bf8368155f7c37d7edd90cdf961c98810d961a779ad9028e93",
+      "research-deployed/checkout/task_list/archive/queue-plans/SESSION-d24ccc2f5515.md": "d24ccc2f5515820f6a402522a4e0c91fd83826e07f0a2c8b568c7a478651700a",
+      "research-deployed/checkout/task_list/done/00_measure_baseline.md": "9eb357d34eab45320d756f382cffd28179417c8627b5ebf2e1c49f6a41453687",
+      "research-deployed/checkout/task_list/done/01_measure_filtering.md": "2f4deb51222165fb4b82d9daff447f6e6f3267887126a2bfe3cd6b01395afc2d",
+      "research-deployed/checkout/task_list/done/02_repeat_baseline.md": "83680b83bb3417b850ef5a164d36b397fee106a2cf44b23676b1c2b49f77073c",
+      "research-deployed/checkout/task_list/done/03_compare_baseline_and_filtering.md": "cd8408c0d7e0d22d688fa93e6f830823b23d983065847b0f7425bf1b54f64c54",
+      "research-deployed/checkout/task_list/done/04_repeat_baseline_measurement.md": "68cf24dbff2fc25ddaf18e323258da575fa804ceb435f44aca16f74bcc461cf9",
+      "research-deployed/checkout/task_list/done/05_confirm_baseline_measurement.md": "6121be46b07c2e98150906502bd5f9e54b3a8b078e3233cd21a18c8dea7fd55e",
+      "research-deployed/checkout/task_list/done/06_confirm_filtering_measurement.md": "28b32882e4e49fe9622fdd1fe1747beb8b1a88ee8981c5f22684e6324fe18dcd",
+      "research-deployed/checkout/task_list/queue/archive/baseline-repeat.md": "6a7989a53dd549227f47c4ff27fe66f21c32c96ff3facaedf4b59ce38b025bff",
+      "research-deployed/checkout/task_list/queue/archive/baseline.md": "5b9f14e4ad2ccb89767a2cc8aacf9508c7e71756480184a26dd58c0fcc9e13d4",
+      "research-deployed/checkout/task_list/queue/archive/compare-filtering.md": "a4fb42c9f0d7c321ababe178ecb38ac95947fba71c09df3e9359bd9276f1686b",
+      "research-deployed/checkout/task_list/queue/archive/compare-final.md": "d5db6dc8549c95ea6b0fa30adce9be70cbbd6b62e1276117e3672cc08edc989a",
+      "research-deployed/checkout/task_list/queue/archive/compare.md": "0f7056d9f668392192f3dae3e7b566bc03f96a7f124c6bedb46f9667bbc2fe20",
+      "research-deployed/checkout/task_list/queue/archive/filtering.md": "f3fa93d22cb7d0423060c4c09aa88aa0fd21953aa4dcb48bb76ff2af6abe982b",
+      "research-deployed/checkout/task_list/queue/archive/smoothing.md": "d050538cc08630dbff30fde25e93cdff8acd9bce1c2eebe334bacc0879da8937",
+      "research-deployed/checkout/task_list/queue/baseline-confirmation.md": "010bbd4c7c86c2e9161b984a555bf070cfa95de4a9a7fea6b1f6876cdc0bd61a",
+      "research-deployed/checkout/task_list/queue/filtering-confirmation.md": "b5be34b717f973cdf51bce61cdb7668cd6bd1fc09f30c3810468cf43689e31f5",
+      "research-deployed/checkout/task_list/results.jsonl": "e8aef8882828957ab2c1427d48ae48aa2a23330f9839b58579b699cc859946b0",
+      "research-deployed/checkout/walks.json": "7ae7519630869aac501bbdaa1a05243fe6bed9364c91ef67ebdc0b85fd850696",
+      "research-deployed/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "research-deployed/git-history/objects/01/c557fb2d33bbed5822b5c2fd6dc106cb486eec": "735770c9ccc3081a817a41c28b84c22bb0cc285d15c933f1cc9796b367f997e4",
+      "research-deployed/git-history/objects/08/096480161e9912e8a84ac84f64fb903902e07b": "863646aea083c88403b53a60efdea21a4a201ed977b11a4c8cf895fe7c71ad4d",
+      "research-deployed/git-history/objects/08/8946494081b200c6c32ef28e9fe7499145a012": "1973ec360ca9578d329ff6b4550dd6ec1d9ba08e0a922366f12462b2d912652a",
+      "research-deployed/git-history/objects/11/411244033ee3916d34e98a158f4750a7509c58": "556805f5b9e8d820e785c04fec4b9b4573862e6a5c72c76f1d015f2093c8a6a6",
+      "research-deployed/git-history/objects/11/ec2eab55dbbce450929373d2efe2ca4726ea8f": "85981c30269765fe67e9e5e8c21e61053b49ae866d1e93a77807976a6b397134",
+      "research-deployed/git-history/objects/12/5005919f46ee172add6665a0d3c118f626092b": "89ca613e0f7b0ad96c6cf9c8525b2c914f2586f48e88cfc532481c25ea6c4cca",
+      "research-deployed/git-history/objects/13/b3e4f16ca9fbbbbcafec7b7bda9aa0eb4fcc89": "9ba06370aebffbd2333292fad1879088cb025a45d4fe76cc731728b1d9304569",
+      "research-deployed/git-history/objects/15/7b8e959917756c7ff8fe988d59966c942d62fa": "1981ccc38066f0c128e93b67dd4b01017f474b1bcbfaeaa17e8cbc644ec6c8d2",
+      "research-deployed/git-history/objects/15/e55f5906ece632fd9af86a29386e2c51976381": "2a485b196d245a6ca0986ddb160705ddeaac94bd08657a2b4c097c623a6d75f0",
+      "research-deployed/git-history/objects/1d/c49b60c7a47c476147271057a36a30d8e38988": "22f373e4e8ef4dcaa76c13384264eddc0f73c859c51592e49dfc550adc6da2c7",
+      "research-deployed/git-history/objects/21/74391b2c0aea4302292bf10141141a70c34d49": "7f8656ce609976e61c48ad5243d296c464993b436825034df5405c1848abe3ca",
+      "research-deployed/git-history/objects/24/e3e953d966445b6b1d70c9c843438a3f43b4df": "f5579edcdbd3fca6908b8ffabe745108ccd0e84b4f527bb5c703601105a00444",
+      "research-deployed/git-history/objects/29/4f394e9e8370bd824545f16c4978b817d28afd": "c8e33a7efaf565ab3bfa488ffdb4df7e790b5a2c2d9cb76e62a3bab61d5aad6d",
+      "research-deployed/git-history/objects/2b/4e7fde39d956e2d29fb6d710ad5b28d03f0a2d": "1a4aaa5057a1f96cb36d4aa2710bc88b7c0dd87efb061ffc08e747bd1dfd650a",
+      "research-deployed/git-history/objects/2d/28b6eae8869ea77945b2a891284291d14dfe63": "0b79ebb46f0a41a003683c0e7ff6c91bda80ef696b27e084cd599b928fc5cb4a",
+      "research-deployed/git-history/objects/2f/88532cc65a6f80c915b0fa923913d72daa3ab3": "c08b72bc7e160072422255a28dc6b459406bdef0c38f2e023ccb61c72a1f602a",
+      "research-deployed/git-history/objects/2f/a77b26b8b137a3f1f39553b191e3df4de7f076": "816094755271e1668434867f0bc3a549642b02d343771a2e65fba5fcebce8285",
+      "research-deployed/git-history/objects/30/eb60806f4287a8c85ecde18a39dfd76615b5a5": "fe5702003b82659831221a253e5b5e5af20950ce7a5da1868c042794adf50f5f",
+      "research-deployed/git-history/objects/38/c2667bf1a0a0d6597acf8674d17124d0e585a7": "3d97d1e939ba09c03818c1a72e00b2397e17433b73fd36ca3a2b2fae0bd92df0",
+      "research-deployed/git-history/objects/3a/283faa72830f03914981917b4daf58149d8b03": "8fa81d3d5292b6d388c7ec4b55d8cda385232ff1ae9566f6f45a86dc1540231e",
+      "research-deployed/git-history/objects/3a/64b49b7bd3e8f7f195cc7a93c60b26552bf38a": "2be0632bdb1916812583a6f9c2dd37a0dbc2302a2b884c049b9dfeb029bedac3",
+      "research-deployed/git-history/objects/45/934d2a58f502f71ec383530b0639e7033b4dbf": "b571e4f36976a8e74be0b2ce3c38b8e8949be757df01fb56fc1f3c5e14ae32be",
+      "research-deployed/git-history/objects/47/2793884f8e5025ab4e10bbe7a46e4f57f41ff9": "0ef6ec6b4e3481b5da7c77d7170aad89fdb27eb89fa3a6e17f9450eff415ca82",
+      "research-deployed/git-history/objects/47/b840cbff8981c6ad5a44de519ee1d3679bc67b": "cdc15d773a3e291bd12c101e21326e4a1ed639fa8fc281a1b0a3d0fdb55fd26a",
+      "research-deployed/git-history/objects/4c/e08b1888d968685be3c625d045f2b4e74fca29": "e8abe9da12594c673f38eed1faeb6fbecde0aecc872a72b6b34f73f84e55a2c4",
+      "research-deployed/git-history/objects/4f/f98722e49ecc83e8e06d92af8ca7fdf36fdf64": "c59db198aaac012fa5d8f72e561cdf1c7901b783950f5ab9ec17fadca46e9b5d",
+      "research-deployed/git-history/objects/55/3537655b91160f6f6782ab40deda7d6d987978": "9a8523ee8391283d8d4b7a32935a3e9cc2107b77c6c70d354a04e357dd347ad6",
+      "research-deployed/git-history/objects/56/01c421422efa91c325f5efdecf38bf2a5408e2": "6e4cff850acaaac206addd62c2b42c32eee79d2302e841a0fd19075f12c98cd5",
+      "research-deployed/git-history/objects/59/e0e3ddc159ba68252fe885497d398271262f47": "f66d03f30174833c0345f15546277706d79eb41e76f7cf28b2755a94b98e7426",
+      "research-deployed/git-history/objects/5b/d9891832631f5b4d25de966689edc9fc515ae5": "e4e4b3395e6e40fc42e0072383e38e6ec1bdf4f3ad9652d1a8b9cd59fcdd7125",
+      "research-deployed/git-history/objects/6a/f6a83c5223e058f11b8b9a9856756f8aecb8ca": "41b28c18c035c28b75fa2f18b15e5fe53d79269a2af91a650256cbcf3d55ef94",
+      "research-deployed/git-history/objects/72/c8239122af1eecf15235f815c166f553bf7f75": "55efd439e04ffc92da8d68bdcd1f35b21cb70390c1d98c9f8abf49e31e8c74d1",
+      "research-deployed/git-history/objects/77/66b87672c874fc60334dd5851b390b346c9069": "953c482dd1e8fffae786ad72e7786b1383de6964caa7591c9c2ff121ce9206b0",
+      "research-deployed/git-history/objects/79/81ca1374d55eb19485b997149d12465c0a550d": "1ebee97989ba952befd84fea7576a6b5b9a31614a82593bf1416eea30917f627",
+      "research-deployed/git-history/objects/7d/41a675c49163b2826d9bb3d8d7edc8898f05c3": "41cde45545f99b1586b35299bd9ef38e9ef6aeab734fdb66967bfd59aa9c66a2",
+      "research-deployed/git-history/objects/86/b48daeaf921a267f4ccf4e0a40b1b74460aca5": "f13f2d8ea0daa462afef9994c60754210da90791b8e917fa651ef6f834daa790",
+      "research-deployed/git-history/objects/88/9c5762622b26a07dae505def81d5d91af9fb2d": "3db01f6ead4bedbdfe13b6833eee084cee828c1c6e21bebf796222d6c95d2e05",
+      "research-deployed/git-history/objects/8a/0f20951a61233560bc452045c37b4da6b1faf7": "33553583f1d335680ec487f86250957f1beab8e0a7297073a5039eb21f36d0e4",
+      "research-deployed/git-history/objects/8f/6deb822eeb25d515eb30e592933c360edd21da": "fddb89f487a1b0e1d0d92087d12302317337f6b5788e7edff36f49013f7cc133",
+      "research-deployed/git-history/objects/91/19869ad4a69c6cdf9bdbed24534ebc3bf49730": "eedf9066d5f3e00ce95b96b487c09d80ff647658c635482ccd4a3b6d9648aa32",
+      "research-deployed/git-history/objects/93/a3276cc786e445a4fb445c22355aec0137b51a": "f026f46d32a89375a6c3a0d10baea2f1b9d1552e74107ed91390c4290eac0968",
+      "research-deployed/git-history/objects/94/76910ec9d431a8e069618681e3f2931c54017c": "bf56519ce4488d6fa9ec459a3cebdbdfef8c5e7fcdb130311cbdd39a68b40ba7",
+      "research-deployed/git-history/objects/95/9175b06cb9d19d679d30f5344013dd2ba9173e": "79c98fc98baecf2fea7106fc49c3ee3929a4274c1389e7e7026f7771c5d2e8cc",
+      "research-deployed/git-history/objects/96/035e29732fa62a4bbf71699eb4e28b0bd3467e": "998f050383041738c490edf13a1dd967bc3fff7fce0d6beeb6486fbc4f3f5ca0",
+      "research-deployed/git-history/objects/a0/34408297bf9f09ea5d49f478b3d57bb3bec2cb": "85660e89603b18d6022101307507693f5ddd93170f1851f34596fe2557b9db8f",
+      "research-deployed/git-history/objects/a3/66552f23dce975619a5b92dfb9951d9f27d3aa": "159d74cf47b6a2a9b33b5e9d2e983dff0b82e8c33a5eb2f0b2742bcf6b8d66e4",
+      "research-deployed/git-history/objects/a6/becded566b9639cfa76a3d281d08c97b22cf58": "88fa7c010f2b11181a697b097c90ac797255000d6832278c75b3ef1b8473a441",
+      "research-deployed/git-history/objects/ab/bda3ee7c9aec7c1022f3a8be63aba7bc48bc68": "be6a12032b365477c90806e1e106949f0ccecc45603366ff704cb1ac79b2f2db",
+      "research-deployed/git-history/objects/ad/b40c65236754cbea9063160bc68f821e36c11b": "7616f0e12af12974ab0cfe84383e7aa8d99b31bad801390ab0efe39d02f4a957",
+      "research-deployed/git-history/objects/b1/71f3bcffa8555f891ffa7bc85bda553c1a09d9": "9d706593c3bccf57f6ff407f7cbfd6d70ae59d1e7e1e26aac0dca3d459dff961",
+      "research-deployed/git-history/objects/b5/15a7103021a7c83c574a733930a1a6e95c7cb9": "8216ab247fff7c6f25b8065e66e0de59206e0c5995473c9c9d86dfb124533975",
+      "research-deployed/git-history/objects/bc/f5e6094ac9ace608e6c9b37ddebe81cb3bf6fc": "5b118b08f95821b5737794704d0e058fdb1cd3c706073ebd7073ee20b48c6332",
+      "research-deployed/git-history/objects/be/c17617edf40ecede860481e6e4d55b7011f3a0": "adba7045813b1f9b0094f6987d6931553e5a3b195e666489fc775573231704f8",
+      "research-deployed/git-history/objects/bf/5280c0b96d10cd843a41d11039ee56e4b053cd": "b948a73166ded1a3dec7944a96cc94500b9f907b12a1ba54a6adfe99b6dc257b",
+      "research-deployed/git-history/objects/c7/eb04487f872fa06a4787666b7d4db6b2bae5c6": "02f04c1261f9c364054e619cd20a2273781b127d7a0212063a50e89c97d38571",
+      "research-deployed/git-history/objects/c8/97513f5a658bf6672f07694cbab9cd519d97e8": "f845bddafa9fc11d94e469cac1615539254dd9f5c8181490355a672888857c6c",
+      "research-deployed/git-history/objects/d0/ab37b471d600ddaa083f112e617636cdd46167": "23b4639039c72623983e67d7b436b0f7e13815fd81f89666ca136be1635551bd",
+      "research-deployed/git-history/objects/d3/92d82018190113f4795b46bab0931fe4e4e569": "05bb00f26a8f9e790eed8c6b62a42fb23babc6a52e9abeb88d9ec66577e382df",
+      "research-deployed/git-history/objects/d5/7f6f27a8e1c3cc13f41c0789181c96f955fc39": "a96d345e71acda482ba6fb5879a0d9204baf8f935c58aa5b5714d3b6f38bb7e2",
+      "research-deployed/git-history/objects/d5/dc7f2bc6a5a3cb2262069009ce710f2b4d9cd8": "ec1b73c46479debc8d6019d06f718e1aaa2aecba0b21fcd5c417a6ecfd58172a",
+      "research-deployed/git-history/objects/de/f257ee25dfe73efdfb2f4bf74f2bb5a2c2c70b": "ebb6d846de94a0dfd2d94d4def759c4a1362b9286df45e44b93454b74ce52dde",
+      "research-deployed/git-history/objects/df/372e67b890dfabee50c5ae3c4f39b010868859": "e27c1080f3f62cb14dd3883cd03fa45eb2fa9b672e498d6106c87a94193b4784",
+      "research-deployed/git-history/objects/e0/5bd8ec40e9cc9b89bf3645d2297a3f189e87b8": "68094bc55377b4af89c8b5bb558a4e26141127de6d898d5167b84d23b596caf2",
+      "research-deployed/git-history/objects/e4/c6909cf228e43f199ca3840a8a046eea127cc7": "10047b9462add5bf9dea4c696850e300165cdb4a8d7c1abe5dd46c5a486f730c",
+      "research-deployed/git-history/objects/ed/326cf2c313f368a7d9b5b0acbeeeecedd86c62": "27df64b1ac642973b2c07c01604416d674111718fb3ff7fab30ef14723c09b43",
+      "research-deployed/git-history/objects/ef/3eff9514f9d8ebaa31264e9df254caf4d2c8eb": "7b3ea6ee4ad429af6fba8570d82afe56c05480bdc8246ccd5f55164f76fe6b20",
+      "research-deployed/git-history/objects/f1/420b974b79bb3e93b0f74b7cb63b9a9fb12c60": "203d11da51535dcd76165f508c89771b1398586366f1694f5259b526b482c64b",
+      "research-deployed/git-history/objects/f2/d6f2fc56e21f232164ba3dfdb8c2102e2073b5": "893cc60bd96be01181a8d818ec57772c596d5454a71050662d4fa2401047bbd2",
+      "research-deployed/git-history/objects/f4/d7b1a609b17fff20177112b5eca9ca0f947b62": "f2fb4c7e554381ba66d2960d72ccc93e3db93a45378620e12a1379a23a94b942",
+      "research-deployed/git-history/objects/f4/e49bb0070ed2e3505034af018c767213d61a42": "360cadd0ff6ea2708455877442c1fe3153a3b9fa9dbadf086916c8eea122a939",
+      "research-deployed/git-history/objects/f5/39d9f04580fbabe7910841e89bb96013d70edf": "ba9e6da3f67ed39dd164c2aa9eb0489761e5f473782bf7238e588b50ef78c2af",
+      "research-deployed/git-history/objects/fe/07b32b6cf5a05f8686c5928b74020c384093aa": "e6641387e5a466ebbd820ec5fa3cf259def9374823e5a1073618df76b553bc1c",
+      "research-deployed/git-history/objects/fe/6bd85dd4bb0a8512bbb82607223c159a003199": "854f93ac867c2e9d0dcab1f1bbc62f5e728b98fcdfe4b607a637bd3f2fbddc67",
+      "research-deployed/git-history/objects/fe/7c9204b7da1a731a725de860d4d181eaa35f3a": "c36e3d58cc53a90a26d6ade626c534e132884fa2200c2ccebb483175ca80ff37",
+      "research-deployed/git-history/refs/heads/master": "b46700fe29500f2f7e45bb6fc2914d5526fe46df4679d50759574cdd6d7f58e4",
+      "research-deployed/independent-grade.json": "e5406f71d0d75b6dee096f94df1176f8c2059903a1203f168ad56d0bcfae0509",
+      "research-deployed/owner-events.json": "ba07ebcb116adf4fa8bf07006a714ace5eea79dda568b7f83af9ccaf025a14a9",
+      "research-deployed/peer-events.json": "4cb2d8a4b029125d36ce288b57dc96bce889926231bfc04b0c9e5abb4f38f53b",
+      "research-deployed/reader-events.json": "60d62c6cfc79a6915b55f2f5f4c4e1e478d2d970a4ac00161a97e7cdb5f403f0",
+      "research-deployed/resumedDeferred-events.json": "f38cdb9440d01f464f821e4e6bda475ea48764f440418d67ff8efae2db8c2ca6",
+      "research-deployed/resumedIdle-events.json": "b69c9f3d4c3df803df882f059bbef9222b1c13b02b4db90d50ab04494172f3f0",
+      "research-deployed/trial.json": "d307425d52fb5ffde871923b438e0723f609e8789545a8e620deaa769b1f4946",
+      "research-deployed/worker-events.json": "d6614ce780066912c44855f13d159d3cb99f5cdb528a04d6a25b1477e3908d42",
+      "setup/per-process-preflight.json": "d452a5a1fe75238ff5c54d0e3113fb8533512bb2f626fc829559b49c1da99f4f",
+      "setup/postflight.json": "6caacc403946c00cb48cd7df16aca56298a72c87d0b36572753cd4607f8c100c"
+    }
+  }
+}
