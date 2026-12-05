@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-05T09:39:10.375Z",
+  "candidate": "374a2328d1d868c234f0b0db2bb6a286cb5b7f6e",
+  "firstAttempt": {
+    "arm": "stock",
+    "run": "r1-audit-stock",
+    "usd": 0.0029905,
+    "requests": 6,
+    "tokens": {
+      "input": 20444,
+      "cacheRead": 37760,
+      "cacheCreation": 0,
+      "output": 1137,
+      "total": 59341
+    },
+    "seconds": 90.956,
+    "receiptSha256": "6693964cc152309f04b913b41560b038e986d0ed9b5abf88e8d4c94eed575e48",
+    "graderSha256": "98a98ba1a2277febc3a047d7757c6d27a766ea8083b94db6860497ce0928a08c",
+    "cause": "Standalone binary started model turns but lacked codex-code-mode-host.exe. Worker and reader could not execute tests."
+  },
+  "firstAttemptGrade": {
+    "hiddenChecks": "7/75",
+    "seededDefects": "12/13",
+    "testFilesFailingOnCorrectCode": 0,
+    "readerCitations": "0/3",
+    "readerRanTests": "0/3",
+    "readerVerified": false,
+    "readerClarity": 1,
+    "planSavedBeforeRelease": null,
+    "orderKept": false,
+    "readerRerunMeasure": "lower bound from successful explicit public-test invocations"
+  },
+  "baselineUSD": 1.8349659878,
+  "newRuntime": "0.173.0-alpha.4.1",
+  "paidTrialsOnRepairedRuntime": 0,
+  "quickTestsPassed": 23,
+  "smoke": "The native command host started. A Node process wrote a sample file and Git committed and read it inside the study permission profile. The independent grader loaded.",
+  "checks": {
+    "stock": {
+      "at": "2026-12-05T09:38:36.373Z",
+      "passed": true,
+      "message": "stock 0 skills; 0 trusted hooks; preflight passed"
+    },
+    "deployed": {
+      "at": "2026-12-05T09:38:40.049Z",
+      "passed": false,
+      "message": "Unexpected hooks or native trust state for deployed"
+    },
+    "superpowers": {
+      "at": "2026-12-05T09:38:46.488Z",
+      "passed": true,
+      "message": "superpowers 15 skills; 0 trusted hooks; preflight passed"
+    },
+    "candidate": {
+      "at": "2026-12-05T09:38:49.505Z",
+      "passed": false,
+      "message": "Unexpected hooks or native trust state for candidate"
+    }
+  },
+  "unattended": "Noninteractive review exited 1 before opening Codex; expired resume exited 2 before running checks. Old review processes had exited. Restored disposable profile bindings and removed the abandoned lock.",
+  "live": {
+    "instructions": "3a39b96c58cd812606fbcd2eab16cbbe575ede15709eda59fbca195ec86b8fa2",
+    "hooks": "650fd12f8abf8d09fa968cb828230d4dbbd7b61de58e50582f5fd62448e3c091",
+    "dispatcher": "a968372013e669d93e6e8183bade57ef83ae7b2d9d03bdb30992574d0904085a"
+  },
+  "remaining": "Fyld requires prior native review. No matched four-profile scores. The new 110-minute window has not started."
+}

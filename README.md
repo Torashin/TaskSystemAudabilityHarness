@@ -11,6 +11,8 @@ For a coding task, it saves the goal, changes and test results in your repositor
 
 Study outputs used as inputs by later stages live in [kept-data](kept-data/MANIFEST.md). The manifest records each file's hash, origin and reader.
 
+For the four-profile Windows comparison, use the [December test runner](follow-up/overnight-2026-12-04/README.md).
+
 <details>
 <summary><strong>What you want to do</strong></summary>
 

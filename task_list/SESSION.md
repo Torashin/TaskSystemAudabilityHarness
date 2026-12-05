@@ -17,7 +17,12 @@ The morning report accounts for all 27 FYLD reports plus READ1 and the quality a
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 1 waiting, 4 done. So far: 4 items, 17 min, token usage unmeasured.
+Queue: 0 ready, 2 taken, 1 waiting, 5 done. So far: 5 items, 687 min, token usage unmeasured.
+
+## Latest changes
+
+- Run away-time work quietly. Record missing approvals, continue eligible trials and put outstanding decisions in the handover. Native review is a manual foreground action.
+- Queued december-resume
 
 ## Now
 
@@ -26,6 +31,7 @@ Queue: 0 ready, 2 taken, 1 waiting, 4 done. So far: 4 items, 17 min, token usage
 
 ## Done, newest first
 
+- **december-resume Repair the runner and resume eligible December trials**: measured (2026-12-05 09:39, task 105, 670 min). The stock trial exposed a missing command host. The repaired study uses a pinned complete runtime. Unattended work records unavailable approvals and leaves manual review for an attended terminal. Results: kept-data/2026-12-04-resume.json.
 - **overnight-report Write the morning comparison and FYLD issue list**: measured (2026-12-04 22:25, task 104, 1 min). Hold deployment. Candidate 374a232 passed nine focused checks and loads 5774 fewer instruction bytes. No matched paid trial ran, so token savings and quality parity remain unmeasured. Results: kept-data/2026-12-04-overnight.md.
 - **overnight-freeze Freeze four profiles and verify overnight readiness**: inconclusive (2026-12-04 22:23, task 103, 9 min). Four profiles and the paired recording fixture were staged. The 12-minute preflight ended before native review of the two Fyld hook sets. The comparison cannot launch on this window. Results: kept-data/2026-12-04-freeze.json.
 - **candidate-patches Prepare the smallest candidate patches and focused checks**: adopted (2026-12-04 22:14, task 102, 5 min). Candidate 374a232 verifies a published Windows result and its citation. It carries the kept-data rule, checks experiment inputs first and gives the working steer command. Results: kept-data/2026-12-04-candidate.json.
