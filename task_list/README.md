@@ -4,12 +4,23 @@
 ## Records (kept current by task.js)
 
 In progress:
-- [86](open/86_grade_quality_independently_for_every_setup.md) Grade quality independently for every setup (session 8d519d93, begun 2026-11-30 09:09)
-- [91](open/91_repeat_the_deciding_comparison_in_reverse_order.md) Repeat the deciding comparison in reverse order (session 8d519d93, begun 2026-11-30 09:48)
-- [92](open/92_select_daily_and_long_session_defaults.md) Select daily and long-session defaults (session 8d519d93, begun 2026-11-30 09:48)
+- [100](open/100_document_the_before_and_after_and_consolidate_bran.md) Document the before and after and consolidate branches (session 01a22c43, begun 2026-11-30 21:55)
+- [98](open/98_run_the_four_way_gpt_comparison.md) Run the four-way GPT comparison (session 01a22c43, begun 2026-11-30 21:03)
 
-Finished, newest first (25 of 68 in done/):
+Finished, newest first (25 of 80 in done/):
+- [107](done/107_measure_the_current_coding_workflow_and_replay_the.md) Measure the current coding workflow and replay the public benchmark (2026-12-05 14:03)
+- [106](done/106_make_the_final_deployment_decision_on_two_benchmar.md) Make the final deployment decision on two benchmarks (2026-12-05 12:52)
+- [105](done/105_repair_the_runner_and_resume_eligible_december_tri.md) Repair the runner and resume eligible December trials (2026-12-05 09:39)
+- [104](done/104_write_the_morning_comparison_and_fyld_issue_list.md) Write the morning comparison and FYLD issue list (2026-12-04 22:25)
+- [103](done/103_freeze_four_profiles_and_verify_overnight_readines.md) Freeze four profiles and verify overnight readiness (2026-12-04 22:23)
+- [102](done/102_prepare_the_smallest_candidate_patches_and_focused.md) Prepare the smallest candidate patches and focused checks (2026-12-04 22:14)
+- [101](done/101_inventory_the_deployed_behavior_and_candidate_inpu.md) Inventory the deployed behavior and candidate inputs (2026-12-04 22:07)
+- [99](done/99_build_and_verify_the_merge_candidate.md) Build and verify the merge candidate (2026-11-30 21:54)
+- [97](done/97_remove_verified_redundant_study_data.md) Remove verified redundant study data (2026-11-30 21:12)
+- [92](done/92_select_daily_and_long_session_defaults.md) Select daily and long-session defaults (2026-11-30 16:35)
+- [86](done/86_grade_quality_independently_for_every_setup.md) Grade quality independently for every setup (2026-11-30 16:35)
 - [96](done/96_test_five_token_savings_on_the_fyld_hybrid_against.md) Test five token savings on the Fyld hybrid against GPT baselines (2026-11-30 16:34)
+- [91](done/91_repeat_the_deciding_comparison_in_reverse_order.md) Repeat the deciding comparison in reverse order (2026-11-30 16:34)
 - [94](done/94_test_a_superpowers_hybrid_on_the_owner_steered_res.md) Test a Superpowers hybrid on the owner-steered research queue (2026-11-30 11:35)
 - [95](done/95_count_shared_token_usage_once_in_harness_totals.md) Count shared token usage once in harness totals (2026-11-30 11:17)
 - [93](done/93_render_the_queue_as_a_time_and_worker_flow_map.md) Render the queue as a time and worker flow map (2026-11-30 10:16)
@@ -22,20 +33,8 @@ Finished, newest first (25 of 68 in done/):
 - [83](done/83_let_the_research_board_finish_updating_in_the_offl.md) Let the research board finish updating in the offline Linux worker (2026-11-30 00:16)
 - [81](done/81_compare_a_full_worker_with_a_task_only_worker_on_t.md) Compare a full worker with a task-only worker on the repaired candidate (2026-11-29 23:59)
 - [82](done/82_refresh_saved_session_pages_when_the_coverage_form.md) Refresh saved session pages when the coverage format changes (2026-11-29 23:51)
-- [80](done/80_show_missing_token_meters_on_the_session_page_and_.md) Show missing token meters on the session page and in reports (2026-11-29 23:44)
-- [79](done/79_exercise_verified_closure_in_the_real_windows_work.md) Exercise verified closure in the real Windows worker sandbox (2026-11-29 23:41)
-- [78](done/78_show_the_first_pass_command_on_a_direct_coding_cla.md) Show the first-pass command on a direct coding claim (2026-11-29 23:37)
-- [76](done/76_compare_the_revised_candidate_with_stock_deployed_.md) Compare the revised candidate with stock, deployed and Superpowers (2026-11-29 23:30)
-- [77](done/77_keep_the_standard_worker_brief_inside_its_tested_c.md) Keep the standard worker brief inside its tested context budget (2026-11-29 23:15)
-- [75](done/75_assign_a_model_and_hand_off_one_small_research_tas.md) Assign a model and hand off one small research task (2026-11-29 23:05)
-- [74](done/74_close_a_coding_item_from_its_first_passing_check.md) Close a coding item from its first passing check (2026-11-29 22:59)
-- [73](done/73_remove_two_avoidable_finish_failures.md) Remove two avoidable finish failures (2026-11-29 22:49)
-- [72](done/72_restore_the_candidate_s_owner_controls_and_result_.md) Restore the candidate's owner controls and result citations (2026-11-29 22:44)
-- [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
-- [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
-- [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 4 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 13 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

@@ -76,6 +76,10 @@ Queue: 0 ready, 2 taken, 1 waiting, 6 done. So far: 6 items, 699 min, token usag
 
 ## Stage updates
 
+### Coding replay
+
+Both current task CLIs carried the same async cache change through two clean handoffs. Each passed 22 public tests and 29 independent checks. The two earlier SlopCodeBench submissions each reproduced 31/33. Four native hooks still need review in each disposable profile. Results are in kept-data/2026-12-05-coding-replay.json.
+
 ### Final qualification
 
 Test 374a232 against deployed manifest 953514c. Allow 120 minutes with USD 1.565034 remaining under the USD 3.40 campaign ceiling. Use GPT-6-luna high and the same permissions, first deployed then candidate, reversed on repeat. Require 33/33 SlopCodeBench, all 12 queue controls, a reproducible cited handover and fewer all-role tokens on accepted work in both orders.
