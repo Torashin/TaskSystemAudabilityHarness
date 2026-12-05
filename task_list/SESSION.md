@@ -76,6 +76,10 @@ Queue: 0 ready, 2 taken, 1 waiting, 6 done. So far: 6 items, 699 min, token usag
 
 ## Stage updates
 
+### GPT Luna comparison
+
+Stock and Superpowers each passed 75/75 ordinary checks and caught 13/13 seeded defects. Stock used 407,110 tokens in 305 seconds. Superpowers used 1,284,060 in 429 seconds. SlopCodeBench scored 17/33 and 18/33. Live queue controls scored 1/12 and 3/12. Neither setup committed a numerical result. Both Fyld profiles still need native hook review before a live trial. See kept-data/2026-12-05-luna-comparison.json.
+
 ### Coding replay
 
 Both current task CLIs carried the same async cache change through two clean handoffs. Each passed 22 public tests and 29 independent checks. The two earlier SlopCodeBench submissions each reproduced 31/33. Four native hooks still need review in each disposable profile. Results are in kept-data/2026-12-05-coding-replay.json.

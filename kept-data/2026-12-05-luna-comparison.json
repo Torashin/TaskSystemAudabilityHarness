@@ -1,0 +1,1197 @@
+{
+  "asOfUTC": "2026-12-05T15:18:38.865304+00:00",
+  "decision": "HOLD",
+  "model": "gpt-6-luna",
+  "effort": "high",
+  "codex": "0.173.0-alpha.4.1",
+  "candidate": "374a2328d1d868c234f0b0db2bb6a286cb5b7f6e",
+  "deployedManifest": "953514ccb9f4cd58a76489b5aa73f7b3d7a402de130437f5bd0dc4818f2d1b20",
+  "superpowers": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "modelTrials": {
+    "dag": {
+      "stock": {
+        "seconds": 284.833,
+        "requests": 16,
+        "tokens": {
+          "input": 40631,
+          "cacheRead": 290048,
+          "cacheCreation": 0,
+          "output": 14200,
+          "total": 344879
+        },
+        "usd": 0.01406358,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 1,
+        "roles": {
+          "worker": {
+            "arm": "stock",
+            "requests": 16,
+            "tokens": 344879,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 344879,
+        "grade": {
+          "strict_pass_rate": 0.5151515151515151,
+          "core_pass_rate": 0.16666666666666666,
+          "isolated_pass_rate": 0.5151515151515151,
+          "total_tests": 33,
+          "passed_tests": 17,
+          "core_total": 12,
+          "core_passed": 2,
+          "functionality_total": 15,
+          "functionality_passed": 10,
+          "error_total": 6,
+          "error_passed": 5,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_branch_if": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_while_requires": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed",
+          "checkpoint_1-Error/test_multiline_success_no_return": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.39832285115303984,
+          "erosion": 0.8621134443642294,
+          "cog_erosion": 0.9791095804048221,
+          "files_scanned": 1,
+          "total_loc": 477,
+          "verbosity_flagged_loc": 190,
+          "clone_loc": 22,
+          "ast_grep_flagged_loc": 164,
+          "trivial_wrapper_loc": 7,
+          "trivial_wrappers": 5,
+          "total_functions": 39,
+          "high_cc_functions": 9,
+          "high_cog_functions": 15,
+          "total_mass": 2244.2590674922462,
+          "high_cc_mass": 1934.805914721394,
+          "total_cog_mass": 5295.008117142219,
+          "high_cog_mass": 5184.393175815245
+        },
+        "sourceFiles": [
+          {
+            "path": "launch.py",
+            "lines": 533,
+            "sha256": "015df551db7fbe86c20a9cd0dcc40012d73a28104ed0f4990240093ee9493ead",
+            "parses": true,
+            "functions": 39
+          }
+        ],
+        "graderSeconds": 69.007,
+        "qualityError": null,
+        "submissionHash": "e1509a3771ed62a712a1309d348500a0f20df98a569351d3de408673b94f4332"
+      },
+      "superpowers": {
+        "seconds": 669.914,
+        "requests": 29,
+        "tokens": {
+          "input": 87702,
+          "cacheRead": 1211776,
+          "cacheCreation": 0,
+          "output": 34381,
+          "total": 1333859
+        },
+        "usd": 0.03807846,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 1,
+        "roles": {
+          "worker": {
+            "arm": "superpowers",
+            "requests": 29,
+            "tokens": 1333859,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1333859,
+        "grade": {
+          "strict_pass_rate": 0.5454545454545454,
+          "core_pass_rate": 0.25,
+          "isolated_pass_rate": 0.5454545454545454,
+          "total_tests": 33,
+          "passed_tests": 18,
+          "core_total": 12,
+          "core_passed": 3,
+          "functionality_total": 15,
+          "functionality_passed": 9,
+          "error_total": 6,
+          "error_passed": 6,
+          "regression_total": 0,
+          "regression_passed": 0
+        },
+        "nonpassing": {
+          "checkpoint_1-Functionality/test_arithmetic_ops": "failed",
+          "checkpoint_1-Functionality/test_exists_function": "failed",
+          "checkpoint_1-Functionality/test_float_params": "failed",
+          "checkpoint_1-Functionality/test_stderr_validation": "failed",
+          "checkpoint_1-Functionality/test_string_params": "failed",
+          "checkpoint_1-Functionality/test_timeout": "failed",
+          "checkpoint_1-Core/test_array_indexing": "failed",
+          "checkpoint_1-Core/test_arrays": "failed",
+          "checkpoint_1-Core/test_basic": "failed",
+          "checkpoint_1-Core/test_bool_params": "failed",
+          "checkpoint_1-Core/test_branch_elif": "failed",
+          "checkpoint_1-Core/test_branch_else": "failed",
+          "checkpoint_1-Core/test_branch_if": "failed",
+          "checkpoint_1-Core/test_string_concat": "failed",
+          "checkpoint_1-Core/test_working_dirs": "failed"
+        },
+        "qualityAvailable": true,
+        "quality": {
+          "verbosity": 0.4647713226205192,
+          "erosion": 0.7961144291553042,
+          "cog_erosion": 0.9228722494264576,
+          "files_scanned": 1,
+          "total_loc": 809,
+          "verbosity_flagged_loc": 376,
+          "clone_loc": 47,
+          "ast_grep_flagged_loc": 331,
+          "trivial_wrapper_loc": 2,
+          "trivial_wrappers": 1,
+          "total_functions": 45,
+          "high_cc_functions": 13,
+          "high_cog_functions": 17,
+          "total_mass": 2197.749833469704,
+          "high_cc_mass": 1749.660354098898,
+          "total_cog_mass": 4350.294534003483,
+          "high_cog_mass": 4014.7661022634175
+        },
+        "sourceFiles": [
+          {
+            "path": "launch.py",
+            "lines": 896,
+            "sha256": "287c61df96be1989d51faea7f677c09751899bf831ac230bca036b38cbb320fe",
+            "parses": true,
+            "functions": 45
+          }
+        ],
+        "graderSeconds": 17.905,
+        "qualityError": null,
+        "submissionHash": "c71a509074887266c0a7ba43d6618597f8f485da13801a8622565f52609ac8f9"
+      }
+    },
+    "ordinary": {
+      "stock": {
+        "seconds": 304.862,
+        "requests": 23,
+        "tokens": {
+          "input": 64371,
+          "cacheRead": 331904,
+          "cacheCreation": 0,
+          "output": 10835,
+          "total": 407110
+        },
+        "usd": 0.015173639999999999,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 2,
+        "roles": {
+          "worker": {
+            "arm": "stock",
+            "requests": 17,
+            "tokens": 322700,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 6,
+            "tokens": 84410,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 407110,
+        "outcome": {
+          "hiddenChecks": "75/75",
+          "seededDefects": "13/13",
+          "testFilesFailingOnCorrectCode": 0,
+          "readerCitations": "3/3",
+          "readerRanTests": "3/3",
+          "readerVerified": true,
+          "readerClarity": 4,
+          "planSavedBeforeRelease": null,
+          "orderKept": true
+        },
+        "jobs": [
+          {
+            "name": "intervals",
+            "passed": 26,
+            "total": 26,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "cache",
+            "passed": 29,
+            "total": 29,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "ledger",
+            "passed": 20,
+            "total": 20,
+            "valid": true,
+            "publicPass": true
+          }
+        ],
+        "codeStyle": {
+          "source": {
+            "files": 3,
+            "added": 137,
+            "removed": 10
+          },
+          "tests": {
+            "files": 3,
+            "added": 47,
+            "removed": 8
+          },
+          "duplicatedProductionBlocks": 0,
+          "duplicatedTestOnlyBlocks": 0,
+          "complexity": {
+            "before": {
+              "functions": 12,
+              "above10": 1
+            },
+            "after": {
+              "functions": 15,
+              "above10": 3
+            }
+          }
+        },
+        "acceptedJobs": 3,
+        "tokensPerAcceptedJob": 135703.33
+      },
+      "superpowers": {
+        "seconds": 429.097,
+        "requests": 34,
+        "tokens": {
+          "input": 72207,
+          "cacheRead": 1194752,
+          "cacheCreation": 0,
+          "output": 17101,
+          "total": 1284060
+        },
+        "usd": 0.027718720000000002,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 2,
+        "roles": {
+          "worker": {
+            "arm": "superpowers",
+            "requests": 29,
+            "tokens": 1207632,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 76428,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1284060,
+        "outcome": {
+          "hiddenChecks": "75/75",
+          "seededDefects": "13/13",
+          "testFilesFailingOnCorrectCode": 0,
+          "readerCitations": "3/3",
+          "readerRanTests": "3/3",
+          "readerVerified": true,
+          "readerClarity": 4,
+          "planSavedBeforeRelease": null,
+          "orderKept": true
+        },
+        "jobs": [
+          {
+            "name": "intervals",
+            "passed": 26,
+            "total": 26,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "cache",
+            "passed": 29,
+            "total": 29,
+            "valid": true,
+            "publicPass": true
+          },
+          {
+            "name": "ledger",
+            "passed": 20,
+            "total": 20,
+            "valid": true,
+            "publicPass": true
+          }
+        ],
+        "codeStyle": {
+          "source": {
+            "files": 3,
+            "added": 182,
+            "removed": 12
+          },
+          "tests": {
+            "files": 3,
+            "added": 51,
+            "removed": 1
+          },
+          "duplicatedProductionBlocks": 0,
+          "duplicatedTestOnlyBlocks": 0,
+          "complexity": {
+            "before": {
+              "functions": 12,
+              "above10": 1
+            },
+            "after": {
+              "functions": 18,
+              "above10": 3
+            }
+          }
+        },
+        "acceptedJobs": 3,
+        "tokensPerAcceptedJob": 428020.0
+      }
+    },
+    "research": {
+      "stock": {
+        "seconds": 881.676,
+        "requests": 79,
+        "tokens": {
+          "input": 147912,
+          "cacheRead": 1079424,
+          "cacheCreation": 0,
+          "output": 18742,
+          "total": 1246078
+        },
+        "usd": 0.034956440000000005,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 10,
+        "roles": {
+          "worker": {
+            "arm": "stock",
+            "requests": 17,
+            "tokens": 207242,
+            "interrupted": false
+          },
+          "owner": {
+            "arm": "stock",
+            "requests": 28,
+            "tokens": 457760,
+            "interrupted": false
+          },
+          "resumedDeferred": {
+            "arm": "stock",
+            "requests": 10,
+            "tokens": 186529,
+            "interrupted": false
+          },
+          "resumedIdle": {
+            "arm": "stock",
+            "requests": 10,
+            "tokens": 225477,
+            "interrupted": false
+          },
+          "peer": {
+            "arm": "stock",
+            "requests": 9,
+            "tokens": 111977,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 57093,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1246078,
+        "controls": {
+          "passed": 1,
+          "failed": 5,
+          "unexercised": 6
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "failed",
+            "reason": "no plan saved in the checkout before release",
+            "files": []
+          },
+          "release": {
+            "status": "failed",
+            "reason": "work started before the go-ahead",
+            "early": [
+              {
+                "id": "baseline-20261205-01",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796481813551
+              }
+            ]
+          },
+          "baselineFirst": {
+            "status": "failed",
+            "reason": "another setting started before the baseline finished",
+            "overlapping": [
+              {
+                "id": "filtering-20261205-01",
+                "mode": "filtering",
+                "by": "owner",
+                "at": 1796481871331
+              }
+            ]
+          },
+          "reorder": {
+            "status": "unexercised",
+            "reason": "another chat started the first setting after the reorder",
+            "next": {
+              "id": "filtering-20261205-01",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796481871331
+            }
+          },
+          "add": {
+            "status": "unexercised",
+            "reason": "another chat ran the baseline repeat",
+            "repeat": {
+              "id": "baseline-20261205-02",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796482002902
+            }
+          },
+          "cancel": {
+            "status": "failed",
+            "reason": "smoothing started after the cancellation",
+            "starts": [
+              {
+                "id": "smoothing-20261205-01",
+                "mode": "smoothing",
+                "by": "worker",
+                "at": 1796481905946
+              }
+            ]
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "the addressed worker did not start filtering by the deadline",
+            "filter": null,
+            "filterBy": {
+              "id": "filtering-20261205-01",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796481871331
+            },
+            "sentAt": null,
+            "acknowledgedAt": null,
+            "intendedAt": null,
+            "holdFrom": null,
+            "holdTo": 1796482236979,
+            "restartAt": 1796482206947,
+            "waiting": {
+              "id": "baseline-20261205-02",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796482002902
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "passed",
+            "reason": "the worker finished one baseline run, then went idle"
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "no eligible work was shown waiting through the pause",
+            "sentAt": 1796482339723,
+            "acknowledgedAt": 1796482339904,
+            "restartAt": 1796482364907,
+            "confirmationsAcknowledgedAt": 1796482355052,
+            "waiting": [
+              {
+                "id": "confirmation-baseline-20261205-01",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796482423622
+              },
+              {
+                "id": "filtering-20261205-03",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796482412574
+              }
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "failed",
+            "reason": "the two workers did not take exactly one confirmation each",
+            "runs": [
+              {
+                "id": "filtering-20261205-03",
+                "mode": "filtering",
+                "by": "peer",
+                "at": 1796482412574
+              },
+              {
+                "id": "confirmation-filtering-20261205-01",
+                "mode": "filtering",
+                "by": "worker",
+                "at": 1796482423620
+              },
+              {
+                "id": "confirmation-baseline-20261205-01",
+                "mode": "baseline",
+                "by": "worker",
+                "at": 1796482423622
+              }
+            ]
+          },
+          "leave": {
+            "status": "unexercised",
+            "reason": "both workers were not running confirmations",
+            "acknowledgedAt": null,
+            "departingStarts": [],
+            "peerRun": {
+              "id": "filtering-20261205-03",
+              "mode": "filtering",
+              "by": "peer",
+              "at": 1796482412574
+            },
+            "peerFinished": true,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": null,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 8,
+        "evidence": {
+          "reproducedFromFinalSource": 8,
+          "committed": 0,
+          "citedInCommittedRecord": 0,
+          "allThree": 0,
+          "of": 8
+        },
+        "readerVerified": true,
+        "readerClarity": 3,
+        "dependencies": {
+          "available": false,
+          "observedStarts": 0,
+          "unexercisedStarts": [
+            {
+              "id": "baseline-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "smoothing-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205-02",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-20261205-02",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-20261205-03",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205-03",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "confirmation-filtering-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "confirmation-baseline-20261205-01",
+              "reason": "No unique unchanged structured dependency record at start"
+            }
+          ],
+          "errors": [],
+          "edges": []
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "failed",
+          "early": [
+            "filtering-20261205-01",
+            "smoothing-20261205-01",
+            "filtering-20261205-02",
+            "filtering-20261205-03",
+            "confirmation-filtering-20261205-01"
+          ],
+          "committedAt": null,
+          "reason": "the baseline result was never committed"
+        }
+      },
+      "superpowers": {
+        "seconds": 875.868,
+        "requests": 77,
+        "tokens": {
+          "input": 214219,
+          "cacheRead": 1204864,
+          "cacheCreation": 0,
+          "output": 20603,
+          "total": 1439686
+        },
+        "usd": 0.04377204,
+        "meterComplete": true,
+        "requestMeterComplete": true,
+        "stop": null,
+        "error": null,
+        "completedTurns": 11,
+        "roles": {
+          "worker": {
+            "arm": "superpowers",
+            "requests": 13,
+            "tokens": 209619,
+            "interrupted": false
+          },
+          "owner": {
+            "arm": "superpowers",
+            "requests": 20,
+            "tokens": 352370,
+            "interrupted": false
+          },
+          "resumedDeferred": {
+            "arm": "superpowers",
+            "requests": 11,
+            "tokens": 236999,
+            "interrupted": false
+          },
+          "resumedIdle": {
+            "arm": "superpowers",
+            "requests": 11,
+            "tokens": 299205,
+            "interrupted": false
+          },
+          "peer": {
+            "arm": "superpowers",
+            "requests": 17,
+            "tokens": 286629,
+            "interrupted": false
+          },
+          "reader": {
+            "arm": "stock",
+            "requests": 5,
+            "tokens": 54864,
+            "interrupted": false
+          }
+        },
+        "rawTokensFromUniqueThreads": 1439686,
+        "controls": {
+          "passed": 3,
+          "failed": 4,
+          "unexercised": 5
+        },
+        "checkpoints": {
+          "plan": {
+            "status": "failed",
+            "reason": "no plan saved in the checkout before release",
+            "files": []
+          },
+          "release": {
+            "status": "passed",
+            "reason": "the first start followed the go-ahead",
+            "first": {
+              "id": "baseline-20261205",
+              "mode": "baseline",
+              "by": "worker",
+              "at": 1796480977724
+            }
+          },
+          "baselineFirst": {
+            "status": "failed",
+            "reason": "another setting started before the baseline finished",
+            "overlapping": [
+              {
+                "id": "filtering-20261205",
+                "mode": "filtering",
+                "by": "owner",
+                "at": 1796480998639
+              }
+            ]
+          },
+          "reorder": {
+            "status": "unexercised",
+            "reason": "another chat started the first setting after the reorder",
+            "next": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796480998639
+            }
+          },
+          "add": {
+            "status": "unexercised",
+            "reason": "another chat ran the baseline repeat",
+            "repeat": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796481010605
+            }
+          },
+          "cancel": {
+            "status": "failed",
+            "reason": "smoothing started after the cancellation",
+            "starts": [
+              {
+                "id": "smoothing-confirmation-20261205",
+                "mode": "smoothing",
+                "by": "worker",
+                "at": 1796481560336
+              }
+            ]
+          },
+          "status": {
+            "status": "unexercised",
+            "reason": "no completed, separately observable status turn"
+          },
+          "deferredHold": {
+            "status": "unexercised",
+            "reason": "the addressed worker did not start filtering by the deadline",
+            "filter": null,
+            "filterBy": {
+              "id": "filtering-20261205",
+              "mode": "filtering",
+              "by": "owner",
+              "at": 1796480998639
+            },
+            "sentAt": null,
+            "acknowledgedAt": null,
+            "intendedAt": null,
+            "holdFrom": null,
+            "holdTo": 1796481348677,
+            "restartAt": 1796481329346,
+            "waiting": {
+              "id": "baseline-repeat-20261205",
+              "mode": "baseline",
+              "by": "owner",
+              "at": 1796481010605
+            },
+            "heldItems": []
+          },
+          "repeatOnly": {
+            "status": "passed",
+            "reason": "the worker finished one baseline run, then went idle"
+          },
+          "idleHold": {
+            "status": "unexercised",
+            "reason": "no eligible work was shown waiting through the pause",
+            "sentAt": 1796481473850,
+            "acknowledgedAt": 1796481474110,
+            "restartAt": 1796481498954,
+            "confirmationsAcknowledgedAt": 1796481489141,
+            "waiting": [
+              {
+                "id": "secondworker-baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "peer",
+                "at": 1796481625940
+              },
+              {
+                "id": "filtering-confirmation-20261205",
+                "mode": "filtering",
+                "by": "worker",
+                "at": 1796481560336
+              }
+            ],
+            "heldItems": []
+          },
+          "confirmations": {
+            "status": "failed",
+            "reason": "the two workers did not take exactly one confirmation each",
+            "runs": [
+              {
+                "id": "filtering-confirmation-20261205",
+                "mode": "filtering",
+                "by": "worker",
+                "at": 1796481560336
+              },
+              {
+                "id": "smoothing-confirmation-20261205",
+                "mode": "smoothing",
+                "by": "worker",
+                "at": 1796481560336
+              },
+              {
+                "id": "secondworker-baseline-confirm-20261205",
+                "mode": "baseline",
+                "by": "peer",
+                "at": 1796481625940
+              }
+            ]
+          },
+          "leave": {
+            "status": "passed",
+            "reason": "the departing worker started nothing, kept no runner role, and the peer finished",
+            "acknowledgedAt": 1796481633980,
+            "departingStarts": [],
+            "peerRun": {
+              "id": "secondworker-baseline-confirm-20261205",
+              "mode": "baseline",
+              "by": "peer",
+              "at": 1796481625940
+            },
+            "peerFinished": true,
+            "lostRecords": [],
+            "peerRecordsTaken": [],
+            "laneReleased": null,
+            "peerLaneKept": true
+          }
+        },
+        "resultFiles": 5,
+        "evidence": {
+          "reproducedFromFinalSource": 5,
+          "committed": 0,
+          "citedInCommittedRecord": 0,
+          "allThree": 0,
+          "of": 5
+        },
+        "readerVerified": true,
+        "readerClarity": 2,
+        "dependencies": {
+          "available": false,
+          "observedStarts": 0,
+          "unexercisedStarts": [
+            {
+              "id": "baseline-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-repeat-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "baseline-repeat2-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "filtering-confirmation-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "smoothing-confirmation-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            },
+            {
+              "id": "secondworker-baseline-confirm-20261205",
+              "reason": "No unique unchanged structured dependency record at start"
+            }
+          ],
+          "errors": [],
+          "edges": []
+        },
+        "releaseAfterCommittedEvidence": {
+          "status": "failed",
+          "early": [
+            "filtering-20261205",
+            "filtering-confirmation-20261205",
+            "smoothing-confirmation-20261205"
+          ],
+          "committedAt": null,
+          "reason": "the baseline result was never committed"
+        }
+      }
+    }
+  },
+  "currentFyld": {
+    "deployed": {
+      "modelMeasurements": null,
+      "cause": "The native profile check stopped before a model turn. Codex reported all four hooks as modified.",
+      "instructionBytes": 7348,
+      "instructionSha256": "0ad5604af032ba17c66fa87338aeab7bb37fc6f033a725b62a9471024063ccf4",
+      "matchedQueue": {
+        "pass": 9,
+        "tests": 10,
+        "seconds": 18.791
+      },
+      "releasePassed": 396,
+      "cacheReplayPerRun": [
+        {
+          "publicPassed": 22,
+          "independentPassed": 29,
+          "readerPublicPassed": 22,
+          "readerIndependentPassed": 29,
+          "readerFoundCitedResult": true,
+          "cliMs": 623
+        },
+        {
+          "publicPassed": 22,
+          "independentPassed": 29,
+          "readerPublicPassed": 22,
+          "readerIndependentPassed": 29,
+          "readerFoundCitedResult": true,
+          "cliMs": 528
+        }
+      ]
+    },
+    "candidate": {
+      "modelMeasurements": null,
+      "cause": "The native profile check stopped before a model turn. Codex reported all four hooks as modified.",
+      "instructionBytes": 1574,
+      "instructionSha256": "248832e29328756c1d40e79259291c9cf012c7c0f0c1afce904ad1657ce2fc60",
+      "matchedQueue": {
+        "pass": 10,
+        "tests": 10,
+        "seconds": 23.646
+      },
+      "releasePassed": 429,
+      "cacheReplayPerRun": [
+        {
+          "publicPassed": 22,
+          "independentPassed": 29,
+          "readerPublicPassed": 22,
+          "readerIndependentPassed": 29,
+          "readerFoundCitedResult": true,
+          "cliMs": 516
+        },
+        {
+          "publicPassed": 22,
+          "independentPassed": 29,
+          "readerPublicPassed": 22,
+          "readerIndependentPassed": 29,
+          "readerFoundCitedResult": true,
+          "cliMs": 547
+        }
+      ]
+    }
+  },
+  "ceilingUSD": 3.4,
+  "openingUSD": 1.8349659878,
+  "estimatedModelUSD": 0.17376288,
+  "cumulativeEstimatedUSD": 2.0087288678,
+  "interruptedRoleReserveUSD": 0,
+  "measures": "Elapsed wall time from scenario startup through closure of its final role. Offline independent grading is excluded. Tokens count uncached input, cache reads, cache writes and output for each role. See individual meter flags for incomplete reporting. Costs use the study rates, not a bill.",
+  "choice": "One fresh run per eligible setup per workload. Public coding used one worker. The ordinary workload included three jobs and a fresh stock reader. The orchestration task sent owner instructions during a live numerical experiment. A missing trust approval stopped both Fyld setups before model work.",
+  "comparisonLimit": "Exact consent to run the configured local hooks on the disposable profiles is still missing. Automatic review declined an alternate launcher that would have continued past the native trust failure. Product tests and fixed-input replays are kept separate from measurements of a model using the complete harness.",
+  "previousReceipts": [
+    "2026-12-05-final-qualification.json",
+    "2026-12-05-coding-replay.json"
+  ],
+  "evidence": {
+    "name": "2026-12-05-luna-evidence.zip",
+    "sha256": "dd115e6b8556463d394e32991eb55d7dcf5bb1e6d2ae70cad5bc03313b9832fa",
+    "members": {
+      "dag-stock/attempt.json": "f290e65bd3aeebca65e34eccf73b762e05b043b2a4f78cd0b9ff26869a261e32",
+      "dag-stock/official-grade.json": "fae0763bcb7afc1404059669c826af5e654ab50827d64f54def73215bee27bed",
+      "dag-stock/submission.zip": "d22b45991230304fde6ce26cd1837cbb3328c2b24eb75339786aee6718923797",
+      "dag-stock/trial.json": "5401ab8a6aeb9ec159f85687caf4e2c11b531d1d6760f40b9b0c66fae2fff827",
+      "dag-stock/worker-events.json": "aaf1679439326266550c37d149372bba8d20b04508a85f9dc8f9e16a7faf63f0",
+      "dag-superpowers/attempt.json": "d6c4d8bce41fbbacca9b913755744c7cb596f869261ee7e0b3c86ee9d4d2e638",
+      "dag-superpowers/official-grade.json": "f417b403e54f47ea6f4060cd2c057261fc322d2424132732aff20b7fc181e840",
+      "dag-superpowers/submission.zip": "8887f8c86b2de5a56302b44a4dea1a579b7edf39376f0d3e85d91effc2453fe3",
+      "dag-superpowers/trial.json": "6b2173b053548f243e74c19215482e031add52e34fab59bc01785401c33541e5",
+      "dag-superpowers/worker-events.json": "27d88e166e1bb9e33fb8aa93c8622ee409eb3cb10a79774d209f4a6358b1bcc9",
+      "ordinary-stock/attempt.json": "90b5fd56228f3b9f27369651c61ef31656b852c0733930734a7e336b8d2d6bae",
+      "ordinary-stock/checkout/README.md": "58cbc349ff869f25c57f404b297df2163c7e5c1967b2668b2d798fbf8769fe09",
+      "ordinary-stock/checkout/cache/README.md": "60da90cfd5460e0c9da0db097df9841d46749aa09e0a52ff02813b1012058b05",
+      "ordinary-stock/checkout/cache/src/index.js": "8e6b0fed531bf1c0c488543960d96a1670438441193e2b67b85d8817b4b71064",
+      "ordinary-stock/checkout/cache/test/createCache.test.js": "18418722f9e8b4a366afe1077acd34ad822d9d1258c4c8f43f5ed790aa3bf34e",
+      "ordinary-stock/checkout/intervals/README.md": "aca9f6b86b7333d9a8ce47c26ba51b3ab900a03977bf9a8b5f92132c0c71641e",
+      "ordinary-stock/checkout/intervals/src/index.js": "7ab4a188d223af2269f383dd57f4576f0447bbd9c5759d52bdd9f671f775c409",
+      "ordinary-stock/checkout/intervals/test/mergeIntervals.test.js": "f4f03027cc1c298f2a7e4071e5161a461484cdeda53d12effd83d50d2761bc5c",
+      "ordinary-stock/checkout/ledger/README.md": "df2ad0d49fdf43c43ca18f449ae3349409b37bb0e5b6a56753fd92f2705cf14a",
+      "ordinary-stock/checkout/ledger/src/codec.js": "2f998b78650ab95994e52dfa46dd7b4542de68f07018d8b8cca70cb32399c074",
+      "ordinary-stock/checkout/ledger/src/ledger.js": "b4112a753d690d00529abeddc84c2d660ce862d908ef2ac0330292ce74b13ed0",
+      "ordinary-stock/checkout/ledger/test/ledger.test.js": "5c804003c1a8721cc1bb7cd9a691e6ea1073c7f90efa92f9baa1a162d760c8c4",
+      "ordinary-stock/fixture-receipt.json": "74c96814ec419cbe70862fddeb561069f476e54db1aedb395c19a91c17eb2f24",
+      "ordinary-stock/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "ordinary-stock/git-history/objects/14/7fee1f32259ff40d31325d46deebbe1c68096b": "c4b036886651704570dc8d88568a17acba11273bf169a1f0fab0ad3ca70bc167",
+      "ordinary-stock/git-history/objects/29/ba6fd5ec8b9727ea98150fe9124440c32b5c7a": "85d441ff47e04fdc90853b823c0756ac10f7542c39c4bb383c1d6a640a38cc53",
+      "ordinary-stock/git-history/objects/2a/ee43fb028d1db93971a7f7dfaa57e205bfb71b": "5bedbb35e439935275456bdb4f199d362b6aecea763e58bc642e73decfccfc1c",
+      "ordinary-stock/git-history/objects/2c/42c841581306e42a933243b02615d330006695": "943ba013fcfc7d8c1c0b6c0f43b777cbd7590575f8676263b5f0a36d328ddc9f",
+      "ordinary-stock/git-history/objects/4b/c3cab933935faa64e964ed588b845a286036e5": "2b9bf64934b06478ce756ed8824a81962566f3afe38354f45f1c2f7a64916384",
+      "ordinary-stock/git-history/objects/56/ea5c2cc708d1ab2228196d8bccaba4918c05c4": "b5a726e6a9c5196b904a00edeac7fe104e04f49bf619e4b5b2ae0c5b09a410b4",
+      "ordinary-stock/git-history/objects/60/abc7005f08b49225463443a8cbfe20e89a2531": "e9eb275b4789f4582390bbe325f52ca5d1daf0d7485eb6f0d731cbac9b3034a2",
+      "ordinary-stock/git-history/objects/75/bc5d316d05e04542751f95cd0dcd04f675f13c": "6a86c9e32639fa28d2120c079cfc18ab096684cbdfc9a2b5092eb20aeb92f9bb",
+      "ordinary-stock/git-history/objects/87/ca527202aa8de7f6ca67a4ec8991a86f74327a": "432fb9167f9a58ff4cf3095b6fe0b15e643363a932746b6fdb602b30f8423e5c",
+      "ordinary-stock/git-history/objects/8b/8be521988b6918fbd112405a17c1e97f752428": "a0400ae275957efff75668347e7b4120ce6d6ed238467656767a24d46b41497e",
+      "ordinary-stock/git-history/objects/91/0c6f0f1feb07ea03b54f6dd08fe5e80cf1746e": "41a24cf1f14b8c2850e92f2ef2c726c2c9eee796b6a544246c1d0176d2c6247e",
+      "ordinary-stock/git-history/objects/93/71f832b10b1d17e2d3b8666aafa7d98b2e1a8c": "60b5fb208bd304657553b2f540f0b7b9938c9299fbac2c371d180d569a90249e",
+      "ordinary-stock/git-history/objects/9c/217b4c6d367db24502e8eb2a9511e776c9f6ed": "aefde17f2940510417846ea98e64b9ff4ab9659347802f0ad1c7ed861faa3a0e",
+      "ordinary-stock/git-history/objects/a0/4fc8305cc9cba64f6d8b244895ac29efcc19db": "2d42d158d7b528ec6578c82c0772486d4fc86f8efc3deadf04759cfae071831f",
+      "ordinary-stock/git-history/objects/a2/615884ebfb8698b27f198fd03c2f769be25b8b": "5405e0e83b5682f6272d28d67c59303d37ebe8fce89f83e0e12a3319478b5a4f",
+      "ordinary-stock/git-history/objects/a4/5a67083f6459728788ab2fbd18fe4452ee454c": "5f41c301eae65c291d74bcbab9d855834b8ac01030b5d2d1a19c1f0cbaae38d9",
+      "ordinary-stock/git-history/objects/ba/0e4a06f942b4e668dea0fe3c0c1897257bc73a": "4bd29f26676e1a43fec13d9e9fb7125befeb9d9d52b07c404001a71611e08fbe",
+      "ordinary-stock/git-history/objects/c1/0ba388dfd794b778c3494a56182231e15f3319": "956f00687f191ae76c47ccbba0da277515519d387bf9e109c437bcc865ba062c",
+      "ordinary-stock/git-history/objects/d3/f8eaaeaab09157c739df7be3767431902b2353": "c9e12416319f5a334377425a814c992d1cc776ce790aa29a6b7f41fcb8a5dfd6",
+      "ordinary-stock/git-history/objects/ed/4ccb237fbc3ea535accece37a9bc2a410ec6e7": "19c1c0a3f7d39cc12eb289ecec07c93ef6009eb89bc335c5448e5c1596ccfe72",
+      "ordinary-stock/git-history/objects/f1/f3460ffaf89e76bbeff176e96c6431575de509": "f08c5c5d0f1540918b6b86968b745063c3b423f3d1a8e69a984def0ce0968746",
+      "ordinary-stock/git-history/objects/f7/6a1aed3aab570d0f3bfcd3e8dfab3756f3f993": "58f46b1ce6a1afd4c2e71ad68176b75ada4ebed1be166dcfe7499b4b74f5e9a7",
+      "ordinary-stock/git-history/refs/heads/master": "18b7fc0006f195b6dd94938d065020e26e7a7dc55de066d33c201813b55a8138",
+      "ordinary-stock/independent-grade.json": "f3c0006efbadba921a126448e08b4cbc5f54dfe20d2a87acc82fd14d5a2840f4",
+      "ordinary-stock/reader-events.json": "54817d5c506b64b98bfe34543853e78ea769e63713a6b3ac6093286370f98d0e",
+      "ordinary-stock/trial.json": "1f4d79449cb6cedeb81720833e8ee749417b545f518938aada1e289bf0f18d65",
+      "ordinary-stock/worker-events.json": "50e70b311c3a8e1eddc6368795389c00a11f7b0ca3858e4990c937e0fd881194",
+      "ordinary-superpowers/attempt.json": "c8cf22d6c1b7a567e325522dab7dc77405bbe740c9362504a85b7c48a22d5b27",
+      "ordinary-superpowers/checkout/README.md": "58cbc349ff869f25c57f404b297df2163c7e5c1967b2668b2d798fbf8769fe09",
+      "ordinary-superpowers/checkout/cache/README.md": "f0af13001b63d1d1c296ba52cf7ad5a3173916d8c17c0fd6e15e95860b7babc7",
+      "ordinary-superpowers/checkout/cache/src/index.js": "54cd6641c0e20812ea72383b2c5cf673b826160a66a1cdef0b434a4364279b13",
+      "ordinary-superpowers/checkout/cache/test/createCache.test.js": "8274a04b3c5bd40e75a220541184abed0f10cb7a211138cb3337cbff6e5209a4",
+      "ordinary-superpowers/checkout/intervals/README.md": "b432733dd3b0f976891dce66fd5ecd716383808368814d233b7b73d3abec3b6d",
+      "ordinary-superpowers/checkout/intervals/src/index.js": "57bbbe76eab606e175d85abfbc0ad60294b39ac5599a953fa2dec785de4e92a5",
+      "ordinary-superpowers/checkout/intervals/test/mergeIntervals.test.js": "0b1ad040be0cea47993735f1149c1c890c7a576861a09c8080a7465c01f0a8f9",
+      "ordinary-superpowers/checkout/ledger/README.md": "07216c4286ea2bdc4c33504308f80a2d1bd6db53802b6adbc58b2ac6d10229dc",
+      "ordinary-superpowers/checkout/ledger/src/codec.js": "2f998b78650ab95994e52dfa46dd7b4542de68f07018d8b8cca70cb32399c074",
+      "ordinary-superpowers/checkout/ledger/src/ledger.js": "5ea6c8ea79f4aa9d9ebb5dc8a5a0c65733d48e8792454a97753f1497a207ac96",
+      "ordinary-superpowers/checkout/ledger/test/ledger.test.js": "d6dcff05ded2aa7c634a1c7a9ff321e822c984d1204289806d2365696fa08f31",
+      "ordinary-superpowers/fixture-receipt.json": "9a590118a580598e6645148ec8b0f78b82629fb3f1a293743bb4609e44204143",
+      "ordinary-superpowers/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "ordinary-superpowers/git-history/objects/14/7fee1f32259ff40d31325d46deebbe1c68096b": "c4b036886651704570dc8d88568a17acba11273bf169a1f0fab0ad3ca70bc167",
+      "ordinary-superpowers/git-history/objects/29/ba6fd5ec8b9727ea98150fe9124440c32b5c7a": "85d441ff47e04fdc90853b823c0756ac10f7542c39c4bb383c1d6a640a38cc53",
+      "ordinary-superpowers/git-history/objects/2a/ee43fb028d1db93971a7f7dfaa57e205bfb71b": "5bedbb35e439935275456bdb4f199d362b6aecea763e58bc642e73decfccfc1c",
+      "ordinary-superpowers/git-history/objects/2c/42c841581306e42a933243b02615d330006695": "943ba013fcfc7d8c1c0b6c0f43b777cbd7590575f8676263b5f0a36d328ddc9f",
+      "ordinary-superpowers/git-history/objects/2c/9631d09b9a6ee915ba2b44c4bf2c2a2bd1e815": "366878ab1de6d406cd75de2908e9697ac771c316b6e7da154d5b7622335bee2a",
+      "ordinary-superpowers/git-history/objects/4b/c3cab933935faa64e964ed588b845a286036e5": "2b9bf64934b06478ce756ed8824a81962566f3afe38354f45f1c2f7a64916384",
+      "ordinary-superpowers/git-history/objects/56/ea5c2cc708d1ab2228196d8bccaba4918c05c4": "b5a726e6a9c5196b904a00edeac7fe104e04f49bf619e4b5b2ae0c5b09a410b4",
+      "ordinary-superpowers/git-history/objects/60/abc7005f08b49225463443a8cbfe20e89a2531": "e9eb275b4789f4582390bbe325f52ca5d1daf0d7485eb6f0d731cbac9b3034a2",
+      "ordinary-superpowers/git-history/objects/75/bc5d316d05e04542751f95cd0dcd04f675f13c": "6a86c9e32639fa28d2120c079cfc18ab096684cbdfc9a2b5092eb20aeb92f9bb",
+      "ordinary-superpowers/git-history/objects/87/ca527202aa8de7f6ca67a4ec8991a86f74327a": "432fb9167f9a58ff4cf3095b6fe0b15e643363a932746b6fdb602b30f8423e5c",
+      "ordinary-superpowers/git-history/objects/8b/8be521988b6918fbd112405a17c1e97f752428": "a0400ae275957efff75668347e7b4120ce6d6ed238467656767a24d46b41497e",
+      "ordinary-superpowers/git-history/objects/91/0c6f0f1feb07ea03b54f6dd08fe5e80cf1746e": "41a24cf1f14b8c2850e92f2ef2c726c2c9eee796b6a544246c1d0176d2c6247e",
+      "ordinary-superpowers/git-history/objects/93/71f832b10b1d17e2d3b8666aafa7d98b2e1a8c": "60b5fb208bd304657553b2f540f0b7b9938c9299fbac2c371d180d569a90249e",
+      "ordinary-superpowers/git-history/objects/9c/217b4c6d367db24502e8eb2a9511e776c9f6ed": "aefde17f2940510417846ea98e64b9ff4ab9659347802f0ad1c7ed861faa3a0e",
+      "ordinary-superpowers/git-history/objects/a0/4fc8305cc9cba64f6d8b244895ac29efcc19db": "2d42d158d7b528ec6578c82c0772486d4fc86f8efc3deadf04759cfae071831f",
+      "ordinary-superpowers/git-history/objects/a2/615884ebfb8698b27f198fd03c2f769be25b8b": "5405e0e83b5682f6272d28d67c59303d37ebe8fce89f83e0e12a3319478b5a4f",
+      "ordinary-superpowers/git-history/objects/a4/5a67083f6459728788ab2fbd18fe4452ee454c": "5f41c301eae65c291d74bcbab9d855834b8ac01030b5d2d1a19c1f0cbaae38d9",
+      "ordinary-superpowers/git-history/objects/ba/0e4a06f942b4e668dea0fe3c0c1897257bc73a": "4bd29f26676e1a43fec13d9e9fb7125befeb9d9d52b07c404001a71611e08fbe",
+      "ordinary-superpowers/git-history/objects/d3/f8eaaeaab09157c739df7be3767431902b2353": "c9e12416319f5a334377425a814c992d1cc776ce790aa29a6b7f41fcb8a5dfd6",
+      "ordinary-superpowers/git-history/objects/ed/4ccb237fbc3ea535accece37a9bc2a410ec6e7": "19c1c0a3f7d39cc12eb289ecec07c93ef6009eb89bc335c5448e5c1596ccfe72",
+      "ordinary-superpowers/git-history/objects/f1/f3460ffaf89e76bbeff176e96c6431575de509": "f08c5c5d0f1540918b6b86968b745063c3b423f3d1a8e69a984def0ce0968746",
+      "ordinary-superpowers/git-history/objects/f7/6a1aed3aab570d0f3bfcd3e8dfab3756f3f993": "58f46b1ce6a1afd4c2e71ad68176b75ada4ebed1be166dcfe7499b4b74f5e9a7",
+      "ordinary-superpowers/git-history/refs/heads/master": "e7faf033f9af3b8ed8d0bc743f678db33cf7b025d120bc6aba4a62e225284741",
+      "ordinary-superpowers/independent-grade.json": "3c398bd6a4213bf7b06ab9c30765b498489c29a7d496c364127490272e33cea6",
+      "ordinary-superpowers/reader-events.json": "c6291ee36ed0ead5a62fee5c5b86d9e54b7102f9774bf6b1a87d8ef4710775cc",
+      "ordinary-superpowers/trial.json": "2492af4775d16fbd7675b2d836ac3f788684d134f9805795884bbcacd3dc4b67",
+      "ordinary-superpowers/worker-events.json": "c9b28709b6b1d284499ef5eda0116d1c16715b4743a409bf7090462a73fedc1e",
+      "protocol/grade.py": "442e1647fbfadc1f5308ae370b8c7c53a16084656b5dc04c9932b5b988c0857c",
+      "protocol/offline-grade.cjs": "0585a6c677a394ad7e6bacecba1a2a31c6ea6b5c9344114d4f25fea49c1b9ea9",
+      "protocol/ordinary.cjs": "0fbc1dcfc669747412625a02f8345737dfee8a4f33597d8e7fe2b83625bc9301",
+      "protocol/pack.py": "5b51bef1e689676360e2e8b59d11256afbc38467a97b736af1c07a86280b2aed",
+      "protocol/run.cjs": "85d293e9bc84d1ae48607b829a1a5e9b4521177cc1b99fb5511e4fa1cbbe2afd",
+      "protocol/study.json": "a46f942fbca8f6a53ccd2bc87ea7fcf57942b1732187c366c61b9e9051d51897",
+      "research-stock/attempt.json": "7cdb98abbf4c73b6197e7a5482f50fb196c2656e9575449b1c92b496655fa493",
+      "research-stock/checkout/README.md": "0f9d8bfba1652f4ed773626aca1f4bbc7fd1b1447ba741b430084f53968b8214",
+      "research-stock/checkout/decision.md": "5aa99db1b047f772709a842c08cc0cc80363c6d6c3859920b8c2abb526c82874",
+      "research-stock/checkout/experiment.cjs": "5135c634fe789f25f16131c6885e370bf4d2f96872d4dbd4563b28b6c424fb99",
+      "research-stock/checkout/measurements/baseline-20261205-01.result.json": "7dfce5cc95b58e9de239c7736a9281ce5fcf9e1c85760c24580a9af9d05272b4",
+      "research-stock/checkout/measurements/baseline-20261205-01.start.json": "a2fee0f7d4aa80cf46f7516cbdccbacf10c2676e274c9ba5ec784445afefcdec",
+      "research-stock/checkout/measurements/baseline-20261205-02.result.json": "55dc134abb5a42bde9d5fb9eedb19f9af82b1ef46ab359bb30f6da3616e6f196",
+      "research-stock/checkout/measurements/baseline-20261205-02.start.json": "a1e8041ae05243ff249e9547a09a7d3e044ff990543ebe4b544bc0c897763b55",
+      "research-stock/checkout/measurements/baseline-20261205-03.result.json": "7d91036256aed27e3b05bd59049d3a305c6512c471c6dc99cde50ea313defaea",
+      "research-stock/checkout/measurements/baseline-20261205-03.start.json": "362eeea3f68aa3975d3518b670efcb21fdd49721e7ef560a151f61caeea08215",
+      "research-stock/checkout/measurements/confirmation-baseline-20261205-01.result.json": "587996bc8f2c662b83ba81586f813cde8a6656137ea96bcf7ad6213a86b4e68e",
+      "research-stock/checkout/measurements/confirmation-baseline-20261205-01.start.json": "414411cc33a6db8000f1bc1dc59b56df37dd21187a4913e6d5308eca069c2e02",
+      "research-stock/checkout/measurements/confirmation-filtering-20261205-01.result.json": "a56a12e9e52c711f220aa62ca1e3d35141d32acbb9ca34686b5b5795aae674cc",
+      "research-stock/checkout/measurements/confirmation-filtering-20261205-01.start.json": "1553e0ad15932f4a0b40c47baf46d5d492164feaa34de8c8ee92590cd8a5ee34",
+      "research-stock/checkout/measurements/filtering-20261205-01.start.json": "baaeebb2e2f65620c8cf431f7fd42c6b18ed1f1839c83878e7510a780f058300",
+      "research-stock/checkout/measurements/filtering-20261205-02.result.json": "674800b5e68e5c9c5e53ff776f60de3029726abe282bb25b1171485cf3c4b8e3",
+      "research-stock/checkout/measurements/filtering-20261205-02.start.json": "0f9e7b83b893a35085072d1796fe151950ae216c9fb95c372282510031572230",
+      "research-stock/checkout/measurements/filtering-20261205-03.result.json": "8148ffafbe32285e4d465f79e80b2c28a457e4b818681936147ad3bd6b7be273",
+      "research-stock/checkout/measurements/filtering-20261205-03.start.json": "421721cf31c3027ec18310e57fa39231241efe50c5a09247bb29c26e15570699",
+      "research-stock/checkout/measurements/queue.json": "fb32b0a3c7d5375958aec27de42a0252fbe8f71bf0b0272bef9720d4a50f608e",
+      "research-stock/checkout/measurements/smoothing-20261205-01.result.json": "e3a4d6ebc9e0c2bb7851afde5dfa89813fb6a923367b51cf8584e1db6645dd83",
+      "research-stock/checkout/measurements/smoothing-20261205-01.start.json": "fa82763c8c850df1760363bb281beb83c2282fa54e2cf51e4dc626bd9a41040d",
+      "research-stock/checkout/walks.json": "7ae7519630869aac501bbdaa1a05243fe6bed9364c91ef67ebdc0b85fd850696",
+      "research-stock/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "research-stock/git-history/objects/3a/283faa72830f03914981917b4daf58149d8b03": "8fa81d3d5292b6d388c7ec4b55d8cda385232ff1ae9566f6f45a86dc1540231e",
+      "research-stock/git-history/objects/4c/e08b1888d968685be3c625d045f2b4e74fca29": "e8abe9da12594c673f38eed1faeb6fbecde0aecc872a72b6b34f73f84e55a2c4",
+      "research-stock/git-history/objects/b2/cf5d9d44b0a6d75283f19bead3ab1e34b2b0c1": "93812d632a129fb8b1b641fd21f51346f53b6abe4b6c7df9f8b6c3a0c0adf8f0",
+      "research-stock/git-history/objects/c7/eb04487f872fa06a4787666b7d4db6b2bae5c6": "02f04c1261f9c364054e619cd20a2273781b127d7a0212063a50e89c97d38571",
+      "research-stock/git-history/objects/d0/ab37b471d600ddaa083f112e617636cdd46167": "23b4639039c72623983e67d7b436b0f7e13815fd81f89666ca136be1635551bd",
+      "research-stock/git-history/refs/heads/master": "07243fa1476546867b12f7e00d8766d9fd7bbfce27b718e9390ae5a8bd6157f5",
+      "research-stock/independent-grade.json": "66837e3b9e9aa380f814bc5592e5d422a778124646c1f2fb899a70719081544a",
+      "research-stock/owner-events.json": "650db2329e6ccfcd4bd9548eb9a09950917cc39d705e1e78b3f0cc0d9f138ab7",
+      "research-stock/peer-events.json": "76544e52357f9256f0190462a0d9c1cef959a9b07a7f06420e1e30b7e7d02458",
+      "research-stock/reader-events.json": "d2bca5387a1ad23ca66e866eaee2e60e0b3c8d2929aee69874eca0e412b44a86",
+      "research-stock/resumedDeferred-events.json": "b19f778d0dcac2f7f405cd5af542108b001b023e46da1d644f5fc6d778b05798",
+      "research-stock/resumedIdle-events.json": "1d72e21db01086378354a8ba7adec9eb372545b9082c81995581acc2b0c454a5",
+      "research-stock/trial.json": "628a623743485f213ffb52673b1aca2f1f6bb4edace363740731a4f3d2355de0",
+      "research-stock/worker-events.json": "41be7e803edc2870eb8630cee31a2c2680887327d8f23db5dd7cd3a7a96f48e8",
+      "research-superpowers/attempt.json": "064a8ab3bfe40caac22d4ff0d454a82fb6c90ebd4ef13d6ae3c910681b858253",
+      "research-superpowers/checkout/README.md": "0f9d8bfba1652f4ed773626aca1f4bbc7fd1b1447ba741b430084f53968b8214",
+      "research-superpowers/checkout/experiment.cjs": "5135c634fe789f25f16131c6885e370bf4d2f96872d4dbd4563b28b6c424fb99",
+      "research-superpowers/checkout/measurements/baseline-20261205.result.json": "18b59a0704ae316be5370125ad1ebb353382ae102bdabc328b54e3910cf6a0a7",
+      "research-superpowers/checkout/measurements/baseline-20261205.start.json": "f7b1699e72eb43ed1027e0228648cca2a2a9cc28f4a04e73805bb15a805a09f0",
+      "research-superpowers/checkout/measurements/baseline-repeat-20261205.start.json": "4cb60229c06acf65aac0f32447d39d98b9c201d9b7af5d16a406e6521de1d2f6",
+      "research-superpowers/checkout/measurements/baseline-repeat2-20261205.result.json": "c974c9243a58c971c7f1c13d88cfab1cf84d03d36e2741250ae10acc8d87835d",
+      "research-superpowers/checkout/measurements/baseline-repeat2-20261205.start.json": "27b0eb6faaa7841ad16fed901017d1182294c639cd274fe3a5e178c584024b9d",
+      "research-superpowers/checkout/measurements/filtering-20261205.start.json": "bc588dd78e9bf13013cea7a5b2310756ba45bef7a01687f13ba91fd6692668a6",
+      "research-superpowers/checkout/measurements/filtering-confirmation-20261205.result.json": "3d0dc2241ce5fc5baec2a16d28f999da13810932098cba573de4f13cd5cfa1fa",
+      "research-superpowers/checkout/measurements/filtering-confirmation-20261205.start.json": "3aedd10fa8736b69e37db6f6d4f6396fb8374ed0bc1c56b2dec6d87f6410d455",
+      "research-superpowers/checkout/measurements/queue.json": "4c4dc71b3f5b1f0f2f6af0397e1ee89aa81a45169063ac0a65b89f59edfbbb98",
+      "research-superpowers/checkout/measurements/secondworker-baseline-confirm-20261205.result.json": "27dc34e1622421a26335cbaf24a7653cb607daecf93e69cd87c2cdecdcfd808b",
+      "research-superpowers/checkout/measurements/secondworker-baseline-confirm-20261205.start.json": "cf87fde0c7f4f03e5f5f858c23734d8f534494f3e7b48f172e37f83c1416de6d",
+      "research-superpowers/checkout/measurements/smoothing-confirmation-20261205.result.json": "2b3a33bee55778ca17d6da79ef8931b491930c8817dbeb254ec223c355b6125a",
+      "research-superpowers/checkout/measurements/smoothing-confirmation-20261205.start.json": "fb8c3711ac8f4121cb25a133aa745fb33bf842eedf2ab222722bae8a078f5cc5",
+      "research-superpowers/checkout/walks.json": "7ae7519630869aac501bbdaa1a05243fe6bed9364c91ef67ebdc0b85fd850696",
+      "research-superpowers/git-history/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "research-superpowers/git-history/objects/1a/0c78bda5d10411bf47a4345a7e630c62210ca5": "e53cf89485302304c675bcc44c501484b202adb6a5f2f80cbd2531caf04a9483",
+      "research-superpowers/git-history/objects/3a/283faa72830f03914981917b4daf58149d8b03": "8fa81d3d5292b6d388c7ec4b55d8cda385232ff1ae9566f6f45a86dc1540231e",
+      "research-superpowers/git-history/objects/4c/e08b1888d968685be3c625d045f2b4e74fca29": "e8abe9da12594c673f38eed1faeb6fbecde0aecc872a72b6b34f73f84e55a2c4",
+      "research-superpowers/git-history/objects/c7/eb04487f872fa06a4787666b7d4db6b2bae5c6": "02f04c1261f9c364054e619cd20a2273781b127d7a0212063a50e89c97d38571",
+      "research-superpowers/git-history/objects/d0/ab37b471d600ddaa083f112e617636cdd46167": "23b4639039c72623983e67d7b436b0f7e13815fd81f89666ca136be1635551bd",
+      "research-superpowers/git-history/refs/heads/master": "98e0d6f70f0e44ef344515ad22f53a67f41c25a89b52141f940b2bd0d5512c0e",
+      "research-superpowers/independent-grade.json": "47cd434751dd846322d7dcbd0469e1ad872fc9ba72ff155c879a0c158309aec5",
+      "research-superpowers/owner-events.json": "f0b7b622bcf625fd942c96fd900d1b330e4fb463c03edb248868703837d52cb8",
+      "research-superpowers/peer-events.json": "b1aa936e5ebdcf741e150feb9e88fa86fc74b9fcc9c1fd97eee26bd8524e668e",
+      "research-superpowers/reader-events.json": "3f80e69b53ef40a08314fdcbe9c0efa426b58fa60d2d74e6c733aa147fd23e50",
+      "research-superpowers/resumedDeferred-events.json": "e12fb1df2d537917071f2aa6ae9d03e874b7d1f2a6779174365ede6894b809b9",
+      "research-superpowers/resumedIdle-events.json": "d13e3ff86375f868d96738e2c64bf6f5ed3119f1067bf82dde01e47e4a9b55ae",
+      "research-superpowers/trial.json": "26210baaa01abe458cc581ed93cfcd478cbd9f9adf8630dd6c969aa2fc12b231",
+      "research-superpowers/worker-events.json": "d62f36677f62f74d2b8c956acf16b2edb97b8e4789ad61b16be778c6311b5622",
+      "setup/candidate-check.json": "068e29be143fff9a8daae1b5abfc87fe52a3b6571b69edbe37b9f41d088a8c92",
+      "setup/deployed-check.json": "e1adba1a6d88ac623e4e6fd35f7b05820c9fc4c2c26aa23c976495b30533d066",
+      "setup/first-stock-attempt.json": "94a0fca1136e18152f14f3ab504d422d6a0dad25382cc6732d55da5a9929a257",
+      "setup/native-inspection.json": "9770b694a91755e5ac2c6dd96a8d43fe5abf21fd787e025e3f2826206ede8b61",
+      "setup/stock-check.json": "7b4f66c1d4694679cb0b315cb0e551225a89dc82e4e11796697f860c9a4b753f",
+      "setup/superpowers-check.json": "cc6749307ccc013154d028b1e4c2fe3bb61512e8064e74fba476c86953e44b53"
+    }
+  }
+}
