@@ -1,0 +1,177 @@
+{
+  "at": "2026-12-05T21:36:23.880Z",
+  "codex": "0.173.0-alpha.4.1",
+  "arms": {
+    "deployed": {
+      "verifiedSourceFiles": 1399,
+      "manifest": "953514ccb9f4cd58a76489b5aa73f7b3d7a402de130437f5bd0dc4818f2d1b20",
+      "dispatcher": "a968372013e669d93e6e8183bade57ef83ae7b2d9d03bdb30992574d0904085a",
+      "definitionFile": "23f6ca50da19828719bd940170c823bbf4f512cbad45576b1e1c4339ec20d950",
+      "hooks": [
+        {
+          "event": "preToolUse",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex PreToolUse",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:pre_tool_use:0:0",
+          "hash": "sha256:6d448736d924babb8b3196c21793801d5466de694e13bc5b79516fb642045189",
+          "trust": "modified"
+        },
+        {
+          "event": "sessionStart",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex SessionStart",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:session_start:0:0",
+          "hash": "sha256:2d2c0964b1cda0744cb649c65ceac400a8e4994e7142fc0f604fff7c45fc81f3",
+          "trust": "modified"
+        },
+        {
+          "event": "userPromptSubmit",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex UserPromptSubmit",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:user_prompt_submit:0:0",
+          "hash": "sha256:b06b1dcd4735efdc9819ab4439aa2e12d40733bd2d116c9aeebd18c383621ec9",
+          "trust": "modified"
+        },
+        {
+          "event": "stop",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex Stop",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:stop:0:0",
+          "hash": "sha256:4b41328ba636e70b6e3167f8625aab18b33127820906f8e33a370fdbbb7228c1",
+          "trust": "modified"
+        }
+      ],
+      "skills": 271,
+      "hooksAtLaunch": [
+        {
+          "event": "preToolUse",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        },
+        {
+          "event": "sessionStart",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        },
+        {
+          "event": "userPromptSubmit",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        },
+        {
+          "event": "stop",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        }
+      ],
+      "syntheticScopeProbe": {
+        "event": "PreToolUse",
+        "realDispatcher": true,
+        "syntheticToolRequest": true,
+        "allow": false,
+        "reason": "[Hook] FILE SIZE GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it blocks identically.\n[Hook] over_limit.cjs would be a NEW file of 801 lines; the limit is 800.\n[Hook] Split it into modules under 800 lines before writing. A file this size is the thing this gate exists to prevent.",
+        "scope": {
+          "covered": true,
+          "outsideDenied": true
+        },
+        "commandSha256": "a968372013e669d93e6e8183bade57ef83ae7b2d9d03bdb30992574d0904085a"
+      },
+      "modelTurns": 0,
+      "tokens": 0,
+      "checkedUTC": "2026-12-05T21:37:20.372Z"
+    },
+    "candidate": {
+      "verifiedSourceFiles": 810,
+      "manifest": "2516df66c8f19df43428fc1b7f3b7ed633b499417dec6bda24b1e4aaad599eb1",
+      "dispatcher": "69ba4fbdb6ea37c515be43ada501eaa00330895f0b542e9ec7ae528b56f05d39",
+      "definitionFile": "05c5eb9aa924eef86ff1500ffef12afcd28bd69640f73f954eb353d17760356c",
+      "hooks": [
+        {
+          "event": "preToolUse",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex PreToolUse",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:pre_tool_use:0:0",
+          "hash": "sha256:2f26c88e673a1d602ec588df8fe7e037f77699604aa2325993790517cf823a11",
+          "trust": "modified"
+        },
+        {
+          "event": "sessionStart",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex SessionStart",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:session_start:0:0",
+          "hash": "sha256:5355870c58e0f895caa39581f7e71e52b051730e0c541cf36bca380b419c7c50",
+          "trust": "modified"
+        },
+        {
+          "event": "userPromptSubmit",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex UserPromptSubmit",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:user_prompt_submit:0:0",
+          "hash": "sha256:f80fe0aa96d012deeb7da7de831b180b26013b9480e0a11984abbb3ff3accfd3",
+          "trust": "modified"
+        },
+        {
+          "event": "stop",
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json",
+          "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex Stop",
+          "key": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json:stop:0:0",
+          "hash": "sha256:e8fd416e6eddc5f8b4edbe239546a80b019acf1af721beeb4c126f7e7296b49a",
+          "trust": "modified"
+        }
+      ],
+      "skills": 16,
+      "hooksAtLaunch": [
+        {
+          "event": "preToolUse",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        },
+        {
+          "event": "sessionStart",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        },
+        {
+          "event": "userPromptSubmit",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        },
+        {
+          "event": "stop",
+          "trusted": "trusted",
+          "enabled": true,
+          "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+        }
+      ],
+      "syntheticScopeProbe": {
+        "event": "PreToolUse",
+        "realDispatcher": true,
+        "syntheticToolRequest": true,
+        "allow": false,
+        "reason": "[Hook] FILE SIZE GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it blocks identically.\n[Hook] over_limit.cjs would be a NEW file of 801 lines; the limit is 800.\n[Hook] Split it into modules under 800 lines before writing. A file this size is the thing this gate exists to prevent.",
+        "scope": {
+          "covered": true,
+          "outsideDenied": true
+        },
+        "commandSha256": "69ba4fbdb6ea37c515be43ada501eaa00330895f0b542e9ec7ae528b56f05d39"
+      },
+      "modelTurns": 0,
+      "tokens": 0,
+      "checkedUTC": "2026-12-05T21:37:25.073Z"
+    }
+  },
+  "method": "The operator authorized headless testing. Each disposable process received a per-definition allowlist for its four verified hashes. The original native preflight ran unchanged. On-disk Codex hook trust and the installed profile were untouched. The size and scope probes invoked the real dispatcher with synthetic tool requests. Live lifecycle events are measured separately.",
+  "inventorySha256": "c6b0d2b9f7d09107bc91ee3791bea4e3648c9795bfc18b4661b2e941e1436a51",
+  "setupScriptSha256": "f5721e1c17dce946f4b06ba07746dfe8f99ccc524dbecc295e1d79a9d7475124",
+  "provenance": {
+    "freeze": "2026-12-04-freeze.json",
+    "runtime": "0.173.0-alpha.4.1"
+  }
+}
