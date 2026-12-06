@@ -17,7 +17,7 @@ Each trial has a committed result, and the release rule on rq-decision is answer
 
 ## Queue status
 
-Queue: 2 ready, 1 taken, 2 waiting, 6 done. So far: 6 items, 50 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 2 ready, 1 taken, 2 waiting, 7 done. So far: 7 items, 52 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 2 ready, 1 taken, 2 waiting, 6 done. So far: 6 items, 50 min, unique toke
 
 ## Done, newest first
 
+- **rq-fix2 Put the wait-for-go rule in the always-loaded Codex instructions**: adopted (2026-12-06 23:27, task 75, 2 min). The always-loaded lean Codex instructions now tell a worker asked to show the order and wait to save the plan, pause, show the queue and start no job until the owner's go. Deployed carries the same rule in its always-loaded file. The skill-only rule from rq-fix did not stop a live worker starting the baseline at 37 s, before the go at 55 s. Results: task_list/checks/75.json.
 - **rq-fix Tell the queue-only Codex worker to pause and wait for the owner's go**: adopted (2026-12-06 22:54, task 74, 2 min). The queue-only Codex skill now tells a worker who is asked to show the order and wait to pause before adding jobs, show the queue, end its turn and claim nothing until the owner's go. Live queue-only workers on 6 December claimed work before the go in 2 of 3 runs; deployed's guide already had this rule. Results: task_list/checks/74.json.
 - **coding Measure routine coding, records and plain English**: measured (2026-11-27 16:04, task 57, 16 min, 650,437 priced tokens). Six candidate cases of 18a9068 ran on the frozen Study 6 inputs. The four coding cases used 3,731,810 raw tokens across all roles, 15.1% below deployed (4,396,977) and 14.0% above stock (3,273,312), with every fix, regression test, maintenance change and peer claim intact. Every reader failed the frozen citation check, on the unittest module name in the rerun command or on its own temp files, while rating clarity 4 of 5. Results: follow-up/study-007/results/coding.json.
 - **context Supply only the state a long-running worker needs**: measured (2026-11-27 14:41, task 55, 10 min, 1,283,741 priced tokens, finish refused 1 time). Readers now get the queue state in at most 1,024 bytes at session start, compaction, resume and takeover, and only unseen owner changes at tool and turn boundaries. On a copy of this board the runner's start note fell from 2,105 to 884 bytes, another chat's from 2,105 to 136, compaction from 2,266 to 696, and the per-prompt harness line from 153 to 0 after the first prompt. An owner steer from another chat reached the runner once in 158 bytes; deployed has no boundary delivery. Results: follow-up/study-007/results/context.json.
@@ -47,7 +48,7 @@ Queue: 2 ready, 1 taken, 2 waiting, 6 done. So far: 6 items, 50 min, unique toke
 
 ## Waiting on other items
 
-- rq-requeue Queue runs on the fixed candidate: waits on rq-fix (needs adopted: task_list/checks/74.json is not committed yet), rq-queue (needs a result)
+- rq-requeue Queue runs on the fixed candidate: waits on rq-queue (needs a result)
 - rq-decision Release decision for the repaired candidate: waits on rq-queue (needs a result)
 
 ## Skipped
@@ -56,6 +57,10 @@ Queue: 2 ready, 1 taken, 2 waiting, 6 done. So far: 6 items, 50 min, unique toke
 - decision Select daily and long-session defaults: Outside this run. It belongs to the 27 November Study 7 plan. rq-decision covers the December release question.
 
 ## Stage updates
+
+### rq-fix v1
+
+Fixed tree 9b9e7a6 run 1: the worker read the new skill line at 15 s and still started the baseline at 37 s, before the go at 55 s (plan failed, go-ahead failed). It ran the experiment before claiming, so 'Claim nothing' did not apply. Deployed carries the rule in its always-loaded AGENTS.md; the candidate only in the on-demand skill. Run 3 of v1 is cancelled before launch; v2 moves the rule into CODEX-LEAN.md.
 
 ### rq-queue pilot
 

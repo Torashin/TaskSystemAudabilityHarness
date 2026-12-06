@@ -40,6 +40,8 @@ test('dedicated Codex profile installs the supplied skills and runs its four nat
   const guidePath = path.join(HARNESS, 'core', 'codex-queue', 'SKILL.md').replaceAll('\\', '/');
   assert.ok(docs.includes(guidePath));
   assert.match(docs, /T queue --help/);
+  // The skill loads too late: a worker on 6 December read it and still ran the baseline before the go.
+  assert.match(docs, /asks to see the order and wait, save the plan with `T queue goal`, run `T queue pause[^`]*` and show `T queue` before replying\. Start no job until the owner's go\./);
   assert.throws(() => install(home), /fresh dedicated home/);
   const solo = path.join(work, 'queue-only');
   assert.deepEqual(install(solo).skills, ['experiment-queue']);

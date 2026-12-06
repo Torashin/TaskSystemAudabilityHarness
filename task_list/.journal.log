@@ -178,3 +178,7 @@
 2026-12-06 22:52:29 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
 2026-12-06 22:52:29 begin 74 open/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md session cd7cd916-b509-4ba5-91a7-d7540c6ac6e9 item rq-fix
 2026-12-06 22:54:53 finish 74 done/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md
+2026-12-06 23:26:04 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 23:26:04 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 23:26:04 begin 75 open/75_put_the_wait_for_go_rule_in_the_always_loaded_code.md session cd7cd916-b509-4ba5-91a7-d7540c6ac6e9 item rq-fix2
+2026-12-06 23:27:45 finish 75 done/75_put_the_wait_for_go_rule_in_the_always_loaded_code.md
