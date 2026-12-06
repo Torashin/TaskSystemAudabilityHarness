@@ -44,19 +44,25 @@ function save(file, content) {
 }
 
 function install(home, superpowers) {
+  if (!superpowers) return bindProfile(home);
   for (const [dir, digest] of Object.entries(release)) {
     if (treeHash(path.join(superpowers, dir)) !== digest) throw new Error('Superpowers 7.0.2 checksum mismatch for ' + dir);
   }
   return bindProfile(home, superpowers);
 }
 
-function bindProfile(home, superpowers) {
+function releaseSkills(superpowers) {
   const plugin = JSON.parse(fs.readFileSync(path.join(superpowers, '.codex-plugin', 'plugin.json'), 'utf8'));
   if (plugin.name !== 'superpowers' || plugin.version !== '7.0.2') throw new Error('Expected Superpowers 7.0.2');
   const collection = path.join(superpowers, 'skills');
   const links = fs.readdirSync(collection).filter(n => fs.existsSync(path.join(collection, n, 'SKILL.md')))
     .map(n => [n, fs.realpathSync(path.join(collection, n))]);
   if (!links.some(([name]) => name === 'using-superpowers')) throw new Error('Missing using-superpowers skill');
+  return links;
+}
+
+function bindProfile(home, superpowers) {
+  const links = superpowers ? releaseSkills(superpowers) : [];
   links.push(['experiment-queue', path.join(root, 'core', 'codex-queue')]);
   fs.mkdirSync(home, { recursive: true });
   home = fs.realpathSync(home);
@@ -65,10 +71,13 @@ function bindProfile(home, superpowers) {
   const receipt = path.join(codex, 'fyld-lean.json');
   if (stat(receipt) && !stat(receipt).isFile()) throw new Error('Unexpected profile receipt: ' + receipt);
   const previous = fs.existsSync(receipt) ? JSON.parse(fs.readFileSync(receipt, 'utf8')) : {};
+  if (previous.superpowers && !superpowers) throw new Error('Use a fresh dedicated home for a trial without Superpowers.');
   const cli = path.join(root, 'task-system', 'task.js').replaceAll('\\', '/');
   const noteFile = path.join(agents, 'harness-local.md');
   const notes = fs.existsSync(noteFile) ? '\n## Machine notes\n\n' + fs.readFileSync(noteFile, 'utf8').trim() + '\n' : '';
-  const instructions = fs.readFileSync(path.join(root, 'core', 'CODEX-LEAN.md'), 'utf8').replaceAll('\r\n', '\n').replace('{{TASK_CLI}}', () => cli) + notes;
+  const instructions = fs.readFileSync(path.join(root, 'core', 'CODEX-LEAN.md'), 'utf8').replaceAll('\r\n', '\n').replace('{{TASK_CLI}}', () => cli)
+    .replace('{{IMPLEMENTATION_SKILLS}}', superpowers ? ' Use the Superpowers skills for implementation, debugging and review.' : '')
+    .replace('{{QUEUE_GUIDE}}', () => path.join(root, 'core/codex-queue/SKILL.md').replaceAll('\\', '/')) + notes;
   const files = { 'AGENTS.md': instructions, 'hooks.json': hookConfig('codex', JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8'))) };
   const hashes = {};
   for (const [name, content] of Object.entries(files)) {
@@ -86,7 +95,7 @@ function bindProfile(home, superpowers) {
     if (!stat(target)) fs.symlinkSync(source, target, 'junction');
   }
   for (const [name, content] of Object.entries(files)) save(path.join(codex, name), content);
-  const installed = { home, harness: root, superpowers: plugin.version, skills: links.map(([name]) => name).sort(), hashes };
+  const installed = { home, harness: root, superpowers: superpowers ? "7.0.2" : null, skills: links.map(([name]) => name).sort(), hashes };
   save(receipt, JSON.stringify(installed, null, 2) + '\n');
   return installed;
 }
@@ -102,12 +111,13 @@ function loadedRevision() {
 module.exports = { install, bindProfile, loadedRevision };
 if (require.main === module) {
   const [homeFlag, home, pluginFlag, plugin, ...extra] = process.argv.slice(2);
-  if (homeFlag !== '--home' || !home || pluginFlag !== '--superpowers' || !plugin || extra.length) {
-    console.error('Usage: node tools/install-codex-lean.cjs --home <dedicated home> --superpowers <Superpowers 7.0.2 root>');
+  const selected = pluginFlag === '--superpowers' && plugin || pluginFlag === '--without-superpowers' && !plugin;
+  if (homeFlag !== '--home' || !home || !selected || extra.length) {
+    console.error('Usage: node tools/install-codex-lean.cjs --home <dedicated home> (--superpowers <Superpowers 7.0.2 root> | --without-superpowers)');
     process.exitCode = 1;
   } else {
     (async () => {
-      const result = install(path.resolve(home), path.resolve(plugin));
+      const result = install(path.resolve(home), plugin && path.resolve(plugin));
       const hiddenHostSkills = await require('./codex-lean-skills.cjs').configure(result.home, result.skills);
       console.log(JSON.stringify({ ...result, hiddenHostSkills }));
     })().catch(error => { console.error(error.message); process.exitCode = 1; });

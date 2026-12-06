@@ -27,7 +27,7 @@ Say which you chose in one line, then go on.
 - Keep shared queue updates in `SESSION.md`. Task records and measured results supply its completed stages. When the owner asks to see the order and wait, use `T queue pause "<owner's words>"` before adding items.
 - Use one item per key stage with its own result. Write its steps in the item. Use `T queue add "<title>" --id <id> --goal "<goal>" --plan "<numbered steps with the exact commands>" --adopt-if "<rule>"`. Leave `--adopt-if` out for a measurement.
 - Use the owner's ids if they gave any. Order: `--rank 1, 2, 3 ...` by their priority.
-- Dependencies: `--waits-on <id>,<id>` waits for those items to finish, even as failed. `<id>:result` needs a results file and a verdict other than failed; `<id>:adopted` needs it adopted. Something only the owner can unblock: `--waits-on "owner: <what>"`.
+- Dependencies: `--waits-on <id>,<id>` waits for those items to finish, even as failed. `<id>:result` needs a results file and a verdict other than failed; `<id>:adopted` needs it adopted. Put dependencies before the owner reason. Escape a comma as `\,` when the following word could also be a job ID. Something only the owner can unblock: `--waits-on "owner: <what>"`.
 - Standing rules the owner gave go in `task_list/queue/RULES.md`, one line each.
 - Show the saved order in one short list (`T queue`). Start when the owner has authorized the run.
 
@@ -52,7 +52,7 @@ Use `T next <id> --brief --compact` for a short research task. It gives the work
 ## 4. While it runs
 
 - When the owner says to pause or to finish the current run and wait, use `T queue pause "<owner's words>"`. A running item may finish. The pause holds new claims across restarts and takeovers. On the owner's go-ahead, use `T queue release` before the next claim.
-- For a new item, reordering or cancellation, add --steer "<owner's words>" to T queue add, rank or skip. That one command records the instruction and changes the item. For a direction with no item change, use T queue steer. Update a changed goal with T queue goal.
+- For a new item, reordering or cancellation, add --steer "<owner's words>" to T queue add, rank or skip. That one command records the instruction and changes the item. For a direction with no item change, use `T queue steer "<owner words>" --change "<what changed>"`. Update a changed goal with T queue goal.
 - For a stage result, timing or blocker, use `T queue note "<stage>" "<update>"` when finish does not already record it. Add `--replace "<exact old text>"` to correct part of a stage. Use `T queue note "<stage>" --archive` to retire it. Keep permanent working notes between the plan markers in `SESSION.md`.
 - At fresh startup, read `SESSION.md` for the current plan. The harness archives closed items, stale plan files and old stage notes. Continue or adopt earlier work when the owner asks.
 - **The owner cancels a running item:** `T queue skip <id> "<why>"` records it on the item. The task holding it is told at `T next` and when it tries to stop: stop the job, then finish it `inconclusive` with the reason, or with the verdict of what was measured.

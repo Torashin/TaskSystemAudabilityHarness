@@ -22,8 +22,7 @@ const FILES_BLOCK = /^files:[ \t]*\n((?:[ \t]+-[^\n]*\n)*)/m;
 const filesOf = text => ((text.match(FILES_BLOCK) || [])[1] || "").split("\n").map(l => l.replace(/^[ \t]+-[ \t]*/, "").trim()).filter(Boolean);
 
 /** The id this process's hooks receive as session_id, or "" outside an agent session. */
-// Codex first: a Codex worker started from a Claude shell also inherits CLAUDE_CODE_SESSION_ID.
-const sessionId = (env = process.env) => env.CODEX_SESSION_ID || env.CODEX_THREAD_ID || env.CLAUDE_CODE_SESSION_ID || "";
+const { sessionId } = require("./session-identity.js");
 /** A record's frontmatter without its --- lines. With no closing line it runs to the end, so a damaged
  * record keeps its owner instead of reading as one from before owners, which every session would own. */
 const frontOf = text => (String(text).replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)(?:\n---|$)/) || [])[1] || "";

@@ -20,7 +20,7 @@ codex
 
 The installer uses `codex` on PATH to discover skills from the operating-system account. It disables copies from the full Fyld catalogue in the dedicated profile's `skills.config`. It preserves the settings for other skills and plugins. Rerun it after adding skills to the shared Fyld installation. For machine-specific instructions, put them in `.agents/harness-local.md` inside the dedicated home and rerun the installer.
 
-Sign in to the new Codex profile. In `/hooks`, review the four commands pointing to this checkout's `tools/dispatch.cjs`. `.codex/fyld-lean.json` records the installed files and their SHA-256. The profile supplies 15 Superpowers skills plus `experiment-queue`. The larger Fyld library is available by reading individual files under `skills/`.
+Sign in to the new Codex profile. In `/hooks`, review the four commands pointing to this checkout's `tools/dispatch.cjs`. `.codex/fyld-lean.json` records the installed files and their SHA-256. The profile supplies 15 Superpowers skills plus `experiment-queue`. For a queue-only comparison, install into a fresh dedicated home with `node tools/install-codex-lean.cjs --home <fresh-home> --without-superpowers`. The four hooks and the queue guide use the same harness source. The larger Fyld library is available by reading individual files under `skills/`.
 
 For everyday work, the profile gives the scope, code and writing rules and the task command. For audited jobs or owner-steered research, the queue skill supplies the owner and worker commands, the dependency rules and `finish --commit`. A successful coding finish commits the named work and its passing check together. Rerun the installer in the same home after updating the candidate to refresh its instructions and hook configuration.
 
@@ -607,8 +607,7 @@ task-only setup would also run the core policy, because v2 no longer reads a roo
   before.
 - Owners (harness task 26). `begin` writes `session:` into the record: the
   shell's `CODEX_SESSION_ID`, `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`,
-  the same id the hooks receive as `session_id`. Codex is read first because a
-  Codex worker started from a Claude shell inherits the Claude id. Every command
+  the same id the hooks receive as `session_id`. When a shell inherits both clients' IDs, the native hook identifies the active client. Every command
   and hook then acts on the caller's own task. Another session's open task does
   not refuse `begin`, a write or the end of a session. The files it lists do not
   use up the free first code file, and `finish` neither lists nor judges them.

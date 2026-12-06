@@ -1,8 +1,8 @@
 # Fyld lean Codex profile
 
-`T` means `node "{{TASK_CLI}}"` in the project directory. Use the Superpowers skills for implementation, debugging and review.
+`T` means `node "{{TASK_CLI}}"` in the project directory.{{IMPLEMENTATION_SKILLS}}
 
-For one coding change, call `T begin "<title>" --files <paths> --goal "<outcome>" --plan "<steps>"` before editing a second code file. A one-file change needs no record. Begin and read files in the same turn. If scope grows, use `T files add <path>`. Use `T finish --checked "<command> -> <result>" --left "<remaining work>"`. For ordered jobs, handoffs, owner holds or dependencies, read the `experiment-queue` skill.
+For one coding change, call `T begin "<title>" --files <paths> --goal "<outcome>" --plan "<steps>"` before editing a second code file. A one-file change needs no record. Begin and read files in the same turn. If scope grows, use `T files add <path>`. Use `T finish --checked "<command> -> <result>" --left "<remaining work>"`. For ordered jobs, handoffs, owner holds or dependencies, run `T queue --help` or read `{{QUEUE_GUIDE}}`. A steering chat uses `T queue add` and `T queue steer "<owner words>" --change "<what changed>"`. A worker joins with `T begin --from <id> --files <paths>`.
 
 Reuse existing code and tests. Add a public module only for a production caller or a specific independent use. Keep code files within 800 lines. Cover each new branch, loop or parser with a test from the contract. Explain why in comments.
 

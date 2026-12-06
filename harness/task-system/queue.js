@@ -33,7 +33,7 @@ const pageStore = require("./session-page.js");
 const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
 const { goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
 const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
-const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
+const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, members, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
 const route = require("./queue-routing.js");
@@ -46,7 +46,7 @@ const codingCheck = id => "Coding check: task.js finish --item " + id + " --verd
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
-const ownerWait = /^owner(?:\s*:\s*|\s+|$)/i;
+const { ownerWait, waitEntries, waitText } = require("./queue-waits.js");
 /** The board folder as named from the repository top (locate.js finds task_list/ or docs/tasks/). */
 const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
 const local = iso => new Date(iso).toLocaleString("sv-SE").slice(0, 16);
@@ -62,14 +62,14 @@ function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 function items(taskRoot) {
   const hold = readHold(taskRoot);
   return itemFiles(taskRoot).map(({ file, text, archived }) => {
-    const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
+    const waits = waitEntries(field(text, "waits_on"));
     const deps = waits.filter(w => !ownerWait.test(w)).map(w => w.split(":").map(s => s.trim()));
     return {
       id: field(text, "id") || path.basename(file, ".md"), path: file, text, title: field(text, "title"), hold, archived,
       status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
       verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
       model: field(text, "model"), lane: field(text, "lane"), rankOwner: order.owner(text),
-      owner: waits.filter(w => ownerWait.test(w)).map(w => w.replace(ownerWait, "")),
+      owner: waits.filter(w => ownerWait.test(w)).map(w => waitText(w.replace(ownerWait, ""))),
       after: deps.map(d => d[0]), needs: Object.fromEntries(deps.map(([id, need]) => [id.toLowerCase(), need || "done"])),
     };
   }).sort(order.compare);
@@ -125,7 +125,7 @@ function proof(dep, need) {
   if (!r) return { why: dep.id + " recorded no results file" };
   const file = path.join(root, r.path), bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
   if (!heads.has(root)) { try { heads.set(root, require(GITREAD).headFiles(root).files); } catch { heads.set(root, new Map()); } }
-  const published = heads.get(root).get(r.path), expectedBlob = r.blob || (published && r.localBlob);
+  const published = heads.get(root).get(r.path), expectedBlob = r.blob || ((published || row.commitReceipt) && r.localBlob);
   if (!expectedBlob) return { why: !bytes ? r.path + " is missing" : sha256(bytes) === r.sha256 ? "" : r.path + " changed since finish" };
   if (published === expectedBlob) {
     if (r.verified && !require("./verified-check.js").committed(root, r, heads.get(root))) return { why: dep.id + " needs the checked inputs committed with its evidence", pending: true };
@@ -186,7 +186,7 @@ function setFields(item, fields, words, change) {
 }
 /** Only a lane may decide a proposal once the queue has one (LANE); before, the owner is building it. */
 function laneOnly(taskRoot, item, verb, changingWait = false) {
-  const all = lanes(taskRoot), me = laneId();
+  const all = members(taskRoot), me = laneId();
   if ((item.status === "proposed" || changingWait) && all.length && me && !all.includes(me)) die("only a session running this queue (" + boardName(taskRoot) + "/queue/LANE: " + all.join(", ") + ") " + (changingWait ? "removes a wait" : verb + " proposals") + ". Nothing was changed. If the owner says this session runs the queue now, run task.js queue lane first.");
 }
 
@@ -195,7 +195,7 @@ function add(a, { taskRoot }) {
   if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
-  const waits = String(a["waits-on"] || "").split(",").map(s => s.trim());
+  const waits = waitEntries(String(a["waits-on"] || ""));
   if (a["waits-on"] !== undefined && (!a["waits-on"].trim() || a._.length > 2 || waits.some(w => /^owner\s*:?\s*$/i.test(w)))) die('Give the reason and quote the complete argument, for example --waits-on "owner: confirm the dataset".');
   const odd = waits.filter(w => w && !ownerWait.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
@@ -207,9 +207,8 @@ function add(a, { taskRoot }) {
     ...route.fields(a), ...(a.rank && a.steer && !a.proposed ? ["rank_owner: " + order.authority()] : []), ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
-  // The session that builds the queue runs it, so only it decides proposals (a research session
-  // could accept another's proposal while the queue was being planned).
-  if (!a.proposed) joinLane(taskRoot);
+  // Planners may decide proposals. Only a claim or an explicit lane joins the workers.
+  if (!a.proposed) joinLane(taskRoot, laneId(), "", "planner");
   writePage(taskRoot);
   say(a.proposed ? "Proposed " + a.id + ": " + title + ". It runs only once the queue session accepts it (task.js queue rank " + a.id + " <n>); it may reject it (task.js queue skip)."
     : "Queued " + a.id + " at rank " + rank + ": " + title);
@@ -258,9 +257,9 @@ function rank(a, { taskRoot }) {
     const update = { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
     if (a.steer || item.rankOwner) update.rank_owner = a.steer ? order.authority() : item.rankOwner;
     if (remove) {
-      const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
-      if (!waits.includes(remove)) die("Item " + item.id + " has no wait named " + JSON.stringify(remove) + ". Current waits: " + waits.join(", "));
-      update.waits_on = waits.filter(w => w !== remove).join(", ");
+      const waits = waitEntries(field(text, "waits_on"));
+      if (!waits.some(w => waitText(w) === waitText(remove))) die("Item " + item.id + " has no wait named " + JSON.stringify(remove) + ". Current waits: " + waits.join(", "));
+      update.waits_on = waits.filter(w => waitText(w) !== waitText(remove)).join(", ");
     }
     return update;
   }, a.steer, "Rank " + item.id + " at " + n + (remove ? " and remove wait " + remove : ""));
@@ -603,7 +602,7 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
     let data = null;
     try { if (bytes.length <= 20000) data = JSON.parse(bytes.toString("utf8")); } catch { /* not JSON: path and hash only */ }
     const relativePath = path.relative(root, file).replace(/\\/g, "/");
-    const identity = require("./result-citation.js").resultIdentity(root, relativePath, bytes, Boolean(a.verified));
+    const identity = require("./result-citation.js").resultIdentity(root, relativePath, bytes, Boolean(a.verified || a.commit));
     if (a.verified && !identity.blob) throw new Error("Git could not verify the coding receipt. The item stays open.");
     result = { path: relativePath, sha256: sha256(bytes), ...identity, data, ...(a.verified ? { verified: a.verified } : {}) };
   }
@@ -762,7 +761,7 @@ function lane(a, { taskRoot }) {
   if (!laneId()) die("this shell has no session id and no HARNESS_LANE, so there is no lane to add. Nothing was changed.");
   if (a.mode && (!sessionId() || !["interactive", "unattended"].includes(a.mode))) die("--mode interactive or unattended needs a named session.");
   const guards = a.replace ? items(taskRoot).filter(i => i.status === "queued" && i.rankOwner === a.replace) : [];
-  if (a.replace && !guards.length && !lanes(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
+  if (a.replace && !guards.length && !members(taskRoot).includes(a.replace)) die("no lane " + a.replace + " in " + boardName(taskRoot) + "/queue/LANE (" + (lanes(taskRoot).join(", ") || "empty") + "). Nothing was changed.");
   for (const item of guards) setFields(item, { rank_owner: order.authority() });
   joinLane(taskRoot, laneId(), a.replace || "", a.mode);
   say("This session (lane " + laneId() + ") runs the queue.\nLanes: " + describeLanes(taskRoot) + ".");
@@ -771,7 +770,7 @@ function lane(a, { taskRoot }) {
 /** queue leave: this session stops running the queue (the owner says it leaves). Only its own lane goes. */
 function leave({ taskRoot }) {
   const me = laneId();
-  if (!me || !lanes(taskRoot).includes(me)) return say("This session (lane " + (me || "none") + ") is not in " + boardName(taskRoot) + "/queue/LANE. Nothing was changed.");
+  if (!me || !members(taskRoot).includes(me)) return say("This session (lane " + (me || "none") + ") is not in " + boardName(taskRoot) + "/queue/LANE. Nothing was changed.");
   joinLane(taskRoot, "", me, "unattended");
   const held = openIn(taskRoot, sessionId()).filter(t => field(t.text, "item"));
   say("This session no longer runs the queue.\nLanes: " + describeLanes(taskRoot) + "."

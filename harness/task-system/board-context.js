@@ -13,7 +13,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { readText, section, field, openIn } = require("./lean-board.js");
 const { goalText, PARTS } = require("./queue-check.js");
-const { lanes, laneId } = require("./queue-claim.js");
+const { lanes, members, laneId } = require("./queue-claim.js");
 const { readHold } = require("./queue-hold.js");
 const queue = require("./queue.js");
 const route = require("./queue-routing.js");
@@ -60,7 +60,7 @@ function facts(taskRoot) {
   };
 }
 const holdsItem = (taskRoot, session) => openIn(taskRoot, session).filter(t => field(t.text, "item"));
-const isReader = (taskRoot, session) => Boolean(session) && (lanes(taskRoot).includes(laneId(session)) || holdsItem(taskRoot, session).length > 0);
+const isReader = (taskRoot, session) => Boolean(session) && (members(taskRoot).includes(laneId(session)) || holdsItem(taskRoot, session).length > 0);
 
 /** The current state for a reader starting or resuming, or "" when no item remains. */
 function recovery(taskRoot, session) {

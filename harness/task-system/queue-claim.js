@@ -97,7 +97,11 @@ function release(taskRoot, item, task) {
 const laneFile = taskRoot => path.join(taskRoot, "queue", "LANE");
 /** This process's lane name: HARNESS_LANE, else the session id ("" outside an agent session). */
 const laneId = (session = sessionId()) => process.env.HARNESS_LANE || session;
-const lanes = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch { return []; } };
+const laneEntries = taskRoot => { try { return fs.readFileSync(laneFile(taskRoot), "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch { return []; } };
+const plannerSuffix = "\tplanner";
+const memberName = entry => entry.endsWith(plannerSuffix) ? entry.slice(0, -plannerSuffix.length) : entry;
+const members = taskRoot => laneEntries(taskRoot).map(memberName);
+const lanes = taskRoot => laneEntries(taskRoot).filter(entry => !entry.endsWith(plannerSuffix));
 function laneMode(taskRoot, session) {
   const prefix = " lane-mode " + session + " ";
   const entry = journalText(taskRoot).split(/\r?\n/).findLast(line => line.includes(prefix));
@@ -115,13 +119,16 @@ function describeLanes(taskRoot) {
 function joinLane(taskRoot, lane = laneId(), replacing = "", mode = "") {
   if (!lane && !replacing) return;
   withBoardLock(taskRoot, "lane", () => {
-    const now = lanes(taskRoot).filter(l => l !== replacing);
-    if (lane && !now.includes(lane)) now.push(lane);
+    const now = laneEntries(taskRoot).filter(entry => memberName(entry) !== replacing);
+    const index = now.findIndex(entry => memberName(entry) === lane);
+    if (mode === "planner" && index >= 0) return;
+    if (index >= 0) now[index] = lane;
+    else if (lane) now.push(mode === "planner" ? lane + plannerSuffix : lane);
     fs.mkdirSync(path.dirname(laneFile(taskRoot)), { recursive: true });
     fs.writeFileSync(laneFile(taskRoot), now.join("\n") + "\n");
-    if (lane) journal(taskRoot, "lane " + lane);
-    if (mode && sessionId()) journal(taskRoot, "lane-mode " + sessionId() + " " + mode);
+    if (lane) journal(taskRoot, (mode === "planner" ? "planner " : "lane ") + lane);
+    if (mode && mode !== "planner" && sessionId()) journal(taskRoot, "lane-mode " + sessionId() + " " + mode);
   });
 }
 
-module.exports = { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, laneMode, describeLanes, joinLane };
+module.exports = { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, members, laneMode, describeLanes, joinLane };

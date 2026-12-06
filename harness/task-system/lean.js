@@ -187,8 +187,7 @@ function finish(a, { root, taskRoot }) {
   if (!t) die("no open task to finish in this session (begin one with: task.js begin \"<title>\" --files a,b)." + elsewhereNote(taskRoot, session));
   if (a.commit) { try { commits.ready(root); } catch (error) { die(error.message); } }
   if (pending.some(p => p.id === t.id)) {
-    if (!a.commit) die("Task " + t.id + " still needs its requested Git commit. Retry finish --task " + t.id + " with --commit.");
-    return withBoardLock(taskRoot, "finish-" + t.id, () => closeRecord(root, taskRoot, t, true));
+    return withBoardLock(taskRoot, "finish-" + t.id, () => closeRecord(root, taskRoot, t, Boolean(a.commit), true));
   }
   if (a.commit !== undefined) {
     if (!field(t.text, "item") && !a.item) die("--commit closes a queue item. Commit an ordinary task with git.");
@@ -249,15 +248,15 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   else say(checkedBody.slice(1).join("\n"));
   return Boolean(itemId);
 }
-function closeRecord(root, taskRoot, task, commit) {
-  if (commit) {
-    try { say(commits.publish(root, taskRoot, task)); } catch (error) { die(error.message); }
+function closeRecord(root, taskRoot, task, commit, pending = commit) {
+  if (pending) {
+    try { say(commits.publish(root, taskRoot, task, commit)); } catch (error) { die(error.message); }
   }
   const entry = "finish " + task.id + " done/" + task.file;
   if (!journaled(taskRoot, entry)) journal(taskRoot, entry);
-  if (!commit) fs.unlinkSync(task.path);
+  if (!pending) fs.unlinkSync(task.path);
   baseline.drop(root, task.id);
-  if (commit) fs.rmSync(commits.pendingFile(taskRoot, task.id), { force: true });
+  if (pending) fs.rmSync(commits.pendingFile(taskRoot, task.id), { force: true });
   say("Task " + task.id + " done: " + path.relative(process.cwd(), path.join(taskRoot, "done", task.file)).replace(/\\/g, "/"));
   return Boolean(field(task.text, "item"));
 }

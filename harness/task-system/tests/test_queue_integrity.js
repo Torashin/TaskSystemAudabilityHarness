@@ -311,7 +311,7 @@ test('only the sessions running the queue accept or reject proposals, from the m
   assert.match(as(root, 'RES2', 'queue', 'rank', 'P1', '0').stderr, /only a session running this queue \(task_list\/queue\/LANE: S\) accepts proposals/, 'while the queue is planned');
   ok(as(root, 'LANE', 'begin', '--from', 'E1', '--files', 'a.py'));
   assert.match(as(root, 'RES2', 'queue', 'skip', 'P1', 'no').stderr, /\(task_list\/queue\/LANE: S, LANE\) rejects proposals/);
-  assert.match(ok(as(root, 'LATER', 'queue', 'lane')), /This session \(lane LATER\) runs the queue\.\nLanes: S \([^\n]+\), LANE \([^\n]+\), LATER \(/);
+  assert.match(ok(as(root, 'LATER', 'queue', 'lane')), /This session \(lane LATER\) runs the queue\.\nLanes: LANE \([^\n]+\), LATER \(/);
   assert.match(ok(as(root, 'LATER', 'queue', 'rank', 'P1', '0')), /^Accepted P1/);
 });
 

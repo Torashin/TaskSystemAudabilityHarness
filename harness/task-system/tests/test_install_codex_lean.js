@@ -34,6 +34,14 @@ test('dedicated Codex profile installs the supplied skills and runs its four nat
   assert.match(guide, /--commit "<one line>" --run/);
   const docs = fs.readFileSync(path.join(config, 'AGENTS.md'), 'utf8');
   assert.ok(docs.includes(CLI.replaceAll('\\', '/')));
+  const guidePath = path.join(HARNESS, 'core', 'codex-queue', 'SKILL.md').replaceAll('\\', '/');
+  assert.ok(docs.includes(guidePath));
+  assert.match(docs, /T queue --help/);
+  assert.throws(() => install(home), /fresh dedicated home/);
+  const solo = path.join(work, 'queue-only');
+  assert.deepEqual(install(solo).skills, ['experiment-queue']);
+  assert.doesNotMatch(fs.readFileSync(path.join(solo, '.codex/AGENTS.md'), 'utf8'), /Superpowers|\{\{/);
+  assert.deepEqual(fs.readFileSync(path.join(solo, '.codex/hooks.json')), fs.readFileSync(path.join(config, 'hooks.json')));
   const hooks = JSON.parse(fs.readFileSync(path.join(config, 'hooks.json'), 'utf8')).hooks;
   assert.deepEqual(Object.keys(hooks).sort(), ['PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit']);
   const run = (event, extra = {}) => {

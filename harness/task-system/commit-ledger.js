@@ -4,7 +4,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
 const git = (root, args, options = {}) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true, ...options });
-const failure = r => (r.stderr || r.stdout || r.error?.message || "Git exited " + r.status).trim().split(/\r?\n/)[0];
+const failure = r => (r.stderr?.trim() || r.stdout?.trim() || r.error?.message || "Git exited " + r.status);
 function checked(r) {
   if (r.status !== 0) throw new Error(failure(r));
   return r.stdout;
@@ -66,8 +66,7 @@ function commit(root, saved, old, verify) {
       checked(staged(["read-tree", parent || "--empty"]));
       const tracked = new Set(other.length ? names(staged(["ls-files", "-z", "--", ...other])) : []);
       const add = other.filter(n => tracked.has(n) || fs.existsSync(path.join(root, n)));
-      if (add.length) checked(staged(["add", "-A", "--", ...add]));
-      if (prior?.status !== 0 && run(["check-ignore", "-q", "--", saved.ledger]).status === 0) throw new Error("Git ignores " + saved.ledger + ".");
+      if (add.length) checked(staged(["add", "-f", "-A", "--", ...add]));
       putLedger(staged, saved.ledger, withRow(prior?.stdout || "", working, saved.row));
       const changes = new Set(names(staged(["diff", "--cached", "--no-renames", "--name-only", "-z"])));
       const missing = saved.required.find(name => !changes.has(name));

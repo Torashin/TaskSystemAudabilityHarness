@@ -11,7 +11,7 @@ const { safeRelative, safePath } = require("./result-shapes.js");
 const { withBoardLock } = require("./queue-claim.js");
 const ledger = require("./commit-ledger.js");
 
-const { git, failure: firstLine } = ledger;
+const { git, failure } = ledger;
 const relativeNames = (root, paths) => [...new Set(paths.map(p => path.relative(root, p).replace(/\\/g, "/")))].filter(n => n && !n.startsWith("../") && n !== ".." && !path.isAbsolute(n));
 
 function message(text) {
@@ -42,9 +42,10 @@ function receiptCommit(root, saved, candidate) {
   return sha;
 }
 
-function commitNamed(root, saved) {
+function commitNamed(root, saved, commit = true) {
   const cited = containsRow(root, "HEAD", saved);
   const old = cited && receiptCommit(root, saved);
+  if (!commit && !old) return "Closed without a Git commit. Commit the named files to publish this result: " + saved.files.join(", ");
   const sha = ledger.commit(root, saved, old, sha => receiptCommit(root, saved, sha));
   return (old ? "Already committed " : "Committed ") + sha + ": " + saved.files.join(", ");
 }
@@ -97,13 +98,13 @@ function prepare(root, board, task, text, work, boardFiles, row) {
   const files = relativeNames(root, [...work, ...boardFiles]);
   const inputs = relativeNames(root, work).map(name => {
     const digest = hash(root, name), blob = digest && git(root, ["hash-object", "--path", name, "--", name]);
-    if (blob && blob.status !== 0) throw new Error(firstLine(blob));
+    if (blob && blob.status !== 0) throw new Error(failure(blob));
     return [name, digest, blob ? blob.stdout.trim() : null];
   });
   verifyRecorded(root, row.result, inputs);
   const ledgerPath = relativeNames(root, [path.join(board, "results.jsonl")])[0], tracked = inputs.map(([name]) => name);
   const status = tracked.length && head(root, ["status", "--porcelain=v1", "--no-renames", "-z", "-uall", "--", ...tracked]);
-  if (status && status.status !== 0) throw new Error(firstLine(status));
+  if (status && status.status !== 0) throw new Error(failure(status));
   const required = status ? nulNames(status).map(entry => entry.slice(3)) : [];
   const saved = { file: task.file, text: task.text, message: text, files, inputs,
     ledger: ledgerPath, required, row: JSON.stringify(row), receipt: row.commitReceipt || '"task":' + JSON.stringify(row.task) };
@@ -112,22 +113,23 @@ function prepare(root, board, task, text, work, boardFiles, row) {
   saved.keepStagedLedgerDeletion = git(root, ["cat-file", "-e", "HEAD:" + ledgerPath]).status === 0 && !head(root, ["ls-files", "--", ledgerPath]).stdout.trim();
   writeAtomic(pendingFile(board, task.id), JSON.stringify(saved));
 }
-function publish(root, board, task) {
+function publish(root, board, task, commit) {
   const saved = readPending(board, task.id);
   const open = path.join(board, "open", saved.file);
   try {
     const changed = saved.inputs.find(([name, digest]) => hash(root, name) !== digest);
     if (changed) throw new Error(changed[0] + " changed after verification. Restore its checked bytes before retrying.");
     if (!fs.readFileSync(path.join(root, saved.ledger), "utf8").split(/\r?\n/).includes(saved.row)) throw new Error("The saved results row is missing or changed. Restore it before retrying.");
+    if (!fs.existsSync(path.join(board, "done", saved.file))) throw new Error("The completed task record is missing.");
     if (fs.existsSync(open)) {
       if (fs.readFileSync(open, "utf8") !== saved.text) throw new Error("The open task changed during the commit.");
       fs.unlinkSync(open);
     }
-    return withBoardLock(board, "git-handoff", () => commitNamed(root, saved));
+    return withBoardLock(board, "git-handoff", () => commitNamed(root, saved, commit));
   } catch (error) {
     if (!fs.existsSync(open)) writeAtomic(open, saved.text);
     throw new Error("Git did not complete the handoff for task " + task.id + ": " + error.message +
-      "\nFix the cause and repeat finish --task " + task.id + " --commit " + JSON.stringify(saved.message) + ". Saved paths: " + saved.files.join(", "));
+      "\nFix the cause and repeat finish --task " + task.id + " --commit " + JSON.stringify(saved.message) + ", or omit --commit to keep the verified local result. Saved paths: " + saved.files.join(", "));
   }
 }
 
