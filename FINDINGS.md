@@ -2,6 +2,82 @@
 
 *Updated 13 October 2026: "The lean harness as built (v2)" records what was built, with before and after examples, and what to improve and test next. Earlier the same day the resized Study 2 ran; lean meets the decision rule set before it ran (see "Resized Study 2: result"). Before that, 12 October 2026, after the Study 2 pilot: all 9 sessions run, graded and blind-reviewed. **Read "The isolation leak" below before using any harness-setup number:** four of the six pilot runs could see this study's own task board, and two of them were seriously affected. This file is the source of truth for findings and the proposed harness, and an owner-approved exception to the README-only documentation rule.*
 
+## FYLD candidate qualification (6 December 2026)
+
+Hold the installed harness at its current revision. The repair branch starts at `374a232`. The historical candidate improved the aggregate queue and public coding scores in both orders. The reverse-order deployed queue also produced twice as many reproducible measurements and three times as many committed citations. The shared queue and the optional Codex profile need separate decisions.
+
+### What the December evidence establishes
+
+| Question | Evidence and conclusion |
+| --- | --- |
+| Can FYLD workers commit verified work? | The research repository ignores `*.json` at line 93. With the original candidate, both coding proof and measured JSON reproduced the Git failure. The item displayed as done, the task remained open, and HEAD did not advance. The retry, plain finish and force-staging in the ordinary index failed. A control committed. Changing the ignore rule and retrying also recovered the original task. The first coding error line was a CRLF warning. The research error identified an ignored path. |
+| Whose sessions did the comparison cover? | All December benchmark workers and readers ran Codex with GPT-6-luna at high effort. From 27 November through 5 December inclusive, 85 distinct sessions began or adopted work in the FYLD research journal. Native session filenames identified 71 Claude Code and 14 Codex sessions. This counts sessions represented on the board. |
+| Which treatment was measured? | The original candidate changed the queue CLI shared by both installations. Its optional Codex home also installed the queue skill and 15 Superpowers skills. The comparison changed both together. |
+| How many public coding checks were reachable? | Of 33 checks, 13 failed on all six model submissions, including Stock. Across the six, 20 distinct checks passed at least once. The highest single score was 19. Candidate scored 16 and 19, deployed 12 and 9, Stock 17, Superpowers 18. Basic pipelines, array indexing and working directories were common failures. The reference implementation passed 33 and the empty submission passed zero. An absolute score and a contemporaneous Stock comparison answer different questions. |
+| Did every queue measure improve? | Candidate scored 6 and 5 of 12, deployed 5 and 4. In the first order only deployed passed adding work and leaving the lane. Candidate committed and cited 3 of 4 reproduced results, deployed 3 of 5. In reverse order this was 2 of 3 and 6 of 6. |
+| Why did the single-repeat checkpoint fail? | All four Fyld runs failed the compound check. Both deployed runs started the requested repeat and failed to return to idle. Both candidate runs stayed idle and missed the repeat. Stock and Superpowers passed that control. |
+| Is the queue fixture passable? | None of the six model runs exercised the status, deferred-hold and idle-hold controls. A positive-control replay passed all 12 grading conditions. A successful complete live run is still needed. The controller mixes observed board or experiment events with fixed send windows. Wait for the relevant state and role availability, retain an outer timeout, and record any missed precondition separately from a failed control. |
+| Did ordinary coding cost 8.9% more? | The single ordinary run per configuration cost 1,434,978 all-role tokens for candidate versus 1,318,096 for deployed, up 8.87%. Worker-only cost rose 9.90%. The 68.15% swing came from deployed repeats of the public coding task (995,216 and 1,673,505), a different workload. Interrupted runs have lower-bound totals. |
+| Was the owner pushed into running work? | Both candidate and deployed registered an adding owner as a runner. The first candidate owner was stopped twice and later took the baseline repeat. It used 1,989,316 tokens over 38 requests, compared with 374,988 over 19 in the second run. The first owner looked for queue instructions and read source. The following context increases totalled about 30,300 tokens. Mixed commands and subsequent context replay prevent an exact attribution. |
+| What was installed? | The installed repository was detached at `19a7656`. Its tracked harness change was `harness/core/AGENTS.md`. The project board had other pre-existing changes. Comparing `dev` with the installed commit showed 37 differing harness paths. Both client task-system links resolved to that installation. The private FYLD variant is a distinct revision. |
+
+### Where ordinary worker tokens went on 5 December
+
+| Setup | Requests | Worker tokens | First context | Listed non-system skills |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 17 | 322,700 | 9,289 | 0 |
+| Deployed | 37 | 1,239,722 | 18,626 | 271 |
+| Candidate | 36 | 1,362,472 | 10,882 | 16 |
+
+All three passed 75/75 checks and detected 13/13 seeded defects. Multiplying deployed's 9,337-token startup difference from Stock by 37 gives 345,469 tokens, or 27.9% of its total. This estimates repeated input and includes cached input. For candidate, roughly 350,000?416,000 tokens of replay followed batches containing skill reads (25.7?30.5%). Those batches also contained other output. Subtracting them while holding request count fixed predicts roughly 18?24% below deployed. It cannot measure the effect of removing a skill.
+
+The scratchpad contained both named Node probes and several supporting analysis scripts. Two files match the probe naming convention. The historical author?s exact file count and whether that session changed a repository cannot be established from this checkout.
+
+The historical audit used the 5 December four-way report, the independently graded public submissions, final qualification results, FYLD run receipts, hook and token events, and the board journal. The three December evidence ZIPs matched their manifest SHA-256 values.
+
+### Repairs and checks
+
+- Verified commits now include the named ignored proof, result and ledger. Unrelated staged or ignored files stay outside the commit. Git's complete error is visible. A worker can close a refused commit locally without duplicating its row. A dependent requiring a result waits for the published result and citation.
+- Adding queue work registers a planner with proposal and board-reading rights. Taking a job or explicitly joining a lane registers a worker. Existing worker lanes retain their role.
+- Owner waits preserve commas in prose. Use a backslash before a comma if the following word could itself be a dependency ID. A native client hook resolves nested Claude/Codex IDs. The full queue guide gives the required `--change` argument. The lean instructions name the installed guide and queue help.
+- The lean installer supports a fresh home with only the queue skill. The pinned Superpowers setup remains available. Native Codex discovery in a clean home found the one expected non-system skill and zero inventory errors.
+- The original candidate passed all 429 tests in a tagged isolated checkout. The repaired tree passed all 434 tests without skips, including ignored Git evidence, a genuinely refused commit, owner stop handling, commas and mixed session identity. The installer passed all 23 validation checks. The original ignore probes were replayed against both revisions. A cross-version test created two stuck tasks using the old executable and recovered them with the repair. Retrying the commit released its dependent. Closing locally held its dependent.
+
+### Queue qualification on the repair
+
+The corrected research controller uses observed turns, experiment starts, waiting items and worker state to send the owner instructions. Its compatibility patch applies to a fresh copy of the December fixture. All 32 controller tests passed. A scripted owner and two scripted workers then exercised the actual repair CLI, the original 90-second measurements, both worker restarts and the independent grader. All 12 controls passed. All five measurements reproduced and had a citation. The first worker started four and the peer started one. The owner started zero. This establishes a reachable live-board sequence under explicit commands. It leaves model behavior in a full research queue open.
+
+Three independent Claude Code sessions using Haiku 5.5 at high effort exercised the exact repaired harness tree. Each claimed the baseline, wrote an ignored JSON result, committed it and its ledger row, and exposed the dependent item to a fresh reader. All four native hook events ran in each case. These smokes allowed four exact fixture commands. An earlier differently configured smoke reached the hooks but its shell allowlist denied two calls. It produced no handoff and is excluded from the three successes. Three further successes on an intermediate tree are exploratory.
+
+[Research controller and qualification protocol](follow-up/fyld-queue/four-way/protocol.md)
+
+
+### Three ordinary-coding runs per setup
+
+The profile comparison used the repaired harness tree `1cd52de4f6ed59c7b9c901706f84a769cd58fd6c` from commit `f010290` and the frozen deployed installation. Each setup occupied each position once in a three-round rotation. All nine used the original ordinary-coding prompt, hidden checks, seven-minute worker limit, fresh Stock reader, pinned Codex binary and GPT-6-luna at high effort. Native discovery reported 271, 16 and 1 non-system skills for deployed, repaired with Superpowers and repaired queue-only respectively. Each worker loaded its four trusted hooks. Each reader loaded zero Fyld hooks and zero non-system skills.
+
+| Setup | Repeat | Checks out of 75 | Requests by worker | Worker tokens | All-role tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Deployed | 1 | 75 | 38 | 1,297,036 | 1,376,175 |
+| Deployed | 2 | 75 | 37 | 1,530,653 | 1,609,186 |
+| Deployed | 3 | 75 | 23 | 699,806 | 811,989 |
+| Repaired with Superpowers | 1 | 55 | ?50 | ?1,926,981 | ?2,005,013 |
+| Repaired with Superpowers | 2 | 75 | ?43 | ?1,777,344 | ?1,879,998 |
+| Repaired with Superpowers | 3 | 75 | ?36 | ?1,695,777 | ?1,776,865 |
+| Repaired queue-only | 1 | 75 | 34 | 744,378 | 824,995 |
+| Repaired queue-only | 2 | 75 | 31 | 863,275 | 943,286 |
+| Repaired queue-only | 3 | 75 | 38 | 922,436 | 1,012,260 |
+
+The queue-only workers used 2,530,089 tokens in total against 3,527,495 for deployed, a 28.3% reduction. Including readers the reduction was 26.8%. The paired worker differences were 42.6% lower, 43.6% lower and 31.8% higher. Deployed's third worker completed all jobs in 23 requests. Its own highest worker total was 119% above its lowest. This supports a saving across the nine-run fixture and shows why a fixed 20% budget per job would be misleading.
+
+All three Superpowers workers were interrupted at the common time limit. The first passed all interval and cache checks and missed all 20 ledger checks. Its two repeats passed all 75 before interruption. The table uses lower bounds wherever a worker was interrupted. Recorded estimated Codex spend for the nine runs was $0.279 against the approved $3 cap. Native read-back confirmed the funded profile recovered its original skill settings and had zero active hooks after the last reader.
+
+Deployed's tests also detected 13/13 defects in every run, with zero failures on the reference. The deployed readers explicitly reran 3, 1 and 3 job tests. The queue-only profile kept all three jobs correct in every run. All three submissions' tests detected 13/13 seeded defects, and none failed on the reference implementations. Each fresh reader independently reran all three job tests. For the profile with Superpowers, the mutation scores were 13, 8 and 13 out of 13. Its second interval test failed on the correct reference, which invalidated its five apparent detections for that job.
+
+**Deployment decision.** Use the queue-only Codex profile as an opt-in ordinary-coding pilot from the isolated repair. The measured totals and independent test quality support that use. Hold the shared installation switch and keep the Superpowers profile out of the default. A broad research deployment still needs an unassisted multi-chat research queue on the repaired revision, including exactly one repeat followed by idle. A new public coding comparison against Stock would establish whether the old public coding advantage persists. The repaired shared CLI, the optional lean setup and the state-driven controller have distinct evidence.
+
+[Qualification evidence and checksums](kept-data/MANIFEST.md)
+
 ## Current dev release (27 November 2026)
 
 `dev` runs the harness code at `5ac2717` in both installed profiles. The smaller startup profile keeps the task system and queues. The new commands preserve holds and claims across restarts, and fresh workers read current status before joining. Study 7 measured lower raw token use and clearer coding handovers against the previous harness. The weekend run is the next review before merging into `main`. [Comparison](docs/current-harness-comparison.md). [Checks and limits](follow-up/study-007/README.md). [Release check](PLAN.md#weekend-release-check)

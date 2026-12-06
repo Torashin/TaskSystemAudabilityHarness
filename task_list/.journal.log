@@ -159,3 +159,9 @@
 2026-11-27 23:47:09 finish 70 done/70_place_the_approved_octopus_cover_in_the_root_readm.md
 2026-11-28 00:22:59 begin 71 open/71_use_the_wide_eyed_octopus_for_the_readme_cover.md session 01a21f16-3126-7950-ab7a-236e6e49088c
 2026-11-28 00:25:41 finish 71 done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md
+2026-12-06 18:11:43 begin 72 open/72_repair_fyld_queue_handoffs_and_candidate_profile_g.md session 01a24c85-4f1e-7cc3-bc19-e06d46f2b47e
+2026-12-06 18:15:57 files add 72 harness/task-system/queue-waits.js,harness/tools/dispatch.cjs,harness/task-system/session-identity.js
+2026-12-06 18:22:24 files add 72 harness/task-system/board-context.js
+2026-12-06 18:33:56 files add 72 follow-up/fyld-queue/four-way/research-controller.patch,follow-up/fyld-queue/four-way/protocol.md,archives/2026-12-06-candidate-retest.zip,archives/MANIFEST.md
+2026-12-06 18:38:46 files add 72 README.md,kept-data/2026-12-06-candidate-retest.zip,kept-data/MANIFEST.md
+2026-12-06 20:18:48 finish 72 done/72_repair_fyld_queue_handoffs_and_candidate_profile_g.md

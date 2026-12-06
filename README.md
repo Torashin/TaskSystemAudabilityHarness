@@ -299,6 +299,7 @@ task_list/
 | [harness/tools/](harness/tools/) | Install, render, validate and uninstall the shared harness. |
 | `harness/generated/` and `harness/state/` | Files created locally when the harness is rendered or used, including assistant settings and hook logs. |
 | [tools/](tools/) and [.github/workflows/](.github/workflows/) | Repository-level study and deployment tools, plus the cross-platform test workflow. |
+| [kept-data/](kept-data/MANIFEST.md) | Inputs retained for qualification, with their origin, SHA-256 digest and reader. |
 | [docs/](docs/), [experiments/](experiments/), [follow-up/](follow-up/) and [archives/](archives/) | Maintenance guides, study designs, test cases and historical results. `protocol.json` describes the original study. |
 | [task_list/](task_list/) and [harness/task_list/](harness/task_list/) | This project's work records and the harness's own historical task board. |
 | `harness-history.bundle` | The tagged Git history used for older installs and version tests. |
