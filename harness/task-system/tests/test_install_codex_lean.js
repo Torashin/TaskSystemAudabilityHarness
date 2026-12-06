@@ -32,6 +32,9 @@ test('dedicated Codex profile installs the supplied skills and runs its four nat
   const guide = fs.readFileSync(path.join(home, '.agents/skills/experiment-queue/SKILL.md'), 'utf8');
   assert.match(guide, /queue release/);
   assert.match(guide, /--commit "<one line>" --run/);
+  // Without this rule, live queue-only workers on 6 December claimed work before the owner's go.
+  assert.match(guide, /asks to see the order and wait, run `T queue pause[^`]*` before adding jobs/);
+  assert.match(guide, /Claim nothing until the owner's go/);
   const docs = fs.readFileSync(path.join(config, 'AGENTS.md'), 'utf8');
   assert.ok(docs.includes(CLI.replaceAll('\\', '/')));
   const guidePath = path.join(HARNESS, 'core', 'codex-queue', 'SKILL.md').replaceAll('\\', '/');

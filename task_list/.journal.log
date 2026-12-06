@@ -165,3 +165,16 @@
 2026-12-06 18:33:56 files add 72 follow-up/fyld-queue/four-way/research-controller.patch,follow-up/fyld-queue/four-way/protocol.md,archives/2026-12-06-candidate-retest.zip,archives/MANIFEST.md
 2026-12-06 18:38:46 files add 72 README.md,kept-data/2026-12-06-candidate-retest.zip,kept-data/MANIFEST.md
 2026-12-06 20:18:48 finish 72 done/72_repair_fyld_queue_handoffs_and_candidate_profile_g.md
+2026-12-06 21:10:28 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 21:10:28 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 21:10:28 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 21:10:29 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 21:10:29 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 21:10:29 lane-mode cd7cd916-b509-4ba5-91a7-d7540c6ac6e9 unattended
+2026-12-06 21:11:13 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 21:11:13 begin 73 open/73_model_driven_research_queue_on_the_repaired_candid.md session cd7cd916-b509-4ba5-91a7-d7540c6ac6e9 item rq-queue
+2026-12-06 22:52:29 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 22:52:29 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 22:52:29 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+2026-12-06 22:52:29 begin 74 open/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md session cd7cd916-b509-4ba5-91a7-d7540c6ac6e9 item rq-fix
+2026-12-06 22:54:53 finish 74 done/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md

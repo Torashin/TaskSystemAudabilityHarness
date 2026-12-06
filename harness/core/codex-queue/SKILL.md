@@ -7,7 +7,7 @@ description: "Run ordered jobs, audited handoffs and owner-steered research. Sav
 
 Use `T` from the installed instructions. Keep the plan in `task_list/SESSION.md`. A single change uses an ordinary task.
 
-The owner or dispatcher sets `T queue goal --goal "<objective>" --target "<run>" --done "<success test>"` and `T queue add "<job>" --id <id> --rank <n>` per job. Add `--waits-on <id>:result` for a committed result, or `--lane <worker>` for a named assignment. Save an owner hold with `T queue pause "<owner's words>"`. Show the saved order when asked. A separate owner chat steers workers and answers status questions. Workers run the experiments.
+The owner or dispatcher sets `T queue goal --goal "<objective>" --target "<run>" --done "<success test>"` and `T queue add "<job>" --id <id> --rank <n>` per job. Add `--waits-on <id>:result` for a committed result, or `--lane <worker>` for a named assignment. Save an owner hold with `T queue pause "<owner's words>"`. When the owner asks to see the order and wait, run `T queue pause "<owner's words>"` before adding jobs, show `T queue` and end your turn. Claim nothing until the owner's go. A separate owner chat steers workers and answers status questions. Workers run the experiments.
 
 On the owner's go, run `T queue release`. If you also work the queue, claim the first authorized job in the same shell call after release succeeds. Use `T next` to find a job and `T begin --from <id> --files <paths>` to claim it. Work from the brief it prints. A second worker joins with `T queue lane`.
 
