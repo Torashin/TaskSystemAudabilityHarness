@@ -17,7 +17,7 @@ Each trial has a committed result, and the release rule on rq-decision is answer
 
 ## Queue status
 
-Queue: 1 ready, 1 taken, 0 waiting, 12 done. So far: 12 items, 331 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 2 ready, 1 taken, 0 waiting, 12 done. So far: 12 items, 331 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -44,7 +44,8 @@ Queue: 1 ready, 1 taken, 0 waiting, 12 done. So far: 12 items, 331 min, unique t
 
 ## Next
 
-1. rq-decision Release decision for the repaired candidate
+1. rq-coding-more Five more public coding rounds: queue-only candidate against deployed
+2. rq-decision Release decision for the repaired candidate
 
 ## Waiting on you
 
@@ -60,6 +61,10 @@ Queue: 1 ready, 1 taken, 0 waiting, 12 done. So far: 12 items, 331 min, unique t
 - decision Select daily and long-session defaults: Outside this run. It belongs to the 27 November Study 7 plan. rq-decision covers the December release question.
 
 ## Stage updates
+
+### rq-decision follow-up rule
+
+Fixed on 7 December after the first nine public coding runs were graded and before rounds 4 to 8 ran. The pre-registered three-run verdict stays failed. The follow-up uses the same test on all eight runs per setup: the queue-only candidate's mean of 33 checks must be at least deployed's. If it is, the coding gap is treated as unconfirmed and the decision records both results; if not, the queue-only profile does not become the Codex coding default.
 
 ### rq-decision added checks
 
