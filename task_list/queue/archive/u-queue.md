@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-queue
 title: Research-queue owner controls on both models
-status: queued
+status: skipped
 rank: 12
 waits_on: u-startup:result,u-steer:adopted,owner: budget cap for the Step 3 paid runs
 adopt_if: 

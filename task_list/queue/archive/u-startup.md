@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-startup
 title: Startup size of the unified candidate for each assistant
-status: queued
+status: skipped
 rank: 9
 waits_on: u-parity:adopted,u-guidance:adopted
 adopt_if: 

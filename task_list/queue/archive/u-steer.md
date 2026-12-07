@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-steer
 title: Let a relayed --steer reorder through the rank lock when the rank is unchanged
-status: queued
+status: skipped
 rank: 6
 waits_on: 
 adopt_if: the replay accepts the relayed steer and node --test harness/task-system/tests/ passes

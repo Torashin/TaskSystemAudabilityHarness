@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-decision
 title: Release decision for the unified candidate
-status: queued
+status: skipped
 rank: 14
 waits_on: u-ordinary:result,u-public:result,u-queue:result,u-handoff:result
 adopt_if: every Step 3 rule in PLAN.md holds on both models and the candidate's raw tokens over all Step 3 runs are at most deployed's for the same checks

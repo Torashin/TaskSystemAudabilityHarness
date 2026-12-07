@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-queue-guide
 title: One queue guide for both assistants
-status: queued
+status: skipped
 rank: 2
 waits_on: 
 adopt_if: node --test harness/task-system/tests/ passes and both installs resolve experiment-queue to skills/experiment-queue/SKILL.md

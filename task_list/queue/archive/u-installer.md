@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-installer
 title: One installer for both assistants
-status: queued
+status: skipped
 rank: 4
 waits_on: u-instructions:adopted,u-queue-guide:adopted,u-skills:adopted
 adopt_if: node --test harness/task-system/tests/ passes, one command installs both assistants into a fresh home, and the README gives one install path

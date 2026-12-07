@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-ordinary
 title: Ordinary coding on both models, both fixtures
-status: queued
+status: skipped
 rank: 10
 waits_on: u-startup:result,owner: budget cap for the Step 3 paid runs
 adopt_if: 

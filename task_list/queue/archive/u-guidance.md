@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-guidance
 title: Shared coding rule: preserve allowed inputs and run the worked example
-status: queued
+status: skipped
 rank: 5
 waits_on: u-instructions:adopted
 adopt_if: node --test harness/task-system/tests/ passes and both assistants' rendered instructions carry the sentence

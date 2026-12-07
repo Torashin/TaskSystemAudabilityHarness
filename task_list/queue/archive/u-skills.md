@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-skills
 title: One skill-listing rule: hide the same skills from Codex as from Claude Code
-status: queued
+status: skipped
 rank: 3
 waits_on: 
 adopt_if: node --test harness/task-system/tests/ passes and in a scratch home both assistants list experiment-queue as their only harness skill

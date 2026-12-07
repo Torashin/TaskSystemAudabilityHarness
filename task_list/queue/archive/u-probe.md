@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-probe
 title: Submission probe compares the worked example's job log as well
-status: queued
+status: skipped
 rank: 8
 waits_on: 
 adopt_if: it reports 3 path-guard rejections, 17 unsuccessful exits and a job-log difference for candidate runs 2 and 7, matching kept-data/2026-12-07-path-guard-probe.txt

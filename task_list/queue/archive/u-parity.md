@@ -1,7 +1,8 @@
 ---
+skipped_because: Replaced by the u2- items amended after the second review (task 84, PLAN.md).
 id: u-parity
 title: Parity tests that fail if the models' harnesses split again
-status: queued
+status: skipped
 rank: 7
 waits_on: u-installer:adopted
 adopt_if: the new tests pass here and fail on f7cc183, and node --test harness/task-system/tests/ passes

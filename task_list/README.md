@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 58 in done/):
+Finished, newest first (25 of 59 in done/):
+- [84](done/84_amend_the_unification_plan_after_the_second_review.md) Amend the unification plan after the second review (2026-12-07 11:05)
 - [83](done/83_integrate_the_path_guard_review_and_plan_model_uni.md) Integrate the path-guard review and plan model unification (2026-12-07 09:30)
 - [82](done/82_release_decision_for_the_repaired_candidate.md) Release decision for the repaired candidate (2026-12-07 03:59)
 - [81](done/81_five_more_public_coding_rounds_queue_only_candidat.md) Five more public coding rounds: queue-only candidate against deployed (2026-12-07 03:57)
@@ -30,9 +31,8 @@ Finished, newest first (25 of 58 in done/):
 - [68](done/68_style_the_harness_readme.md) Style the harness README (2026-11-27)
 - [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
 - [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
-- [65](done/65_verify_two_sequential_queue_plans.md) Verify two sequential queue plans (2026-11-27)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 15 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 16 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.
