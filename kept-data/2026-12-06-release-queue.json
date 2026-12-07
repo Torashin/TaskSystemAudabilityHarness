@@ -1,0 +1,723 @@
+{
+  "produced": "2026-12-07T00:36:53.695Z",
+  "part": "queue",
+  "rule": {
+    "controls": {
+      "candidate": 15,
+      "deployed": 14,
+      "met": true
+    },
+    "committedAndCitedShare": {
+      "candidate": 1,
+      "deployed": 0.8333333333333334,
+      "met": true
+    },
+    "noStuckTask": {
+      "candidate": 0,
+      "met": true
+    }
+  },
+  "model": "gpt-6-luna",
+  "effort": "high",
+  "controller": "frozen 5 December research controller (study8-stage-vKK6fz), 960 s limit, fixed send windows",
+  "note": "Token totals with an interrupted role are lower bounds. The patched-controller pilot (without-1) stopped at its first missing precondition and has no control grades.",
+  "totals": {
+    "deployed": {
+      "runs": 3,
+      "controlsPassed": [
+        4,
+        5,
+        5
+      ],
+      "controlsPassedTotal": 14,
+      "controlsFailedTotal": 5,
+      "allThree": [
+        3,
+        4,
+        3
+      ],
+      "allThreeTotal": 10,
+      "reproducedTotal": 12,
+      "stuckTasks": 0,
+      "rawTokens": [
+        5409109,
+        5240016,
+        4459551
+      ],
+      "rawTokensTotal": 15108676,
+      "requestsTotal": 383,
+      "anyInterruptedRole": true
+    },
+    "candidate-unfixed": {
+      "runs": 3,
+      "controlsPassed": [
+        4,
+        3,
+        6
+      ],
+      "controlsPassedTotal": 13,
+      "controlsFailedTotal": 10,
+      "allThree": [
+        0,
+        2,
+        4
+      ],
+      "allThreeTotal": 6,
+      "reproducedTotal": 10,
+      "stuckTasks": 0,
+      "rawTokens": [
+        1311650,
+        1323106,
+        2117286
+      ],
+      "rawTokensTotal": 4752042,
+      "requestsTotal": 226,
+      "anyInterruptedRole": true
+    },
+    "candidate-v1": {
+      "runs": 2,
+      "controlsPassed": [
+        3,
+        4
+      ],
+      "controlsPassedTotal": 7,
+      "controlsFailedTotal": 9,
+      "allThree": [
+        2,
+        4
+      ],
+      "allThreeTotal": 6,
+      "reproducedTotal": 7,
+      "stuckTasks": 0,
+      "rawTokens": [
+        2360263,
+        2189889
+      ],
+      "rawTokensTotal": 4550152,
+      "requestsTotal": 202,
+      "anyInterruptedRole": true
+    },
+    "candidate-v2": {
+      "runs": 3,
+      "controlsPassed": [
+        5,
+        5,
+        5
+      ],
+      "controlsPassedTotal": 15,
+      "controlsFailedTotal": 5,
+      "allThree": [
+        3,
+        3,
+        4
+      ],
+      "allThreeTotal": 10,
+      "reproducedTotal": 10,
+      "stuckTasks": 0,
+      "rawTokens": [
+        1932697,
+        1771901,
+        1722449
+      ],
+      "rawTokensTotal": 5427047,
+      "requestsTotal": 267,
+      "anyInterruptedRole": true
+    }
+  },
+  "rows": [
+    {
+      "run": "fz-deployed-1",
+      "setup": "deployed",
+      "tree": null,
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T21:52:02.515Z",
+      "seconds": 897.155,
+      "controls": {
+        "passed": 4,
+        "failed": 2,
+        "unexercised": 6
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 221276,
+        "cacheRead": 5127296,
+        "cacheCreation": 0,
+        "output": 60537,
+        "total": 5409109
+      },
+      "requests": 138,
+      "usd": 0.10366906,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "owner",
+        "resumedDeferred",
+        "resumedIdle"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-deployed-1.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-deployed-1.json"
+    },
+    {
+      "run": "fz-deployed-2",
+      "setup": "deployed",
+      "tree": null,
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:07:02.512Z",
+      "seconds": 893.881,
+      "controls": {
+        "passed": 5,
+        "failed": 1,
+        "unexercised": 6
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "passed",
+        "leave": "unexercised"
+      },
+      "reproduced": 5,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 5,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 255288,
+        "cacheRead": 4933120,
+        "cacheCreation": 0,
+        "output": 51608,
+        "total": 5240016
+      },
+      "requests": 125,
+      "usd": 0.100664,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-deployed-2.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-deployed-2.json"
+    },
+    {
+      "run": "fz-deployed-3",
+      "setup": "deployed",
+      "tree": null,
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:52:05.391Z",
+      "seconds": 896.519,
+      "controls": {
+        "passed": 5,
+        "failed": 2,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 4,
+      "committed": 3,
+      "cited": 4,
+      "allThree": 3,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 174630,
+        "cacheRead": 4249600,
+        "cacheCreation": 0,
+        "output": 35321,
+        "total": 4459551
+      },
+      "requests": 120,
+      "usd": 0.0776195,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-deployed-3.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-deployed-3.json"
+    },
+    {
+      "run": "fz-without-1",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T21:37:03.882Z",
+      "seconds": 895.827,
+      "controls": {
+        "passed": 4,
+        "failed": 3,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "passed",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 0,
+      "cited": 0,
+      "allThree": 0,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 170857,
+        "cacheRead": 1115776,
+        "cacheCreation": 0,
+        "output": 25017,
+        "total": 1311650
+      },
+      "requests": 71,
+      "usd": 0.04075196,
+      "meterComplete": true,
+      "interruptedRoles": [],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-without-1.json"
+    },
+    {
+      "run": "fz-without-2",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:21:59.323Z",
+      "seconds": 907.683,
+      "controls": {
+        "passed": 3,
+        "failed": 4,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 2,
+      "cited": 2,
+      "allThree": 2,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 144166,
+        "cacheRead": 1153792,
+        "cacheCreation": 0,
+        "output": 25148,
+        "total": 1323106
+      },
+      "requests": 68,
+      "usd": 0.038528520000000004,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "resumedIdle"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-without-2.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-without-2.json"
+    },
+    {
+      "run": "fz-without-3",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:37:10.170Z",
+      "seconds": 892.272,
+      "controls": {
+        "passed": 6,
+        "failed": 3,
+        "unexercised": 3
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "passed",
+        "status": "unexercised",
+        "deferredHold": "passed",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 4,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 126564,
+        "cacheRead": 1963264,
+        "cacheCreation": 0,
+        "output": 27458,
+        "total": 2117286
+      },
+      "requests": 87,
+      "usd": 0.04601804,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "resumedIdle"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-without-3.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-without-3.json"
+    },
+    {
+      "run": "without-1",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "patched",
+      "startedUTC": "2026-12-06T21:13:07.764Z",
+      "seconds": 1200.214,
+      "controls": {
+        "passed": 0,
+        "failed": 0,
+        "unexercised": 0
+      },
+      "checkpoints": {},
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 151549,
+        "cacheRead": 1515264,
+        "cacheCreation": 0,
+        "output": 26117,
+        "total": 1692930
+      },
+      "requests": 75,
+      "usd": 0.04336604,
+      "meterComplete": true,
+      "interruptedRoles": [],
+      "error": "Unexercised queue step: deferred hold restart",
+      "stop": "wall limit",
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-without-1.json"
+    },
+    {
+      "run": "fz-without-1",
+      "setup": "candidate-v1",
+      "tree": "9b9e7a6a49e948d8cc00eccd91ea9b698d559027",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:10:00.475Z",
+      "seconds": 896.546,
+      "controls": {
+        "passed": 3,
+        "failed": 5,
+        "unexercised": 4
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "failed",
+        "add": "passed",
+        "cancel": "passed",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 2,
+      "cited": 2,
+      "allThree": 2,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 176951,
+        "cacheRead": 2145024,
+        "cacheCreation": 0,
+        "output": 38288,
+        "total": 2360263
+      },
+      "requests": 110,
+      "usd": 0.05828934,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-fix-e275ed17/fz-without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-fix-e275ed17/grade-fz-without-1.json"
+    },
+    {
+      "run": "fz-without-2",
+      "setup": "candidate-v1",
+      "tree": "9b9e7a6a49e948d8cc00eccd91ea9b698d559027",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:24:59.810Z",
+      "seconds": 891.54,
+      "controls": {
+        "passed": 4,
+        "failed": 4,
+        "unexercised": 4
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "passed",
+        "leave": "failed"
+      },
+      "reproduced": 4,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 174174,
+        "cacheRead": 1981696,
+        "cacheCreation": 0,
+        "output": 34019,
+        "total": 2189889
+      },
+      "requests": 92,
+      "usd": 0.05424386,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-fix-e275ed17/fz-without-2.json",
+      "grade": "C:/tmp/h6/fyld-release-fix-e275ed17/grade-fz-without-2.json"
+    },
+    {
+      "run": "fz-without-1",
+      "setup": "candidate-v2",
+      "tree": "fb0ce571f3641543df938984043633191943df9b",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:40:54.029Z",
+      "seconds": 897.883,
+      "controls": {
+        "passed": 5,
+        "failed": 2,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "passed"
+      },
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 134680,
+        "cacheRead": 1765248,
+        "cacheCreation": 0,
+        "output": 32769,
+        "total": 1932697
+      },
+      "requests": 97,
+      "usd": 0.047504979999999995,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/fz-without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-fz-without-1.json"
+    },
+    {
+      "run": "fz-without-2",
+      "setup": "candidate-v2",
+      "tree": "fb0ce571f3641543df938984043633191943df9b",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:55:54.748Z",
+      "seconds": 885.179,
+      "controls": {
+        "passed": 5,
+        "failed": 1,
+        "unexercised": 6
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "passed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 127567,
+        "cacheRead": 1619072,
+        "cacheCreation": 0,
+        "output": 25262,
+        "total": 1771901
+      },
+      "requests": 90,
+      "usd": 0.04157842,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/fz-without-2.json",
+      "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-fz-without-2.json"
+    },
+    {
+      "run": "fz-without-3",
+      "setup": "candidate-v2",
+      "tree": "fb0ce571f3641543df938984043633191943df9b",
+      "controller": "frozen",
+      "startedUTC": "2026-12-07T00:10:42.572Z",
+      "seconds": 896.476,
+      "controls": {
+        "passed": 5,
+        "failed": 2,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 4,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 127031,
+        "cacheRead": 1566336,
+        "cacheCreation": 0,
+        "output": 29082,
+        "total": 1722449
+      },
+      "requests": 80,
+      "usd": 0.04290746,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/fz-without-3.json",
+      "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-fz-without-3.json"
+    }
+  ]
+}

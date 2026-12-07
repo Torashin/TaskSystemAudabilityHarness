@@ -1,9 +1,10 @@
 ---
+verdict: measured
 session: cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
 task: 73
 id: rq-queue
 title: Model-driven research queue on the repaired candidate and deployed
-status: taken
+status: done
 rank: 1
 waits_on: 
 adopt_if: 

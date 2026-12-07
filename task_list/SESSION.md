@@ -17,7 +17,7 @@ Each trial has a committed result, and the release rule on rq-decision is answer
 
 ## Queue status
 
-Queue: 2 ready, 1 taken, 2 waiting, 7 done. So far: 7 items, 52 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 2 ready, 0 taken, 2 waiting, 8 done. So far: 8 items, 258 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -25,10 +25,11 @@ Queue: 2 ready, 1 taken, 2 waiting, 7 done. So far: 7 items, 52 min, unique toke
 
 ## Now
 
-- rq-queue Model-driven research queue on the repaired candidate and deployed (task 73)
+- nothing running
 
 ## Done, newest first
 
+- **rq-queue Model-driven research queue on the repaired candidate and deployed**: measured (2026-12-07 00:37, task 73, 206 min). The patched state-driven controller could not grade any control: its pilot stopped at the deferred hold after 20 minutes, because both harnesses refuse the owner's --remove-wait from a non-lane session and the candidate's rank lock refuses a relayed --steer reorder (zero-model replays reproduce both). On the frozen 5 December controller, deployed passed 14 of 36 owner controls and committed and cited 10 of 12 reproduced results; the unfixed candidate passed 13 and committed and cited 6 of 10. The unfixed candidate failed the go-ahead control in 2 of 3 runs, which led to rq-fix and rq-fix2. Deployed used at least 15.1M raw tokens, the unfixed candidate at least 4.75M. Results: kept-data/2026-12-06-release-queue.json.
 - **rq-fix2 Put the wait-for-go rule in the always-loaded Codex instructions**: adopted (2026-12-06 23:27, task 75, 2 min). The always-loaded lean Codex instructions now tell a worker asked to show the order and wait to save the plan, pause, show the queue and start no job until the owner's go. Deployed carries the same rule in its always-loaded file. The skill-only rule from rq-fix did not stop a live worker starting the baseline at 37 s, before the go at 55 s. Results: task_list/checks/75.json.
 - **rq-fix Tell the queue-only Codex worker to pause and wait for the owner's go**: adopted (2026-12-06 22:54, task 74, 2 min). The queue-only Codex skill now tells a worker who is asked to show the order and wait to pause before adding jobs, show the queue, end its turn and claim nothing until the owner's go. Live queue-only workers on 6 December claimed work before the go in 2 of 3 runs; deployed's guide already had this rule. Results: task_list/checks/74.json.
 - **coding Measure routine coding, records and plain English**: measured (2026-11-27 16:04, task 57, 16 min, 650,437 priced tokens). Six candidate cases of 18a9068 ran on the frozen Study 6 inputs. The four coding cases used 3,731,810 raw tokens across all roles, 15.1% below deployed (4,396,977) and 14.0% above stock (3,273,312), with every fix, regression test, maintenance change and peer claim intact. Every reader failed the frozen citation check, on the unittest module name in the rerun command or on its own temp files, while rating clarity 4 of 5. Results: follow-up/study-007/results/coding.json.
@@ -48,8 +49,8 @@ Queue: 2 ready, 1 taken, 2 waiting, 7 done. So far: 7 items, 52 min, unique toke
 
 ## Waiting on other items
 
-- rq-requeue Queue runs on the fixed candidate: waits on rq-queue (needs a result)
-- rq-decision Release decision for the repaired candidate: waits on rq-queue (needs a result)
+- rq-requeue Queue runs on the fixed candidate: waits on rq-queue (needs a result: kept-data/2026-12-06-release-queue.json is not committed yet)
+- rq-decision Release decision for the repaired candidate: waits on rq-queue (needs a result: kept-data/2026-12-06-release-queue.json is not committed yet)
 
 ## Skipped
 
