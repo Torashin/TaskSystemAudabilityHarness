@@ -30,7 +30,7 @@ If the work continues in a later session, either `finish` with what is left in `
 
 Do not edit the record by hand. These four commands are all you need: the other files in `~/.claude/task-system/` describe a larger task system that does not apply here.
 
-Use the `experiment-queue` skill for a list to run in order, by priority or while the owner is away. It decides whether the work needs a queue. When the owner asks to see the order and wait, save the queue plan on the board before replying. Wait for the go-ahead.
+Use the `experiment-queue` skill or `task.js queue --help` for ordered jobs, handoffs and owner holds. When the owner asks to see the order and wait, save the plan with `queue goal`, run `queue pause "<owner's words>"` and show `queue` before replying. Wait for the go-ahead before claiming or starting a job. Record a new item with `queue add` and a direction with `queue steer "<owner's words>" --change "<what changed>"`. A worker joins with `begin --from <id> --files <paths>`.
 
 Use the board's `SESSION.md` as the working document for a queue. Record a change once with the queue command. For status run `task.js queue status`. It shows changes since this session's last check. Use `--full` for a fresh summary after a restart. Read the named stage or result if more detail is needed. Read chat logs only when the owner asks about the conversation itself.
 
@@ -44,6 +44,7 @@ plus one test for any branch, loop or parser.
 - Change only what the request needs. Every changed line traces to the request.
 - No options, layers or error handling for cases that cannot happen.
 - Match the names and style already in the file.
+- Add a public module only for a production caller or a specific independent use.
 - Comments say why, never what. Delete a comment that repeats the code.
 
 ## Kept data

@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 86
 id: u2-steer
 title: Let a worker relay the owner's reorder without taking the rank from the owner
-status: queued
+status: done
 rank: 7
 waits_on: 
 adopt_if: the replay passes here and fails on f7cc183, and the suite and validator pass

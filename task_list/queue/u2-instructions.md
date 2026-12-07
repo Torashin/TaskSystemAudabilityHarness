@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 85
 id: u2-instructions
 title: One instruction file for Claude Code and Codex
-status: queued
+status: done
 rank: 1
 waits_on: 
 adopt_if: the suite and validator pass, and the installed instruction files of both assistants are equal apart from installed paths

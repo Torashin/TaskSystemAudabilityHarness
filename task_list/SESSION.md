@@ -11,12 +11,13 @@ Steps 1 and 2 of PLAN.md as amended after the second review, which need no model
 
 ## Done looks like
 
-Every Step 3 rule in PLAN.md is answered on both models and the decision item records release or keep deployed.
+Release only when quality passes and tokens stay within the agreed ceiling separately for each model and check. Use the previous candidate ceiling on comparable successful trials where it saved tokens, otherwise use deployed. Require at least one committed and cited research result. Inconclusive keeps deployed.
+
 <!-- task.js plan: end -->
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 15 waiting, 0 done.
+Queue: 0 ready, 3 taken, 10 waiting, 2 done. So far: 2 items, 22 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -24,11 +25,14 @@ Queue: 0 ready, 0 taken, 15 waiting, 0 done.
 
 ## Now
 
-- nothing running
+- u2-queue-guide One queue guide for both assistants, keeping every owner control (task 89)
+- u2-skills One skill-listing rule: hide the same skills from Codex as from Claude Code (task 88)
+- u2-probe Submission probe: explicit list, absolute paths, parsed job records (task 87)
 
 ## Done, newest first
 
-- nothing yet
+- **u2-instructions One instruction file for Claude Code and Codex**: adopted (2026-12-07 15:24, task 85, 11 min). Results: task_list/checks/85.json.
+- **u2-steer Let a worker relay the owner's reorder without taking the rank from the owner**: adopted (2026-12-07 15:24, task 86, 11 min). The worker removed the named dependency at the existing rank. The owner kept the rank and pause. The replay failed on f7cc183 and passed with the fix. Results: task_list/checks/86.json.
 
 ## Next
 
@@ -36,7 +40,6 @@ Queue: 0 ready, 0 taken, 15 waiting, 0 done.
 
 ## Waiting on you
 
-- Queue paused: on our candidate development branch lets update the project plan to handle unification of model treatment, improvement of the candidate for its specific failings.
 - u2-ordinary Ordinary coding on both models, both fixtures: budget cap for the Step 3 paid runs
 - u2-public Public coding on both models, 8 runs each: budget cap for the Step 3 paid runs
 - u2-queue Research-queue owner controls on both models: budget cap for the Step 3 paid runs
@@ -44,7 +47,12 @@ Queue: 0 ready, 0 taken, 15 waiting, 0 done.
 
 ## Waiting on other items
 
-- nothing
+- u2-installer One installer for both assistants: waits on u2-instructions (needs adopted: task_list/checks/85.json is not committed yet), u2-queue-guide (needs adopted), u2-skills (needs adopted)
+- u2-parity Parity tests on installed homes that fail if the models' harnesses split again: waits on u2-installer (needs adopted)
+- u2-guidance Shared coding rule: preserve allowed inputs and run the worked example: waits on u2-instructions (needs adopted: task_list/checks/85.json is not committed yet)
+- u2-ports Port every paid check to both assistants and dry-check the ports: waits on u2-installer (needs adopted)
+- u2-pin Startup size per assistant, and pin the tree for the paid runs: waits on u2-parity (needs adopted), u2-guidance (needs adopted), u2-steer (needs adopted: task_list/checks/86.json is not committed yet), u2-probe (needs adopted), u2-ports (needs adopted)
+- u2-decision Release decision for the unified candidate: waits on u2-ordinary, u2-public, u2-queue, u2-handoff
 
 ## History
 

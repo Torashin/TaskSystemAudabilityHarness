@@ -2,9 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { root, hash, hookConfig, POLICY } = require('./render.cjs');
+const { root, hash, hookConfig, instructionTexts, POLICY } = require('./render.cjs');
 
-const header = '# Fyld lean Codex profile';
 const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
 const release = { skills: '1c934ac979ecde0ad268dd5d5ff3c4c434d6500c4e1ea7534970f352506fb1cf',
   '.codex-plugin': 'aba8cf727c14a98d318a009556970a84bf57a4dc1ee4e5a13283c4b0e837f068' };
@@ -72,12 +71,7 @@ function bindProfile(home, superpowers) {
   if (stat(receipt) && !stat(receipt).isFile()) throw new Error('Unexpected profile receipt: ' + receipt);
   const previous = fs.existsSync(receipt) ? JSON.parse(fs.readFileSync(receipt, 'utf8')) : {};
   if (previous.superpowers && !superpowers) throw new Error('Use a fresh dedicated home for a trial without Superpowers.');
-  const cli = path.join(root, 'task-system', 'task.js').replaceAll('\\', '/');
-  const noteFile = path.join(agents, 'harness-local.md');
-  const notes = fs.existsSync(noteFile) ? '\n## Machine notes\n\n' + fs.readFileSync(noteFile, 'utf8').trim() + '\n' : '';
-  const instructions = fs.readFileSync(path.join(root, 'core', 'CODEX-LEAN.md'), 'utf8').replaceAll('\r\n', '\n').replace('{{TASK_CLI}}', () => cli)
-    .replace('{{IMPLEMENTATION_SKILLS}}', superpowers ? ' Use the Superpowers skills for implementation, debugging and review.' : '')
-    .replace('{{QUEUE_GUIDE}}', () => path.join(root, 'core/codex-queue/SKILL.md').replaceAll('\\', '/')) + notes;
+  const instructions = instructionTexts(home).codex;
   const files = { 'AGENTS.md': instructions, 'hooks.json': hookConfig('codex', JSON.parse(fs.readFileSync(path.join(root, POLICY), 'utf8'))) };
   const hashes = {};
   for (const [name, content] of Object.entries(files)) {
@@ -88,6 +82,7 @@ function bindProfile(home, superpowers) {
     }
   }
   const bindings = catalogs.flatMap(catalog => links.map(([name, source]) => [path.join(catalog, name), source]));
+  bindings.push([path.join(directory(home, '.claude'), 'task-system'), path.join(root, 'task-system')]);
   for (const [target, source] of bindings) {
     if (stat(target) && fs.realpathSync(target) !== fs.realpathSync(source)) throw new Error('Existing skill at ' + target);
   }
@@ -103,9 +98,8 @@ function bindProfile(home, superpowers) {
 function loadedRevision() {
   const config = process.env.CODEX_HOME || path.join(require('node:os').homedir(), '.codex');
   const file = path.join(config, 'AGENTS.md');
-  if (!fs.existsSync(file)) return null;
-  const instructions = fs.readFileSync(file, 'utf8');
-  return instructions.startsWith(header + '\n') ? { instructionsSha256: hash(instructions) } : null;
+  if (!fs.existsSync(path.join(config, 'fyld-lean.json')) || !fs.existsSync(file)) return null;
+  return { instructionsSha256: hash(fs.readFileSync(file)) };
 }
 
 module.exports = { install, bindProfile, loadedRevision };

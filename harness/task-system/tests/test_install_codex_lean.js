@@ -36,12 +36,10 @@ test('dedicated Codex profile installs the supplied skills and runs its four nat
   assert.match(guide, /asks to see the order and wait, run `T queue pause[^`]*` before adding jobs/);
   assert.match(guide, /Claim nothing until the owner's go/);
   const docs = fs.readFileSync(path.join(config, 'AGENTS.md'), 'utf8');
-  assert.ok(docs.includes(CLI.replaceAll('\\', '/')));
-  const guidePath = path.join(HARNESS, 'core', 'codex-queue', 'SKILL.md').replaceAll('\\', '/');
-  assert.ok(docs.includes(guidePath));
-  assert.match(docs, /T queue --help/);
+  assert.equal(fs.realpathSync(path.join(home, '.claude/task-system/task.js')), fs.realpathSync(CLI));
+  assert.match(docs, /task\.js queue --help/);
   // The skill loads too late: a worker on 6 December read it and still ran the baseline before the go.
-  assert.match(docs, /asks to see the order and wait, save the plan with `T queue goal`, run `T queue pause[^`]*` and show `T queue` before replying\. Start no job until the owner's go\./);
+  assert.match(docs, /save the plan with `queue goal`, run `queue pause[^`]*` and show `queue` before replying\. Wait for the go-ahead before claiming or starting a job/);
   assert.throws(() => install(home), /fresh dedicated home/);
   const solo = path.join(work, 'queue-only');
   assert.deepEqual(install(solo).skills, ['experiment-queue']);

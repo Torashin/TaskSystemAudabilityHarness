@@ -15,6 +15,15 @@ const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'too
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 
+test('fresh Claude and dedicated Codex installs load identical working rules', () => {
+  const claude = path.join(DIR, 'claude-rules'), codex = path.join(DIR, 'codex-rules');
+  const result = run('install.cjs', claude, path.join(DIR, 'rules-installation.json'));
+  assert.equal(result.status, 0, result.stderr);
+  require(path.join(COPY, 'tools/install-codex-lean.cjs')).install(codex);
+  assert.equal(fs.readFileSync(path.join(codex, '.codex/AGENTS.md'), 'utf8'),
+    fs.readFileSync(path.join(claude, '.claude/CLAUDE.md'), 'utf8'));
+});
+
 test('install hides specialist skills and commands, keeps the queue skill, stock names and the owner\'s overrides', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home'), record = path.join(DIR, 'installation.json');
   fs.mkdirSync(path.join(home, '.claude'), { recursive: true });

@@ -250,12 +250,14 @@ function rank(a, { taskRoot }) {
   if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be ranked. Nothing was changed.");
   if (item.status === "proposed" && field(item.text, "proposed_by") === sessionId()) die("this session proposed " + item.id + "; the queue session decides whether it runs. Nothing was changed.");
   laneOnly(taskRoot, item, "accepts", Boolean(remove));
-  const conflict = order.rankConflict(items(taskRoot), item, n, a.steer);
+  // A worker can relay a dependency removal while the owner's order stays in force.
+  const keepsRank = item.rankOwner && item.rank === Number(n) && remove && !ownerWait.test(remove);
+  const conflict = order.rankConflict(items(taskRoot), item, n, a.steer && !keepsRank);
   if (conflict) die(conflict);
   setFields(item, text => {
     if (!["queued", "proposed"].includes(field(text, "status"))) die("item " + item.id + " is " + field(text, "status") + ", so it cannot be ranked. Nothing was changed.");
     const update = { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
-    if (a.steer || item.rankOwner) update.rank_owner = a.steer ? order.authority() : item.rankOwner;
+    if (item.rankOwner || a.steer) update.rank_owner = item.rankOwner || order.authority();
     if (remove) {
       const waits = waitEntries(field(text, "waits_on"));
       if (!waits.some(w => waitText(w) === waitText(remove))) die("Item " + item.id + " has no wait named " + JSON.stringify(remove) + ". Current waits: " + waits.join(", "));
