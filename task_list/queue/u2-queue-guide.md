@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 89
 id: u2-queue-guide
 title: One queue guide for both assistants, keeping every owner control
-status: queued
+status: done
 rank: 2
 waits_on: 
 adopt_if: the suite and validator pass, both installs resolve experiment-queue to skills/experiment-queue/SKILL.md, and the new test finds every owner control

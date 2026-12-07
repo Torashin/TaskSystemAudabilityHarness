@@ -30,6 +30,7 @@ test('dedicated Codex profile installs the supplied skills and runs its four nat
     assert.equal(fs.realpathSync(path.join(home, '.codex', 'skills', name)), fs.realpathSync(path.join(home, '.agents', 'skills', name)));
   }
   const guide = fs.readFileSync(path.join(home, '.agents/skills/experiment-queue/SKILL.md'), 'utf8');
+  assert.equal(fs.realpathSync(path.join(home, '.agents/skills/experiment-queue')), fs.realpathSync(path.join(HARNESS, 'skills/experiment-queue')));
   assert.match(guide, /queue release/);
   assert.match(guide, /--commit "<one line>" --run/);
   // Without this rule, live queue-only workers on 6 December claimed work before the owner's go.

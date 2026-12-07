@@ -20,8 +20,9 @@ test('fresh Claude and dedicated Codex installs load identical working rules', (
   const result = run('install.cjs', claude, path.join(DIR, 'rules-installation.json'));
   assert.equal(result.status, 0, result.stderr);
   require(path.join(COPY, 'tools/install-codex-lean.cjs')).install(codex);
-  assert.equal(fs.readFileSync(path.join(codex, '.codex/AGENTS.md'), 'utf8'),
-    fs.readFileSync(path.join(claude, '.claude/CLAUDE.md'), 'utf8'));
+  const rules = fs.readFileSync(path.join(claude, '.claude/CLAUDE.md'), 'utf8');
+  assert.equal(fs.readFileSync(path.join(codex, '.codex/AGENTS.md'), 'utf8'), rules);
+  assert.match(rules, /Preserve input combinations the request allows\. When it provides a worked example, run it through the public entry point and compare the result with the expected output\./);
 });
 
 test('install hides specialist skills and commands, keeps the queue skill, stock names and the owner\'s overrides', { timeout: 600000 }, () => {

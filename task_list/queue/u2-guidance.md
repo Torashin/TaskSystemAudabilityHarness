@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 90
 id: u2-guidance
 title: Shared coding rule: preserve allowed inputs and run the worked example
-status: queued
+status: done
 rank: 6
 waits_on: u2-instructions:adopted
 adopt_if: the suite and validator pass, and both assistants' installed instruction files carry the sentence

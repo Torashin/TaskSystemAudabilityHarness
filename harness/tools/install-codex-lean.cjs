@@ -62,7 +62,7 @@ function releaseSkills(superpowers) {
 
 function bindProfile(home, superpowers) {
   const links = superpowers ? releaseSkills(superpowers) : [];
-  links.push(['experiment-queue', path.join(root, 'core', 'codex-queue')]);
+  links.push(['experiment-queue', path.join(root, 'skills', 'experiment-queue')]);
   fs.mkdirSync(home, { recursive: true });
   home = fs.realpathSync(home);
   const codex = directory(home, '.codex'), agents = directory(home, '.agents');
