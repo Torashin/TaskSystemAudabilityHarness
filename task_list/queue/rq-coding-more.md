@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+task: 81
 id: rq-coding-more
 title: Five more public coding rounds: queue-only candidate against deployed
-status: queued
+status: done
 rank: 3.7
 waits_on: 
 adopt_if: 

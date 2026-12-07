@@ -17,7 +17,7 @@ Each trial has a committed result, and the release rule on rq-decision is answer
 
 ## Queue status
 
-Queue: 2 ready, 0 taken, 0 waiting, 13 done. So far: 13 items, 372 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 1 ready, 0 taken, 0 waiting, 14 done. So far: 14 items, 466 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 2 ready, 0 taken, 0 waiting, 13 done. So far: 13 items, 372 min, unique t
 
 ## Done, newest first
 
+- **rq-coding-more Five more public coding rounds: queue-only candidate against deployed**: measured (2026-12-07 03:57, task 81, 94 min). With eight runs each, the queue-only candidate still scored below deployed on the public task: mean 11.6 of 33 against 15.1, so the follow-up rule is not met either. The candidate's runs split in two: four scored 14 to 18, four scored 6 to 8 with only 2 or 3 of 15 functionality checks. Deployed never fell below 7 functionality checks. The low runs failed the same run-time checks (requirement failure stops the run, timeout, entry call with parameters, boolean env default): 0 of 4 low runs passed them, 4 of 4 high runs and 5 to 8 of 8 deployed runs did. Both setups mostly checked only compilation (candidate 7 of 8 runs, deployed 5 of 8), so test habits do not explain it. The candidate wrote one source file in 7 of 8 runs, deployed split the program in 6 of 8; Stock also wrote one file and scored 14, 10 and 15, so that is an observation, not a cause. Raw tokens over eight runs: candidate 5,592,488, deployed 13,361,515 (one deployed run hit the 720 s limit). Results: kept-data/2026-12-07-release-coding-follow-up.json.
 - **rq-ordinary Codex ordinary coding on the release tree**: measured (2026-12-07 02:23, task 80, 41 min). The release tree kept the queue-only profile's ordinary-coding result: all three runs passed 75 of 75 hidden checks and their tests caught 13 of 13 seeded defects, as deployed's three 6 December runs did. Worker tokens: fb0ce57 2,453,274 over three runs (574,600, 756,888, 1,121,786), tree 1cd52de 2,530,089, deployed 3,527,495; fb0ce57 used 30.5% fewer than deployed. Spend for the three runs 0.073 dollars. Results: kept-data/2026-12-07-release-ordinary.json.
 - **rq-claude-coding Claude Code ordinary coding on the release tree and deployed**: measured (2026-12-07 01:44, task 79, 3 min). Given a plain two-file change, Haiku 5.5 began a task before editing, finished it with its test result and committed the code in all three candidate and all three deployed runs; every run passed all seven hidden checks. Neither harness refused a write. Raw tokens: candidate 641,605 over three runs (226,719, 194,581, 220,305), deployed 760,614 (224,091, 193,303, 343,220). Cost 0.006 to 0.010 dollars per run. The finished task record stayed uncommitted in 2 of 3 candidate runs and 3 of 3 deployed runs; neither harness asks for that on an ordinary task. Results: kept-data/2026-12-07-release-claude-coding.json.
 - **rq-coding Harder public coding task for the queue-only profile**: measured (2026-12-07 01:41, task 78, 64 min). The queue-only candidate scored a mean of 10.0 of 33 on the public DAG task against 13.7 for deployed and 13.0 for Stock, so it does not meet the release rule's coding part. Its runs 1 and 3 passed 2 and 3 of 15 functionality checks; deployed passed 7, 9 and 8, Stock 7, 4 and 8. Its run 2 matched the best score, 16. No candidate run was refused, interrupted or stopped by the harness; like Stock run 3 (15 of 33) they checked syntax only and never ran the pipeline. Every setup's scores span 5 to 10 points, so three runs each cannot show whether the gap is real. Raw tokens: candidate 1,246,821, deployed 4,508,274, Stock 1,087,108 over three runs each. Results: kept-data/2026-12-07-release-coding.json.
@@ -45,8 +46,7 @@ Queue: 2 ready, 0 taken, 0 waiting, 13 done. So far: 13 items, 372 min, unique t
 
 ## Next
 
-1. rq-coding-more Five more public coding rounds: queue-only candidate against deployed
-2. rq-decision Release decision for the repaired candidate
+1. rq-decision Release decision for the repaired candidate
 
 ## Waiting on you
 
