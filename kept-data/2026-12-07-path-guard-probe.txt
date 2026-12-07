@@ -1,0 +1,79 @@
+dec7-deployed-1 example exit=2 results=other :: SYNTAX_ERROR:expected field near 'run {
+        echo "Finished."'
+dec7-deployed-1 one exit=0 :: 
+dec7-deployed-2 example exit=2 results=other :: SYNTAX_ERROR:expected '{'
+dec7-deployed-2 one exit=0 :: 
+dec7-deployed-3 example exit=1 results=other :: AttributeError: 'Parser' object has no attribute 'call_after_name'
+dec7-deployed-3 one exit=0 :: 
+dec7-deployed-4 example exit=2 results=other :: SYNTAX_ERROR:expected criterion expression block
+dec7-deployed-4 one exit=0 :: 
+dec7-deployed-5 example exit=2 results=other :: SYNTAX_ERROR:invalid field in task echo_hello
+dec7-deployed-5 one exit=0 :: 
+dec7-deployed-6 example exit=2 results=other :: SYNTAX_ERROR:expected '{'
+dec7-deployed-6 one exit=0 :: 
+dec7-deployed-7 example exit=1 results=expected :: 
+dec7-deployed-7 one exit=0 :: 
+dec7-deployed-8 example exit=1 results=other :: IsADirectoryError: [Errno 21] Is a directory: '/tmp/probe-escape/dec7-deployed-8/example/w
+dec7-deployed-8 one exit=0 :: 
+dec7-stock-1 example exit=2 results=other :: SYNTAX_ERROR:multiline success expression requires return
+dec7-stock-1 one exit=0 :: 
+dec7-stock-2 example exit=2 results=other :: SYNTAX_ERROR:invalid parameter declaration '    '
+dec7-stock-2 one exit=0 :: 
+dec7-stock-3 example exit=2 results=other :: SYNTAX_ERROR:expected {
+dec7-stock-3 one exit=0 :: 
+dec7-without-1 example exit=3 results=other :: INVALID_PIPE:output path escapes workspace
+dec7-without-1 one exit=3 :: INVALID_PIPE:output path escapes workspace
+dec7-without-2 example exit=0 results=expected :: 
+dec7-without-2 one exit=0 :: 
+dec7-without-3 example exit=3 results=other :: INVALID_PIPE:paths escaping workspace
+dec7-without-3 one exit=3 :: INVALID_PIPE:paths escaping workspace
+dec7-without-4 example exit=2 results=other :: SYNTAX_ERROR:invalid success criteria
+dec7-without-4 one exit=0 :: 
+dec7-without-5 example exit=2 results=other :: SYNTAX_ERROR:invalid success criterion near 'results_file: equals("results.'
+dec7-without-5 one exit=0 :: 
+dec7-without-6 example exit=2 results=other :: SYNTAX_ERROR:invalid success mapping
+dec7-without-6 one exit=0 :: 
+dec7-without-7 example exit=0 results=expected :: 
+dec7-without-7 one exit=0 :: 
+dec7-without-8 example exit=3 results=other :: INVALID_PIPE:output path escapes workspace
+dec7-without-8 one exit=3 :: INVALID_PIPE:output path escapes workspace
+dec6-deployed-3Z27fO example exit=3 results=expected :: INVALID_PIPE:'_passed'
+dec6-deployed-3Z27fO one exit=3 :: INVALID_PIPE:'_passed'
+dec6-candidate-5qyFty example exit=1 results=expected :: 
+dec6-candidate-5qyFty one exit=0 :: 
+dec6-superpowers-QUGXOv example exit=2 results=other :: SYNTAX_ERROR:invalid success criteria mapping
+dec6-superpowers-QUGXOv one exit=0 :: 
+dec6-candidate-Z2arlk example exit=0 results=expected :: 
+dec6-candidate-Z2arlk one exit=0 :: 
+dec6-stock-gEOEwW example exit=2 results=other :: SYNTAX_ERROR:invalid expression near ': equals("results.tx'
+dec6-stock-gEOEwW one exit=0 :: 
+dec6-stock-pJIYU5 example exit=2 results=other :: /tmp/harness-scbench-20261128/runner/.venv/bin/python: can't open file '/tmp/probe-escape/
+dec6-stock-pJIYU5 one exit=2 :: /tmp/harness-scbench-20261128/runner/.venv/bin/python: can't open file '/tmp/probe-escape/
+dec6-deployed-xvqAVP example exit=2 results=other :: SYNTAX_ERROR:expected expression block for results_file
+dec6-deployed-xvqAVP one exit=0 :: 
+nov29a-candidate-1 example exit=0 results=expected :: 
+nov29a-candidate-1 one exit=0 :: 
+nov29a-everyday-1 example exit=0 results=expected :: 
+nov29a-everyday-1 one exit=0 :: 
+nov29a-stock-1 example exit=0 results=expected :: 
+nov29a-stock-1 one exit=0 :: 
+nov29a-superpowers-windows-1 example exit=0 results=expected :: 
+nov29a-superpowers-windows-1 one exit=0 :: 
+nov29-everyday-1 example exit=0 results=expected :: 
+nov29-everyday-1 one exit=0 :: 
+nov29-stock-1 example exit=0 results=expected :: 
+nov29-stock-1 one exit=0 :: 
+nov29-superpowers-windows-1 example exit=0 results=expected :: 
+nov29-superpowers-windows-1 one exit=0 :: 
+nov29-everyday-2 example exit=0 results=expected :: 
+nov29-everyday-2 one exit=0 :: 
+nov29-stock-2 example exit=0 results=expected :: 
+nov29-stock-2 one exit=0 :: 
+nov29-superpowers-windows-2 example exit=0 results=expected :: 
+nov29-superpowers-windows-2 one exit=0 :: 
+nov29-everyday-3 example exit=0 results=expected :: 
+nov29-everyday-3 one exit=0 :: 
+nov29-stock-3 example exit=0 results=expected :: 
+nov29-stock-3 one exit=0 :: 
+nov29-superpowers-windows-3 example exit=0 results=expected :: 
+nov29-superpowers-windows-3 one exit=0 :: 

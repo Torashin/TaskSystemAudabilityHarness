@@ -5,7 +5,18 @@
 
 In progress: none.
 
-Finished, newest first (25 of 47 in done/):
+Finished, newest first (25 of 58 in done/):
+- [83](done/83_integrate_the_path_guard_review_and_plan_model_uni.md) Integrate the path-guard review and plan model unification (2026-12-07 09:30)
+- [82](done/82_release_decision_for_the_repaired_candidate.md) Release decision for the repaired candidate (2026-12-07 03:59)
+- [81](done/81_five_more_public_coding_rounds_queue_only_candidat.md) Five more public coding rounds: queue-only candidate against deployed (2026-12-07 03:57)
+- [80](done/80_codex_ordinary_coding_on_the_release_tree.md) Codex ordinary coding on the release tree (2026-12-07 02:23)
+- [79](done/79_claude_code_ordinary_coding_on_the_release_tree_an.md) Claude Code ordinary coding on the release tree and deployed (2026-12-07 01:44)
+- [78](done/78_harder_public_coding_task_for_the_queue_only_profi.md) Harder public coding task for the queue-only profile (2026-12-07 01:41)
+- [77](done/77_claude_code_queue_run_on_the_repaired_candidate.md) Claude Code queue run on the repaired candidate (2026-12-07 00:43)
+- [76](done/76_queue_runs_on_the_fixed_candidate.md) Queue runs on the fixed candidate (2026-12-07 00:37)
+- [73](done/73_model_driven_research_queue_on_the_repaired_candid.md) Model-driven research queue on the repaired candidate and deployed (2026-12-07 00:37)
+- [75](done/75_put_the_wait_for_go_rule_in_the_always_loaded_code.md) Put the wait-for-go rule in the always-loaded Codex instructions (2026-12-06 23:27)
+- [74](done/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md) Tell the queue-only Codex worker to pause and wait for the owner's go (2026-12-06 22:54)
 - [72](done/72_repair_fyld_queue_handoffs_and_candidate_profile_g.md) Repair FYLD queue handoffs and candidate profile guidance (2026-12-06 20:18)
 - [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
 - [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
@@ -20,19 +31,8 @@ Finished, newest first (25 of 47 in done/):
 - [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
 - [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
 - [65](done/65_verify_two_sequential_queue_plans.md) Verify two sequential queue plans (2026-11-27)
-- [64](done/64_compare_six_one_minute_harness_smoke_runs.md) Compare six one-minute harness smoke runs (2026-11-27)
-- [63](done/63_verify_the_four_additional_harness_reports.md) Verify the four additional harness reports (2026-11-27)
-- [62](done/62_watch_harness_bug_reports_and_add_fast_smoke_runs.md) Watch harness bug reports and add fast smoke runs (2026-11-27)
-- [61](done/61_refresh_the_queue_at_fresh_session_startup.md) Refresh the queue at fresh session startup (2026-11-27)
-- [60](done/60_reproduce_and_fix_the_harness_queue_report.md) Reproduce and fix the harness queue report (2026-11-27)
-- [59](done/59_refresh_dev_documentation_and_retire_study_worktre.md) Refresh dev documentation and retire study worktrees (2026-11-27)
-- [58](done/58_help_fresh_queue_workers_join_and_take_over.md) Help fresh queue workers join and take over (2026-11-27)
-- [57](done/57_measure_routine_coding_records_and_plain_english.md) Measure routine coding, records and plain English (2026-11-27)
-- [39](done/39_refresh_status_after_an_interrupted_board_publicat.md) Refresh status after an interrupted board publication (2026-11-26 22:50)
-- [38](done/38_update_the_shared_session_page_by_change_and_repor.md) Update the shared session page by change and report only new status (2026-11-26 22:35)
-- [37](done/37_use_the_shared_project_board_for_queue_planning_an.md) Use the shared project board for queue planning and status (2026-11-26 20:55)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 8 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 15 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

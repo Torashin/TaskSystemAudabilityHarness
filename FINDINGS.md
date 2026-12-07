@@ -39,18 +39,34 @@ Counted GPT spend for the whole qualification was $2.13 of the $3 cap, including
 
 ### The public coding gap
 
-The candidate's eight runs split in two. Four scored 14 to 18. Four scored 6 to 8 and passed only 2 or 3 of the 15 functionality checks. Deployed never passed fewer than 7. The low runs failed the same run-time checks: a failed requirement stopping the run, timeouts, an entry call with parameters and a boolean environment default. None of the four low runs passed those checks. All four high runs and 5 to 8 of the 8 deployed runs did. No candidate run was refused, interrupted or stopped by the harness.
+The eight-run figure includes the first three runs. The five added runs alone gave a mean of 12.6 against 16.0.
 
-Test habits do not explain the gap. The candidate checked only that its code compiled in 7 of 8 runs, deployed in 5 of 8. The candidate wrote the whole program in one file in 7 of 8 runs. Deployed split it into two to four modules in 6 of 8. The candidate's instructions say "Add a public module only for a production caller or a specific independent use"; deployed's do not. Stock also wrote one file and scored 14, 10 and 15, so this is an observation, not a cause.
+One added check caused most of the gap. In candidate runs 1, 3 and 8 the program rejects a command-line `--output` folder outside `--workspace` and exits 3 with "output path escapes workspace". The official grader creates those two folders side by side, so these programs refused every valid pipeline before running it. The spec lists "paths escaping workspace" among the exit-3 errors without naming which paths. The only path it defines relative to the workspace is a task's `output:` field, and the grader treats sibling folders as valid. Runs 1 and 3 only compiled their code. Run 8 ran its program with `--output` inside the workspace, so the check never fired. No candidate run was refused, interrupted or stopped by the harness.
+
+Removing only that statement from each submission and regrading with the official grader raised the scores from 6 to 11, 8 to 18 and 8 to 14. A line comparison found no other change. That recovers 21 of the 28 checks separating the two setups over eight runs. The edited submissions would win the three pre-registered runs, 15.0 against 13.7, and still trail over eight, 14.25 against 15.125. The fourth low run (candidate 4, 7 checks) failed on ordinary parser bugs.
+
+Why the model wrote the check is open. Three of eight queue-only runs did and none of the eight deployed runs in the same campaign did. A probe of saved submissions found the check in none of the other 35 that ran, but that comparison pools other setups and campaigns and was made after the pattern was spotted, so it carries little weight. The queue-only profile has the least coding guidance of the Fyld setups: a 45-word coding paragraph in `core/CODEX-LEAN.md` and no implementation skills. Deployed's `core/AGENTS.md` says "Change only what the request needs" and "No options, layers or error handling for cases that cannot happen". The same short instructions with the Superpowers skills (6 December, tree `374a232`) scored 16 and 19 in two runs. This makes the missing guidance worth testing. It gives little basis for choosing between the wording, the skills and run-to-run variation.
+
+Every 7 December submission failed the official `test_basic` check. Given the spec's worked example with both folders created first, 17 of 19 exited unsuccessfully. Candidate runs 2 and 7 exited 0 and wrote the expected `results.txt`, but their job logs differed from the example in whitespace: `"stdout": "hello\n\n"` where the example has `"hello\n"`. A check of a submission should compare its observable output as well as its exit status. All seven saved Claude Haiku 5.5 runs of the same checkpoint on 29 November scored 31 or 32 of 33. That is a different model, so it shows the task's ceiling rather than a harness effect.
+
+[Regrade](kept-data/2026-12-07-path-guard-regrade.json) · [Probe](kept-data/2026-12-07-path-guard-probe.txt) · [Scripts](follow-up/fyld-queue/path-guard/)
+
+### The two models get different harnesses
+
+The live harness renders one instruction file, `core/AGENTS.md`, and one hook policy for Claude Code and Codex. Its installer hides all but one harness skill from Claude Code and has no Codex equivalent, so Codex lists about 271 skills.
+
+The candidate adds a Codex-only setup on top. `core/CODEX-LEAN.md` (284 words) replaces the shared instructions (911 words). `core/codex-queue/SKILL.md` (405 words) replaces the shared queue guide (1,644 words). A Codex-only skill filter and Superpowers option and a separate installer, `tools/install-codex-lean.cjs`, complete it. It arrived in `25f050e` on 30 November for the four-way study, which measured Codex only. The 6 and 7 December fixes went into the Codex file only.
+
+The 7 December qualification also ran different checks on each model. Codex ran the research-queue controls, public coding and ordinary coding. Claude Code ran queue handoff and ordinary coding. The owner requires one harness for every model and the same checks on each. [PLAN.md](PLAN.md) sets out the unification and the checks.
 
 ### What the evidence supports
 
-- Claude Code: the candidate matched deployed on queue handoff and ordinary coding. Claude Code ran 71 of the 85 FYLD sessions from 27 November to 5 December.
+- Claude Code: the candidate matched deployed on queue handoff and ordinary coding. Claude Code was not run on the research queue or the public coding task. It ran 71 of the 85 FYLD sessions from 27 November to 5 December.
 - Codex queue work: the queue-only profile passed one more owner control than deployed, committed and cited every reproduced result, and used about a third of the tokens.
 - Codex ordinary coding: the queue-only profile kept 75/75 and 13/13 with 30.5% fewer worker tokens than deployed.
-- Codex harder coding: the queue-only profile scored 3.5 checks lower over eight runs. Half its runs fell into a low-scoring mode that deployed never showed.
+- Codex harder coding: the queue-only profile scored 3.5 checks lower over eight runs. Three of its four low runs rejected the grader's folder layout.
 
-Keep the queue-only profile as an opt-in for queue work and ordinary coding. Do not make it the Codex default for harder coding. A shared-harness switch that keeps Codex on its full instructions was not tested as a setup of its own. It would need its own public coding and queue runs before release.
+Keep deployed as the default. Do not make the queue-only profile the Codex default for harder coding. [PLAN.md](PLAN.md) replaces the Codex-only setup with one harness for both models and lists the checks it must pass on each.
 
 ### What changed during qualification
 
@@ -60,8 +76,9 @@ Keep the queue-only profile as an opt-in for queue work and ordinary coding. Do 
 
 ### Left open
 
-- The cause of the candidate's low-scoring public coding mode. A fix needs its own public coding runs with the rule fixed beforehand.
+- Why the queue-only worker added the path check, and whether revised instructions prevent it while keeping the measured token savings.
 - The candidate's rank lock refuses a relayed `--steer` reorder even when the rank does not change. It changed no frozen-controller grade.
+- Claude Code has no research-queue or public coding result on either tree.
 
 [Combined result](kept-data/2026-12-07-release-qualification.json) · [Evidence archive](kept-data/2026-12-07-release-qualification.zip) · [Manifest](kept-data/MANIFEST.md)
 

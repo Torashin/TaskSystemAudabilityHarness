@@ -1,4 +1,52 @@
-# Next harness adjustments
+# One harness for every model (plan of 7 December 2026)
+
+Claude Code and Codex must get the same harness: one instruction file, one queue guide, one skill-listing rule, one hook policy and one installer. The candidate's measured failings get fixed in that shared harness. A release then needs the same checks passed on both models. Deployed stays installed until a candidate meets every rule below. [Why: FINDINGS.md, 7 December](FINDINGS.md#the-two-models-get-different-harnesses) · [Board](task_list/SESSION.md)
+
+The candidate branch `fix/candidate-fyld-handoffs` gives Codex a separate setup: `core/CODEX-LEAN.md`, `core/codex-queue/SKILL.md`, a Codex-only skill filter and Superpowers option, and `tools/install-codex-lean.cjs`. The live harness already shares instructions and hooks, but hides skills from Claude Code only.
+
+## Step 1 · One harness (no model runs)
+
+Run the full suite after each change: `node --test harness/task-system/tests/`.
+
+| Change | Done when |
+| --- | --- |
+| **Instructions.** Every installer renders `core/AGENTS.md` through `tools/render.cjs`. Move the rules that exist only in `CODEX-LEAN.md` into `core/AGENTS.md` if it lacks them, then delete `CODEX-LEAN.md`. If the file must be shorter for cost, shorten `core/AGENTS.md` itself. | A fresh install gives Claude Code and Codex the same instruction text apart from installed paths. |
+| **Queue guide.** Merge `core/codex-queue/SKILL.md` and `skills/experiment-queue/SKILL.md` into the latter, then delete `core/codex-queue/`. Default: build on the short Codex guide, which passed one more owner control than the long guide on Codex with about a third of the tokens. | Both assistants resolve `experiment-queue` to the same file. |
+| **Skill listing.** `core/skills.json` applies to both assistants. `tools/install.cjs` hides the other harness skills from Codex through its `skills.config`, reusing the exclusion code in `tools/codex-lean-skills.cjs`, as it already does for Claude Code through `skillOverrides`. | In a fresh home, both assistants list the same harness skills: `experiment-queue` only. |
+| **Installer.** `tools/install.cjs` installs both assistants into the home it is given. Superpowers becomes one option that applies to both or neither. Default: off. Delete `tools/install-codex-lean.cjs` and update the README. | One command sets up both assistants in a fresh home. |
+| **Parity tests.** Add to `test_harness_invariants.js`: identical rendered instructions, identical listed harness skills, and no installer reading an instruction file other than `core/AGENTS.md`. | The tests pass on the unified tree and fail on `f7cc183`. |
+
+## Step 2 · The candidate's measured failings (no model runs)
+
+| Change | Done when |
+| --- | --- |
+| **Coding guidance**, in `core/AGENTS.md` so every model gets it: "Preserve input combinations the request allows. When it provides a worked example, run it through the public entry point and compare the result with the expected output." This targets the three public coding runs that rejected the grader's folder layout. Whether it prevents that is tested in Step 3. | Rendered identically for both assistants; the suite passes. |
+| **Rank lock.** Let a worker's `--steer` reorder that relays the owner's words through when the rank does not change. | The zero-model replay `replays/reorder.cjs` in `kept-data/2026-12-07-release-qualification.zip` passes, and the suite passes. |
+| **Submission probe.** `follow-up/fyld-queue/path-guard/probe.sh` also compares the worked example's `jobs.jsonl` with the spec's expected lines, ignoring `duration`, besides exit status and `results.txt`. | On the 19 saved 7 December submissions it reports 3 path-guard rejections, 17 unsuccessful exits, and a job-log difference for candidate runs 2 and 7, matching `kept-data/2026-12-07-path-guard-probe.txt`. |
+| **Startup size.** For each assistant, record instruction bytes and listed skills for the unified candidate, the queue-only tree `f7cc183` and deployed. | Saved in kept-data with a manifest line. |
+
+## Step 3 · The same checks on both models (paid)
+
+Codex runs GPT-6-luna at high effort; Claude Code runs Haiku 5.5 at high effort. Runs go one at a time. Record raw tokens for every run. Deployed results already saved on 7 December serve as the baseline where the table says so; otherwise deployed runs alongside the candidate, alternating which goes first.
+
+| Check | Codex | Claude Code | Pass rule on each model |
+| --- | --- | --- | --- |
+| Public coding, SlopCodeBench `dag_execution` checkpoint 1, 8 runs | Candidate against deployed's saved eight (121 of 264 checks) | Candidate and deployed, 8 each | Candidate total at least deployed's. No submission rejects sibling `--workspace` and `--output` folders, by the Step 2 probe. |
+| Research queue on the frozen 5 December controller, 3 runs | Candidate against deployed's saved three | Port the controller to Claude Code workers and check it with a zero-model replay, then candidate and deployed, 3 each | Owner controls at least deployed's total. Plan saved and go-ahead pass in every run. Reproduced results committed and cited at least deployed's share. No item marked done with its task open. |
+| Queue handoff from a plain request, 3 runs | Port the fixture to Codex, then candidate and deployed, 3 each | Candidate against deployed's saved three (3 of 3) | 3 of 3, no open task. |
+| Ordinary coding, 3 runs per fixture | Both fixtures: the 75-check Codex fixture and the 7-check `median()` fixture | Both fixtures | Every run passes where deployed's did: 75 of 75 checks and 13 of 13 defects; 7 of 7 checks, own tests pass, task closed, code committed. Deployed runs for any model and fixture pair it has no result for. |
+
+Fix these rules on the board before the first paid run. A run cut off by the time limit counts as run, with its partial score.
+
+## Step 4 · Decision
+
+Release the unified candidate as the shared harness when every Step 3 rule holds on both models and its raw tokens over all Step 3 runs are at most deployed's for the same checks. Otherwise keep deployed and record which rule failed. An unexercised or inconclusive check keeps deployed.
+
+## Budget
+
+At 7 December rates the Codex public coding, research queue and ordinary coding runs cost about $0.44: $0.02 to $0.04 per public coding run, $0.044 per queue run and $0.024 per ordinary run. Not yet priced: the Codex handoff and `median()` fixture runs and the whole Claude Code half. Haiku runs on the short 7 December checks cost $0.006 to $0.02 each. Of the old $3 cap, $0.57 is left. The owner sets the cap before Step 3.
+
+# Earlier plan: Study 7 adjustments (27 November 2026)
 
 The live `dev` checkout uses the harness code at `5ac2717`. The coding comparison and short queue tests used `18a9068` against the old installed baseline `3677d38`. The live follow-up verified the fresh-worker fix before deployment. [Study 7 results](follow-up/study-007/README.md). [Study board](task_list/SESSION.md)
 
