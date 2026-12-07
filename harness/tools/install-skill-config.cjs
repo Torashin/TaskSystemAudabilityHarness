@@ -4,6 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
+const { managedSkillLinks } = require('./superpowers.cjs');
 
 // Codex also discovers user skills from the operating-system account on Windows, even with a dedicated HOME.
 function sharedFyld(file) {
@@ -12,13 +13,6 @@ function sharedFyld(file) {
         fs.existsSync(path.join(dir, '../tools/dispatch.cjs')) && fs.existsSync(path.join(dir, '../task-system/task.js'))) return true;
   }
   return false;
-}
-
-function exclusions(config, inventory, selected) {
-  const hidden = new Set(inventory.filter(s => s.scope === 'user').map(s => fs.realpathSync(s.path))
-    .filter(f => !selected.has(f) && sharedFyld(f)));
-  const keep = config.filter(s => !hidden.has(s.path));
-  return { hidden: hidden.size, value: [...keep, ...[...hidden].sort().map(file => ({ path: file, enabled: false }))] };
 }
 
 async function withServer(home, configHome, action) {
@@ -54,18 +48,6 @@ async function withServer(home, configHome, action) {
   }
 }
 
-async function configure(home, skills) {
-  const configHome = path.join(home, '.codex');
-  const selected = new Set(skills.map(n => fs.realpathSync(path.join(home, '.agents', 'skills', n, 'SKILL.md'))));
-  return withServer(home, configHome, async call => {
-    const result = await call('skills/list', { cwds: [home], forceReload: true });
-    const current = (await call('config/read', {})).config?.skills?.config || [];
-    const next = exclusions(current, result.data[0].skills, selected);
-    if (JSON.stringify(current) !== JSON.stringify(next.value)) await writeSkills(call, configHome, next.value);
-    return next.hidden;
-  });
-}
-
 function writeSkills(call, configHome, value) {
   return call('config/value/write', { keyPath: 'skills.config', value, mergeStrategy: 'replace', filePath: path.join(configHome, 'config.toml') });
 }
@@ -82,14 +64,22 @@ function entry(file) {
   return '\n[[skills.config]]\npath = ' + JSON.stringify(file) + '\nenabled = false\n';
 }
 
-async function installerConfig(home, config, listed, previous) {
-  const skillRoot = fs.realpathSync(path.join(home, '.agents', 'skills'));
+async function installerConfig(home, config, listed, previous, sourceSkills = path.join(home, '.agents', 'skills')) {
+  const skillRoot = fs.realpathSync(sourceSkills);
   const selected = new Set(listed.map(name => path.join(skillRoot, name, 'SKILL.md')));
   const roots = new Set([skillRoot]);
+  const catalog = fs.realpathSync(path.join(home, '.agents', 'skills'));
+  const local = new Map(managedSkillLinks(catalog));
   // Windows also discovers skills in the account's real home during a scratch install.
   for (const folder of ['.codex', '.agents']) {
     const userSkills = path.join(os.userInfo().homedir, folder, 'skills');
-    if (fs.existsSync(userSkills) && sharedFyld(fs.realpathSync(userSkills))) roots.add(fs.realpathSync(userSkills));
+    if (!fs.existsSync(userSkills)) continue;
+    const accountCatalog = fs.realpathSync(userSkills);
+    if (accountCatalog === catalog) continue;
+    if (sharedFyld(accountCatalog)) roots.add(accountCatalog);
+    for (const [name, source] of managedSkillLinks(accountCatalog)) {
+      if (!name.startsWith('.') && local.get(name) !== source) roots.add(source);
+    }
   }
   const files = new Set();
   for (const dir of roots) {
@@ -122,4 +112,4 @@ async function installerConfig(home, config, listed, previous) {
   }
 }
 
-module.exports = { configure, exclusions, withServer, installerConfig, mergeSkills };
+module.exports = { withServer, installerConfig, mergeSkills };

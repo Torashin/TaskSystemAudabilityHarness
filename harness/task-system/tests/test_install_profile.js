@@ -6,6 +6,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { repo, env } = require('./queue-fixture.js');
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-profile-'));
 test.after(() => fs.rmSync(DIR, { recursive: true, force: true }));
 const COPY = path.join(DIR, 'harness'), SAFE_HOME = path.join(DIR, 'safe-home');
@@ -15,14 +16,80 @@ const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'too
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 
-test('fresh Claude and dedicated Codex installs load identical working rules', () => {
-  const claude = path.join(DIR, 'claude-rules'), codex = path.join(DIR, 'codex-rules');
-  const result = run('install.cjs', claude, path.join(DIR, 'rules-installation.json'));
+test('dedicated installs and hooks use only the active home for instructions', t => {
+  const work = repo(t), primary = path.join(DIR, 'primary'), trial = path.join(DIR, 'trial'), second = path.join(DIR, 'second-trial');
+  for (const [home, marker] of [[primary, 'Primary note'], [trial, 'Trial note'], [second, 'Second note']]) {
+    fs.mkdirSync(path.join(home, '.agents'), { recursive: true });
+    fs.writeFileSync(path.join(home, '.agents/harness-local.md'), marker);
+  }
+  const primaryRecord = path.join(COPY, 'installation.json');
+  const installed = run('install.cjs', primary);
+  assert.equal(installed.status, 0, installed.stderr);
+  const initialRecord = fs.readFileSync(primaryRecord);
+  const initial = fs.readFileSync(path.join(primary, '.claude/CLAUDE.md'));
+  const first = run('install.cjs', '--home', trial, path.join(DIR, 'external-record.json'));
+  assert.equal(first.status, 0, first.stderr);
+  const other = run('install.cjs', '--home', second);
+  assert.equal(other.status, 0, other.stderr);
+  assert.ok(fs.readFileSync(primaryRecord).equals(initialRecord), 'the dedicated home replaced the primary record');
+  fs.writeFileSync(path.join(primary, '.agents/harness-local.md'), 'Pending primary change');
+  for (const [home, note] of [[trial, 'Trial note'], [second, 'Second note']]) {
+    for (const provider of ['claude', 'codex']) {
+      const config = path.join(home, '.' + provider), claude = provider === 'claude';
+      const file = path.join(config, claude ? 'CLAUDE.md' : 'AGENTS.md');
+      const before = fs.readFileSync(file, 'utf8');
+      assert.ok(before.includes(note));
+      const digest = require('node:crypto').createHash('sha256').update(before).digest('hex');
+      const hook = spawnSync(process.execPath, [path.join(COPY, 'tools/dispatch.cjs'), provider, 'SessionStart'], {
+        cwd: work, encoding: 'utf8', env: { ...env, USERPROFILE: primary, HOME: primary,
+          [claude ? 'CLAUDE_CONFIG_DIR' : 'CODEX_HOME']: config },
+        input: JSON.stringify({ cwd: work, session_id: 'unique-' + path.basename(home) + provider, source: 'startup' }),
+      });
+      assert.equal(hook.status, 0, hook.stderr);
+      assert.ok(hook.stdout.includes(digest), hook.stdout);
+      assert.equal(fs.readFileSync(file, 'utf8'), before);
+    }
+  }
+  assert.deepEqual(fs.readFileSync(path.join(primary, '.claude/CLAUDE.md')), initial);
+  assert.deepEqual(fs.readFileSync(path.join(primary, '.codex/AGENTS.md')), initial);
+  const removed = run('uninstall.cjs', second);
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.ok(fs.readFileSync(primaryRecord).equals(initialRecord));
+  assert.equal(run('render.cjs').status, 0);
+  assert.match(fs.readFileSync(path.join(primary, '.claude/CLAUDE.md'), 'utf8'), /Pending primary change/);
+  assert.match(fs.readFileSync(path.join(trial, '.claude/CLAUDE.md'), 'utf8'), /Trial note/);
+});
+
+test('a fresh shared install loads identical working rules and the queue guide in both assistants', t => {
+  const home = path.join(DIR, 'shared-rules'), work = repo(t);
+  const result = run('install.cjs', '--home', home, path.join(DIR, 'rules-installation.json'));
   assert.equal(result.status, 0, result.stderr);
-  require(path.join(COPY, 'tools/install-codex-lean.cjs')).install(codex);
-  const rules = fs.readFileSync(path.join(claude, '.claude/CLAUDE.md'), 'utf8');
-  assert.equal(fs.readFileSync(path.join(codex, '.codex/AGENTS.md'), 'utf8'), rules);
+  const rules = fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8');
+  assert.equal(fs.readFileSync(path.join(home, '.codex/AGENTS.md'), 'utf8'), rules);
   assert.match(rules, /Preserve input combinations the request allows\. When it provides a worked example, run it through the public entry point and compare the result with the expected output\./);
+  assert.match(rules, /Wait for the go-ahead before claiming or starting a job/);
+  for (const folder of ['.codex', '.agents', '.claude']) {
+    const guide = path.join(home, folder, 'skills/experiment-queue/SKILL.md');
+    assert.equal(fs.realpathSync(guide), fs.realpathSync(path.join(COPY, 'skills/experiment-queue/SKILL.md')));
+    assert.match(fs.readFileSync(guide, 'utf8'), /Claim nothing until the owner's go/);
+  }
+  const hooks = JSON.parse(fs.readFileSync(path.join(home, '.codex/hooks.json'))).hooks;
+  assert.deepEqual(Object.keys(hooks).sort(), ['PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit']);
+  const event = (name, extra) => {
+    const binding = /^node "(.+)" codex (\w+)$/.exec(hooks[name][0].hooks[0].command);
+    assert.equal(binding[2], name);
+    const hook = spawnSync(process.execPath, [binding[1], 'codex', name], { cwd: work, encoding: 'utf8',
+      env: { ...env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, '.codex') },
+      input: JSON.stringify({ session_id: 'shared-profile', cwd: work, source: 'startup', ...extra }) });
+    assert.equal(hook.status, 0, hook.stderr);
+    return JSON.parse(hook.stdout || '{}');
+  };
+  const digest = require('node:crypto').createHash('sha256').update(rules).digest('hex');
+  assert.ok(event('SessionStart').hookSpecificOutput.additionalContext.includes(digest));
+  assert.deepEqual(event('UserPromptSubmit'), {});
+  const patch = '*** Begin Patch\n*** Add File: first.js\n+const a = 1;\n*** Add File: second.js\n+const b = 2;\n*** End Patch';
+  assert.equal(event('PreToolUse', { tool_name: 'apply_patch', tool_input: { command: patch } }).hookSpecificOutput.permissionDecision, 'deny');
+  assert.deepEqual(event('Stop'), {});
 });
 
 test('install hides specialist skills and commands, keeps the queue skill, stock names and the owner\'s overrides', { timeout: 600000 }, () => {

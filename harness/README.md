@@ -1,36 +1,25 @@
 # Shared Claude and Codex harness
 
-## Lean Codex profile for coding and queues
+## Install
 
-From this `harness` folder, install into a dedicated home. Supply a Superpowers 7.0.2 release extracted with its original line endings (`22f0b463e7a5e579904dd6211a520321035526f7`). The installer checks the 80 skill files and the plugin manifest against the release. Keep both source folders in place while using the profile. Open a new PowerShell window and run the commands below.
+From the harness folder, run the shared installer. It sets up Claude Code and Codex in the selected home. With no arguments it uses the current user's home.
 
 ```powershell
-$fyldProfile = Join-Path $env:LOCALAPPDATA 'FyldLean'
-node tools/install-codex-lean.cjs --home $fyldProfile --superpowers C:/tools/superpowers
-if ($LASTEXITCODE) { throw 'Profile installation failed' }
-if (!$env:GIT_CONFIG_GLOBAL -and (Test-Path (Join-Path $HOME '.gitconfig'))) {
-    $env:GIT_CONFIG_GLOBAL = Join-Path $HOME '.gitconfig'
-}
-$env:CODEX_HOME = Join-Path $fyldProfile '.codex'
-$env:HOME = $fyldProfile
-$env:USERPROFILE = $fyldProfile
-git var GIT_AUTHOR_IDENT
-codex
+node tools/install.cjs
 ```
 
-The installer uses `codex` on PATH to discover skills from the operating-system account. It disables copies from the full Fyld catalogue in the dedicated profile's `skills.config`. It preserves the settings for other skills and plugins. Rerun it after adding skills to the shared Fyld installation. For machine-specific instructions, put them in `.agents/harness-local.md` inside the dedicated home and rerun the installer.
+For a trial, use a separate copy of the harness and choose a dedicated home. The default makes the experiment queue available to both assistants. To add the 15 Superpowers skills to both, pass the path to the extracted Superpowers 7.0.2 release. The installer checks the release files before installation. Keep the source folders in place.
 
-Sign in to the new Codex profile. In `/hooks`, review the four commands pointing to this checkout's `tools/dispatch.cjs`. `.codex/fyld-lean.json` records the installed files and their SHA-256. The profile supplies 15 Superpowers skills plus `experiment-queue`. For a queue-only comparison, install into a fresh dedicated home with `node tools/install-codex-lean.cjs --home <fresh-home> --without-superpowers`. The four hooks and the queue guide use the same harness source. The larger Fyld library is available by reading individual files under `skills/`.
+```powershell
+$trialHome = Join-Path $env:LOCALAPPDATA 'FyldTrial'
+node tools/install.cjs --home $trialHome --superpowers C:/tools/superpowers
+```
 
-For everyday work, the profile gives the scope, code and writing rules and the task command. For audited jobs or owner-steered research, the queue skill supplies the owner and worker commands, the dependency rules and `finish --commit`. A successful coding finish commits the named work and its passing check together. Rerun the installer in the same home after updating the candidate to refresh its instructions and hook configuration.
+Start each assistant with its home set to the trial folder. Point Codex's `CODEX_HOME` at its `.codex` subfolder and Claude's `CLAUDE_CONFIG_DIR` at its `.claude` subfolder. Review the four native hook events pointing to this copy's `tools/dispatch.cjs`. Rerun the same installer after changing catalog settings.
 
-This is harness **v2**. `core/` holds what every session loads: `core/AGENTS.md`
-(what is enforced, the four task commands, a short style card for code and
-writing) and `core/policy.json` (five hooks). Notes for one machine go in
-`~/.agents/harness-local.md`, outside the harness, and load after `core/AGENTS.md`
-when that file exists. `skills/`, `agents/`, `commands/`, `scripts/` and `task-system/` are the
-rest of the maintained source. Authentication, permissions, sessions and project
-task records remain in their original locations.
+A dedicated home keeps its installation record in `.agents/harness-installation.json` and its own copy of the working rules. Rerun `install.cjs --home` with the trial path and selected options to refresh it. Run `node tools/uninstall.cjs <trial-home>` to restore that home.
+
+Both assistants load the working rules in `core/AGENTS.md` and the hook policy in `core/policy.json`. Machine-specific instructions go in `.agents/harness-local.md` inside the selected home. The queue guide lives in `skills/experiment-queue/SKILL.md`.
 
 ## Versions and change log
 

@@ -6,7 +6,8 @@ const path = require('node:path');
 const USAGE = 'usage: node tools/uninstall.cjs [home] [installation.json]';
 const args = process.argv.slice(2);
 if (args.length > 2 || args.some(arg => arg.startsWith('-'))) { console.error(USAGE); process.exit(1); }
-const installationFile = args[1] || path.resolve(__dirname, '..', 'installation.json');
+const dedicatedRecord = args[0] && path.resolve(args[0], '.agents/harness-installation.json');
+const installationFile = args[1] || (dedicatedRecord && fs.existsSync(dedicatedRecord) ? dedicatedRecord : path.resolve(__dirname, '..', 'installation.json'));
 // Without a record a second run would move the files the first run put back.
 if (!fs.existsSync(installationFile)) { console.error('No install record at ' + installationFile + ': nothing to undo.'); process.exit(1); }
 const { home: recordedHome, restore } = JSON.parse(fs.readFileSync(installationFile, 'utf8'));

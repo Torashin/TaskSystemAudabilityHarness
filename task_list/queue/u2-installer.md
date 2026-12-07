@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 92
 id: u2-installer
 title: One installer for both assistants
-status: queued
+status: done
 rank: 4
 waits_on: u2-instructions:adopted,u2-queue-guide:adopted,u2-skills:adopted
 adopt_if: the suite and validator pass, one command installs both assistants into a fresh home, nothing requires the deleted files, and the README gives one install path

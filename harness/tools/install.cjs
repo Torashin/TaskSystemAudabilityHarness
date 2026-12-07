@@ -4,28 +4,35 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { root, render, POLICY } = require('./render.cjs');
 const { envKeysOf, retireEnv, installVersion } = require('./install-version.cjs');
-const USAGE = 'usage: node tools/install.cjs [--version <tag>] [home] [installation.json]';
-const args = [];
-let version = null;
-for (let i = 2; i < process.argv.length; i++) {
-  const arg = process.argv[i];
-  if (arg === '--version' || arg.startsWith('--version=')) {
-    version = arg === '--version' ? process.argv[++i] : arg.slice('--version='.length);
-    if (!version || version.startsWith('-')) { console.error('--version needs a tag.\n' + USAGE); process.exit(1); }
-  } else if (arg.startsWith('-')) { console.error('Unknown option ' + arg + '.\n' + USAGE); process.exit(1); }
-  else args.push(arg);
+const USAGE = 'usage: node tools/install.cjs [--version <tag>] [--superpowers <release> | --without-superpowers] [--home <home> | home] [installation.json]';
+let options, positional;
+try {
+  ({ values: options, positionals: positional } = require('node:util').parseArgs({
+    options: { home: { type: 'string' }, version: { type: 'string' }, superpowers: { type: 'string' }, 'without-superpowers': { type: 'boolean' } },
+    allowPositionals: true,
+  }));
+  if ([options.home, options.superpowers, options.version].includes('')) throw new Error('Expected a non-empty option value');
+  if (positional.length > (options.home ? 1 : 2) || (options.superpowers && (options['without-superpowers'] || options.version))) {
+    throw new Error('Incompatible install arguments');
+  }
+} catch (error) { console.error(error.message + '\n' + USAGE); process.exit(1); }
+const version = options.version;
+const home = path.resolve(options.home || positional.shift() || require('node:os').homedir());
+const primaryRecord = path.join(root, 'installation.json');
+const primaryHome = fs.existsSync(primaryRecord) && JSON.parse(fs.readFileSync(primaryRecord, 'utf8')).home;
+const dedicated = options.home && !(primaryHome && !path.relative(primaryHome, home));
+const installationFile = positional[0] || (dedicated ? path.join(home, '.agents/harness-installation.json') : primaryRecord);
+if (dedicated && !path.relative(primaryRecord, installationFile)) {
+  console.error('A dedicated home needs its own installation record.');
+  process.exit(1);
 }
-if (args.length > 2) { console.error('Too many arguments.\n' + USAGE); process.exit(1); }
-const home = path.resolve(args[0] || require('node:os').homedir());
-const installationFile = args[1] || path.join(root, 'installation.json');
 if (version) process.exit(installVersion({ root, tag: version, home, installationFile, spawnSync }));
 const backup = path.join(home, '.agents', 'harness-backups', new Date().toISOString().replace(/[:.]/g, '-'));
 const undo = [];
 const instructionSnapshots = new Map();
 // Snapshot independent bytes BEFORE render, which can write through installed hardlinks.
 function snapshotInstructions() {
-  const previous = path.join(root, 'installation.json');
-  const live = fs.existsSync(previous) ? JSON.parse(fs.readFileSync(previous, 'utf8')).instructions || [] : [];
+  const live = !dedicated && fs.existsSync(primaryRecord) ? JSON.parse(fs.readFileSync(primaryRecord, 'utf8')).instructions || [] : [];
   for (const target of new Set([...live, path.join(home, '.claude', 'CLAUDE.md'), path.join(home, '.codex', 'AGENTS.md'), path.join(home, '.claude', 'AGENTS.md')])) {
     if (!fs.existsSync(target) || !fs.statSync(target).isFile()) continue;
     const relative = path.relative(home, target);
@@ -93,20 +100,27 @@ function skillOverrides(current = {}) {
   return next;
 }
 async function install() {
+  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
+  const sameHome = previous && path.resolve(previous.home || '') === home;
+  const { verifiedSkills, skillCatalog } = require('./superpowers.cjs');
+  const extras = options.superpowers ? verifiedSkills(path.resolve(options.superpowers)) : [];
+  const sourceSkills = path.join(root, 'skills');
   snapshotInstructions();
-  const revision = render(home);
+  const instructionDir = dedicated ? path.join(backup, '.instructions') : path.join(root, 'generated');
+  const revision = render(home, instructionDir);
+  const catalog = skillCatalog(sourceSkills, backup, extras, sameHome ? previous.backup : null);
   preserve(path.join(home, ".claude", "AGENTS.md"));
   for (const dir of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles']) {
     for (const provider of ['claude', 'codex']) {
       if (dir === 'rules' && provider === 'claude') continue;
-      link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
+      link(path.join(home, '.' + provider, dir), dir === 'skills' ? catalog : path.join(root, dir), true);
     }
   }
   // v2 loads no general rules: Claude would read every .md under ~/.claude/rules, so that link is
   // moved into the backup. ~/.codex/rules stays: it holds Codex's own approvals (rules/default.rules).
   const claudeRules = path.join(home, '.claude', 'rules');
   if (fs.lstatSync(claudeRules, { throwIfNoEntry: false })) preserve(claudeRules);
-  link(path.join(home, '.agents', 'skills'), path.join(root, 'skills'), true);
+  link(path.join(home, '.agents', 'skills'), catalog, true);
   // Claude lists every agent in every chat (13,006 bytes for these 50 in Study 6), so a project that
   // uses them links them with tools/agents.cjs. An earlier install's link moves into the backup.
   const claudeAgents = path.join(home, '.claude', 'agents');
@@ -114,8 +128,8 @@ async function install() {
   link(path.join(home, '.codex', 'agents'), path.join(root, 'generated', 'codex-agents'), true);
   // One instruction file per assistant. Claude's omits the rules and style it loads natively.
   const instructions = [path.join(home, '.claude', 'CLAUDE.md'), path.join(home, '.codex', 'AGENTS.md')];
-  link(instructions[0], path.join(root, 'generated', 'CLAUDE.md'), false);
-  link(instructions[1], path.join(root, 'generated', 'INSTRUCTIONS.md'), false);
+  link(instructions[0], path.join(instructionDir, 'CLAUDE.md'), false);
+  link(instructions[1], path.join(instructionDir, 'INSTRUCTIONS.md'), false);
   const settingsFile = path.join(home, '.claude', 'settings.json');
   const settings = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')) : {};
   if (!Object.hasOwn(settings, 'outputStyle')) settings.outputStyle = 'plain-language';
@@ -133,10 +147,8 @@ async function install() {
   const header = firstTable < 0 ? config : config.slice(0, firstTable);
   config = header.replace(/^[ \t]*(?:project_doc_max_bytes|"project_doc_max_bytes"|'project_doc_max_bytes')\s*=[^\r\n]*(?:\r?\n|$)/gm, '') + (firstTable < 0 ? '' : config.slice(firstTable));
   config = 'project_doc_max_bytes = 131072\n' + config;
-  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
-  const sameHome = previous && path.resolve(previous.home || '') === home;
   const oldSkills = sameHome ? previous.codexSkills || [] : [];
-  const codexSkills = await require('./install-skill-config.cjs').installerConfig(home, config, profile.listed, oldSkills);
+  const codexSkills = await require('./install-skill-config.cjs').installerConfig(home, config, profile.listed, oldSkills, sourceSkills);
   saveConfig(configFile, codexSkills.text);
   fs.mkdirSync(backup, { recursive: true });
   // restore names the backup that holds the home as it was before the harness: this install's, or the

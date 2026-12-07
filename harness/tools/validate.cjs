@@ -183,7 +183,10 @@ try {
       assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
     });
     check('Both homes resolve shared skills, scripts, commands and task system to one directory; only Codex links rules', () => {
-      for (const dir of ['skills', 'scripts', 'commands', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
+      for (const dir of ['scripts', 'commands', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
+      const catalog = fs.realpathSync(path.join(install.home, '.agents/skills'));
+      for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, 'skills')), catalog);
+      assert.equal(fs.realpathSync(path.join(catalog, 'experiment-queue')), fs.realpathSync(path.join(root, 'skills/experiment-queue')));
       assert.equal(fs.realpathSync(path.join(install.home, '.codex', 'rules')).toLowerCase(), fs.realpathSync(path.join(root, 'rules')).toLowerCase());
       assert(!fs.existsSync(path.join(install.home, '.claude', 'rules')), 'v2 does not link ~/.claude/rules');
     });

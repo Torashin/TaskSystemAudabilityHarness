@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { root, render, hash } = require('./render.cjs');
+const { root, hookRevision, hash } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
@@ -214,7 +214,7 @@ function dispatch(provider, event, input) {
   const records = [], messages = [];
   let revision;
   if (event === 'SessionStart' || event === 'UserPromptSubmit') {
-    revision = (provider === 'codex' && require('./install-codex-lean.cjs').loadedRevision()) || render();
+    revision = hookRevision(provider);
   }
   const inputs = inputsFor(input);
   const unrebuilt = inputs.filter(i => i.unrebuilt).map(i => i.tool_input.file_path);

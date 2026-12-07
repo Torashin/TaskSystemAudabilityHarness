@@ -48,11 +48,11 @@ function hookConfig(provider, policy) {
   }
   return JSON.stringify({ hooks }, null, 2) + '\n';
 }
-function render(home) {
+function render(home, instructionDir = path.join(root, 'generated')) {
   require('./propagation-state.cjs').recover(root);
   const texts = instructionTexts(home);
-  writeChanged(path.join(root, 'generated', 'INSTRUCTIONS.md'), texts.codex);
-  writeChanged(path.join(root, 'generated', 'CLAUDE.md'), texts.claude);
+  writeChanged(path.join(instructionDir, 'INSTRUCTIONS.md'), texts.codex);
+  writeChanged(path.join(instructionDir, 'CLAUDE.md'), texts.claude);
   for (const name of fs.readdirSync(path.join(root, 'agents')).filter(n => n.endsWith('.md'))) {
     const raw = read('agents/' + name);
     const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -77,7 +77,7 @@ function render(home) {
   }
   // Restore instruction parity even if an editor replaced a linked file atomically.
   const install = path.join(root, 'installation.json');
-  if (fs.existsSync(install)) {
+  if (instructionDir === path.join(root, 'generated') && fs.existsSync(install)) {
     for (const file of JSON.parse(fs.readFileSync(install, 'utf8')).instructions) writeChanged(file, isClaudeInstructionFile(file) ? texts.claude : texts.codex);
   }
   return {
@@ -86,5 +86,18 @@ function render(home) {
     agents: fs.readdirSync(path.join(root, 'agents')).filter(n => n.endsWith('.md')).length,
   };
 }
-module.exports = { root, render, hash, hookConfig, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };
+function hookRevision(provider) {
+  const claude = provider === 'claude';
+  const config = (claude ? process.env.CLAUDE_CONFIG_DIR : process.env.CODEX_HOME) || path.join(os.homedir(), '.' + provider);
+  const file = path.join(config, claude ? 'CLAUDE.md' : 'AGENTS.md');
+  const tasks = path.join(config, 'task-system');
+  if (fs.existsSync(tasks) && !path.relative(path.join(root, 'task-system'), fs.realpathSync(tasks))) {
+    const record = path.join(root, 'installation.json');
+    const primary = fs.existsSync(record) && JSON.parse(fs.readFileSync(record, 'utf8')).instructions?.some(f => !path.relative(f, file));
+    // A dedicated profile loads its own installed bytes even when the caller kept their ordinary HOME.
+    if (!primary) return fs.existsSync(file) ? { [claude ? 'claudeInstructionsSha256' : 'instructionsSha256']: hash(fs.readFileSync(file)) } : {};
+  }
+  return render();
+}
+module.exports = { root, render, hash, hookConfig, hookRevision, instructionText, instructionTexts, isClaudeInstructionFile, writeChanged, POLICY };
 if (require.main === module) console.log(JSON.stringify(render()));

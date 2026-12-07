@@ -80,5 +80,31 @@ test('a dedicated home hides a second harness discovered in the operating-system
   }
   t.mock.method(os, 'userInfo', () => ({ homedir: account }));
   const result = await installerConfig(home, '', ['experiment-queue'], []);
-  assert.deepEqual(result.owned, [fs.realpathSync(path.join(host, 'skills/experiment-queue/SKILL.md'))]);
+  const hostQueue = fs.realpathSync(path.join(host, 'skills/experiment-queue/SKILL.md'));
+  assert.deepEqual(result.owned, [hostQueue]);
+
+  const plugin = path.join(work, 'plugin/skills/using-superpowers');
+  fs.mkdirSync(plugin, { recursive: true });
+  fs.writeFileSync(path.join(plugin, 'SKILL.md'), '');
+  const system = path.join(host, 'skills/.system/native');
+  fs.mkdirSync(system, { recursive: true });
+  fs.writeFileSync(path.join(system, 'SKILL.md'), '');
+  function enablePlugin(profile, source) {
+    const catalog = require('../../tools/superpowers.cjs').skillCatalog(path.join(source, 'skills'),
+      path.join(profile, 'backup'), [['using-superpowers', plugin]]);
+    const link = path.join(profile, '.agents/skills');
+    fs.unlinkSync(link);
+    fs.symlinkSync(catalog, link, 'junction');
+    return catalog;
+  }
+  const catalog = enablePlugin(account, host);
+  fs.mkdirSync(path.join(catalog, 'personal'));
+  fs.writeFileSync(path.join(catalog, 'personal/SKILL.md'), '');
+  const pluginFile = fs.realpathSync(path.join(plugin, 'SKILL.md'));
+  const candidateSkills = path.join(candidate, 'skills');
+  const off = await installerConfig(home, '', ['experiment-queue'], [], candidateSkills);
+  assert.deepEqual(off.owned, [hostQueue, pluginFile].sort());
+  enablePlugin(home, candidate);
+  const on = await installerConfig(home, '', ['experiment-queue'], [], candidateSkills);
+  assert.deepEqual(on.owned, [hostQueue]);
 });
