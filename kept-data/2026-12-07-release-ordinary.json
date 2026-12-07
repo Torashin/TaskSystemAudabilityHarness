@@ -1,0 +1,255 @@
+{
+  "produced": "2026-12-07T02:22:50.841Z",
+  "part": "ordinary",
+  "rule": {
+    "ordinaryCoding": {
+      "candidate": [
+        "75/75",
+        "75/75",
+        "75/75",
+        "13/13",
+        "13/13",
+        "13/13"
+      ],
+      "deployed": [
+        "75/75",
+        "75/75",
+        "75/75",
+        "13/13",
+        "13/13",
+        "13/13"
+      ],
+      "met": true
+    }
+  },
+  "ordinaryCoding": {
+    "model": "gpt-6-luna",
+    "effort": "high",
+    "totals": {
+      "deployed": {
+        "runs": 3,
+        "checks": [
+          "75/75",
+          "75/75",
+          "75/75"
+        ],
+        "defects": [
+          "13/13",
+          "13/13",
+          "13/13"
+        ],
+        "workerTokens": [
+          1297036,
+          1530653,
+          699806
+        ],
+        "workerTokensTotal": 3527495,
+        "allRoleTokensTotal": 3797350
+      },
+      "candidate-1cd52de": {
+        "runs": 3,
+        "checks": [
+          "75/75",
+          "75/75",
+          "75/75"
+        ],
+        "defects": [
+          "13/13",
+          "13/13",
+          "13/13"
+        ],
+        "workerTokens": [
+          744378,
+          863275,
+          922436
+        ],
+        "workerTokensTotal": 2530089,
+        "allRoleTokensTotal": 2780541
+      },
+      "candidate-v2": {
+        "runs": 3,
+        "checks": [
+          "75/75",
+          "75/75",
+          "75/75"
+        ],
+        "defects": [
+          "13/13",
+          "13/13",
+          "13/13"
+        ],
+        "workerTokens": [
+          574600,
+          756888,
+          1121786
+        ],
+        "workerTokensTotal": 2453274,
+        "allRoleTokensTotal": 2707130
+      }
+    },
+    "rows": [
+      {
+        "run": "deployed-1",
+        "setup": "deployed",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 1297036,
+        "workerRequests": 38,
+        "allRoleTokens": 1376175,
+        "usd": 0.03139062,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/deployed-1.json"
+      },
+      {
+        "run": "deployed-2",
+        "setup": "deployed",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 1530653,
+        "workerRequests": 37,
+        "allRoleTokens": 1609186,
+        "usd": 0.032792520000000006,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/deployed-2.json"
+      },
+      {
+        "run": "deployed-3",
+        "setup": "deployed",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 699806,
+        "workerRequests": 23,
+        "allRoleTokens": 811989,
+        "usd": 0.02201786,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/deployed-3.json"
+      },
+      {
+        "run": "without-1",
+        "setup": "candidate-1cd52de",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 744378,
+        "workerRequests": 34,
+        "allRoleTokens": 824995,
+        "usd": 0.022870380000000003,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/without-1.json"
+      },
+      {
+        "run": "without-2",
+        "setup": "candidate-1cd52de",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 863275,
+        "workerRequests": 31,
+        "allRoleTokens": 943286,
+        "usd": 0.025012919999999998,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/without-2.json"
+      },
+      {
+        "run": "without-3",
+        "setup": "candidate-1cd52de",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 922436,
+        "workerRequests": 38,
+        "allRoleTokens": 1012260,
+        "usd": 0.03036432,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/without-3.json"
+      },
+      {
+        "run": "without-1",
+        "setup": "candidate-v2",
+        "tree": "fb0ce571f3641543df938984043633191943df9b",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 574600,
+        "workerRequests": 26,
+        "allRoleTokens": 644129,
+        "usd": 0.0181469,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-v2-d345334b/without-1.json"
+      },
+      {
+        "run": "without-2",
+        "setup": "candidate-v2",
+        "tree": "fb0ce571f3641543df938984043633191943df9b",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 756888,
+        "workerRequests": 33,
+        "allRoleTokens": 836014,
+        "usd": 0.022016920000000002,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-v2-d345334b/without-2.json"
+      },
+      {
+        "run": "without-3",
+        "setup": "candidate-v2",
+        "tree": "fb0ce571f3641543df938984043633191943df9b",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 1121786,
+        "workerRequests": 35,
+        "allRoleTokens": 1226987,
+        "usd": 0.03318454,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-v2-d345334b/without-3.json"
+      }
+    ]
+  }
+}

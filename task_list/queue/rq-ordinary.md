@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+task: 80
 id: rq-ordinary
 title: Codex ordinary coding on the release tree
-status: queued
+status: done
 rank: 3.6
 waits_on: 
 adopt_if: 
