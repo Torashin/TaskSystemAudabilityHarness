@@ -1,0 +1,147 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { checkout, lib, json, digest } = require('./materials.cjs');
+const { verify, relativePin } = require('./pin.cjs');
+const { readHold } = require('../../../harness/task-system/queue-hold.js');
+const { field, openTasks, sessionId } = require('../../../harness/task-system/lean-board.js');
+const { claimOf } = require('../../../harness/task-system/queue-claim.js');
+
+const items = { public: 'public', research: 'queue', handoff: 'handoff', ordinary75: 'ordinary', median: 'ordinary' };
+const savedDeployed = { codex: ['public', 'research', 'ordinary75'], claude: ['handoff', 'median'] };
+const usage = 'node follow-up/unification/drivers/run.cjs <public|research|handoff|ordinary75|median> <codex|claude> <candidate|deployed> <repeat> <approved additional USD> <approved additional Codex USD>';
+const save = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
+
+function selection([workload, provider, arm, repeat, total, codex, ...extra]) {
+  if (!Object.hasOwn(items, workload) || !Object.hasOwn(savedDeployed, provider) || !['candidate', 'deployed'].includes(arm) ||
+    !/^[1-8]$/.test(repeat) || Number(repeat) > (workload === 'public' ? 8 : 3) ||
+    extra.length || !Number.isFinite(+total) || !(+total > 0) || !Number.isFinite(+codex) || !(+codex >= 0) || +codex > +total) throw Error(usage);
+  if (arm === 'deployed' && savedDeployed[provider].includes(workload)) throw Error('Use the saved deployed runs for this comparison');
+  return { workload, provider, arm, repeat: Number(repeat), total: +total, codex: +codex, id: [workload,provider,arm,repeat].join('-') };
+}
+
+function board(workload, root = path.join(checkout, 'task_list')) {
+  if (readHold(root)) throw Error('The queue is paused');
+  const id = 'u2-' + items[workload], item = fs.readFileSync(path.join(root, 'queue', id + '.md'), 'utf8');
+  if (field(item, 'cancelled')) throw Error('The owner cancelled this queue item');
+  if (field(item, 'status') !== 'taken' || /\bowner:/i.test(field(item, 'waits_on'))) throw Error('The paid queue item needs a released budget and a current claim');
+  const session = sessionId(), claim = claimOf(root, id);
+  if (!session || !claim || claim.session !== session || field(item, 'session') !== session || field(item, 'task') !== claim.task ||
+    !openTasks(root).some(t => t.id === claim.task && field(t.text, 'item') === id && field(t.text, 'session') === session)) {
+    throw Error('The requesting session needs the open task and claim for this item');
+  }
+}
+
+function headroom(req, rows) {
+  const sum = records => records.reduce((n, r) => n + r.chargedUSD, 0);
+  const remaining = req.total - sum(rows);
+  return req.provider === 'codex' ? Math.min(remaining, req.codex - sum(rows.filter(r => r.provider === 'codex'))) : remaining;
+}
+
+function budget(base, req) {
+  const file = path.join(base, 'budget.json'), approved = { additionalUSD: req.total, additionalCodexUSD: req.codex };
+  if (!fs.existsSync(file)) save(file, approved);
+  const recorded = json(file);
+  if (recorded.additionalUSD !== req.total || recorded.additionalCodexUSD !== req.codex) {
+    throw Error('The requested limits differ from the recorded campaign budget');
+  }
+}
+
+function checkOrder(req, rows) {
+  const paired = !savedDeployed[req.provider].includes(req.workload);
+  const repeats = req.workload === 'public' ? 8 : 3;
+  const order = Array.from({ length: repeats }, (_, index) => (paired ?
+    (index % 2 ? ['candidate', 'deployed'] : ['deployed', 'candidate']) : ['candidate'])
+    .map(arm => [req.workload, req.provider, arm, index + 1].join('-'))).flat();
+  const completed = new Set(rows.map(row => row.id));
+  const next = order.find(id => !completed.has(id));
+  if (req.id !== next) throw Error('Next scheduled run for this comparison: ' + (next || 'none'));
+}
+
+async function execute(req, pin, base, runtime, allowance) {
+  const { workload, provider, id } = req;
+  const driver = require('./' + workload + '.cjs');
+  const workspace = fs.mkdtempSync(path.join(base, id + '-case-'));
+  const prepared = await require('./' + provider + '.cjs').prepare({ ...req, base: workspace, runtime, tree: pin.tree, allowance });
+  const { s, harness } = prepared;
+  let result = null, error = null, report;
+  try {
+    Object.assign(s, { provider, harness });
+    clearTimeout(s.timer);
+    const close = s.close.bind(s);
+    s.close = async role => {
+      await close(role);
+      const lastRole = ['ordinary75', 'research'].includes(workload) ? 'reader' : 'worker';
+      if (role?.name === lastRole) clearTimeout(s.timer);
+    };
+    s.started = Date.now();
+    s.deadline = s.started + driver.wallSeconds * 1000;
+    s.limit = { ...s.limit, wallSeconds: driver.wallSeconds };
+    board(workload);
+    save(path.join(base, id + '.attempt.json'), { ...req, allowance, workspace, started: new Date().toISOString() });
+    s.timer = setTimeout(() => void s.stopAll('wall limit'), driver.wallSeconds * 1000);
+    try { result = await driver.run(s); } catch (e) { error = e.message; }
+    finally {
+      clearTimeout(s.timer);
+      for (const role of (s.roles || s.sessions).values()) await s.close(role);
+    }
+    const meter = s.usage(), roles = prepared.roles();
+    const startupValid = Object.keys(roles).length > 0 && Object.entries(roles).every(([name, r]) =>
+      !r.error && (provider === 'claude' ? r.startup : r.startup?.valid && (name === 'reader' || r.hook === true)));
+    const lowerBound = !!s.stopReason || !!error || !startupValid || !(provider === 'claude' ? meter.complete :
+      meter.requestMeterComplete && meter.meterComplete && Object.values(roles).every(r => r.complete));
+    const usd = meter.usd ?? meter.costUsd ?? 0;
+    report = { id, provider, workload, arm: req.arm, repeat: req.repeat, pin: pin.commit, pinSha256: digest(path.join(checkout, relativePin)),
+      repo: s.repo, log: s.log, wallSeconds: driver.wallSeconds, started: new Date(s.started).toISOString(), roles, startupValid, meter,
+      lowerBound, chargedUSD: lowerBound ? Math.max(usd, allowance) : usd, stop: s.stopReason || null, error, result, milestones: s.milestones };
+  } finally {
+    clearTimeout(s.timer);
+    try { await prepared.restore(); } catch (e) {
+      if (!report) throw e;
+      report.cleanupError = e.message;
+    }
+  }
+  save(path.join(base, id + '.receipt.json'), report);
+  if (error || !report.startupValid || report.cleanupError) throw Error('Inspect the saved trial receipt for ' + id);
+}
+
+async function main(argv) {
+  const inside = argv[0] === '--headless';
+  const args = inside ? argv.slice(1) : argv;
+  const req = selection(args);
+  board(req.workload);
+  const pin = verify(), frozen = lib('benchmark').runtime();
+  if (!inside) {
+    execFileSync(frozen.tools.launcher, ['headless', '', '', checkout, process.execPath, __filename, '--headless', ...args],
+      { stdio: 'inherit', windowsHide: true });
+    return;
+  }
+  if (execFileSync(frozen.tools.launcher, ['proof'], { encoding: 'utf8' }).trim() !== 'non-interactive') throw Error('Headless desktop required');
+  const load = name => require(path.join(frozen.e2e, name + '.cjs'));
+  const base = path.join(load('profile').ROOT, 'unified-' + pin.commit), lock = path.join(base, 'trial.lock');
+  load('isolation').checkScratch(base);
+  fs.mkdirSync(base, { recursive: true });
+  const fd = fs.openSync(lock, 'wx');
+  try {
+    budget(base, req);
+    const files = fs.readdirSync(base);
+    const attempts = files.filter(n => n.endsWith('.attempt.json'));
+    if (attempts.some(n => !files.includes(n.replace('.attempt.json', '.receipt.json')))) throw Error('Reconcile the unfinished attempt before any further spend');
+    const rows = files.filter(n => n.endsWith('.receipt.json')).map(n => json(path.join(base, n)));
+    if (rows.some(r => r.cleanupError)) throw Error('Reconcile the failed trial cleanup before any further spend');
+    checkOrder(req, rows);
+    const reserve = headroom(req, rows);
+    const protocol = json(path.join(frozen.e2e, '../protocol.json'));
+    const allowance = req.provider === 'codex' ? Math.min(req.workload === 'ordinary75' ? .32 : .35, reserve) :
+      require('./claude.cjs').allocation(req.workload, protocol).usd;
+    if (reserve < allowance || allowance <= (req.provider === 'codex' ? .03 : 0)) throw Error('Insufficient approved budget for this run');
+    const runtime = require('./private-tools.cjs').privateRuntime(path.join(base, 'tools-' + req.workload));
+    await execute(req, pin, base, runtime, allowance);
+  } finally { fs.closeSync(fd); fs.unlinkSync(lock); }
+}
+if (require.main === module) {
+  if (process.argv[2] === '--help') console.log(usage);
+  else main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1; });
+}
+module.exports = { selection, headroom, checkOrder, budget, board, main };

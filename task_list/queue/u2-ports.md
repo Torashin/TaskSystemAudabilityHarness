@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 94
 id: u2-ports
 title: Port every paid check to both assistants and dry-check the ports
-status: queued
+status: done
 rank: 9
 waits_on: u2-installer:adopted
 adopt_if: every port's dry check passes and the research-queue replay passes
