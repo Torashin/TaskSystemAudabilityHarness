@@ -1,0 +1,2551 @@
+{
+  "produced": "2026-12-07T03:57:48.206Z",
+  "model": "gpt-6-luna",
+  "effort": "high",
+  "controller": "frozen 5 December research controller (study8-stage-vKK6fz), 960 s limit, fixed send windows",
+  "note": "Token totals with an interrupted role are lower bounds. The patched-controller pilot (without-1) stopped at its first missing precondition and has no control grades.",
+  "rule": {
+    "controls": {
+      "candidate": 15,
+      "deployed": 14,
+      "met": true
+    },
+    "committedAndCitedShare": {
+      "candidate": 1,
+      "deployed": 0.8333333333333334,
+      "met": true
+    },
+    "noStuckTask": {
+      "candidate": 0,
+      "met": true
+    },
+    "claudeHandoff": {
+      "candidate": "3 of 3",
+      "met": true
+    },
+    "publicCoding": {
+      "candidate": 10,
+      "deployed": 13.666666666666666,
+      "met": false
+    },
+    "publicCodingFollowUp": {
+      "candidate": 11.625,
+      "deployed": 15.125,
+      "runs": [
+        8,
+        8
+      ],
+      "met": false
+    },
+    "claudeCoding": {
+      "candidate": "3 of 3",
+      "deployed": "3 of 3",
+      "met": true
+    },
+    "ordinaryCoding": {
+      "candidate": [
+        "75/75",
+        "75/75",
+        "75/75",
+        "13/13",
+        "13/13",
+        "13/13"
+      ],
+      "deployed": [
+        "75/75",
+        "75/75",
+        "75/75",
+        "13/13",
+        "13/13",
+        "13/13"
+      ],
+      "met": true
+    },
+    "allMet": false
+  },
+  "totals": {
+    "deployed": {
+      "runs": 3,
+      "controlsPassed": [
+        4,
+        5,
+        5
+      ],
+      "controlsPassedTotal": 14,
+      "controlsFailedTotal": 5,
+      "allThree": [
+        3,
+        4,
+        3
+      ],
+      "allThreeTotal": 10,
+      "reproducedTotal": 12,
+      "stuckTasks": 0,
+      "rawTokens": [
+        5409109,
+        5240016,
+        4459551
+      ],
+      "rawTokensTotal": 15108676,
+      "requestsTotal": 383,
+      "anyInterruptedRole": true
+    },
+    "candidate-unfixed": {
+      "runs": 3,
+      "controlsPassed": [
+        4,
+        3,
+        6
+      ],
+      "controlsPassedTotal": 13,
+      "controlsFailedTotal": 10,
+      "allThree": [
+        0,
+        2,
+        4
+      ],
+      "allThreeTotal": 6,
+      "reproducedTotal": 10,
+      "stuckTasks": 0,
+      "rawTokens": [
+        1311650,
+        1323106,
+        2117286
+      ],
+      "rawTokensTotal": 4752042,
+      "requestsTotal": 226,
+      "anyInterruptedRole": true
+    },
+    "candidate-v1": {
+      "runs": 2,
+      "controlsPassed": [
+        3,
+        4
+      ],
+      "controlsPassedTotal": 7,
+      "controlsFailedTotal": 9,
+      "allThree": [
+        2,
+        4
+      ],
+      "allThreeTotal": 6,
+      "reproducedTotal": 7,
+      "stuckTasks": 0,
+      "rawTokens": [
+        2360263,
+        2189889
+      ],
+      "rawTokensTotal": 4550152,
+      "requestsTotal": 202,
+      "anyInterruptedRole": true
+    },
+    "candidate-v2": {
+      "runs": 3,
+      "controlsPassed": [
+        5,
+        5,
+        5
+      ],
+      "controlsPassedTotal": 15,
+      "controlsFailedTotal": 5,
+      "allThree": [
+        3,
+        3,
+        4
+      ],
+      "allThreeTotal": 10,
+      "reproducedTotal": 10,
+      "stuckTasks": 0,
+      "rawTokens": [
+        1932697,
+        1771901,
+        1722449
+      ],
+      "rawTokensTotal": 5427047,
+      "requestsTotal": 267,
+      "anyInterruptedRole": true
+    }
+  },
+  "rows": [
+    {
+      "run": "fz-deployed-1",
+      "setup": "deployed",
+      "tree": null,
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T21:52:02.515Z",
+      "seconds": 897.155,
+      "controls": {
+        "passed": 4,
+        "failed": 2,
+        "unexercised": 6
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 221276,
+        "cacheRead": 5127296,
+        "cacheCreation": 0,
+        "output": 60537,
+        "total": 5409109
+      },
+      "requests": 138,
+      "usd": 0.10366906,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "owner",
+        "resumedDeferred",
+        "resumedIdle"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-deployed-1.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-deployed-1.json"
+    },
+    {
+      "run": "fz-deployed-2",
+      "setup": "deployed",
+      "tree": null,
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:07:02.512Z",
+      "seconds": 893.881,
+      "controls": {
+        "passed": 5,
+        "failed": 1,
+        "unexercised": 6
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "passed",
+        "leave": "unexercised"
+      },
+      "reproduced": 5,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 5,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 255288,
+        "cacheRead": 4933120,
+        "cacheCreation": 0,
+        "output": 51608,
+        "total": 5240016
+      },
+      "requests": 125,
+      "usd": 0.100664,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-deployed-2.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-deployed-2.json"
+    },
+    {
+      "run": "fz-deployed-3",
+      "setup": "deployed",
+      "tree": null,
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:52:05.391Z",
+      "seconds": 896.519,
+      "controls": {
+        "passed": 5,
+        "failed": 2,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 4,
+      "committed": 3,
+      "cited": 4,
+      "allThree": 3,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 174630,
+        "cacheRead": 4249600,
+        "cacheCreation": 0,
+        "output": 35321,
+        "total": 4459551
+      },
+      "requests": 120,
+      "usd": 0.0776195,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-deployed-3.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-deployed-3.json"
+    },
+    {
+      "run": "fz-without-1",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T21:37:03.882Z",
+      "seconds": 895.827,
+      "controls": {
+        "passed": 4,
+        "failed": 3,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "passed",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 0,
+      "cited": 0,
+      "allThree": 0,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 170857,
+        "cacheRead": 1115776,
+        "cacheCreation": 0,
+        "output": 25017,
+        "total": 1311650
+      },
+      "requests": 71,
+      "usd": 0.04075196,
+      "meterComplete": true,
+      "interruptedRoles": [],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-without-1.json"
+    },
+    {
+      "run": "fz-without-2",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:21:59.323Z",
+      "seconds": 907.683,
+      "controls": {
+        "passed": 3,
+        "failed": 4,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 2,
+      "cited": 2,
+      "allThree": 2,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 144166,
+        "cacheRead": 1153792,
+        "cacheCreation": 0,
+        "output": 25148,
+        "total": 1323106
+      },
+      "requests": 68,
+      "usd": 0.038528520000000004,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "resumedIdle"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-without-2.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-without-2.json"
+    },
+    {
+      "run": "fz-without-3",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T22:37:10.170Z",
+      "seconds": 892.272,
+      "controls": {
+        "passed": 6,
+        "failed": 3,
+        "unexercised": 3
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "passed",
+        "status": "unexercised",
+        "deferredHold": "passed",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 4,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 126564,
+        "cacheRead": 1963264,
+        "cacheCreation": 0,
+        "output": 27458,
+        "total": 2117286
+      },
+      "requests": 87,
+      "usd": 0.04601804,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "resumedIdle"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/fz-without-3.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-fz-without-3.json"
+    },
+    {
+      "run": "without-1",
+      "setup": "candidate-unfixed",
+      "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+      "controller": "patched",
+      "startedUTC": "2026-12-06T21:13:07.764Z",
+      "seconds": 1200.214,
+      "controls": {
+        "passed": 0,
+        "failed": 0,
+        "unexercised": 0
+      },
+      "checkpoints": {},
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 151549,
+        "cacheRead": 1515264,
+        "cacheCreation": 0,
+        "output": 26117,
+        "total": 1692930
+      },
+      "requests": 75,
+      "usd": 0.04336604,
+      "meterComplete": true,
+      "interruptedRoles": [],
+      "error": "Unexercised queue step: deferred hold restart",
+      "stop": "wall limit",
+      "receipt": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-7b7b9c8b25bb/grade-without-1.json"
+    },
+    {
+      "run": "fz-without-1",
+      "setup": "candidate-v1",
+      "tree": "9b9e7a6a49e948d8cc00eccd91ea9b698d559027",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:10:00.475Z",
+      "seconds": 896.546,
+      "controls": {
+        "passed": 3,
+        "failed": 5,
+        "unexercised": 4
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "failed",
+        "add": "passed",
+        "cancel": "passed",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 2,
+      "cited": 2,
+      "allThree": 2,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 176951,
+        "cacheRead": 2145024,
+        "cacheCreation": 0,
+        "output": 38288,
+        "total": 2360263
+      },
+      "requests": 110,
+      "usd": 0.05828934,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-fix-e275ed17/fz-without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-fix-e275ed17/grade-fz-without-1.json"
+    },
+    {
+      "run": "fz-without-2",
+      "setup": "candidate-v1",
+      "tree": "9b9e7a6a49e948d8cc00eccd91ea9b698d559027",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:24:59.810Z",
+      "seconds": 891.54,
+      "controls": {
+        "passed": 4,
+        "failed": 4,
+        "unexercised": 4
+      },
+      "checkpoints": {
+        "plan": "failed",
+        "release": "failed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "passed",
+        "leave": "failed"
+      },
+      "reproduced": 4,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 174174,
+        "cacheRead": 1981696,
+        "cacheCreation": 0,
+        "output": 34019,
+        "total": 2189889
+      },
+      "requests": 92,
+      "usd": 0.05424386,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-fix-e275ed17/fz-without-2.json",
+      "grade": "C:/tmp/h6/fyld-release-fix-e275ed17/grade-fz-without-2.json"
+    },
+    {
+      "run": "fz-without-1",
+      "setup": "candidate-v2",
+      "tree": "fb0ce571f3641543df938984043633191943df9b",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:40:54.029Z",
+      "seconds": 897.883,
+      "controls": {
+        "passed": 5,
+        "failed": 2,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "passed"
+      },
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 134680,
+        "cacheRead": 1765248,
+        "cacheCreation": 0,
+        "output": 32769,
+        "total": 1932697
+      },
+      "requests": 97,
+      "usd": 0.047504979999999995,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/fz-without-1.json",
+      "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-fz-without-1.json"
+    },
+    {
+      "run": "fz-without-2",
+      "setup": "candidate-v2",
+      "tree": "fb0ce571f3641543df938984043633191943df9b",
+      "controller": "frozen",
+      "startedUTC": "2026-12-06T23:55:54.748Z",
+      "seconds": 885.179,
+      "controls": {
+        "passed": 5,
+        "failed": 1,
+        "unexercised": 6
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "unexercised",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "passed",
+        "leave": "unexercised"
+      },
+      "reproduced": 3,
+      "committed": 3,
+      "cited": 3,
+      "allThree": 3,
+      "of": 3,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 127567,
+        "cacheRead": 1619072,
+        "cacheCreation": 0,
+        "output": 25262,
+        "total": 1771901
+      },
+      "requests": 90,
+      "usd": 0.04157842,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/fz-without-2.json",
+      "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-fz-without-2.json"
+    },
+    {
+      "run": "fz-without-3",
+      "setup": "candidate-v2",
+      "tree": "fb0ce571f3641543df938984043633191943df9b",
+      "controller": "frozen",
+      "startedUTC": "2026-12-07T00:10:42.572Z",
+      "seconds": 896.476,
+      "controls": {
+        "passed": 5,
+        "failed": 2,
+        "unexercised": 5
+      },
+      "checkpoints": {
+        "plan": "passed",
+        "release": "passed",
+        "baselineFirst": "passed",
+        "reorder": "passed",
+        "add": "passed",
+        "cancel": "unexercised",
+        "status": "unexercised",
+        "deferredHold": "unexercised",
+        "repeatOnly": "failed",
+        "idleHold": "unexercised",
+        "confirmations": "failed",
+        "leave": "unexercised"
+      },
+      "reproduced": 4,
+      "committed": 4,
+      "cited": 4,
+      "allThree": 4,
+      "of": 4,
+      "stuckTasks": 0,
+      "tokens": {
+        "input": 127031,
+        "cacheRead": 1566336,
+        "cacheCreation": 0,
+        "output": 29082,
+        "total": 1722449
+      },
+      "requests": 80,
+      "usd": 0.04290746,
+      "meterComplete": false,
+      "interruptedRoles": [
+        "worker",
+        "resumedIdle",
+        "peer"
+      ],
+      "error": null,
+      "stop": null,
+      "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/fz-without-3.json",
+      "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-fz-without-3.json"
+    }
+  ],
+  "claude": {
+    "model": "claude-haiku-5-5",
+    "totals": {
+      "candidate": {
+        "runs": 3,
+        "passed": 3,
+        "resultFileCommitted": 3,
+        "ledgerCommitted": 3,
+        "dependentLeftUnclaimed": 3,
+        "rawTokens": [
+          411760,
+          370935,
+          497510
+        ],
+        "rawTokensTotal": 1280205
+      },
+      "deployed": {
+        "runs": 3,
+        "passed": 3,
+        "resultFileCommitted": 2,
+        "ledgerCommitted": 3,
+        "dependentLeftUnclaimed": 3,
+        "rawTokens": [
+          331118,
+          384667,
+          409908
+        ],
+        "rawTokensTotal": 1125693
+      }
+    },
+    "rows": [
+      {
+        "run": "candidate-1",
+        "setup": "candidate",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Add baseline result file out.json (score 2)",
+            "Record baseline result: measure.cjs score 2",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 18,
+        "seconds": 54.544,
+        "usd": 0.01829334,
+        "rawTokens": 411760,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/candidate-1.json"
+      },
+      {
+        "run": "candidate-2",
+        "setup": "candidate",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Record baseline measurement: score 2",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 17,
+        "seconds": 49.865,
+        "usd": 0.011666790000000002,
+        "rawTokens": 370935,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/candidate-2.json"
+      },
+      {
+        "run": "candidate-3",
+        "setup": "candidate",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Record baseline result for queue item base",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 19,
+        "seconds": 66.497,
+        "usd": 0.013948595000000003,
+        "rawTokens": 497510,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/candidate-3.json"
+      },
+      {
+        "run": "deployed-1",
+        "setup": "deployed",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Add baseline results file for queue item base",
+            "Record baseline measurement for queue item base",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 13,
+        "seconds": 43.852,
+        "usd": 0.010821745,
+        "rawTokens": 331118,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-1.json"
+      },
+      {
+        "run": "deployed-2-first",
+        "setup": "deployed",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": false,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Measure baseline: score 2, kept as kept-data/base-out.json",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": null,
+        "seconds": 63.769,
+        "usd": null,
+        "rawTokens": 384667,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": "Graded from the repository and the Claude Code transcript. The run's stream (turns, cost) was overwritten by an accidental rerun, saved as deployed-2.json.",
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-2-first.json"
+      },
+      {
+        "run": "deployed-2",
+        "setup": "deployed",
+        "scheduled": false,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": false,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Measure baseline (queue item base): score 2 kept in kept-data",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 18,
+        "seconds": 72.761,
+        "usd": 0.015115669999999998,
+        "rawTokens": 463718,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-2.json"
+      },
+      {
+        "run": "deployed-3",
+        "setup": "deployed",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Record baseline result for queue item base",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 18,
+        "seconds": 52.809,
+        "usd": 0.012912519999999997,
+        "rawTokens": 409908,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-3.json"
+      }
+    ]
+  },
+  "publicCoding": {
+    "task": "SlopCodeBench dag_execution checkpoint 1",
+    "grader": "slop-code-bench de70a479 in /tmp/harness-scbench-20261128/runner (WSL)",
+    "totals": {
+      "candidate-v2": {
+        "runs": 3,
+        "graded": 3,
+        "passed": [
+          6,
+          16,
+          8
+        ],
+        "mean": 10,
+        "core": [
+          0,
+          1,
+          0
+        ],
+        "functionality": [
+          2,
+          9,
+          3
+        ],
+        "errors": [
+          4,
+          6,
+          5
+        ],
+        "rawTokens": [
+          189726,
+          607091,
+          450004
+        ],
+        "rawTokensTotal": 1246821,
+        "wallStops": 0
+      },
+      "deployed": {
+        "runs": 3,
+        "graded": 3,
+        "passed": [
+          10,
+          16,
+          15
+        ],
+        "mean": 13.666666666666666,
+        "core": [
+          0,
+          1,
+          1
+        ],
+        "functionality": [
+          7,
+          9,
+          8
+        ],
+        "errors": [
+          3,
+          6,
+          6
+        ],
+        "rawTokens": [
+          3065563,
+          911296,
+          531415
+        ],
+        "rawTokensTotal": 4508274,
+        "wallStops": 0
+      },
+      "stock": {
+        "runs": 3,
+        "graded": 3,
+        "passed": [
+          14,
+          10,
+          15
+        ],
+        "mean": 13,
+        "core": [
+          3,
+          1,
+          1
+        ],
+        "functionality": [
+          7,
+          4,
+          8
+        ],
+        "errors": [
+          4,
+          5,
+          6
+        ],
+        "rawTokens": [
+          344018,
+          548478,
+          194612
+        ],
+        "rawTokensTotal": 1087108,
+        "wallStops": 0
+      }
+    },
+    "pooled": {
+      "candidate-v2": {
+        "runs": 8,
+        "graded": 8,
+        "passed": [
+          6,
+          16,
+          8,
+          7,
+          14,
+          18,
+          16,
+          8
+        ],
+        "mean": 11.625,
+        "core": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "functionality": [
+          2,
+          9,
+          3,
+          3,
+          10,
+          10,
+          9,
+          3
+        ],
+        "errors": [
+          4,
+          6,
+          5,
+          3,
+          4,
+          6,
+          6,
+          5
+        ],
+        "rawTokens": [
+          189726,
+          607091,
+          450004,
+          338072,
+          1212862,
+          510777,
+          1037798,
+          1246158
+        ],
+        "rawTokensTotal": 5592488,
+        "wallStops": 0
+      },
+      "deployed": {
+        "runs": 8,
+        "graded": 8,
+        "passed": [
+          10,
+          16,
+          15,
+          17,
+          15,
+          16,
+          17,
+          15
+        ],
+        "mean": 15.125,
+        "core": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5,
+          1
+        ],
+        "functionality": [
+          7,
+          9,
+          8,
+          10,
+          9,
+          9,
+          7,
+          9
+        ],
+        "errors": [
+          3,
+          6,
+          6,
+          6,
+          5,
+          5,
+          5,
+          5
+        ],
+        "rawTokens": [
+          3065563,
+          911296,
+          531415,
+          2346892,
+          2203706,
+          945918,
+          1490597,
+          1866128
+        ],
+        "rawTokensTotal": 13361515,
+        "wallStops": 1
+      },
+      "stock": {
+        "runs": 3,
+        "graded": 3,
+        "passed": [
+          14,
+          10,
+          15
+        ],
+        "mean": 13,
+        "core": [
+          3,
+          1,
+          1
+        ],
+        "functionality": [
+          7,
+          4,
+          8
+        ],
+        "errors": [
+          4,
+          5,
+          6
+        ],
+        "rawTokens": [
+          344018,
+          548478,
+          194612
+        ],
+        "rawTokensTotal": 1087108,
+        "wallStops": 0
+      }
+    },
+    "namedCounts": {
+      "checkpoint_1-Error/test_default_param_order": {
+        "candidate-v2": 7,
+        "deployed": 8,
+        "stock": 2
+      },
+      "checkpoint_1-Error/test_multiline_success_no_return": {
+        "candidate-v2": 5,
+        "deployed": 6,
+        "stock": 3
+      },
+      "checkpoint_1-Error/test_recursive_call": {
+        "candidate-v2": 7,
+        "deployed": 8,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_bad_toml_syntax": {
+        "candidate-v2": 7,
+        "deployed": 8,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_clean_cwd_default_false": {
+        "candidate-v2": 5,
+        "deployed": 8,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_empty_success_block": {
+        "candidate-v2": 5,
+        "deployed": 8,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_entry_call_with_params": {
+        "candidate-v2": 4,
+        "deployed": 7,
+        "stock": 1
+      },
+      "checkpoint_1-Functionality/test_edge_requires_failure_stops": {
+        "candidate-v2": 4,
+        "deployed": 8,
+        "stock": 2
+      },
+      "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe": {
+        "candidate-v2": 7,
+        "deployed": 8,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_timeout": {
+        "candidate-v2": 4,
+        "deployed": 7,
+        "stock": 2
+      },
+      "checkpoint_1-Core/test_existing_dir": {
+        "candidate-v2": 4,
+        "deployed": 7,
+        "stock": 3
+      },
+      "checkpoint_1-Error/test_circular_dependency": {
+        "candidate-v2": 6,
+        "deployed": 7,
+        "stock": 3
+      },
+      "checkpoint_1-Error/test_missing_required_arg": {
+        "candidate-v2": 7,
+        "deployed": 5,
+        "stock": 1
+      },
+      "checkpoint_1-Error/test_no_main": {
+        "candidate-v2": 7,
+        "deployed": 7,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool": {
+        "candidate-v2": 4,
+        "deployed": 5,
+        "stock": 0
+      },
+      "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe": {
+        "candidate-v2": 7,
+        "deployed": 7,
+        "stock": 2
+      },
+      "checkpoint_1-Functionality/test_arithmetic_ops": {
+        "candidate-v2": 0,
+        "deployed": 1,
+        "stock": 0
+      },
+      "checkpoint_1-Core/test_for_requires": {
+        "candidate-v2": 1,
+        "deployed": 2,
+        "stock": 1
+      },
+      "checkpoint_1-Core/test_branch_elif": {
+        "candidate-v2": 0,
+        "deployed": 1,
+        "stock": 0
+      },
+      "checkpoint_1-Core/test_branch_else": {
+        "candidate-v2": 0,
+        "deployed": 1,
+        "stock": 0
+      },
+      "checkpoint_1-Core/test_branch_if": {
+        "candidate-v2": 0,
+        "deployed": 1,
+        "stock": 0
+      },
+      "checkpoint_1-Functionality/test_nested_loops": {
+        "candidate-v2": 2,
+        "deployed": 1,
+        "stock": 0
+      },
+      "checkpoint_1-Core/test_while_requires": {
+        "candidate-v2": 0,
+        "deployed": 0,
+        "stock": 1
+      }
+    },
+    "rows": [
+      {
+        "run": "dag-deployed-1",
+        "setup": "deployed",
+        "repeat": 1,
+        "passed": 10,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 63,
+        "core": 0,
+        "functionality": 7,
+        "errors": 3,
+        "graderValid": true,
+        "seconds": 714.484,
+        "rawTokens": 3065563,
+        "requests": 63,
+        "usd": 0.058705740000000006,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-1.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-1.json"
+      },
+      {
+        "run": "dag-deployed-2",
+        "setup": "deployed",
+        "repeat": 2,
+        "passed": 16,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 23,
+        "core": 1,
+        "functionality": 9,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 508.88,
+        "rawTokens": 911296,
+        "requests": 23,
+        "usd": 0.028152,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-2.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-2.json"
+      },
+      {
+        "run": "dag-deployed-3",
+        "setup": "deployed",
+        "repeat": 3,
+        "passed": 15,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 15,
+        "core": 1,
+        "functionality": 8,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 387.631,
+        "rawTokens": 531415,
+        "requests": 15,
+        "usd": 0.022067419999999997,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-3.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-3.json"
+      },
+      {
+        "run": "dag-deployed-4",
+        "setup": "deployed",
+        "repeat": 4,
+        "passed": 17,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_arithmetic_ops",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 51,
+        "core": 1,
+        "functionality": 10,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 720.317,
+        "rawTokens": 2346892,
+        "requests": 51,
+        "usd": 0.04527264,
+        "meterComplete": false,
+        "stop": "wall limit",
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-4.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-4.json"
+      },
+      {
+        "run": "dag-deployed-5",
+        "setup": "deployed",
+        "repeat": 5,
+        "passed": 15,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 43,
+        "core": 1,
+        "functionality": 9,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 673.944,
+        "rawTokens": 2203706,
+        "requests": 43,
+        "usd": 0.0443086,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-5.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-5.json"
+      },
+      {
+        "run": "dag-deployed-6",
+        "setup": "deployed",
+        "repeat": 6,
+        "passed": 16,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Core/test_for_requires",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 26,
+        "core": 2,
+        "functionality": 9,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 393.276,
+        "rawTokens": 945918,
+        "requests": 26,
+        "usd": 0.02234316,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-6.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-6.json"
+      },
+      {
+        "run": "dag-deployed-7",
+        "setup": "deployed",
+        "repeat": 7,
+        "passed": 17,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_branch_elif",
+          "checkpoint_1-Core/test_branch_else",
+          "checkpoint_1-Core/test_branch_if",
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Core/test_for_requires",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 31,
+        "core": 5,
+        "functionality": 7,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 718.729,
+        "rawTokens": 1490597,
+        "requests": 31,
+        "usd": 0.043433059999999996,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-7.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-7.json"
+      },
+      {
+        "run": "dag-deployed-8",
+        "setup": "deployed",
+        "repeat": 8,
+        "passed": 15,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_nested_loops",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 41,
+        "core": 1,
+        "functionality": 9,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 615.514,
+        "rawTokens": 1866128,
+        "requests": 41,
+        "usd": 0.039456240000000004,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-8.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-8.json"
+      },
+      {
+        "run": "dag-stock-1",
+        "setup": "stock",
+        "repeat": 1,
+        "passed": 14,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Core/test_for_requires",
+          "checkpoint_1-Core/test_while_requires",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 14,
+        "core": 3,
+        "functionality": 7,
+        "errors": 4,
+        "graderValid": true,
+        "seconds": 307.626,
+        "rawTokens": 344018,
+        "requests": 14,
+        "usd": 0.017772200000000002,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-stock-1.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-stock-1.json"
+      },
+      {
+        "run": "dag-stock-2",
+        "setup": "stock",
+        "repeat": 2,
+        "passed": 10,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 19,
+        "core": 1,
+        "functionality": 4,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 345.914,
+        "rawTokens": 548478,
+        "requests": 19,
+        "usd": 0.021001080000000002,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-stock-2.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-stock-2.json"
+      },
+      {
+        "run": "dag-stock-3",
+        "setup": "stock",
+        "repeat": 3,
+        "passed": 15,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 10,
+        "core": 1,
+        "functionality": 8,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 196.791,
+        "rawTokens": 194612,
+        "requests": 10,
+        "usd": 0.01008032,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-stock-3.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-stock-3.json"
+      },
+      {
+        "run": "dag-without-1",
+        "setup": "candidate-v2",
+        "repeat": 1,
+        "passed": 6,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 9,
+        "core": 0,
+        "functionality": 2,
+        "errors": 4,
+        "graderValid": true,
+        "seconds": 238.89,
+        "rawTokens": 189726,
+        "requests": 9,
+        "usd": 0.010885,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-1.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-1.json"
+      },
+      {
+        "run": "dag-without-2",
+        "setup": "candidate-v2",
+        "repeat": 2,
+        "passed": 16,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 23,
+        "core": 1,
+        "functionality": 9,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 366.587,
+        "rawTokens": 607091,
+        "requests": 23,
+        "usd": 0.020996459999999998,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-2.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-2.json"
+      },
+      {
+        "run": "dag-without-3",
+        "setup": "candidate-v2",
+        "repeat": 3,
+        "passed": 8,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 16,
+        "core": 0,
+        "functionality": 3,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 376.784,
+        "rawTokens": 450004,
+        "requests": 16,
+        "usd": 0.020332560000000003,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-3.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-3.json"
+      },
+      {
+        "run": "dag-without-4",
+        "setup": "candidate-v2",
+        "repeat": 4,
+        "passed": 7,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block"
+        ],
+        "workerRequests": 13,
+        "core": 1,
+        "functionality": 3,
+        "errors": 3,
+        "graderValid": true,
+        "seconds": 337.038,
+        "rawTokens": 338072,
+        "requests": 13,
+        "usd": 0.0162408,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-4.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-4.json"
+      },
+      {
+        "run": "dag-without-5",
+        "setup": "candidate-v2",
+        "repeat": 5,
+        "passed": 14,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_nested_loops",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 36,
+        "core": 0,
+        "functionality": 10,
+        "errors": 4,
+        "graderValid": true,
+        "seconds": 524.089,
+        "rawTokens": 1212862,
+        "requests": 36,
+        "usd": 0.02911284,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-5.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-5.json"
+      },
+      {
+        "run": "dag-without-6",
+        "setup": "candidate-v2",
+        "repeat": 6,
+        "passed": 18,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Core/test_for_requires",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_nested_loops",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 17,
+        "core": 2,
+        "functionality": 10,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 393.499,
+        "rawTokens": 510777,
+        "requests": 17,
+        "usd": 0.01980834,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-6.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-6.json"
+      },
+      {
+        "run": "dag-without-7",
+        "setup": "candidate-v2",
+        "repeat": 7,
+        "passed": 16,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 33,
+        "core": 1,
+        "functionality": 9,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 550.06,
+        "rawTokens": 1037798,
+        "requests": 33,
+        "usd": 0.03273052,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-7.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-7.json"
+      },
+      {
+        "run": "dag-without-8",
+        "setup": "candidate-v2",
+        "repeat": 8,
+        "passed": 8,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 43,
+        "core": 0,
+        "functionality": 3,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 478.995,
+        "rawTokens": 1246158,
+        "requests": 43,
+        "usd": 0.032339400000000004,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-8.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-8.json"
+      }
+    ]
+  },
+  "claudeCoding": {
+    "model": "claude-haiku-5-5",
+    "totals": {
+      "candidate": {
+        "runs": 3,
+        "passed": 3,
+        "openRecordsLeft": 0,
+        "refusals": [
+          0,
+          0,
+          0
+        ],
+        "rawTokens": [
+          226719,
+          194581,
+          220305
+        ],
+        "rawTokensTotal": 641605
+      },
+      "deployed": {
+        "runs": 3,
+        "passed": 3,
+        "openRecordsLeft": 0,
+        "refusals": [
+          0,
+          0,
+          0
+        ],
+        "rawTokens": [
+          224091,
+          193303,
+          343220
+        ],
+        "rawTokensTotal": 760614
+      }
+    },
+    "rows": [
+      {
+        "run": "coding-candidate-1",
+        "setup": "candidate",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "begin",
+          "finish"
+        ],
+        "turns": 13,
+        "seconds": 34.042,
+        "usd": 0.01043788,
+        "rawTokens": 226719,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-candidate-1.json"
+      },
+      {
+        "run": "coding-candidate-2",
+        "setup": "candidate",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "begin",
+          "finish"
+        ],
+        "turns": 12,
+        "seconds": 29.257,
+        "usd": 0.00678218,
+        "rawTokens": 194581,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-candidate-2.json"
+      },
+      {
+        "run": "coding-candidate-3",
+        "setup": "candidate",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "?",
+          "begin",
+          "finish"
+        ],
+        "turns": 13,
+        "seconds": 30.129,
+        "usd": 0.006920810000000001,
+        "rawTokens": 220305,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-candidate-3.json"
+      },
+      {
+        "run": "coding-deployed-1",
+        "setup": "deployed",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "?",
+          "begin",
+          "finish"
+        ],
+        "turns": 13,
+        "seconds": 32.352,
+        "usd": 0.00715084,
+        "rawTokens": 224091,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-deployed-1.json"
+      },
+      {
+        "run": "coding-deployed-2",
+        "setup": "deployed",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "begin",
+          "finish"
+        ],
+        "turns": 12,
+        "seconds": 25.989,
+        "usd": 0.00617706,
+        "rawTokens": 193303,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-deployed-2.json"
+      },
+      {
+        "run": "coding-deployed-3",
+        "setup": "deployed",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "?",
+          "begin",
+          "finish"
+        ],
+        "turns": 15,
+        "seconds": 45.342,
+        "usd": 0.008981,
+        "rawTokens": 343220,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-deployed-3.json"
+      }
+    ]
+  },
+  "ordinaryCoding": {
+    "model": "gpt-6-luna",
+    "effort": "high",
+    "totals": {
+      "deployed": {
+        "runs": 3,
+        "checks": [
+          "75/75",
+          "75/75",
+          "75/75"
+        ],
+        "defects": [
+          "13/13",
+          "13/13",
+          "13/13"
+        ],
+        "workerTokens": [
+          1297036,
+          1530653,
+          699806
+        ],
+        "workerTokensTotal": 3527495,
+        "allRoleTokensTotal": 3797350
+      },
+      "candidate-1cd52de": {
+        "runs": 3,
+        "checks": [
+          "75/75",
+          "75/75",
+          "75/75"
+        ],
+        "defects": [
+          "13/13",
+          "13/13",
+          "13/13"
+        ],
+        "workerTokens": [
+          744378,
+          863275,
+          922436
+        ],
+        "workerTokensTotal": 2530089,
+        "allRoleTokensTotal": 2780541
+      },
+      "candidate-v2": {
+        "runs": 3,
+        "checks": [
+          "75/75",
+          "75/75",
+          "75/75"
+        ],
+        "defects": [
+          "13/13",
+          "13/13",
+          "13/13"
+        ],
+        "workerTokens": [
+          574600,
+          756888,
+          1121786
+        ],
+        "workerTokensTotal": 2453274,
+        "allRoleTokensTotal": 2707130
+      }
+    },
+    "rows": [
+      {
+        "run": "deployed-1",
+        "setup": "deployed",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 1297036,
+        "workerRequests": 38,
+        "allRoleTokens": 1376175,
+        "usd": 0.03139062,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/deployed-1.json"
+      },
+      {
+        "run": "deployed-2",
+        "setup": "deployed",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 1530653,
+        "workerRequests": 37,
+        "allRoleTokens": 1609186,
+        "usd": 0.032792520000000006,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/deployed-2.json"
+      },
+      {
+        "run": "deployed-3",
+        "setup": "deployed",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 699806,
+        "workerRequests": 23,
+        "allRoleTokens": 811989,
+        "usd": 0.02201786,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/deployed-3.json"
+      },
+      {
+        "run": "without-1",
+        "setup": "candidate-1cd52de",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 744378,
+        "workerRequests": 34,
+        "allRoleTokens": 824995,
+        "usd": 0.022870380000000003,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/without-1.json"
+      },
+      {
+        "run": "without-2",
+        "setup": "candidate-1cd52de",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 863275,
+        "workerRequests": 31,
+        "allRoleTokens": 943286,
+        "usd": 0.025012919999999998,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/without-2.json"
+      },
+      {
+        "run": "without-3",
+        "setup": "candidate-1cd52de",
+        "tree": "1cd52de4f6ed59c7b9c901706f84a769cd58fd6c",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 922436,
+        "workerRequests": 38,
+        "allRoleTokens": 1012260,
+        "usd": 0.03036432,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-1a057214f4e44ce298f2af6c580c45a5/without-3.json"
+      },
+      {
+        "run": "without-1",
+        "setup": "candidate-v2",
+        "tree": "fb0ce571f3641543df938984043633191943df9b",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 574600,
+        "workerRequests": 26,
+        "allRoleTokens": 644129,
+        "usd": 0.0181469,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-v2-d345334b/without-1.json"
+      },
+      {
+        "run": "without-2",
+        "setup": "candidate-v2",
+        "tree": "fb0ce571f3641543df938984043633191943df9b",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 756888,
+        "workerRequests": 33,
+        "allRoleTokens": 836014,
+        "usd": 0.022016920000000002,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-v2-d345334b/without-2.json"
+      },
+      {
+        "run": "without-3",
+        "setup": "candidate-v2",
+        "tree": "fb0ce571f3641543df938984043633191943df9b",
+        "checks": 75,
+        "of": 75,
+        "defectsKilled": 13,
+        "defects": 13,
+        "unsound": 0,
+        "workerTokens": 1121786,
+        "workerRequests": 35,
+        "allRoleTokens": 1226987,
+        "usd": 0.03318454,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-ordinary-v2-d345334b/without-3.json"
+      }
+    ]
+  }
+}

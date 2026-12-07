@@ -2,6 +2,69 @@
 
 *Updated 13 October 2026: "The lean harness as built (v2)" records what was built, with before and after examples, and what to improve and test next. Earlier the same day the resized Study 2 ran; lean meets the decision rule set before it ran (see "Resized Study 2: result"). Before that, 12 October 2026, after the Study 2 pilot: all 9 sessions run, graded and blind-reviewed. **Read "The isolation leak" below before using any harness-setup number:** four of the six pilot runs could see this study's own task board, and two of them were seriously affected. This file is the source of truth for findings and the proposed harness, and an owner-approved exception to the README-only documentation rule.*
 
+## FYLD release qualification (7 December 2026)
+
+**Decision: keep deployed installed.** The repaired candidate does not meet the release rule fixed before the runs. It matched or beat deployed on research-queue control, Claude Code queue work and both ordinary-coding checks. It scored lower on the harder public coding task: a mean of 10.0 of 33 checks against 13.7 over the first three runs, and 11.6 against 15.1 over eight runs each.
+
+### What was compared
+
+- Deployed: the frozen copy of the installed harness taken on 4 December (`four-way-december-2026-12-04-v2/deployed`).
+- Candidate: the repair branch at `f7cc183` (tree `fb0ce57`). Codex used the queue-only profile: a Codex home with one skill, the queue guide, and the short always-loaded instructions in `harness/core/CODEX-LEAN.md`. Claude Code used the normal installer.
+- Codex workers ran GPT-6-luna at high effort with a pinned binary. Claude Code workers ran Haiku 5.5 at high effort. Trials ran one at a time.
+
+### Results
+
+| Check | Candidate | Deployed | Rule | Met |
+| --- | --- | --- | --- | --- |
+| Research queue on the frozen 5 December controller: owner controls passed in three runs of 12 | 5, 5, 5 (15) | 4, 5, 5 (14) | candidate total at least deployed's | yes |
+| Research queue: reproduced results committed and cited | 10 of 10 | 10 of 12 | share at least deployed's | yes |
+| Research queue: items marked done with their task still open | 0 | 0 | none | yes |
+| Claude Code queue handoff from a plain request that names no command | 3 of 3 | 3 of 3 | 3 of 3 | yes |
+| Public coding task (SlopCodeBench DAG checkpoint 1, 33 checks), three runs | 6, 16, 8 (mean 10.0) | 10, 16, 15 (mean 13.7) | mean at least deployed's | **no** |
+| Claude Code ordinary coding, a two-file change with tests (added before it ran) | 3 of 3 | 3 of 3 | at least deployed's, no open task | yes |
+| Codex ordinary coding, 75 hidden checks and 13 seeded defects (added before it ran) | 75/75 and 13/13 in all three runs | the same in all three 6 December runs | all three runs | yes |
+| Public coding follow-up, eight runs each (added after the first three were graded) | mean 11.6 | mean 15.1 | mean at least deployed's | **no** |
+
+The owner controls are the 12 requests a scripted owner makes of the queue in the research fixture: plan, release, baseline first, reorder, add, cancel, status, deferred hold, repeat only, idle hold, confirmations and leave. A run passes, fails or never reaches each one. Stock scored 14, 10 and 15 on the public task.
+
+| Raw tokens | Candidate | Deployed |
+| --- | ---: | ---: |
+| Research queue, three runs (lower bounds where a role was cut off at the limit) | 5,427,047 | 15,108,676 |
+| Claude Code queue handoff, three runs | 1,280,205 | 1,125,693 |
+| Claude Code ordinary coding, three runs | 641,605 | 760,614 |
+| Codex ordinary coding, workers only, three runs | 2,453,274 | 3,527,495 |
+| Public coding, eight runs | 5,592,488 | 13,361,515 |
+
+Counted GPT spend for the whole qualification was $2.13 of the $3 cap, including $1.19 carried in from the earlier campaigns. Claude Code spend was $0.13 over the 12 runs that recorded a cost.
+
+### The public coding gap
+
+The candidate's eight runs split in two. Four scored 14 to 18. Four scored 6 to 8 and passed only 2 or 3 of the 15 functionality checks. Deployed never passed fewer than 7. The low runs failed the same run-time checks: a failed requirement stopping the run, timeouts, an entry call with parameters and a boolean environment default. None of the four low runs passed those checks. All four high runs and 5 to 8 of the 8 deployed runs did. No candidate run was refused, interrupted or stopped by the harness.
+
+Test habits do not explain the gap. The candidate checked only that its code compiled in 7 of 8 runs, deployed in 5 of 8. The candidate wrote the whole program in one file in 7 of 8 runs. Deployed split it into two to four modules in 6 of 8. The candidate's instructions say "Add a public module only for a production caller or a specific independent use"; deployed's do not. Stock also wrote one file and scored 14, 10 and 15, so this is an observation, not a cause.
+
+### What the evidence supports
+
+- Claude Code: the candidate matched deployed on queue handoff and ordinary coding. Claude Code ran 71 of the 85 FYLD sessions from 27 November to 5 December.
+- Codex queue work: the queue-only profile passed one more owner control than deployed, committed and cited every reproduced result, and used about a third of the tokens.
+- Codex ordinary coding: the queue-only profile kept 75/75 and 13/13 with 30.5% fewer worker tokens than deployed.
+- Codex harder coding: the queue-only profile scored 3.5 checks lower over eight runs. Half its runs fell into a low-scoring mode that deployed never showed.
+
+Keep the queue-only profile as an opt-in for queue work and ordinary coding. Do not make it the Codex default for harder coding. A shared-harness switch that keeps Codex on its full instructions was not tested as a setup of its own. It would need its own public coding and queue runs before release.
+
+### What changed during qualification
+
+- The unfixed candidate (tree `1cd52de`) failed the go-ahead control in 2 of 3 runs. Asked to show the order and wait, its worker started the baseline before the owner's go. A rule added only to the queue skill (`07e4e22`, tree `9b9e7a6`) did not stop this: the worker read it at 15 s and started the baseline at 37 s, before the go at 55 s. The same rule in the always-loaded `CODEX-LEAN.md` (`f7cc183`) passed plan saved and go-ahead in all three runs. Deployed carries the rule in its always-loaded `AGENTS.md`.
+- The state-driven controller written on 6 December graded no control. Its pilot stopped at the deferred hold after 20 minutes. Both harnesses refuse an owner's `queue rank --remove-wait` from a session outside the lane. The candidate's rank lock also refuses a worker's `--steer` reorder that relays the owner's words. Zero-model replays reproduce both. The comparison therefore used the frozen 5 December controller for both setups.
+- One deployed Claude Code queue run was started by mistake during a regrade. It passed and cost $0.015. It is reported separately and left out of the totals. The scheduled deployed run it replaced was graded from its repository and Claude Code transcript after its grading step crashed.
+
+### Left open
+
+- The cause of the candidate's low-scoring public coding mode. A fix needs its own public coding runs with the rule fixed beforehand.
+- The candidate's rank lock refuses a relayed `--steer` reorder even when the rank does not change. It changed no frozen-controller grade.
+
+[Combined result](kept-data/2026-12-07-release-qualification.json) · [Evidence archive](kept-data/2026-12-07-release-qualification.zip) · [Manifest](kept-data/MANIFEST.md)
+
 ## FYLD candidate qualification (6 December 2026)
 
 Hold the installed harness at its current revision. The repair branch starts at `374a232`. The historical candidate improved the aggregate queue and public coding scores in both orders. The reverse-order deployed queue also produced twice as many reproducible measurements and three times as many committed citations. The shared queue and the optional Codex profile need separate decisions.
