@@ -17,7 +17,7 @@ Each trial has a committed result, and the release rule on rq-decision is answer
 
 ## Queue status
 
-Queue: 3 ready, 2 taken, 0 waiting, 9 done. So far: 9 items, 258 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 3 ready, 1 taken, 0 waiting, 10 done. So far: 10 items, 264 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -25,11 +25,11 @@ Queue: 3 ready, 2 taken, 0 waiting, 9 done. So far: 9 items, 258 min, unique tok
 
 ## Now
 
-- rq-claude Claude Code queue run on the repaired candidate (task 77)
 - rq-coding Harder public coding task for the queue-only profile (task 78)
 
 ## Done, newest first
 
+- **rq-claude Claude Code queue run on the repaired candidate**: measured (2026-12-07 00:43, task 77, 6 min). Haiku 5.5, given a plain request with no harness command, took the ready item, ran the measurement, recorded the result and committed it in all three candidate runs and all three scheduled deployed runs; a fresh reader saw the dependent item as next every time. The candidate committed the git-ignored result file itself in 3 of 3 runs; deployed in 2 of 3 (the third kept a copy in kept-data instead). Raw tokens: candidate 1,280,205 over three runs (411,760, 370,935, 497,510), deployed 1,125,693 (331,118, 384,667, 409,908), 13.7% more for the candidate. Real spend about 0.01 to 0.02 dollars per run. An extra deployed run started by mistake also passed and is reported separately. Results: kept-data/2026-12-07-release-claude.json.
 - **rq-requeue Queue runs on the fixed candidate**: measured (2026-12-07 00:37, task 76, 0 min). On the frozen controller the always-loaded fix (fb0ce57) passed 15 of 36 owner controls against deployed's 14, committed and cited 10 of 10 reproduced results against 10 of 12, and left no stuck task. It passed plan saved and go-ahead in all three runs; the unfixed tree failed go-ahead in 2 of 3. The skill-only fix (9b9e7a6) passed 3 and 4 controls in two runs; its third run was cancelled after run 1 showed the worker started the baseline 18 s before the go. Raw tokens: fb0ce57 at least 5.43M over three runs, deployed at least 15.1M. Results: kept-data/2026-12-06-release-queue.json.
 - **rq-queue Model-driven research queue on the repaired candidate and deployed**: measured (2026-12-07 00:37, task 73, 206 min). The patched state-driven controller could not grade any control: its pilot stopped at the deferred hold after 20 minutes, because both harnesses refuse the owner's --remove-wait from a non-lane session and the candidate's rank lock refuses a relayed --steer reorder (zero-model replays reproduce both). On the frozen 5 December controller, deployed passed 14 of 36 owner controls and committed and cited 10 of 12 reproduced results; the unfixed candidate passed 13 and committed and cited 6 of 10. The unfixed candidate failed the go-ahead control in 2 of 3 runs, which led to rq-fix and rq-fix2. Deployed used at least 15.1M raw tokens, the unfixed candidate at least 4.75M. Results: kept-data/2026-12-06-release-queue.json.
 - **rq-fix2 Put the wait-for-go rule in the always-loaded Codex instructions**: adopted (2026-12-06 23:27, task 75, 2 min). The always-loaded lean Codex instructions now tell a worker asked to show the order and wait to save the plan, pause, show the queue and start no job until the owner's go. Deployed carries the same rule in its always-loaded file. The skill-only rule from rq-fix did not stop a live worker starting the baseline at 37 s, before the go at 55 s. Results: task_list/checks/75.json.

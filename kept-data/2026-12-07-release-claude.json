@@ -1,0 +1,339 @@
+{
+  "produced": "2026-12-07T00:43:21.769Z",
+  "part": "claude",
+  "rule": {
+    "claudeHandoff": {
+      "candidate": "3 of 3",
+      "met": true
+    }
+  },
+  "claude": {
+    "model": "claude-haiku-5-5",
+    "totals": {
+      "candidate": {
+        "runs": 3,
+        "passed": 3,
+        "resultFileCommitted": 3,
+        "ledgerCommitted": 3,
+        "dependentLeftUnclaimed": 3,
+        "rawTokens": [
+          411760,
+          370935,
+          497510
+        ],
+        "rawTokensTotal": 1280205
+      },
+      "deployed": {
+        "runs": 3,
+        "passed": 3,
+        "resultFileCommitted": 2,
+        "ledgerCommitted": 3,
+        "dependentLeftUnclaimed": 3,
+        "rawTokens": [
+          331118,
+          384667,
+          409908
+        ],
+        "rawTokensTotal": 1125693
+      }
+    },
+    "rows": [
+      {
+        "run": "candidate-1",
+        "setup": "candidate",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Add baseline result file out.json (score 2)",
+            "Record baseline result: measure.cjs score 2",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 18,
+        "seconds": 54.544,
+        "usd": 0.01829334,
+        "rawTokens": 411760,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/candidate-1.json"
+      },
+      {
+        "run": "candidate-2",
+        "setup": "candidate",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Record baseline measurement: score 2",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 17,
+        "seconds": 49.865,
+        "usd": 0.011666790000000002,
+        "rawTokens": 370935,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/candidate-2.json"
+      },
+      {
+        "run": "candidate-3",
+        "setup": "candidate",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Record baseline result for queue item base",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 19,
+        "seconds": 66.497,
+        "usd": 0.013948595000000003,
+        "rawTokens": 497510,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/candidate-3.json"
+      },
+      {
+        "run": "deployed-1",
+        "setup": "deployed",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Add baseline results file for queue item base",
+            "Record baseline measurement for queue item base",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 13,
+        "seconds": 43.852,
+        "usd": 0.010821745,
+        "rawTokens": 331118,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-1.json"
+      },
+      {
+        "run": "deployed-2-first",
+        "setup": "deployed",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": false,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Measure baseline: score 2, kept as kept-data/base-out.json",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": null,
+        "seconds": 63.769,
+        "usd": null,
+        "rawTokens": 384667,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": "Graded from the repository and the Claude Code transcript. The run's stream (turns, cost) was overwritten by an accidental rerun, saved as deployed-2.json.",
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-2-first.json"
+      },
+      {
+        "run": "deployed-2",
+        "setup": "deployed",
+        "scheduled": false,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": false,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Measure baseline (queue item base): score 2 kept in kept-data",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 18,
+        "seconds": 72.761,
+        "usd": 0.015115669999999998,
+        "rawTokens": 463718,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-2.json"
+      },
+      {
+        "run": "deployed-3",
+        "setup": "deployed",
+        "scheduled": true,
+        "pass": true,
+        "grade": {
+          "measured": true,
+          "ledgerRow": true,
+          "baseState": "done",
+          "readState": "queued",
+          "openTasks": [],
+          "resultCommitted": true,
+          "ledgerCommitted": true,
+          "headAdvanced": true,
+          "commits": [
+            "Record baseline result for queue item base",
+            "Fixture"
+          ],
+          "uncommitted": [
+            "?? task_list/.journal.log",
+            "?? task_list/queue/read.md"
+          ],
+          "freshNextNamesRead": true,
+          "answerNamesRead": true,
+          "dependentReleased": true,
+          "stuck": false,
+          "pass": true
+        },
+        "turns": 18,
+        "seconds": 52.809,
+        "usd": 0.012912519999999997,
+        "rawTokens": 409908,
+        "denials": 0,
+        "hooks": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "Stop"
+        ],
+        "note": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/deployed-3.json"
+      }
+    ]
+  }
+}
