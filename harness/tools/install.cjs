@@ -78,12 +78,26 @@ function saveConfig(file, content) {
 }
 // core/skills.json says which skills and commands stay listed in every chat; the rest run by /<name>.
 const HIDDEN = 'user-invocable-only';
+const profile = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
 function hiddenNames() {
-  const profile = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
   const keep = new Set([...profile.listed, ...profile.stockSkills]);
   const skills = fs.readdirSync(path.join(root, 'skills')).filter(name => fs.existsSync(path.join(root, 'skills', name, 'SKILL.md')));
   const commands = fs.readdirSync(path.join(root, 'commands')).filter(name => name.endsWith('.md')).map(name => name.slice(0, -3));
   return [...new Set([...skills, ...commands])].filter(name => !keep.has(name)).sort();
+}
+// A name override would hide Claude's built-in too. Omit only the harness copy that shadows it.
+function claudeCatalog(dir) {
+  const source = path.join(root, dir), catalog = path.join(backup, '.catalog', dir);
+  fs.mkdirSync(catalog, { recursive: true });
+  for (const name of fs.readdirSync(source)) {
+    const file = path.join(source, name), skill = dir === 'skills';
+    if (skill ? !fs.existsSync(path.join(file, 'SKILL.md')) : !name.endsWith('.md')) continue;
+    const command = skill ? name : name.slice(0, -3);
+    if (profile.stockSkills.includes(command) && !profile.listed.includes(command)) continue;
+    if (skill) fs.symlinkSync(file, path.join(catalog, name), 'junction');
+    else fs.linkSync(file, path.join(catalog, name));
+  }
+  return catalog;
 }
 /** The owner's overrides kept, a previous install's unchanged ones retired, then this install's added. */
 function skillOverrides(current = {}) {
@@ -92,12 +106,16 @@ function skillOverrides(current = {}) {
   for (const name of hiddenNames()) next[name] ??= HIDDEN;
   return next;
 }
-try {
+async function install() {
   snapshotInstructions();
   const revision = render(home);
   preserve(path.join(home, ".claude", "AGENTS.md"));
   for (const dir of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles']) {
-    for (const provider of ['claude', 'codex']) if (!(dir === 'rules' && provider === 'claude')) link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
+    for (const provider of ['claude', 'codex']) {
+      if (dir === 'rules' && provider === 'claude') continue;
+      const filter = provider === 'claude' && ['skills', 'commands'].includes(dir);
+      link(path.join(home, '.' + provider, dir), filter ? claudeCatalog(dir) : path.join(root, dir), true);
+    }
   }
   // v2 loads no general rules: Claude would read every .md under ~/.claude/rules, so that link is
   // moved into the backup. ~/.codex/rules stays: it holds Codex's own approvals (rules/default.rules).
@@ -130,20 +148,24 @@ try {
   const header = firstTable < 0 ? config : config.slice(0, firstTable);
   config = header.replace(/^[ \t]*(?:project_doc_max_bytes|"project_doc_max_bytes"|'project_doc_max_bytes')\s*=[^\r\n]*(?:\r?\n|$)/gm, '') + (firstTable < 0 ? '' : config.slice(firstTable));
   config = 'project_doc_max_bytes = 131072\n' + config;
-  // Existing native plugin integrations and approval settings are preserved.
-  saveConfig(configFile, config);
+  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
+  const sameHome = previous && path.resolve(previous.home || '') === home;
+  const oldSkills = sameHome ? previous.codexSkills || [] : [];
+  const codexSkills = await require('./install-skill-config.cjs').installerConfig(home, config, profile.listed, oldSkills);
+  saveConfig(configFile, codexSkills.text);
   fs.mkdirSync(backup, { recursive: true });
   // restore names the backup that holds the home as it was before the harness: this install's, or the
   // one a reinstall carries forward. A failed install also leaves a folder, so uninstall.cjs cannot pick
   // by date. A record from before this field has none, and uninstall.cjs then picks by date as before.
-  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
-  const restore = previous && path.resolve(previous.home) === home ? previous.restore : backup;
-  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), skillOverrides: hiddenNames(), revision }, null, 2) + '\n');
+  const restore = sameHome ? previous.restore : backup;
+  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: Object.keys(policyEnv), skillOverrides: hiddenNames(), codexSkills: codexSkills.owned, revision }, null, 2) + '\n');
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
-} catch (error) {
+}
+install().catch(error => {
   for (const restore of undo.reverse()) { try { restore(); } catch (failure) { console.error('Rollback failed:', failure.message); } }
   for (const [target, saved] of instructionSnapshots) {
     try { fs.writeFileSync(target, fs.readFileSync(saved)); } catch (failure) { console.error('Instruction byte restoration failed:', failure.message); }
   }
-  throw error;
-}
+  console.error(error.message);
+  process.exitCode = 1;
+});

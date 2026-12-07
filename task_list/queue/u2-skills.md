@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 88
 id: u2-skills
 title: One skill-listing rule: hide the same skills from Codex as from Claude Code
-status: queued
+status: done
 rank: 3
 waits_on: 
 adopt_if: the suite and validator pass, and in a scratch home both assistants list experiment-queue as their only harness skill
