@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+task: 76
 id: rq-requeue
 title: Queue runs on the fixed candidate
-status: queued
+status: done
 rank: 1.6
 waits_on: rq-fix:adopted,rq-queue:result
 adopt_if: 
