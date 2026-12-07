@@ -4,6 +4,7 @@ follow-up/fyld-queue/path-guard/*.pipe text eol=lf
 follow-up/fyld-queue/path-guard/probe*.txt text eol=lf
 follow-up/fyld-queue/path-guard/jobs.jsonl text eol=lf
 kept-data/2026-12-07-path-guard-jobs-probe.txt -text
+kept-data/2026-12-07-unified-qualification-pin.json -text
 PLAN.md text eol=lf
 follow-up/unification/drivers/**/*.py text eol=lf
 follow-up/unification/drivers/*.py text eol=lf

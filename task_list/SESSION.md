@@ -17,7 +17,7 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 115 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 5 waiting, 10 done. So far: 10 items, 119 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,6 +29,7 @@ Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 115 min, token usag
 
 ## Done, newest first
 
+- **u2-pin Startup size per assistant, and pin the tree for the paid runs**: measured (2026-12-07 16:21, task 95, 4 min). Frozen harness eb16cf0 at 0c9b07e. Six fresh installs measured. Both candidate assistants load 6219 primary instruction bytes, one harness skill and four registered hooks. Paid runs check 168 input hashes. Results: kept-data/2026-12-07-unified-qualification-pin.json.
 - **u2-ports Port every paid check to both assistants and dry-check the ports**: adopted (2026-12-07 16:16, task 94, 34 min). Five workloads use frozen inputs and graders. Empty and interrupted stand-in runs grade correctly, and paid entry checks the owner, budget and hashes. Results: task_list/checks/94.json.
 - **u2-parity Parity tests on installed homes that fail if the models' harnesses split again**: adopted (2026-12-07 15:48, task 93, 6 min). Fresh unified installs passed in both modes. The same comparison failed on f7cc183 with Superpowers on and off because the two assistants loaded different instructions and different queue guides. Results: task_list/checks/93.json.
 - **u2-installer One installer for both assistants**: adopted (2026-12-07 15:41, task 92, 13 min). Results: task_list/checks/92.json.
@@ -52,7 +53,6 @@ Queue: 0 ready, 0 taken, 6 waiting, 9 done. So far: 9 items, 115 min, token usag
 
 ## Waiting on other items
 
-- u2-pin Startup size per assistant, and pin the tree for the paid runs: waits on u2-ports (needs adopted: task_list/checks/94.json is not committed yet)
 - u2-decision Release decision for the unified candidate: waits on u2-ordinary, u2-public, u2-queue, u2-handoff
 
 ## History

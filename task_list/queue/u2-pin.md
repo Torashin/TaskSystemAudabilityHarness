@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 95
 id: u2-pin
 title: Startup size per assistant, and pin the tree for the paid runs
-status: queued
+status: done
 rank: 10
 waits_on: u2-parity:adopted,u2-guidance:adopted,u2-steer:adopted,u2-probe:adopted,u2-ports:adopted
 adopt_if: 

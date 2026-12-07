@@ -5,7 +5,18 @@
 
 In progress: none.
 
-Finished, newest first (25 of 59 in done/):
+Finished, newest first (25 of 70 in done/):
+- [95](done/95_startup_size_per_assistant_and_pin_the_tree_for_th.md) Startup size per assistant, and pin the tree for the paid runs (2026-12-07 16:21)
+- [94](done/94_port_every_paid_check_to_both_assistants_and_dry_c.md) Port every paid check to both assistants and dry-check the ports (2026-12-07 16:16)
+- [93](done/93_parity_tests_on_installed_homes_that_fail_if_the_m.md) Parity tests on installed homes that fail if the models' harnesses split again (2026-12-07 15:48)
+- [92](done/92_one_installer_for_both_assistants.md) One installer for both assistants (2026-12-07 15:41)
+- [91](done/91_hide_a_second_installed_harness_from_a_scratch_cod.md) Hide a second installed harness from a scratch Codex home (2026-12-07 15:33)
+- [90](done/90_shared_coding_rule_preserve_allowed_inputs_and_run.md) Shared coding rule: preserve allowed inputs and run the worked example (2026-12-07 15:28)
+- [89](done/89_one_queue_guide_for_both_assistants_keeping_every_.md) One queue guide for both assistants, keeping every owner control (2026-12-07 15:28)
+- [87](done/87_submission_probe_explicit_list_absolute_paths_pars.md) Submission probe: explicit list, absolute paths, parsed job records (2026-12-07 15:28)
+- [88](done/88_one_skill_listing_rule_hide_the_same_skills_from_c.md) One skill-listing rule: hide the same skills from Codex as from Claude Code (2026-12-07 15:26)
+- [86](done/86_let_a_worker_relay_the_owner_s_reorder_without_tak.md) Let a worker relay the owner's reorder without taking the rank from the owner (2026-12-07 15:24)
+- [85](done/85_one_instruction_file_for_claude_code_and_codex.md) One instruction file for Claude Code and Codex (2026-12-07 15:24)
 - [84](done/84_amend_the_unification_plan_after_the_second_review.md) Amend the unification plan after the second review (2026-12-07 11:05)
 - [83](done/83_integrate_the_path_guard_review_and_plan_model_uni.md) Integrate the path-guard review and plan model unification (2026-12-07 09:30)
 - [82](done/82_release_decision_for_the_repaired_candidate.md) Release decision for the repaired candidate (2026-12-07 03:59)
@@ -20,17 +31,6 @@ Finished, newest first (25 of 59 in done/):
 - [74](done/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md) Tell the queue-only Codex worker to pause and wait for the owner's go (2026-12-06 22:54)
 - [72](done/72_repair_fyld_queue_handoffs_and_candidate_profile_g.md) Repair FYLD queue handoffs and candidate profile guidance (2026-12-06 20:18)
 - [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
-- [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
-- [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
-- [55](done/55_supply_only_the_state_a_long_running_worker_needs.md) Supply only the state a long-running worker needs (2026-11-27 14:41)
-- [54](done/54_separate_record_closure_from_queue_membership.md) Separate record closure from queue membership (2026-11-27 14:27)
-- [53](done/53_name_the_regression_test_and_commit_in_each_record.md) Name the regression test and commit in each record (2026-11-27 14:21)
-- [52](done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md) Freeze the everyday, stock and pure ECC profiles (2026-11-27 14:13)
-- [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
-- [69](done/69_use_the_octopus_clerk_for_the_readme_cover.md) Use the octopus clerk for the README cover (2026-11-27)
-- [68](done/68_style_the_harness_readme.md) Style the harness README (2026-11-27)
-- [67](done/67_show_the_new_queue_session_document.md) Show the new queue session document (2026-11-27)
-- [66](done/66_protect_running_bash_scripts_from_edits.md) Protect running Bash scripts from edits (2026-11-27)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 16 in queue/.
 <!-- task.js board: end -->
