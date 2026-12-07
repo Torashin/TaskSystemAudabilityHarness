@@ -1,5 +1,6 @@
 ---
 description: Code review — local uncommitted changes or GitHub PR (pass PR number/URL for PR mode)
+disable-model-invocation: true
 argument-hint: [pr-number | pr-url | blank for local review]
 ---
 

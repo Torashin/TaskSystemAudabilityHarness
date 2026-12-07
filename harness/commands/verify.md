@@ -1,5 +1,6 @@
 ---
 description: Legacy slash-entry shim for the verification-loop skill. Prefer the skill directly.
+disable-model-invocation: true
 ---
 
 # Verification Command (Legacy Shim)

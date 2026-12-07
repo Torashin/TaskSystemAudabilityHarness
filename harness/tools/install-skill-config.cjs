@@ -7,7 +7,7 @@ const { createInterface } = require('node:readline');
 
 // Codex also discovers user skills from the operating-system account on Windows, even with a dedicated HOME.
 function sharedFyld(file) {
-  for (let dir = path.dirname(file); path.dirname(dir) !== dir; dir = path.dirname(dir)) {
+  for (let dir = file; path.dirname(dir) !== dir; dir = path.dirname(dir)) {
     if (path.basename(dir) === 'skills' && fs.existsSync(path.join(dir, '../core/policy.json')) &&
         fs.existsSync(path.join(dir, '../tools/dispatch.cjs')) && fs.existsSync(path.join(dir, '../task-system/task.js'))) return true;
   }

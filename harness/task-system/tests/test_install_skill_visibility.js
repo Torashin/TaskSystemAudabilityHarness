@@ -23,18 +23,34 @@ test('fresh install hides each unlisted harness skill in the native Codex config
   };
   run('install.cjs');
   const installed = fs.readFileSync(config, 'utf8');
-  for (const rel of ['skills/claude-api', 'skills/deep-research', 'commands/code-review.md', 'commands/verify.md']) {
-    assert.equal(fs.existsSync(path.join(home, '.claude', rel)), false, rel);
+  const profile = JSON.parse(fs.readFileSync(path.join(source, 'core/skills.json')));
+  for (const name of profile.stockSkills.filter(n => !profile.listed.includes(n))) {
+    for (const rel of ['skills/' + name + '/SKILL.md', 'commands/' + name + '.md']) {
+      if (fs.existsSync(path.join(source, rel))) assert.match(fs.readFileSync(path.join(home, '.claude', rel), 'utf8'), /^disable-model-invocation: true$/m, rel);
+    }
   }
   assert.equal(fs.realpathSync(path.join(home, '.claude/skills/experiment-queue')), fs.realpathSync(path.join(source, 'skills/experiment-queue')));
   const skillRoot = path.join(source, 'skills');
   for (const name of fs.readdirSync(skillRoot)) {
     const file = path.join(skillRoot, name, 'SKILL.md');
-    if (fs.existsSync(file)) assert.equal(installed.includes(JSON.stringify(fs.realpathSync(file))), name !== 'experiment-queue', name);
+    if (fs.existsSync(file)) assert.equal(installed.includes('path = ' + JSON.stringify(fs.realpathSync(file)) + '\nenabled = false'), name !== 'experiment-queue', name);
   }
   assert.ok(installed.includes(initial));
   run('install.cjs');
   assert.equal(fs.readFileSync(config, 'utf8'), installed);
+  const local = path.join(home, '.claude/skills/local-only/SKILL.md');
+  fs.mkdirSync(path.dirname(local));
+  fs.writeFileSync(local, '# Mine\n');
+  const ownCommand = path.join(home, '.claude/commands/local.md');
+  fs.writeFileSync(ownCommand, '---\ndescription: My command\n---\n');
+  const command = path.join(source, 'commands/plan.md');
+  const updated = fs.readFileSync(command, 'utf8') + '\nUpdated instructions.\n';
+  fs.writeFileSync(command + '.new', updated);
+  fs.renameSync(command + '.new', command);
+  assert.equal(fs.readFileSync(path.join(home, '.claude/commands/plan.md'), 'utf8'), updated);
+  run('install.cjs');
+  assert.equal(fs.readFileSync(local, 'utf8'), '# Mine\n');
+  assert.ok(fs.existsSync(ownCommand));
   run('uninstall.cjs');
   assert.equal(fs.readFileSync(config, 'utf8'), initial);
 });
@@ -45,4 +61,24 @@ test('a reinstall retires its old exclusions and preserves explicit owner choice
   const current = [...keep, { path: 'now-listed', enabled: false }];
   const merged = mergeSkills(current, ['mine', 'reenabled', 'new'], ['reenabled', 'now-listed']);
   assert.deepEqual(merged, { value: [...keep, { path: 'new', enabled: false }], owned: ['new'] });
+});
+
+test('a dedicated home hides a second harness discovered in the operating-system account', async t => {
+  const { installerConfig } = require('../../tools/install-skill-config.cjs');
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-account-'));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const account = path.join(work, 'account'), home = path.join(work, 'profile');
+  const host = path.join(work, 'host-harness'), candidate = path.join(work, 'candidate');
+  for (const [profile, source] of [[account, host], [home, candidate]]) {
+    for (const rel of ['core/policy.json', 'tools/dispatch.cjs', 'task-system/task.js', 'skills/experiment-queue/SKILL.md']) {
+      const file = path.join(source, rel);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, '');
+    }
+    fs.mkdirSync(path.join(profile, '.agents'), { recursive: true });
+    fs.symlinkSync(path.join(source, 'skills'), path.join(profile, '.agents/skills'), 'junction');
+  }
+  t.mock.method(os, 'userInfo', () => ({ homedir: account }));
+  const result = await installerConfig(home, '', ['experiment-queue'], []);
+  assert.deepEqual(result.owned, [fs.realpathSync(path.join(host, 'skills/experiment-queue/SKILL.md'))]);
 });

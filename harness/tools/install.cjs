@@ -85,20 +85,6 @@ function hiddenNames() {
   const commands = fs.readdirSync(path.join(root, 'commands')).filter(name => name.endsWith('.md')).map(name => name.slice(0, -3));
   return [...new Set([...skills, ...commands])].filter(name => !keep.has(name)).sort();
 }
-// A name override would hide Claude's built-in too. Omit only the harness copy that shadows it.
-function claudeCatalog(dir) {
-  const source = path.join(root, dir), catalog = path.join(backup, '.catalog', dir);
-  fs.mkdirSync(catalog, { recursive: true });
-  for (const name of fs.readdirSync(source)) {
-    const file = path.join(source, name), skill = dir === 'skills';
-    if (skill ? !fs.existsSync(path.join(file, 'SKILL.md')) : !name.endsWith('.md')) continue;
-    const command = skill ? name : name.slice(0, -3);
-    if (profile.stockSkills.includes(command) && !profile.listed.includes(command)) continue;
-    if (skill) fs.symlinkSync(file, path.join(catalog, name), 'junction');
-    else fs.linkSync(file, path.join(catalog, name));
-  }
-  return catalog;
-}
 /** The owner's overrides kept, a previous install's unchanged ones retired, then this install's added. */
 function skillOverrides(current = {}) {
   const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')).skillOverrides || [] : [];
@@ -113,8 +99,7 @@ async function install() {
   for (const dir of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles']) {
     for (const provider of ['claude', 'codex']) {
       if (dir === 'rules' && provider === 'claude') continue;
-      const filter = provider === 'claude' && ['skills', 'commands'].includes(dir);
-      link(path.join(home, '.' + provider, dir), filter ? claudeCatalog(dir) : path.join(root, dir), true);
+      link(path.join(home, '.' + provider, dir), path.join(root, dir), true);
     }
   }
   // v2 loads no general rules: Claude would read every .md under ~/.claude/rules, so that link is
