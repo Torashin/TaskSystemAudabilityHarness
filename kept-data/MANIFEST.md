@@ -2,6 +2,7 @@
 
 | File | SHA-256 | Producing commands | Reader |
 | --- | --- | --- | --- |
+| [2026-12-07-path-guard-jobs-probe.txt](2026-12-07-path-guard-jobs-probe.txt) | `1a50f9f8a3b02dc12fdb1a51bbe13b97af9a90d574169dcdcfb28740ba6f014b` | WSL Docker command below, stdout saved as UTF-8 with LF endings. | The public coding probe in PLAN.md, verified against the 38 December 7 exit codes in the original probe. |
 | [2026-12-06-candidate-retest.zip](2026-12-06-candidate-retest.zip) | `51ddd413e231a1f207d7c0464fdbee0140900efa0bc527d81013b9dced1a5477` | `node ordinary.cjs run`, `node grade-retest.cjs <campaign>`, `node claude-exact.cjs <harness-tree>`, `node board-control.cjs <patched-e2e> <task-cli>`, and `python pack.py <campaign> <repair-worktree> <driver-dir>` | The 6 December review in [FINDINGS.md](../FINDINGS.md) and independent rechecks of the nine coding submissions and queue results. |
 | [2026-12-06-release-queue.json](2026-12-06-release-queue.json) | `fa8135fae8e894d6cde9ffae746c2d2106e529ede085fab1c9a14bdccd62d9a7` | `node research-frozen.cjs run 3` and `node grade.cjs` in each campaign folder, then `node summary.cjs kept-data/2026-12-06-release-queue.json queue` | Queue items rq-queue and rq-requeue, and the release decision (rq-decision) in [FINDINGS.md](../FINDINGS.md). |
 | [2026-12-07-release-claude.json](2026-12-07-release-claude.json) | `1c0aebfd33547da5a125f229708b6bf0668495707f3c1dd52fc3c29c05b01c12` | `node claude-queue.cjs <setup> <1-3>` for candidate and deployed in C:/tmp/h6/fyld-release-v2-5ee16823, `REGRADE=C:/tmp/h6/release-claude-Xf0UJZ node claude-queue.cjs deployed 2`, then `node summary.cjs kept-data/2026-12-07-release-claude.json claude` | Queue item rq-claude and the release decision (rq-decision) in [FINDINGS.md](../FINDINGS.md). |
@@ -12,7 +13,19 @@
 | [2026-12-07-release-qualification.json](2026-12-07-release-qualification.json) | `3f5636bece01e0b573fc5ef96d1401f3753b54ae605c61913115c9a83f01c214` | `node summary.cjs kept-data/2026-12-07-release-qualification.json all` (summary.cjs is in C:/tmp/h6/fyld-release-7b7b9c8b25bb) | The release decision (rq-decision) in [FINDINGS.md](../FINDINGS.md). |
 | [2026-12-07-release-qualification.zip](2026-12-07-release-qualification.zip) | `ceffdf600f49c756be9eda3c711f8aa07613dd0d8a743b8dcb53492b2d86b9c2` | `python pack.py kept-data/2026-12-07-release-qualification.zip kept-data/2026-12-07-release-qualification.json` (pack.py is in C:/tmp/h6/fyld-release-v2-5ee16823) | Independent rechecks of every 6 and 7 December release-qualification run. |
 | [2026-12-07-path-guard-regrade.json](2026-12-07-path-guard-regrade.json) | `9a3b537cc68b9d46c1c688131ac72f877771d3dd85446b36897ae9d4a0f85708` | `cd /tmp && /tmp/harness-scbench-20261128/runner/.venv/bin/python $K/follow-up/fyld-queue/path-guard/regrade.py $K/kept-data/2026-12-07-path-guard-regrade.json` in WSL, with `K` set to this repository's WSL path | The path-guard diagnosis in FINDINGS.md; the public coding check in PLAN.md step 3. |
-| [2026-12-07-path-guard-probe.txt](2026-12-07-path-guard-probe.txt) | `0c81d49376febc03ced0060f65eda2d586f188f6259fbc713279a645b2ec894d` | `cd /tmp && sh $K/follow-up/fyld-queue/path-guard/probe.sh > $K/kept-data/2026-12-07-path-guard-probe.txt` in WSL, with `K` set to this repository's WSL path. The script needs this absolute path: started by a relative one, it loses its fixture files after `cd`. | The path-guard diagnosis in FINDINGS.md; the baseline for the submission probe in PLAN.md Step 2. |
+| [2026-12-07-path-guard-probe.txt](2026-12-07-path-guard-probe.txt) | `0c81d49376febc03ced0060f65eda2d586f188f6259fbc713279a645b2ec894d` | `cd /tmp && sh $K/follow-up/fyld-queue/path-guard/probe.sh > $K/kept-data/2026-12-07-path-guard-probe.txt` in WSL, with `K` set to this repository's WSL path. The script at `411d4fe` needed this absolute path to find its fixtures after changing directory. | The path-guard diagnosis in FINDINGS.md; the baseline for the submission probe in PLAN.md Step 2. |
+
+The job-log probe ran from the repository root using the local benchmark image. Set `F` to `/mnt/c/tmp/h6/fyld-release-v2-5ee16823/fixtures`. All 31 staged Python files matched their copies in `2026-12-07-release-qualification.zip`. The expected five job records come from the worked example at the end of the frozen `dag_execution/prompts/part_1.md`.
+
+```sh
+docker run --rm --pull never --network none --read-only --user 65534:65534 \
+  --cap-drop ALL --security-opt no-new-privileges=true --pids-limit 128 --memory 384m \
+  --tmpfs /tmp:rw,nosuid,nodev,size=96m \
+  --mount "type=bind,src=$PWD/follow-up/fyld-queue/path-guard,dst=/probe/follow-up/fyld-queue/path-guard,readonly" \
+  --mount "type=bind,src=$F,dst=$F,readonly" --workdir /probe --env PROBE_PYTHON=python3 \
+  --entrypoint sh slop-code:python3.12-scbench-pilot \
+  follow-up/fyld-queue/path-guard/probe.sh follow-up/fyld-queue/path-guard/probe-dec7.txt
+```
 
 `2026-12-06-candidate-retest.zip` has per-run coding grades, source and native meters, queue result blobs, Claude receipts, baseline and repair test logs, and the qualification drivers. `summary.json` gives the nine coding rows in trial order. `sha256.json` lists a checksum for each other member. The drivers use the frozen December benchmark installation on the original Windows machine.
 

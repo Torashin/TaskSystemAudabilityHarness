@@ -17,7 +17,7 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 9 waiting, 5 done. So far: 5 items, 47 min, token usage unmeasured.
+Queue: 0 ready, 1 taken, 8 waiting, 6 done. So far: 6 items, 62 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -25,10 +25,11 @@ Queue: 0 ready, 1 taken, 9 waiting, 5 done. So far: 5 items, 47 min, token usage
 
 ## Now
 
-- u2-probe Submission probe: explicit list, absolute paths, parsed job records (task 87)
+- u2-installer One installer for both assistants (task 92)
 
 ## Done, newest first
 
+- **u2-probe Submission probe: explicit list, absolute paths, parsed job records**: adopted (2026-12-07 15:28, task 87, 15 min, finish refused 1 time). The probe isolates each submission from its input list. All 38 observed grades matched the saved replay. The worked example found 3 path rejections, 17 unsuccessful exits and job-log differences in candidate runs 2 and 7. Results: kept-data/2026-12-07-path-guard-jobs-probe.txt.
 - **u2-queue-guide One queue guide for both assistants, keeping every owner control**: adopted (2026-12-07 15:28, task 89, 10 min). Results: task_list/checks/89.json.
 - **u2-guidance Shared coding rule: preserve allowed inputs and run the worked example**: adopted (2026-12-07 15:28, task 90, 2 min). Results: task_list/checks/90.json.
 - **u2-skills One skill-listing rule: hide the same skills from Codex as from Claude Code**: adopted (2026-12-07 15:26, task 88, 13 min). Results: task_list/checks/88.json.
@@ -48,10 +49,9 @@ Queue: 0 ready, 1 taken, 9 waiting, 5 done. So far: 5 items, 47 min, token usage
 
 ## Waiting on other items
 
-- u2-installer One installer for both assistants: waits on u2-queue-guide (needs adopted: task_list/checks/89.json is not committed yet)
 - u2-parity Parity tests on installed homes that fail if the models' harnesses split again: waits on u2-installer (needs adopted)
 - u2-ports Port every paid check to both assistants and dry-check the ports: waits on u2-installer (needs adopted)
-- u2-pin Startup size per assistant, and pin the tree for the paid runs: waits on u2-parity (needs adopted), u2-guidance (needs adopted: task_list/checks/90.json is not committed yet), u2-probe (needs adopted), u2-ports (needs adopted)
+- u2-pin Startup size per assistant, and pin the tree for the paid runs: waits on u2-parity (needs adopted), u2-probe (needs adopted: kept-data/2026-12-07-path-guard-jobs-probe.txt is not committed yet), u2-ports (needs adopted)
 - u2-decision Release decision for the unified candidate: waits on u2-ordinary, u2-public, u2-queue, u2-handoff
 
 ## History

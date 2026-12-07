@@ -1,0 +1,6 @@
+# The Linux probe and its byte-checked fixtures also run from Windows checkouts.
+follow-up/fyld-queue/path-guard/*.sh text eol=lf
+follow-up/fyld-queue/path-guard/*.pipe text eol=lf
+follow-up/fyld-queue/path-guard/probe*.txt text eol=lf
+follow-up/fyld-queue/path-guard/jobs.jsonl text eol=lf
+kept-data/2026-12-07-path-guard-jobs-probe.txt -text

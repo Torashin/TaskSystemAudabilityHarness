@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 87
 id: u2-probe
 title: Submission probe: explicit list, absolute paths, parsed job records
-status: queued
+status: done
 rank: 8
 waits_on: 
 adopt_if: started by a relative path, it gives the same exit codes as kept-data/2026-12-07-path-guard-probe.txt for the 19 runs (3 path-guard rejections, 17 unsuccessful exits) and reports a job-record difference for candidate runs 2 and 7

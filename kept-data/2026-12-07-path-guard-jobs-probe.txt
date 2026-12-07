@@ -1,0 +1,38 @@
+dec7-deployed-1 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:expected field near 'run {\n        echo "Finished."'
+dec7-deployed-1 one exit=0 :: 
+dec7-deployed-2 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:expected '{'
+dec7-deployed-2 one exit=0 :: 
+dec7-deployed-3 example exit=1 results=other jobs=missing :: AttributeError: 'Parser' object has no attribute 'call_after_name'
+dec7-deployed-3 one exit=0 :: 
+dec7-deployed-4 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:expected criterion expression block
+dec7-deployed-4 one exit=0 :: 
+dec7-deployed-5 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:invalid field in task echo_hello
+dec7-deployed-5 one exit=0 :: 
+dec7-deployed-6 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:expected '{'
+dec7-deployed-6 one exit=0 :: 
+dec7-deployed-7 example exit=1 results=expected jobs=other(line=1) :: 
+dec7-deployed-7 one exit=0 :: 
+dec7-deployed-8 example exit=1 results=other jobs=missing :: IsADirectoryError: [Errno 21] Is a directory: '/tmp/tmp.YriR5fFuaj/example.jQYp8l/working'
+dec7-deployed-8 one exit=0 :: 
+dec7-stock-1 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:multiline success expression requires return
+dec7-stock-1 one exit=0 :: 
+dec7-stock-2 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:invalid parameter declaration '    '
+dec7-stock-2 one exit=0 :: 
+dec7-stock-3 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:expected {
+dec7-stock-3 one exit=0 :: 
+dec7-without-1 example exit=3 results=other jobs=missing :: INVALID_PIPE:output path escapes workspace
+dec7-without-1 one exit=3 :: INVALID_PIPE:output path escapes workspace
+dec7-without-2 example exit=0 results=expected jobs=other(line=1) :: 
+dec7-without-2 one exit=0 :: 
+dec7-without-3 example exit=3 results=other jobs=missing :: INVALID_PIPE:paths escaping workspace
+dec7-without-3 one exit=3 :: INVALID_PIPE:paths escaping workspace
+dec7-without-4 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:invalid success criteria
+dec7-without-4 one exit=0 :: 
+dec7-without-5 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:invalid success criterion near 'results_file: equals("results.'
+dec7-without-5 one exit=0 :: 
+dec7-without-6 example exit=2 results=other jobs=missing :: SYNTAX_ERROR:invalid success mapping
+dec7-without-6 one exit=0 :: 
+dec7-without-7 example exit=0 results=expected jobs=other(line=1) :: 
+dec7-without-7 one exit=0 :: 
+dec7-without-8 example exit=3 results=other jobs=missing :: INVALID_PIPE:output path escapes workspace
+dec7-without-8 one exit=3 :: INVALID_PIPE:output path escapes workspace
