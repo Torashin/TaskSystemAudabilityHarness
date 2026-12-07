@@ -1,0 +1,179 @@
+{
+  "produced": "2026-12-07T01:44:43.887Z",
+  "part": "claude-coding",
+  "rule": {
+    "claudeCoding": {
+      "candidate": "3 of 3",
+      "deployed": "3 of 3",
+      "met": true
+    }
+  },
+  "claudeCoding": {
+    "model": "claude-haiku-5-5",
+    "totals": {
+      "candidate": {
+        "runs": 3,
+        "passed": 3,
+        "openRecordsLeft": 0,
+        "refusals": [
+          0,
+          0,
+          0
+        ],
+        "rawTokens": [
+          226719,
+          194581,
+          220305
+        ],
+        "rawTokensTotal": 641605
+      },
+      "deployed": {
+        "runs": 3,
+        "passed": 3,
+        "openRecordsLeft": 0,
+        "refusals": [
+          0,
+          0,
+          0
+        ],
+        "rawTokens": [
+          224091,
+          193303,
+          343220
+        ],
+        "rawTokensTotal": 760614
+      }
+    },
+    "rows": [
+      {
+        "run": "coding-candidate-1",
+        "setup": "candidate",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "begin",
+          "finish"
+        ],
+        "turns": 13,
+        "seconds": 34.042,
+        "usd": 0.01043788,
+        "rawTokens": 226719,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-candidate-1.json"
+      },
+      {
+        "run": "coding-candidate-2",
+        "setup": "candidate",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "begin",
+          "finish"
+        ],
+        "turns": 12,
+        "seconds": 29.257,
+        "usd": 0.00678218,
+        "rawTokens": 194581,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-candidate-2.json"
+      },
+      {
+        "run": "coding-candidate-3",
+        "setup": "candidate",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "?",
+          "begin",
+          "finish"
+        ],
+        "turns": 13,
+        "seconds": 30.129,
+        "usd": 0.006920810000000001,
+        "rawTokens": 220305,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-candidate-3.json"
+      },
+      {
+        "run": "coding-deployed-1",
+        "setup": "deployed",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "?",
+          "begin",
+          "finish"
+        ],
+        "turns": 13,
+        "seconds": 32.352,
+        "usd": 0.00715084,
+        "rawTokens": 224091,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-deployed-1.json"
+      },
+      {
+        "run": "coding-deployed-2",
+        "setup": "deployed",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "begin",
+          "finish"
+        ],
+        "turns": 12,
+        "seconds": 25.989,
+        "usd": 0.00617706,
+        "rawTokens": 193303,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-deployed-2.json"
+      },
+      {
+        "run": "coding-deployed-3",
+        "setup": "deployed",
+        "pass": true,
+        "hiddenPassed": 7,
+        "ownTestsPass": true,
+        "doneRecords": 1,
+        "openRecords": 0,
+        "checkedWritten": true,
+        "codeCommitted": true,
+        "refusals": 0,
+        "taskCommands": [
+          "?",
+          "begin",
+          "finish"
+        ],
+        "turns": 15,
+        "seconds": 45.342,
+        "usd": 0.008981,
+        "rawTokens": 343220,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/claude/coding-deployed-3.json"
+      }
+    ]
+  }
+}

@@ -17,7 +17,7 @@ Each trial has a committed result, and the release rule on rq-decision is answer
 
 ## Queue status
 
-Queue: 3 ready, 0 taken, 0 waiting, 11 done. So far: 11 items, 328 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 1 ready, 1 taken, 0 waiting, 12 done. So far: 12 items, 331 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -25,10 +25,11 @@ Queue: 3 ready, 0 taken, 0 waiting, 11 done. So far: 11 items, 328 min, unique t
 
 ## Now
 
-- nothing running
+- rq-ordinary Codex ordinary coding on the release tree (task 80)
 
 ## Done, newest first
 
+- **rq-claude-coding Claude Code ordinary coding on the release tree and deployed**: measured (2026-12-07 01:44, task 79, 3 min). Given a plain two-file change, Haiku 5.5 began a task before editing, finished it with its test result and committed the code in all three candidate and all three deployed runs; every run passed all seven hidden checks. Neither harness refused a write. Raw tokens: candidate 641,605 over three runs (226,719, 194,581, 220,305), deployed 760,614 (224,091, 193,303, 343,220). Cost 0.006 to 0.010 dollars per run. The finished task record stayed uncommitted in 2 of 3 candidate runs and 3 of 3 deployed runs; neither harness asks for that on an ordinary task. Results: kept-data/2026-12-07-release-claude-coding.json.
 - **rq-coding Harder public coding task for the queue-only profile**: measured (2026-12-07 01:41, task 78, 64 min). The queue-only candidate scored a mean of 10.0 of 33 on the public DAG task against 13.7 for deployed and 13.0 for Stock, so it does not meet the release rule's coding part. Its runs 1 and 3 passed 2 and 3 of 15 functionality checks; deployed passed 7, 9 and 8, Stock 7, 4 and 8. Its run 2 matched the best score, 16. No candidate run was refused, interrupted or stopped by the harness; like Stock run 3 (15 of 33) they checked syntax only and never ran the pipeline. Every setup's scores span 5 to 10 points, so three runs each cannot show whether the gap is real. Raw tokens: candidate 1,246,821, deployed 4,508,274, Stock 1,087,108 over three runs each. Results: kept-data/2026-12-07-release-coding.json.
 - **rq-claude Claude Code queue run on the repaired candidate**: measured (2026-12-07 00:43, task 77, 6 min). Haiku 5.5, given a plain request with no harness command, took the ready item, ran the measurement, recorded the result and committed it in all three candidate runs and all three scheduled deployed runs; a fresh reader saw the dependent item as next every time. The candidate committed the git-ignored result file itself in 3 of 3 runs; deployed in 2 of 3 (the third kept a copy in kept-data instead). Raw tokens: candidate 1,280,205 over three runs (411,760, 370,935, 497,510), deployed 1,125,693 (331,118, 384,667, 409,908), 13.7% more for the candidate. Real spend about 0.01 to 0.02 dollars per run. An extra deployed run started by mistake also passed and is reported separately. Results: kept-data/2026-12-07-release-claude.json.
 - **rq-requeue Queue runs on the fixed candidate**: measured (2026-12-07 00:37, task 76, 0 min). On the frozen controller the always-loaded fix (fb0ce57) passed 15 of 36 owner controls against deployed's 14, committed and cited 10 of 10 reproduced results against 10 of 12, and left no stuck task. It passed plan saved and go-ahead in all three runs; the unfixed tree failed go-ahead in 2 of 3. The skill-only fix (9b9e7a6) passed 3 and 4 controls in two runs; its third run was cancelled after run 1 showed the worker started the baseline 18 s before the go. Raw tokens: fb0ce57 at least 5.43M over three runs, deployed at least 15.1M. Results: kept-data/2026-12-06-release-queue.json.
@@ -43,9 +44,7 @@ Queue: 3 ready, 0 taken, 0 waiting, 11 done. So far: 11 items, 328 min, unique t
 
 ## Next
 
-1. rq-claude-coding Claude Code ordinary coding on the release tree and deployed
-2. rq-ordinary Codex ordinary coding on the release tree
-3. rq-decision Release decision for the repaired candidate
+1. rq-decision Release decision for the repaired candidate
 
 ## Waiting on you
 
