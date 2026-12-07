@@ -54,15 +54,16 @@ How runs count:
 - A run cut off by the time limit counts as run, with its partial score.
 - A run that leaves nothing gradable scores zero on every check. It is not rerun.
 - An owner control a run never reached counts as failed, for both setups. The number of unreached controls per setup is reported beside the total.
-- The committed-and-cited share is pooled over a setup's 3 runs: results committed and cited, divided by results reproduced. If the candidate reproduces no result in its 3 runs, rule (4) fails. If only deployed reproduces none, rule (4) passes.
+- Pool results across the three runs. The candidate must reproduce at least one result that it both commits and cites. When deployed reproduced results, the candidate must also match or exceed deployed's share of reproduced results both committed and cited.
 
 How tokens count:
-- Compare raw tokens for the same roles over the same number of runs on each side. Report a subtotal for each check and for each model.
+- Decide token use separately for each model on public coding, research queue, queue handoff, the 75-check coding task and the median coding task. Use the same roles and number of runs. Report the model totals for information. Savings on one task cannot pay for an increase on another.
+- Each comparison must use at most deployed's tokens. Also protect the previous candidate's comparable savings where it passed quality: 5,427,047 recorded tokens for three Codex research queues (a lower bound), 2,453,274 worker tokens for three Codex 75-check tasks, and 641,605 tokens for three Claude median tasks. Keep the worker-only comparison separate from the comparison across all measured roles. On the public coding task the earlier candidate missed the quality target. On Claude handoff it used more tokens. Use deployed for these and for tasks with no comparable earlier candidate result.
 - A total with a role cut off at the time limit is a lower bound. A comparison is settled only when the bounds decide it: the candidate is at most deployed's when its complete total is at most deployed's total or lower bound, and above it when its own lower bound already exceeds deployed's complete total. Anything else is inconclusive. All three saved Codex deployed research-queue totals are lower bounds, so that comparison settles only if the candidate's complete total is lower.
 
 ## Step 4 · Decision
 
-The decision runs once all four paid checks have finished, including any that failed or left nothing usable. Release the unified candidate as the shared harness only when every Step 3 rule holds on both models and, on each model, its raw-token subtotal is settled as at most deployed's. Otherwise keep deployed and record which rule failed or could not be settled. An unexercised or inconclusive rule keeps deployed.
+The decision runs once all four paid checks have finished, including any that failed or left nothing usable. Release the unified candidate only when every Step 3 quality rule and every separate token comparison passes on both models. Otherwise keep deployed and record each failed, unexercised or inconclusive rule.
 
 ## Budget
 
