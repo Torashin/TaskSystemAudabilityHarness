@@ -84,7 +84,18 @@ Priced from saved receipts:
 - Claude Code public coding (16): seven Haiku 5.5 runs of this checkpoint on 29 November cost $0.337 to $0.543 each. At their mean of $0.458, 16 runs cost about $7.32. Those runs had a $0.55 limit each, so the true cost may be higher.
 - Claude Code handoff and `median()` (6): $0.006 to $0.02 per run on 7 December, so at most about $0.12.
 
-Not yet priced: Codex handoff and `median()` (12 runs), the Claude Code research queue (6) and the 75-check fixture on Claude Code (6). The Claude Code public coding block alone is more than twice the old cap. The owner sets the cap once these blocks are priced.
+Planning estimates for the four groups with no same-model, same-setup receipts:
+
+| Six runs per group | Projected spend | Basis |
+| --- | ---: | --- |
+| Codex handoff | $0.056 | Apply the frozen Codex rates to the six Claude handoff receipts for the same task. |
+| Codex `median()` | $0.039 | Apply the same rates to the six Claude coding receipts. Codex can take a different number of turns and tokens. |
+| Claude research queue | $0.45 | Four complete Haiku queue receipts on earlier profiles cost $0.0630, $0.0788, $0.0765 and $0.0792. |
+| Claude 75-check coding | $0.41 | Haiku ran the same three coding jobs under a queue prompt for $0.0700 and $0.0663. Allow three runs at each rate. |
+
+The four groups add about $0.95. The projected additional spend for all 60 runs is **about $8.83**. Actual spend can exceed that figure, especially on public coding. The GPT portion projects to $0.53, leaving roughly $0.04 before the earlier stop line. Paid runs still require an owner-approved cap.
+
+The Codex projections use the native receipts linked from `kept-data/2026-12-07-release-claude.json` and `kept-data/2026-12-07-release-claude-coding.json`. The Claude queue receipts are in `C:/tmp/h6/fyld-decision-l8RgrT/r1-research-{superpowers,hybrid}.json` and `C:/tmp/h6/study7-queue-candidate-01/results.json`. The coding receipts are in `C:/tmp/h6/study8-four-arm-candidate-20261129-run-d164eba46de1/r1-queued-edits-{candidate,everyday}.json`.
 
 # Earlier plan: Study 7 adjustments (27 November 2026)
 
