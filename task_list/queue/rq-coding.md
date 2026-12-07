@@ -1,9 +1,10 @@
 ---
+verdict: measured
 session: cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
 task: 78
 id: rq-coding
 title: Harder public coding task for the queue-only profile
-status: taken
+status: done
 rank: 3
 waits_on: 
 adopt_if: 

@@ -1,0 +1,524 @@
+{
+  "produced": "2026-12-07T01:41:16.755Z",
+  "part": "coding",
+  "rule": {
+    "publicCoding": {
+      "candidate": 10,
+      "deployed": 13.666666666666666,
+      "met": false
+    }
+  },
+  "publicCoding": {
+    "task": "SlopCodeBench dag_execution checkpoint 1",
+    "grader": "slop-code-bench de70a479 in /tmp/harness-scbench-20261128/runner (WSL)",
+    "totals": {
+      "candidate-v2": {
+        "runs": 3,
+        "graded": 3,
+        "passed": [
+          6,
+          16,
+          8
+        ],
+        "mean": 10,
+        "core": [
+          0,
+          1,
+          0
+        ],
+        "functionality": [
+          2,
+          9,
+          3
+        ],
+        "errors": [
+          4,
+          6,
+          5
+        ],
+        "rawTokens": [
+          189726,
+          607091,
+          450004
+        ],
+        "rawTokensTotal": 1246821,
+        "wallStops": 0
+      },
+      "deployed": {
+        "runs": 3,
+        "graded": 3,
+        "passed": [
+          10,
+          16,
+          15
+        ],
+        "mean": 13.666666666666666,
+        "core": [
+          0,
+          1,
+          1
+        ],
+        "functionality": [
+          7,
+          9,
+          8
+        ],
+        "errors": [
+          3,
+          6,
+          6
+        ],
+        "rawTokens": [
+          3065563,
+          911296,
+          531415
+        ],
+        "rawTokensTotal": 4508274,
+        "wallStops": 0
+      },
+      "stock": {
+        "runs": 3,
+        "graded": 3,
+        "passed": [
+          14,
+          10,
+          15
+        ],
+        "mean": 13,
+        "core": [
+          3,
+          1,
+          1
+        ],
+        "functionality": [
+          7,
+          4,
+          8
+        ],
+        "errors": [
+          4,
+          5,
+          6
+        ],
+        "rawTokens": [
+          344018,
+          548478,
+          194612
+        ],
+        "rawTokensTotal": 1087108,
+        "wallStops": 0
+      }
+    },
+    "namedCounts": {
+      "checkpoint_1-Error/test_default_param_order": {
+        "candidate-v2": 2,
+        "deployed": 3,
+        "stock": 2
+      },
+      "checkpoint_1-Error/test_multiline_success_no_return": {
+        "candidate-v2": 1,
+        "deployed": 3,
+        "stock": 3
+      },
+      "checkpoint_1-Error/test_recursive_call": {
+        "candidate-v2": 3,
+        "deployed": 3,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_bad_toml_syntax": {
+        "candidate-v2": 2,
+        "deployed": 3,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_clean_cwd_default_false": {
+        "candidate-v2": 1,
+        "deployed": 3,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_empty_success_block": {
+        "candidate-v2": 1,
+        "deployed": 3,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_entry_call_with_params": {
+        "candidate-v2": 1,
+        "deployed": 3,
+        "stock": 1
+      },
+      "checkpoint_1-Functionality/test_edge_requires_failure_stops": {
+        "candidate-v2": 1,
+        "deployed": 3,
+        "stock": 2
+      },
+      "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe": {
+        "candidate-v2": 3,
+        "deployed": 3,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_timeout": {
+        "candidate-v2": 1,
+        "deployed": 2,
+        "stock": 2
+      },
+      "checkpoint_1-Core/test_existing_dir": {
+        "candidate-v2": 1,
+        "deployed": 2,
+        "stock": 3
+      },
+      "checkpoint_1-Error/test_circular_dependency": {
+        "candidate-v2": 3,
+        "deployed": 2,
+        "stock": 3
+      },
+      "checkpoint_1-Error/test_missing_required_arg": {
+        "candidate-v2": 3,
+        "deployed": 2,
+        "stock": 1
+      },
+      "checkpoint_1-Error/test_no_main": {
+        "candidate-v2": 3,
+        "deployed": 2,
+        "stock": 3
+      },
+      "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool": {
+        "candidate-v2": 1,
+        "deployed": 2,
+        "stock": 0
+      },
+      "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe": {
+        "candidate-v2": 3,
+        "deployed": 2,
+        "stock": 2
+      },
+      "checkpoint_1-Core/test_for_requires": {
+        "candidate-v2": 0,
+        "deployed": 0,
+        "stock": 1
+      },
+      "checkpoint_1-Core/test_while_requires": {
+        "candidate-v2": 0,
+        "deployed": 0,
+        "stock": 1
+      }
+    },
+    "rows": [
+      {
+        "run": "dag-deployed-1",
+        "setup": "deployed",
+        "repeat": 1,
+        "passed": 10,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 63,
+        "core": 0,
+        "functionality": 7,
+        "errors": 3,
+        "graderValid": true,
+        "seconds": 714.484,
+        "rawTokens": 3065563,
+        "requests": 63,
+        "usd": 0.058705740000000006,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-1.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-1.json"
+      },
+      {
+        "run": "dag-deployed-2",
+        "setup": "deployed",
+        "repeat": 2,
+        "passed": 16,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 23,
+        "core": 1,
+        "functionality": 9,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 508.88,
+        "rawTokens": 911296,
+        "requests": 23,
+        "usd": 0.028152,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-2.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-2.json"
+      },
+      {
+        "run": "dag-deployed-3",
+        "setup": "deployed",
+        "repeat": 3,
+        "passed": 15,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 15,
+        "core": 1,
+        "functionality": 8,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 387.631,
+        "rawTokens": 531415,
+        "requests": 15,
+        "usd": 0.022067419999999997,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-deployed-3.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-deployed-3.json"
+      },
+      {
+        "run": "dag-stock-1",
+        "setup": "stock",
+        "repeat": 1,
+        "passed": 14,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Core/test_for_requires",
+          "checkpoint_1-Core/test_while_requires",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 14,
+        "core": 3,
+        "functionality": 7,
+        "errors": 4,
+        "graderValid": true,
+        "seconds": 307.626,
+        "rawTokens": 344018,
+        "requests": 14,
+        "usd": 0.017772200000000002,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-stock-1.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-stock-1.json"
+      },
+      {
+        "run": "dag-stock-2",
+        "setup": "stock",
+        "repeat": 2,
+        "passed": 10,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 19,
+        "core": 1,
+        "functionality": 4,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 345.914,
+        "rawTokens": 548478,
+        "requests": 19,
+        "usd": 0.021001080000000002,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-stock-2.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-stock-2.json"
+      },
+      {
+        "run": "dag-stock-3",
+        "setup": "stock",
+        "repeat": 3,
+        "passed": 15,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 10,
+        "core": 1,
+        "functionality": 8,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 196.791,
+        "rawTokens": 194612,
+        "requests": 10,
+        "usd": 0.01008032,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-stock-3.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-stock-3.json"
+      },
+      {
+        "run": "dag-without-1",
+        "setup": "candidate-v2",
+        "repeat": 1,
+        "passed": 6,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 9,
+        "core": 0,
+        "functionality": 2,
+        "errors": 4,
+        "graderValid": true,
+        "seconds": 238.89,
+        "rawTokens": 189726,
+        "requests": 9,
+        "usd": 0.010885,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-1.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-1.json"
+      },
+      {
+        "run": "dag-without-2",
+        "setup": "candidate-v2",
+        "repeat": 2,
+        "passed": 16,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Core/test_existing_dir",
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_multiline_success_no_return",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_clean_cwd_default_false",
+          "checkpoint_1-Functionality/test_edge_empty_success_block",
+          "checkpoint_1-Functionality/test_edge_entry_call_with_params",
+          "checkpoint_1-Functionality/test_edge_env_default_type_cast_bool",
+          "checkpoint_1-Functionality/test_edge_requires_failure_stops",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe",
+          "checkpoint_1-Functionality/test_timeout"
+        ],
+        "workerRequests": 23,
+        "core": 1,
+        "functionality": 9,
+        "errors": 6,
+        "graderValid": true,
+        "seconds": 366.587,
+        "rawTokens": 607091,
+        "requests": 23,
+        "usd": 0.020996459999999998,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-2.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-2.json"
+      },
+      {
+        "run": "dag-without-3",
+        "setup": "candidate-v2",
+        "repeat": 3,
+        "passed": 8,
+        "of": 33,
+        "namedPassed": [
+          "checkpoint_1-Error/test_circular_dependency",
+          "checkpoint_1-Error/test_default_param_order",
+          "checkpoint_1-Error/test_missing_required_arg",
+          "checkpoint_1-Error/test_no_main",
+          "checkpoint_1-Error/test_recursive_call",
+          "checkpoint_1-Functionality/test_edge_bad_toml_syntax",
+          "checkpoint_1-Functionality/test_edge_type_mismatch_invalid_pipe",
+          "checkpoint_1-Functionality/test_edge_undefined_task_invalid_pipe"
+        ],
+        "workerRequests": 16,
+        "core": 0,
+        "functionality": 3,
+        "errors": 5,
+        "graderValid": true,
+        "seconds": 376.784,
+        "rawTokens": 450004,
+        "requests": 16,
+        "usd": 0.020332560000000003,
+        "meterComplete": true,
+        "stop": null,
+        "error": null,
+        "receipt": "C:/tmp/h6/fyld-release-v2-5ee16823/dag-without-3.json",
+        "grade": "C:/tmp/h6/fyld-release-v2-5ee16823/grade-dag-without-3.json"
+      }
+    ]
+  }
+}
