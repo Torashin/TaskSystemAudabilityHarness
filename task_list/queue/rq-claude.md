@@ -1,7 +1,9 @@
 ---
+session: cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
+task: 77
 id: rq-claude
 title: Claude Code queue run on the repaired candidate
-status: queued
+status: taken
 rank: 2
 waits_on: 
 adopt_if: 

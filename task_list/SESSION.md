@@ -17,7 +17,7 @@ Each trial has a committed result, and the release rule on rq-decision is answer
 
 ## Queue status
 
-Queue: 3 ready, 0 taken, 0 waiting, 9 done. So far: 9 items, 258 min, unique token total unavailable (task windows may overlap without request receipts).
+Queue: 3 ready, 2 taken, 0 waiting, 9 done. So far: 9 items, 258 min, unique token total unavailable (task windows may overlap without request receipts).
 
 ## Latest changes
 
@@ -25,7 +25,8 @@ Queue: 3 ready, 0 taken, 0 waiting, 9 done. So far: 9 items, 258 min, unique tok
 
 ## Now
 
-- nothing running
+- rq-claude Claude Code queue run on the repaired candidate (task 77)
+- rq-coding Harder public coding task for the queue-only profile (task 78)
 
 ## Done, newest first
 
@@ -41,8 +42,8 @@ Queue: 3 ready, 0 taken, 0 waiting, 9 done. So far: 9 items, 258 min, unique tok
 
 ## Next
 
-1. rq-claude Claude Code queue run on the repaired candidate
-2. rq-coding Harder public coding task for the queue-only profile
+1. rq-claude-coding Claude Code ordinary coding on the release tree and deployed
+2. rq-ordinary Codex ordinary coding on the release tree
 3. rq-decision Release decision for the repaired candidate
 
 ## Waiting on you
@@ -59,6 +60,10 @@ Queue: 3 ready, 0 taken, 0 waiting, 9 done. So far: 9 items, 258 min, unique tok
 - decision Select daily and long-session defaults: Outside this run. It belongs to the 27 November Study 7 plan. rq-decision covers the December release question.
 
 ## Stage updates
+
+### rq-decision added checks
+
+Added on 7 December before their runs, because Claude Code ran 71 of 85 FYLD sessions from 27 November to 5 December and the release tree changes the shared finish path and the always-loaded Codex file. Claude coding: the candidate passes at least as many of three runs as deployed and leaves no open task. Codex ordinary coding: each of three fb0ce57 runs passes 75/75 checks and its tests catch 13/13 seeded defects with none failing on the reference, as deployed's three 6 December runs did.
 
 ### rq-fix v1
 
