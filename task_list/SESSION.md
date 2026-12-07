@@ -7,7 +7,7 @@ One harness for every model: Claude Code and Codex get the same instructions, qu
 
 ## Session target
 
-Steps 1 and 2 of PLAN.md as amended after the second review, which need no model runs, then Step 3's same checks on Haiku 5.5 and GPT-6-luna once the owner sets a budget.
+Run the 60 frozen comparisons one at a time on subscription sign-in. Use GPT-6-luna and Claude Haiku 5.5 at high effort, record raw tokens and quality, and decide whether to keep deployed.
 
 ## Done looks like
 
@@ -17,15 +17,19 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 5 waiting, 10 done. So far: 10 items, 119 min, token usage unmeasured.
+Queue: 0 ready, 1 taken, 4 waiting, 10 done. So far: 10 items, 119 min, token usage unmeasured.
 
 ## Latest changes
 
 - Amended PLAN.md after the second review and replaced the 14 u- items with 15 u2- items: documented test command, installed-home parity, asserting reorder replay, absolute-path probe, driver ports, pinned tree, fixed scoring rules, commit rule for handoff, decision that runs after a failed check
+- Rank u2-ordinary at 11 and remove wait owner: budget cap for the Step 3 paid runs
+- Rank u2-public at 12 and remove wait owner: budget cap for the Step 3 paid runs
+- Rank u2-queue at 13 and remove wait owner: budget cap for the Step 3 paid runs
+- Rank u2-handoff at 14 and remove wait owner: budget cap for the Step 3 paid runs
 
 ## Now
 
-- nothing running
+- u2-ordinary Ordinary coding on both models, both fixtures (task 96)
 
 ## Done, newest first
 
@@ -46,15 +50,19 @@ Queue: 0 ready, 0 taken, 5 waiting, 10 done. So far: 10 items, 119 min, token us
 
 ## Waiting on you
 
-- u2-ordinary Ordinary coding on both models, both fixtures: budget cap for the Step 3 paid runs
-- u2-public Public coding on both models, 8 runs each: budget cap for the Step 3 paid runs
-- u2-queue Research-queue owner controls on both models: budget cap for the Step 3 paid runs
-- u2-handoff Queue handoff from a plain request on both models: budget cap for the Step 3 paid runs
+- Queue paused: The approval review stopped the first live run before inference. Waiting for specific owner permission to send the staged private test material to OpenAI and Anthropic through the two subscriptions. Offline checks may continue..
 
 ## Waiting on other items
 
-- u2-decision Release decision for the unified candidate: waits on u2-ordinary, u2-public, u2-queue, u2-handoff
+- nothing
 
 ## History
 
 31 archived items. 15 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
+
+## Stage updates
+
+### Qualification baselines
+
+Verified saved results before live testing. Luna ordinary coding: deployed passed 225/225, caught 39/39 seeded defects, and had zero tests fail on the reference code. It used 3,527,495 worker tokens and 3,797,350 across all roles. The earlier passing candidate used 2,453,274 worker tokens. Haiku median: deployed and earlier candidate both passed 21/21, closed and committed every run, and used 760,614 and 641,605 tokens respectively. Luna public coding: deployed scored 121/264 over eight runs and recorded at least 13,361,515 tokens. Luna research queue: deployed passed 14 of 36 owner controls, with 17 unreached, and committed and cited 10 of 12 reproduced results. All three meters were cut off, recording at least 15,108,676 tokens in total. Haiku handoff: two of three scheduled deployed runs committed their result and passed the stricter rule. No new trial has run.
+
