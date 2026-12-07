@@ -17,7 +17,7 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 8 waiting, 7 done. So far: 7 items, 75 min, token usage unmeasured.
+Queue: 0 ready, 1 taken, 6 waiting, 8 done. So far: 8 items, 81 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -25,10 +25,11 @@ Queue: 0 ready, 0 taken, 8 waiting, 7 done. So far: 7 items, 75 min, token usage
 
 ## Now
 
-- nothing running
+- u2-ports Port every paid check to both assistants and dry-check the ports (task 94)
 
 ## Done, newest first
 
+- **u2-parity Parity tests on installed homes that fail if the models' harnesses split again**: adopted (2026-12-07 15:48, task 93, 6 min). Fresh unified installs passed in both modes. The same comparison failed on f7cc183 with Superpowers on and off because the two assistants loaded different instructions and different queue guides. Results: task_list/checks/93.json.
 - **u2-installer One installer for both assistants**: adopted (2026-12-07 15:41, task 92, 13 min). Results: task_list/checks/92.json.
 - **u2-probe Submission probe: explicit list, absolute paths, parsed job records**: adopted (2026-12-07 15:28, task 87, 15 min, finish refused 1 time). The probe isolates each submission from its input list. All 38 observed grades matched the saved replay. The worked example found 3 path rejections, 17 unsuccessful exits and job-log differences in candidate runs 2 and 7. Results: kept-data/2026-12-07-path-guard-jobs-probe.txt.
 - **u2-queue-guide One queue guide for both assistants, keeping every owner control**: adopted (2026-12-07 15:28, task 89, 10 min). Results: task_list/checks/89.json.
@@ -50,9 +51,7 @@ Queue: 0 ready, 0 taken, 8 waiting, 7 done. So far: 7 items, 75 min, token usage
 
 ## Waiting on other items
 
-- u2-parity Parity tests on installed homes that fail if the models' harnesses split again: waits on u2-installer (needs adopted: task_list/checks/92.json is not committed yet)
-- u2-ports Port every paid check to both assistants and dry-check the ports: waits on u2-installer (needs adopted: task_list/checks/92.json is not committed yet)
-- u2-pin Startup size per assistant, and pin the tree for the paid runs: waits on u2-parity (needs adopted), u2-ports (needs adopted)
+- u2-pin Startup size per assistant, and pin the tree for the paid runs: waits on u2-parity (needs adopted: task_list/checks/93.json is not committed yet), u2-ports (needs adopted)
 - u2-decision Release decision for the unified candidate: waits on u2-ordinary, u2-public, u2-queue, u2-handoff
 
 ## History

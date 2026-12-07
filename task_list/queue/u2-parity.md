@@ -1,7 +1,10 @@
 ---
+verdict: adopted
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 93
 id: u2-parity
 title: Parity tests on installed homes that fail if the models' harnesses split again
-status: queued
+status: done
 rank: 5
 waits_on: u2-installer:adopted
 adopt_if: the new test passes here and fails on f7cc183, and the suite and validator pass

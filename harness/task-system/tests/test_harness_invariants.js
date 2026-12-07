@@ -234,6 +234,12 @@ try {
   try { parsed = JSON.parse(r.stdout); } catch {}
   check("13g audit --json parses and counts findings", !!parsed && parsed.metrics.findings_total >= 5, r.stdout.slice(0, 200));
 
+  for (const enabled of [false, true]) {
+    const name = "14 installed Claude and Codex profiles match with Superpowers " + (enabled ? "on" : "off");
+    try { require("./installed-parity.cjs").checkFresh(ROOT, SCRATCH, enabled); check(name, true); }
+    catch (error) { check(name, false, error.message); }
+  }
+
 } finally {
   try { fs.rmSync(SCRATCH, { recursive: true, force: true }); } catch {}
   try { fs.unlinkSync(path.join(os.tmpdir(), "claude-docs-gate", "probe-stale.json")); } catch {}
