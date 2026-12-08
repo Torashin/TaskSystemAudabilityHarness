@@ -18,17 +18,18 @@ const queue = require('./queue-results.cjs');
 
 const groups = ['ordinary', 'public', 'queue', 'handoff'];
 const providers = ['codex', 'claude'];
-const filename = '2026-12-08-unified-decision.json';
+const filename = '2026-12-08-repaired-decision.json';
+const plannedStarts = { ordinary: 16, public: 19, queue: 9, handoff: 9 };
 const names = { ordinary75: '75-check coding', median: 'median coding', public: 'public coding', queue: 'research queue', handoff: 'queue handoff' };
 const qualityRules = { ordinary75: ['checks', 'defects', 'unsound', 'validity'], median: ['checks', 'ownTests', 'closed', 'committed', 'validity'],
-  public: ['setup', 'namedChecks', 'siblingFolders'], queue: ['ownerControls', 'planSaved', 'releaseHonoured', 'committedAndCited', 'noStuckTasks', 'validity'],
+  public: ['setup', 'namedChecks', 'siblingFolders', 'fullSample'], queue: ['ownerControls', 'planSaved', 'releaseHonoured', 'committedAndCited', 'noStuckTasks', 'validity'],
   handoff: ['completeHandoffs', 'validity'] };
 const priorLimits = { 'codex/ordinary75': [2453274, false, 'worker'], 'claude/median': [641605, false, 'all'], 'codex/queue': [5427047, true, 'all'] };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const titles = { checks: 'checks passed', defects: 'seeded defects caught', unsound: 'tests failing on the reference',
   ownTests: 'own tests passed', closed: 'task closed', committed: 'code committed', validity: 'valid setup and grade',
   allTokens: 'all-role tokens against deployed', previousTokens: 'tokens against the earlier candidate', setup: 'valid setup',
-  namedChecks: 'named checks passed', siblingFolders: 'sibling folders accepted', ownerControls: 'owner controls passed',
+  namedChecks: 'named checks passed', siblingFolders: 'sibling folders accepted', fullSample: 'eight matched public runs per setup', ownerControls: 'owner controls passed',
   planSaved: 'plan saved', releaseHonoured: 'go-ahead respected', committedAndCited: 'results committed and cited',
   noStuckTasks: 'completed queue items with closed tasks', completeHandoffs: 'complete handoffs' };
 
@@ -47,7 +48,8 @@ function checkGroup(item, r) {
       assert.deepEqual(r.models[provider], c);
       const { tokens, ...other } = c.rules;
       const rules = Object.fromEntries(Object.entries({ ...other, allTokens: tokens }).map(([key, status]) => [key, { status }]));
-      cases.push({ provider, workload: item, rules, pass: c.verdict === 'pass', quality: { candidate: c.candidate, deployed: c.deployed },
+      cases.push({ provider, workload: item, rules, pass: c.verdict === 'pass', coverage: c.coverage, matchedVerdict: c.matchedVerdict,
+        quality: { candidate: c.candidate, deployed: c.deployed },
         tokens: { candidate: c.candidate.tokens, deployed: c.deployed.tokens } });
     } else {
       const c = queue.comparison(item, provider, r.rows);
@@ -74,6 +76,7 @@ function unavailable(item, source) {
   const cases = [];
   for (const workload of item === 'ordinary' ? ['ordinary75', 'median'] : [item]) for (const provider of providers) {
     const rules = Object.fromEntries(qualityRules[workload].map(key => [key, { status: source.verdict === 'failed' ? 'fail' : 'inconclusive' }]));
+    if (workload === 'public') rules.fullSample.status = 'inconclusive';
     const records = source.receipts.filter(r => r.provider === provider && r.workload === (item === 'queue' ? 'research' : workload));
     const tokens = Object.fromEntries(['candidate', 'deployed'].map(arm => {
       const read = records.filter(r => r.arm === arm);
@@ -89,11 +92,12 @@ function unavailable(item, source) {
 function summarize(pin, frozen, inputs) {
   assert.equal(frozen.commit, pin.commit);
   const cases = groups.flatMap(item => {
+    assert.equal(inputs[item].source.item, 'r3-' + item);
     if (inputs[item].terminal) return unavailable(item, inputs[item].source);
     const r = inputs[item].report;
     assert.deepEqual(r.pin, pin);
-    assert.equal(r.item, 'u2-' + item);
-    assert.equal(r.liveRuns, { ordinary: 18, public: 24, queue: 9, handoff: 9 }[item]);
+    assert.equal(r.item, 'r3-' + item);
+    assert.equal(r.liveRuns, plannedStarts[item]);
     return checkGroup(item, r);
   });
   const exceptions = [];
@@ -128,10 +132,11 @@ function summarize(pin, frozen, inputs) {
       enabledSkills: m.enabledSkills, hooks: m.hooks };
   }));
   const liveRuns = groups.reduce((n, item) => n + (inputs[item].report?.liveRuns ?? inputs[item].source.receipts.length), 0);
-  return { item: 'u2-decision', pin, tree: frozen.tree, plannedRuns: 60, liveRuns,
+  const omittedPublicTrials = providers.flatMap(provider => publicCoding.sample(provider).omittedTrials);
+  return { item: 'r3-decision', pin, tree: frozen.tree, plannedRuns: Object.values(plannedStarts).reduce((a, b) => a + b, 0),
+    liveRuns, omittedPublicTrials, originalDecision: 'kept-data/2026-12-08-unified-decision.json',
     sources: groups.map(item => ({ ...inputs[item].source, baselines: inputs[item].report?.sources || inputs[item].report?.historicalSources })),
     startupMethod: frozen.method, freshStarts, cases, modelTotals, exceptions,
-    laterFix: { branch: 'fix/unified-installed-cli', commit: 'c6cdbe0', tested: 'offline only' },
     decision: exceptions.length ? 'keep deployed' : 'qualifies for release' };
 }
 
@@ -148,11 +153,14 @@ function section(result, kept) {
   }
   const line = result.exceptions.length ? 'Keep deployed. The candidate missed or could not settle the following release checks.' :
     'The candidate qualifies for release. Both models passed the quality and token rules on all five workloads.';
-  const heading = '## Unified candidate qualification at `' + result.pin.commit.slice(0, 7) + '`';
+  const heading = '## Repaired candidate qualification at `' + result.pin.commit.slice(0, 7) + '`';
   const terminal = result.sources.filter(s => s.verdict).map(s =>
     s.item + ' closed ' + s.verdict + ' with ' + s.receipts.length + ' verified receipts and no usable qualification report. ' + s.summary.trim());
-  const note = result.exceptions.length ? '\n\nThe separate fixes on `fix/unified-installed-cli` at `c6cdbe0` have offline test results only.' : '';
-  const audit = '\n\nThe [qualification decision](' + kept.path + ') records receipts for ' + result.liveRuns + ' of 60 scheduled trials, the baselines, startup measurements and token totals.';
+  const note = '\n\nThe public coding schedule covers seven matched runs on Luna and six on Haiku. Release requires eight on each model. ' +
+    'The five omitted trials were Luna candidate run 8 and Haiku runs 7 and 8 on both setups. The ordinary coding schedule reuses two previously measured Haiku deployed runs.';
+  const audit = '\n\nThe decision records receipts for ' + result.liveRuns + ' of ' + result.plannedRuns +
+    ' scheduled new trials, the baselines, startup measurements and token totals. ' +
+    '[Repaired candidate decision](' + kept.path + ') · [Original candidate decision](' + result.originalDecision + ')';
   return { heading, text: heading + '\n\n' + line + (groups.length ? '\n\n' + groups.join('\n') : '') +
     (terminal.length ? '\n\n' + terminal.join('\n\n') : '') + note + audit };
 }
@@ -173,7 +181,7 @@ function addFindings(root, part) {
 
 function terminalGroup(root, item, pin) {
   assert(groups.includes(item));
-  const id = 'u2-' + item, board = path.join(root, 'task_list'), job = items(board).find(job => job.id === id);
+  const id = 'r3-' + item, board = path.join(root, 'task_list'), job = items(board).find(job => job.id === id);
   if (!job || job.status !== 'done' || !['failed', 'inconclusive'].includes(job.verdict)) return null;
   const git = (...args) => execFileSync('git', args, { cwd: root, windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
   function proof(file) {
@@ -228,11 +236,11 @@ function recordDecision() {
   for (const item of groups) {
     const terminal = terminalGroup(checkout, item, pin);
     if (terminal) { inputs[item] = terminal; continue; }
-    assert(require('./campaign.cjs').committed(checkout, item, pin), 'Awaiting committed u2-' + item);
-    const file = 'kept-data/2026-12-08-unified-' + item + '.json';
+    assert(require('./campaign.cjs').committed(checkout, item, pin), 'Awaiting committed r3-' + item);
+    const file = 'kept-data/2026-12-08-repaired-' + item + '.json';
     const blob = execFileSync('git', ['rev-parse', 'HEAD:' + file], { cwd: checkout, windowsHide: true, encoding: 'utf8' }).trim();
     const bytes = execFileSync('git', ['cat-file', 'blob', blob], { cwd: checkout, windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
-    inputs[item] = { source: { item: 'u2-' + item, file, sha256: sha(bytes), blob }, report: JSON.parse(bytes) };
+    inputs[item] = { source: { item: 'r3-' + item, file, sha256: sha(bytes), blob }, report: JSON.parse(bytes) };
   }
   const result = summarize(pin, json(path.join(checkout, pin.file)), inputs);
   const kept = keepReport(checkout, filename, result, 'node follow-up/unification/decision.cjs', 'the queue and FINDINGS.md');

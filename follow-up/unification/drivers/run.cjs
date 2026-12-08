@@ -10,20 +10,47 @@ const { claimOf } = require('../../../harness/task-system/queue-claim.js');
 
 const items = { public: 'public', research: 'queue', handoff: 'handoff', ordinary75: 'ordinary', median: 'ordinary' };
 const savedDeployed = { codex: ['public', 'research', 'ordinary75'], claude: ['handoff', 'median'] };
+const allowances = ['40.86', '8.66'];
 const usage = 'node follow-up/unification/drivers/run.cjs <public|research|handoff|ordinary75|median> <codex|claude> <candidate|deployed> <repeat> <approved additional USD> <approved additional Codex USD>';
 const save = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
 
+function comparison(workload, provider) {
+  const repeats = workload === 'public' ? (provider === 'codex' ? 7 : 6) : 3;
+  const requests = [];
+  for (let repeat = 1; repeat <= repeats; repeat++) {
+    for (const arm of repeat % 2 ? ['deployed', 'candidate'] : ['candidate', 'deployed']) {
+      const reused = savedDeployed[provider].includes(workload) || (provider === 'claude' && workload === 'ordinary75' && repeat <= 2);
+      if (arm === 'deployed' && reused) continue;
+      const id = [workload, provider, arm, repeat].join('-');
+      requests.push({ workload, provider, arm, repeat, id });
+    }
+  }
+  return requests;
+}
+
+function schedule(item) {
+  const selected = Object.keys(items).filter(workload => items[workload] === item);
+  if (!selected.length) throw Error('Usage: choose ordinary, public, queue or handoff');
+  const requests = selected.flatMap(workload => ['codex', 'claude'].flatMap(provider => comparison(workload, provider)));
+  if (item === 'ordinary') {
+    const firstHaiku = requests.findIndex(req => req.provider === 'claude');
+    requests.unshift(...requests.splice(firstHaiku, 1));
+  }
+  return requests.map(req => ({ ...req, total: Number(allowances[0]), codex: Number(allowances[1]) }));
+}
+
 function selection([workload, provider, arm, repeat, total, codex, ...extra]) {
   if (!Object.hasOwn(items, workload) || !Object.hasOwn(savedDeployed, provider) || !['candidate', 'deployed'].includes(arm) ||
-    !/^[1-8]$/.test(repeat) || Number(repeat) > (workload === 'public' ? 8 : 3) ||
+    !/^[1-8]$/.test(repeat) ||
     extra.length || !Number.isFinite(+total) || !(+total > 0) || !Number.isFinite(+codex) || !(+codex >= 0) || +codex > +total) throw Error(usage);
-  if (arm === 'deployed' && savedDeployed[provider].includes(workload)) throw Error('Use the saved deployed runs for this comparison');
-  return { workload, provider, arm, repeat: Number(repeat), total: +total, codex: +codex, id: [workload,provider,arm,repeat].join('-') };
+  const req = comparison(workload, provider).find(req => req.arm === arm && req.repeat === Number(repeat));
+  if (!req) throw Error('Trial is outside the repaired qualification schedule');
+  return { ...req, total: +total, codex: +codex };
 }
 
 function board(workload, root = path.join(checkout, 'task_list')) {
   if (readHold(root)) throw Error('The queue is paused');
-  const id = 'u2-' + items[workload], item = fs.readFileSync(path.join(root, 'queue', id + '.md'), 'utf8');
+  const id = 'r3-' + items[workload], item = fs.readFileSync(path.join(root, 'queue', id + '.md'), 'utf8');
   if (field(item, 'cancelled')) throw Error('The owner cancelled this queue item');
   if (field(item, 'status') !== 'taken' || /\bowner:/i.test(field(item, 'waits_on'))) throw Error('The paid queue item needs a released budget and a current claim');
   const session = sessionId(), claim = claimOf(root, id);
@@ -49,13 +76,8 @@ function budget(base, req) {
 }
 
 function checkOrder(req, rows) {
-  const paired = !savedDeployed[req.provider].includes(req.workload);
-  const repeats = req.workload === 'public' ? 8 : 3;
-  const order = Array.from({ length: repeats }, (_, index) => (paired ?
-    (index % 2 ? ['candidate', 'deployed'] : ['deployed', 'candidate']) : ['candidate'])
-    .map(arm => [req.workload, req.provider, arm, index + 1].join('-'))).flat();
   const completed = new Set(rows.map(row => row.id));
-  const next = order.find(id => !completed.has(id));
+  const next = comparison(req.workload, req.provider).find(job => !completed.has(job.id))?.id;
   if (req.id !== next) throw Error('Next scheduled run for this comparison: ' + (next || 'none'));
 }
 
@@ -144,4 +166,4 @@ if (require.main === module) {
   if (process.argv[2] === '--help') console.log(usage);
   else main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { selection, headroom, checkOrder, budget, board, main };
+module.exports = { schedule, selection, headroom, checkOrder, budget, board, main };

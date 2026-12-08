@@ -5,7 +5,7 @@ const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const { createInterface } = require('node:readline');
 const { createHash } = require('node:crypto');
-const { checkout, lib, json } = require('./drivers/materials.cjs');
+const { checkout, lib } = require('./drivers/materials.cjs');
 const { readPin } = require('./qualification-results.cjs');
 const { schedule } = require('./subscription.cjs');
 const { retain } = require('./retain-receipts.cjs');
@@ -16,57 +16,11 @@ const { pendingFile } = require('../../harness/task-system/finish-commit.js');
 const { citedAtHead, resultIdentity } = require('../../harness/task-system/result-citation.js');
 
 const groups = ['ordinary', 'public', 'queue', 'handoff'];
-const model = 'claude-haiku-5-5';
-const rootError = "[Shared harness] EPERM: operation not permitted, lstat 'C:\\'";
-const reason = 'SessionStart and UserPromptSubmit could not read the drive root. The worker took zero turns.';
-const reportPath = item => 'kept-data/2026-12-08-unified-' + item + '.json';
+const reportPath = item => 'kept-data/2026-12-08-repaired-' + item + '.json';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
-function hookEvents(events, session) {
-  if (!session || events.some(e => e.session_id !== session)) return false;
-  const init = events.filter(e => e.type === 'system' && e.subtype === 'init');
-  const hooks = events.filter(e => e.subtype === 'hook_response' && e.outcome === 'error');
-  const results = events.filter(e => e.type === 'result');
-  const result = results[0], lines = (result?.result || '').split(/\r?\n/);
-  return init.length === 1 && init[0].model === model && init[0].served_by_anthropic === true && init[0].apiKeySource === 'none' &&
-    hooks.length === 1 && hooks[0].type === 'system' && hooks[0].hook_event === 'SessionStart' &&
-    hooks[0].exit_code === 2 && hooks[0].stderr?.trim() === rootError &&
-    results.length === 1 && result.subtype === 'success' && result.is_error === false && result.num_turns === 0 &&
-    Object.keys(result.modelUsage || {}).length === 0 && lines[0] === 'UserPromptSubmit operation blocked by hook:' &&
-    lines[1]?.startsWith('[') && lines[1].endsWith(' claude UserPromptSubmit]: ' + rootError);
-}
-
-function reviewedHook(live, req, pin) {
-  if (req.provider !== 'claude' || req.arm !== 'candidate') return null;
-  const file = path.join(live, req.id + '.receipt.json');
-  if (!fs.existsSync(file)) return null;
-  const { id, workload, provider, arm, repeat } = req;
-  const bytes = fs.readFileSync(file), r = JSON.parse(bytes);
-  for (const [key, value] of Object.entries({ id, workload, provider, arm, repeat, pin: pin.commit, pinSha256: pin.sha256 })) {
-    assert.equal(r[key], value, 'Unexpected ' + key + ' for ' + id);
-  }
-  const worker = r.roles?.worker;
-  if (r.startupValid !== false || !r.lowerBound || r.stop || r.error || r.cleanupError ||
-      worker?.startup !== false || !worker.evidence?.hooks?.some(h => h.event === 'SessionStart' && h.outcome === 'error' && h.exit === 2)) return null;
-  const attempt = json(path.join(live, id + '.attempt.json'));
-  const caseDir = path.relative(live, attempt.workspace);
-  assert(attempt.id === id && caseDir === path.basename(caseDir) && caseDir.startsWith(id + '-case-'), 'Unexpected attempt directory for ' + id);
-  const log = path.join(caseDir, 'private-receipts', id);
-  assert.equal(path.relative(live, r.log), log, 'Unexpected log directory for ' + id);
-  for (const [role, evidence] of Object.entries(r.roles)) {
-    if (evidence.error || evidence.interrupted || evidence.evidence?.model !== model ||
-        Object.keys(evidence.meter || {}).some(name => name !== model)) return null;
-    if (evidence.startup === true) continue;
-    if (!/^[a-z][a-zA-Z0-9]*$/.test(role) || evidence.startup !== false) return null;
-    const relative = path.join(log, role + '.events.jsonl'), events = path.join(live, relative);
-    assert.equal(path.relative(fs.realpathSync(live), fs.realpathSync(events)), relative, 'Native log escaped its trial directory');
-    if (!hookEvents(fs.readFileSync(events, 'utf8').trim().split(/\r?\n/).map(JSON.parse), evidence.session)) return null;
-  }
-  return sha(bytes);
-}
-
 function measured(root, item, pin, job) {
-  const board = path.join(root, 'task_list'), id = 'u2-' + item;
+  const board = path.join(root, 'task_list'), id = 'r3-' + item;
   const matches = rows(board).filter(row => !row.captured && row.item === id && row.task === job.task);
   assert.equal(matches.length, 1, 'Unexpected result row for ' + id);
   const row = matches[0];
@@ -99,7 +53,7 @@ function interrupted(root, item, pin, job, session = sessionId()) {
 }
 
 function committed(root, item, pin) {
-  const board = path.join(root, 'task_list'), id = 'u2-' + item;
+  const board = path.join(root, 'task_list'), id = 'r3-' + item;
   const job = items(board).find(job => job.id === id);
   assert(job, 'Missing queue item ' + id);
   if (job.status !== 'done') return false;
@@ -132,7 +86,7 @@ function committed(root, item, pin) {
 }
 
 function runGroup(item, acks, onReceipt) {
-  const args = [...acks.values()].flatMap(hash => ['--ack', hash]);
+  const args = acks.flatMap(hash => ['--ack', hash]);
   const child = spawn(process.execPath, [path.join(__dirname, 'subscription.cjs'), item, ...args],
     { cwd: checkout, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   return new Promise((resolve, reject) => {
@@ -149,35 +103,24 @@ function runGroup(item, acks, onReceipt) {
   });
 }
 
-async function measure(item, live, pin, store = retain, launch = runGroup) {
-  const requests = schedule(item), acks = new Map();
+async function measure(item, live, pin, store = retain, launch = runGroup, acknowledgements = []) {
   const keep = () => store(item, checkout, live, pin);
-  function acknowledge(req, hash) {
-    acks.set(req.id, hash);
-    console.log('Counted failed trial ' + req.id + ' SHA-256 ' + hash + '. ' + reason);
-  }
   keep();
-  for (const req of requests) {
-    const hash = reviewedHook(live, req, pin);
-    if (hash) acknowledge(req, hash);
-  }
-  for (;;) {
-    const { code, last } = await launch(item, acks, keep);
-    const kept = keep();
-    if (code === 0) { assert.equal(kept.count, requests.length); return; }
-    const match = /^Inspect ([\w-]+) before continuing\. To count the reviewed failure, pass --ack ([a-f0-9]{64})$/.exec(last);
-    const req = match && requests.find(r => r.id === match[1]);
-    if (!req || acks.has(req.id) || reviewedHook(live, req, pin) !== match[2]) throw Error('Inspect the ' + item + ' run before resuming.');
-    acknowledge(req, match[2]);
-  }
+  const { code, last } = await launch(item, acknowledgements, keep);
+  const kept = keep();
+  if (code !== 0) throw Error(last || 'Inspect the ' + item + ' run before resuming.');
+  assert.equal(kept.count, schedule(item).length);
 }
 
 async function main() {
+  const [, , reviewedItem, ...args] = process.argv;
+  assert(!reviewedItem || groups.includes(reviewedItem), 'Expected the group of the inspected receipt');
+  const reviewed = [...require('./subscription.cjs').acknowledgements(args)];
   const pin = readPin(), rt = lib('benchmark').runtime(), board = path.join(checkout, 'task_list');
   const live = path.join(require(path.join(rt.e2e, 'profile.cjs')).ROOT, 'unified-' + pin.commit);
   const cli = path.join(checkout, 'harness/task-system/task.js'), opts = { cwd: checkout, windowsHide: true };
   for (const item of groups) {
-    const id = 'u2-' + item, job = items(board).find(job => job.id === id);
+    const id = 'r3-' + item, job = items(board).find(job => job.id === id);
     assert(job, 'Missing queue item ' + id);
     const message = 'Record ' + item + ' subscription qualification';
     if (fs.existsSync(pendingFile(board, job.task))) {
@@ -187,7 +130,7 @@ async function main() {
     if (!expectedHash) {
       if (committed(checkout, item, pin)) continue;
       assert.equal(job.status, 'taken', 'The supervisor needs a current claim for ' + id);
-      await measure(item, live, pin);
+      await measure(item, live, pin, retain, runGroup, item === reviewedItem ? reviewed : []);
     }
     const report = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, 'record-results.cjs'), item], { ...opts, encoding: 'utf8' }));
     assert.equal(report.path, reportPath(item));
@@ -202,4 +145,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(err => { console.error(err.message); process.exitCode = 1; });
-module.exports = { hookEvents, reviewedHook, committed, interrupted, measure };
+module.exports = { committed, interrupted, measure };

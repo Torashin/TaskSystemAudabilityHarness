@@ -5,7 +5,9 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { checkout, project, history, git, json, digest, lib } = require('./materials.cjs');
 
-const relativePin = 'kept-data/2026-12-07-unified-qualification-pin.json';
+const relativePin = 'kept-data/2026-12-08-repaired-qualification-pin.json';
+const previousPin = 'kept-data/2026-12-07-unified-qualification-pin.json';
+const controlsDir = 'kept-data/unified-0c9b07ef38d8-receipts';
 const benchmark = path.join(project, 'private/claude-day-benchmark');
 function files(root, descend = true, accept = () => true) {
   return fs.readdirSync(root, { withFileTypes: true }).flatMap(e => {
@@ -19,7 +21,9 @@ function files(root, descend = true, accept = () => true) {
 function inputs() {
   const rt = lib('benchmark').runtime(), study = path.dirname(rt.e2e);
   const ext = file => /\.(cjs|js|ps1|py|json|yaml)$/.test(file);
-  const selected = [path.join(checkout, 'PLAN.md'), ...files(__dirname),
+  const selected = [path.join(checkout, 'PLAN.md'), path.join(checkout, previousPin),
+    ...[1, 2].map(n => path.join(checkout, controlsDir, 'ordinary75-claude-deployed-' + n + '.receipt.json')),
+    ...files(path.dirname(__dirname), false, f => f.endsWith('.cjs')), ...files(__dirname),
     ...['probe.sh', 'example.pipe', 'jobs.jsonl', 'one.pipe', 'compare-jobs.py'].map(n => path.join(checkout, 'follow-up/fyld-queue/path-guard', n)),
     ...files(history, false, f => f.endsWith('.cjs')), ...files(rt.e2e, false, ext),
     path.join(study, 'protocol.json'), ...files(path.join(study, 'fixtures/research')),
@@ -57,4 +61,4 @@ function verify() {
   assert.deepEqual(inputs(), pin.sha256, 'Qualification inputs changed since the freeze');
   return pin;
 }
-module.exports = { inputs, verify, relativePin };
+module.exports = { inputs, verify, relativePin, previousPin, controlsDir };

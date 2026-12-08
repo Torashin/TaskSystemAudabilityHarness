@@ -3,8 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { checkout, git, json, digest, tar } = require('./drivers/materials.cjs');
-const { verify, relativePin } = require('./drivers/pin.cjs');
+const { createHash } = require('node:crypto');
+const { checkout, git, json, digest, tar, lib } = require('./drivers/materials.cjs');
+const { verify, relativePin, previousPin, controlsDir } = require('./drivers/pin.cjs');
+const { schedule } = require('./drivers/run.cjs');
 
 const fixtures = { ordinary75: 75, median: 7 };
 const models = { codex: 'gpt-6-luna', claude: 'claude-haiku-5-5' };
@@ -13,6 +15,7 @@ const sourceFiles = {
   claude: 'kept-data/2026-12-07-release-claude-coding.json',
   archive: 'kept-data/2026-12-07-release-qualification.zip',
 };
+const originalDecision = { commit: 'cfb5ec66a4b5bc3edd35d9f61014e1933617f714', file: 'kept-data/2026-12-08-unified-decision.json' };
 
 function count(value, max = Number.MAX_SAFE_INTEGER) {
   assert(Number.isSafeInteger(value) && value >= 0 && value <= max, 'Invalid observed count: ' + value);
@@ -105,8 +108,7 @@ function validTrial(r) {
   return r.lowerBound === false || (r.workload === 'ordinary75' && r.roles.worker.interrupted === true);
 }
 
-function liveRow(file, expected, pin) {
-  const r = readReceipt(file, expected, pin);
+function liveRow(file, expected, pin, r = readReceipt(file, expected, pin)) {
   const grade = r.result?.grade;
   const graded = grade?.gradeable === true;
   const validGrade = grade && typeof grade.gradeable === 'boolean' && grade.hiddenTotal === fixtures[r.workload] &&
@@ -128,6 +130,65 @@ function liveRow(file, expected, pin) {
     row.unsound = graded ? count(grade.unsound) : 0;
   }
   return row;
+}
+
+function deployedInputs(original, repaired) {
+  assert.equal(repaired.deployedArchiveSha256, original.deployedArchiveSha256, 'Changed deployed archive');
+  const before = original.startup.deployed.claude, after = repaired.startup.deployed.claude;
+  for (const key of ['instructionBytes', 'skills', 'hooks']) assert.deepEqual(after[key], before[key], 'Changed deployed ' + key);
+  const drivers = ['ordinary75.cjs', 'claude.cjs', 'frozen-grader.cjs', 'private-tools.cjs', 'materials.cjs'];
+  const inputs = Object.keys(original.sha256).filter(file => drivers.some(name => file === 'follow-up/unification/drivers/' + name) ||
+    /\/(?:experiments|study-006\/e2e|rehearsal\/tools)\//.test(file) ||
+    /\/(?:protocol\.json|queued\.cjs|queued\.json|mutations\.cjs|benchmark\.cjs|decision\.cjs|decision-grade\.cjs|gpt-four-way-workloads\.cjs|fixture\.cjs)$/.test(file));
+  for (const file of inputs) assert.equal(repaired.sha256[file], original.sha256[file], 'Changed ordinary input: ' + file);
+  const runner = 'follow-up/unification/drivers/run.cjs';
+  const treatment = commit => {
+    const code = git('show', commit + ':' + runner);
+    const start = code.indexOf('async function execute('), end = code.indexOf('\nif (require.main', start);
+    assert(start >= 0 && end > start, 'Cannot verify trial execution and role limits');
+    return code.slice(start, end);
+  };
+  assert.equal(treatment(repaired.commit), treatment(original.commit), 'Changed trial execution or role limits');
+  return { deployedArchiveSha256: original.deployedArchiveSha256, matchedInputs: inputs.length,
+    executionSha256: createHash('sha256').update(treatment(original.commit)).digest('hex') };
+}
+
+function transferredControls(pin, frozen) {
+  assert.equal(frozen.commit, pin.commit);
+  const decision = JSON.parse(git('show', originalDecision.commit + ':' + originalDecision.file));
+  const oldPin = decision.pin;
+  assert.equal(oldPin.file, previousPin);
+  const ref = verifiedSource(oldPin.file, originalDecision);
+  assert.equal(ref.sha256, oldPin.sha256);
+  assert.equal(frozen.sha256[oldPin.file], oldPin.sha256, 'Previous qualification pin differs');
+  const original = json(path.join(checkout, oldPin.file));
+  assert.equal(original.commit, oldPin.commit);
+  const equivalence = deployedInputs(original, frozen);
+  const originalRows = decision.sources.find(s => s.item === 'u2-ordinary').receipts;
+  const prompt = lib('gpt-four-way-workloads').prompt('ordinary');
+  const promptSha256 = createHash('sha256').update(prompt).digest('hex');
+  const rows = [1, 2].map(repeat => {
+    const id = 'ordinary75-claude-deployed-' + repeat;
+    const identity = { id, workload: 'ordinary75', provider: 'claude', arm: 'deployed', repeat };
+    const name = controlsDir + '/' + id + '.receipt.json', file = path.join(checkout, name);
+    const evidence = originalRows.filter(r => r.id === id);
+    assert.equal(evidence.length, 1);
+    assert.equal(evidence[0].file, name);
+    assert.equal(git('rev-parse', originalDecision.commit + ':' + name), evidence[0].blob);
+    assert.equal(frozen.sha256[name], evidence[0].sha256, 'Transferred control differs from its original record');
+    assert.equal(digest(file), evidence[0].sha256);
+    const r = readReceipt(file, identity, oldPin);
+    assert.equal(r.wallSeconds, 540);
+    assert(r.lowerBound === false && r.stop === null && r.meter.complete === true && validTrial(r), 'Incomplete deployed control');
+    assert.deepEqual(Object.keys(r.roles).sort(), ['reader', 'worker']);
+    assert(Object.values(r.roles).every(role => role.startup && !role.interrupted));
+    assert.equal(r.result.data.promptSha256, promptSha256, 'Changed ordinary prompt');
+    const graded = liveRow(file, identity, oldPin, r);
+    assert(graded.valid && graded.gradeable && graded.graderValid);
+    assert.deepEqual(graded.all, evidence[0].all);
+    return { ...graded, originalPin: oldPin, transferred: true };
+  });
+  return { previousPin: oldPin, originalDecision, equivalence, promptSha256, rows };
 }
 
 function savedRows(provider) {
@@ -198,28 +259,27 @@ function compare(rows, workload, provider) {
   return { workload, provider, model: models[provider], rules, pass: Object.values(rules).every(r => r.status === 'pass') };
 }
 
-function report(dir) {
-  const pin = readPin();
-  const planned = [];
-  for (const workload of Object.keys(fixtures)) for (const provider of Object.keys(models)) {
-    const saved = (provider === 'codex') === (workload === 'ordinary75');
-    for (const arm of saved ? ['candidate'] : ['deployed', 'candidate']) for (const repeat of [1, 2, 3]) {
-      const id = [workload, provider, arm, repeat].join('-');
-      planned.push({ workload, provider, arm, repeat, id });
-    }
-  }
+function ordinaryReport(dir, pin, frozen) {
+  const planned = schedule('ordinary').map(({ workload, provider, arm, repeat, id }) => ({ workload, provider, arm, repeat, id }));
+  assert.equal(planned.length, 16);
   const source = row => path.join(dir, row.id + '.receipt.json');
   const missing = planned.filter(r => !fs.existsSync(source(r)));
-  if (missing.length) throw Error(missing.length + ' of 18 ordinary receipts pending: ' + missing.map(r => r.id).join(', '));
+  if (missing.length) throw Error(missing.length + ' of 16 ordinary receipts pending: ' + missing.map(r => r.id).join(', '));
   const sources = Object.values(sourceFiles).map(file => verifiedSource(file, pin));
-  const rows = [...planned.map(r => liveRow(source(r), r, pin)), ...savedRows('codex'), ...savedRows('claude')];
+  const { rows: transferred, ...transfer } = transferredControls(pin, frozen);
+  const rows = [...planned.map(r => liveRow(source(r), r, pin)), ...transferred, ...savedRows('codex'), ...savedRows('claude')];
   const comparisons = Object.keys(models).flatMap(provider => Object.keys(fixtures).map(workload => compare(rows, workload, provider)));
   const current = rows.filter(r => r.arm !== 'previous');
   const modelTotals = Object.fromEntries(Object.keys(models).map(provider => [provider, Object.fromEntries(['candidate', 'deployed']
     .map(arm => [arm, pooled(current.filter(r => r.provider === provider && r.arm === arm).map(row => row.all))]))]));
-  return { item: 'u2-ordinary', pin, sources, liveRuns: planned.length, rows, comparisons, modelTotals,
+  return { item: 'r3-ordinary', pin, sources, liveRuns: planned.length, transferredRuns: transferred.length, transfer, rows, comparisons, modelTotals,
     medianMeasures: 'The median fixture has no seeded defects or reference-code test run.',
     pass: comparisons.every(c => c.pass) };
+}
+
+function report(dir) {
+  const pin = readPin();
+  return ordinaryReport(dir, pin, json(path.join(checkout, pin.file)));
 }
 
 if (require.main === module) {
@@ -231,4 +291,5 @@ if (require.main === module) {
     else process.stdout.write(body);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { readPin, verifiedSource, readReceipt, correctModel, validTrial, tokensByRole, pooled, atMost, compare, liveRow, savedRows, report };
+module.exports = { readPin, verifiedSource, readReceipt, correctModel, validTrial, tokensByRole, pooled, atMost, compare, liveRow, savedRows,
+  deployedInputs, transferredControls, ordinaryReport, report };

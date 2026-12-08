@@ -145,7 +145,7 @@ function report(item, dir) {
   });
   rows.push(...historical(item, verified));
   const comparisons = ['codex', 'claude'].map(p => comparison(item, p, rows));
-  return { item: 'u2-' + item, pin, sources: verified,
+  return { item: 'r3-' + item, pin, sources: verified,
     liveRuns: 9, rows, comparisons, pass: comparisons.every(r => r.pass) };
 }
 

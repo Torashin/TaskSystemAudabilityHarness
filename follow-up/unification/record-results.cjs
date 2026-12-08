@@ -31,8 +31,8 @@ function record(item) {
   const pin = JSON.parse(fs.readFileSync(path.join(checkout, relativePin), 'utf8'));
   const dir = path.join(checkout, 'kept-data', 'unified-' + pin.commit.slice(0, 12) + '-receipts');
   const result = item === 'ordinary' ? ordinary.report(dir) : item === 'public' ? publicResults(dir) : queue.report(item, dir);
-  const kept = keepReport(checkout, '2026-12-08-unified-' + item + '.json', result,
-    'node follow-up/unification/record-results.cjs ' + item, 'the unified qualification decision');
+  const kept = keepReport(checkout, '2026-12-08-repaired-' + item + '.json', result,
+    'node follow-up/unification/record-results.cjs ' + item, 'the repaired qualification decision');
   return { ...kept, item: result.item, liveRuns: result.liveRuns, pass: result.pass };
 }
 

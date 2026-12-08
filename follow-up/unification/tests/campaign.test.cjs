@@ -6,83 +6,42 @@ const path = require('node:path');
 const os = require('node:os');
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { hookEvents, reviewedHook, committed, interrupted, measure } = require('../campaign.cjs');
+const { committed, interrupted, measure } = require('../campaign.cjs');
 const { items } = require('../../../harness/task-system/queue.js');
 const { schedule } = require('../subscription.cjs');
 
-const session = 'worker-session', model = 'claude-haiku-5-5', pin = { commit: 'a'.repeat(40), sha256: 'e'.repeat(64) };
-const reason = "[Shared harness] EPERM: operation not permitted, lstat 'C:\\'";
-const native = () => [
-  { type: 'system', subtype: 'hook_response', hook_event: 'SessionStart', outcome: 'error', exit_code: 2, stderr: reason },
-  { type: 'system', subtype: 'init', served_by_anthropic: true, apiKeySource: 'none', model },
-  { type: 'result', subtype: 'success', is_error: false, num_turns: 0, modelUsage: {},
-    result: 'UserPromptSubmit operation blocked by hook:\n[node dispatch.cjs claude UserPromptSubmit]: ' + reason + '\n\nOriginal prompt: example' },
-].map(e => ({ ...e, session_id: session }));
+const session = 'worker-session', pin = { commit: 'a'.repeat(40), sha256: 'e'.repeat(64) };
 function temporary(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'local-campaign-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
 
-test('only the exact zero-turn hook refusal from the signed-in Haiku session qualifies', () => {
-  assert(hookEvents(native(), session));
-  const changes = [[0, { hook_event: 'UserPromptSubmit' }], [0, { stderr: 'Quota exceeded' }], [0, { outcome: 'success' }],
-    [1, { model: 'other' }], [1, { apiKeySource: 'environment' }], [2, { num_turns: 1 }], [2, { session_id: 'other' }],
-    [2, { modelUsage: { alternate: {} } }], [2, { result: 'Failed\n\nOriginal prompt: ' + native()[2].result }]];
-  for (const [i, fields] of changes) {
-    const events = native(); Object.assign(events[i], fields);
-    assert(!hookEvents(events, session));
-  }
-  assert(!hookEvents([...native(), native()[2]], session));
+test('an unexpected startup failure is retained and stops the repaired comparison', async t => {
+  let retained = 0, launched = 0;
+  const keep = () => { retained++; return { count: 1 }; };
+  const launch = (_item, acks) => {
+    assert.deepEqual(acks, []);
+    launched++;
+    return { code: 1, last: 'Inspect the failed receipt' };
+  };
+  await assert.rejects(measure('ordinary', temporary(t), pin, keep, launch), /Inspect the failed receipt/);
+  assert.equal(launched, 1);
+  assert.equal(retained, 2);
 });
 
-test('an acknowledgement is reproducible from the exact receipt and its private native log', async t => {
-  const dir = temporary(t), req = schedule('ordinary').find(r => r.provider === 'claude' && r.arm === 'candidate');
-  const workspace = path.join(dir, req.id + '-case-sample'), log = path.join(workspace, 'private-receipts', req.id);
-  fs.mkdirSync(log, { recursive: true });
-  fs.writeFileSync(path.join(dir, req.id + '.attempt.json'), JSON.stringify({ ...req, workspace }));
-  const worker = { startup: false, session, evidence: { model, hooks: [{ event: 'SessionStart', outcome: 'error', exit: 2 }] } };
-  const original = { ...req, roles: { worker }, pin: pin.commit, pinSha256: pin.sha256, startupValid: false, lowerBound: true, log };
-  const write = (changes = {}) => fs.writeFileSync(path.join(dir, req.id + '.receipt.json'), JSON.stringify({ ...original, ...changes }));
-  const events = path.join(log, 'worker.events.jsonl');
-  fs.writeFileSync(events, native().map(e => JSON.stringify(e)).join('\n'));
-  write();
-  const read = () => reviewedHook(dir, req, pin), expected = createHash('sha256').update(JSON.stringify(original)).digest('hex');
-  assert.equal(read(), expected);
-  assert.equal(read(), expected);
-  const receipts = () => ({ count: 18 });
-  const prior = [];
-  const stop = 'Inspect ' + req.id + ' before continuing. To count the reviewed failure, pass --ack ' + expected;
-  fs.unlinkSync(path.join(dir, req.id + '.receipt.json'));
-  await measure('ordinary', dir, pin, receipts, (_item, acks) => {
-    prior.push([...acks.values()]);
-    if (prior.length === 1) { write(); return { code: 1, last: stop }; }
-    assert.equal(prior.length, 2);
+test('a reviewed receipt needs its explicit acknowledgement on resume', async t => {
+  const hash = 'a'.repeat(64);
+  const keep = () => ({ count: schedule('ordinary').length });
+  await measure('ordinary', temporary(t), pin, keep, (_item, acks) => {
+    assert.deepEqual(acks, [hash]);
     return { code: 0 };
-  });
-  assert.deepEqual(prior, [[], [expected]]);
-  let tried = 0;
-  await assert.rejects(measure('ordinary', dir, pin, receipts, (_item, acks) => {
-    tried++;
-    assert.deepEqual([...acks.values()], [expected]);
-    return { code: 1, last: 'Unrelated failure' };
-  }), /Inspect the ordinary run/);
-  assert.equal(tried, 1);
-  for (const change of [{ cleanupError: true }, { stop: 'auth' }, { error: 'quota' }, { startupValid: true },
-    { roles: { worker, reader: { startup: true, evidence: { model: 'other' } } } }]) {
-    write(change); assert.equal(read(), null);
-  }
-  write({ log: path.dirname(dir) });
-  assert.throws(read, /Unexpected log directory/);
-  write({ pinSha256: 'wrong' });
-  assert.throws(read, /Unexpected pinSha256/);
-  write(); fs.writeFileSync(events, JSON.stringify(native()[1]));
-  assert.equal(read(), null);
+  }, [hash]);
 });
 
 test('a completed item requires its report, ledger citation, board record and individual receipts in HEAD', t => {
-  const root = temporary(t), rel = 'kept-data/2026-12-08-unified-handoff.json';
-  const folder = 'kept-data/unified-' + pin.commit.slice(0, 12) + '-receipts', id = 'u2-handoff';
+  const root = temporary(t), rel = 'kept-data/2026-12-08-repaired-handoff.json';
+  const folder = 'kept-data/unified-' + pin.commit.slice(0, 12) + '-receipts', id = 'r3-handoff';
   for (const name of [folder, 'task_list/queue', 'task_list/open', 'task_list/done', 'task_list/.ids/item-' + id]) fs.mkdirSync(path.join(root, name), { recursive: true });
   function write(name, text) { fs.writeFileSync(path.join(root, name), text); }
   const git = (...args) => execFileSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd: root, encoding: 'utf8', windowsHide: true });

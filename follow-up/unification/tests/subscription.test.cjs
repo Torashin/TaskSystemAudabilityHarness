@@ -4,12 +4,22 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
-const { atMost, compare, liveRow, correctModel, savedRows, tokensByRole, verifiedSource } = require('../qualification-results.cjs');
+const { checkout, json, digest } = require('../drivers/materials.cjs');
+const { previousPin, controlsDir } = require('../drivers/pin.cjs');
+const { schedule } = require('../drivers/run.cjs');
+const { atMost, compare, liveRow, correctModel, savedRows, tokensByRole, verifiedSource, transferredControls, ordinaryReport } = require('../qualification-results.cjs');
+
+function testPin() {
+  const frozen = json(path.join(checkout, previousPin));
+  frozen.commit = 'cfb5ec66a4b5bc3edd35d9f61014e1933617f714';
+  for (const file of [previousPin, ...[1, 2].map(repeat => controlsDir + '/ordinary75-claude-deployed-' + repeat + '.receipt.json')]) {
+    frozen.sha256[file] = digest(path.join(checkout, file));
+  }
+  return { frozen, pin: { commit: frozen.commit, file: 'synthetic-pin.json', sha256: 'f'.repeat(64) } };
+}
 
 test('a changed saved baseline is rejected against the pinned manifest', t => {
-  const { checkout, json } = require('../drivers/materials.cjs');
-  const pin = json(path.join(checkout, require('../drivers/pin.cjs').relativePin));
+  const { pin } = testPin();
   const file = 'kept-data/2026-12-07-release-ordinary.json', read = fs.readFileSync;
   assert.equal(verifiedSource(file, pin).file, file);
   t.mock.method(fs, 'readFileSync', (actual, ...args) => actual === path.join(checkout, file)
@@ -105,23 +115,36 @@ test('Claude per-role counts include partial requests after its final model resu
   assert.throws(() => tokensByRole(r, ['worker']));
 });
 
-test('the ordinary CLI requires all 18 receipts and preserves a saved report', t => {
+test('only the two complete deployed Haiku controls transfer across equivalent pins', () => {
+  const { frozen, pin } = testPin();
+  const read = () => transferredControls(pin, frozen);
+  const pair = read();
+  assert.deepEqual(pair.rows.map(r => [r.id, r.all.tokens, r.checks, r.defects, r.unsound]), [
+    ['ordinary75-claude-deployed-1', 1535485, 75, 12, 1], ['ordinary75-claude-deployed-2', 1513007, 75, 13, 0],
+  ]);
+  assert(pair.rows.every(r => r.arm === 'deployed' && r.transferred && r.originalPin.commit !== pin.commit));
+  for (const name of ['gpt-four-way-workloads.cjs', 'ordinary75.cjs', 'decision-grade.cjs', 'claude.exe', '/study1/experiments/easy/seed/src/index.js']) {
+    const key = Object.keys(frozen.sha256).find(file => file.endsWith(name)), saved = frozen.sha256[key];
+    assert(key, name);
+    frozen.sha256[key] = 'changed';
+    assert.throws(read, /Changed ordinary input/);
+    frozen.sha256[key] = saved;
+  }
+  frozen.sha256[pair.rows[0].source] = 'changed';
+  assert.throws(read, /Transferred control differs/);
+  frozen.deployedArchiveSha256 = 'changed';
+  assert.throws(read, /Changed deployed archive/);
+});
+
+test('the repaired report requires 16 new receipts, cites two original controls and rejects an original candidate', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-report-test-'));
   const written = [];
   t.after(() => { for (const file of written) fs.unlinkSync(file); fs.rmdirSync(dir); });
-  const { checkout, json, digest } = require('../drivers/materials.cjs');
-  const pinFile = path.join(checkout, require('../drivers/pin.cjs').relativePin);
-  const pin = json(pinFile).commit, pinSha256 = digest(pinFile);
-  const output = path.join(dir, 'report.json');
-  const run = () => spawnSync(process.execPath, [require.resolve('../qualification-results.cjs'), dir, output], { encoding: 'utf8' });
-  assert.match(run().stderr, /18 of 18 ordinary receipts pending/);
-  assert.equal(fs.existsSync(output), false);
-  for (const provider of ['codex', 'claude']) for (const workload of ['ordinary75', 'median']) {
+  const { frozen, pin } = testPin(), run = () => ordinaryReport(dir, pin, frozen);
+  assert.throws(run, /16 of 16 ordinary receipts pending/);
+  for (const { workload, provider, arm, repeat, id } of schedule('ordinary')) {
     const ordinary = workload === 'ordinary75', codex = provider === 'codex';
     const names = ordinary ? ['worker', 'reader'] : ['worker'];
-    const arms = codex === ordinary ? ['candidate'] : ['candidate', 'deployed'];
-    for (const arm of arms) for (const repeat of [1, 2, 3]) {
-      const id = [workload, provider, arm, repeat].join('-');
       const roles = Object.fromEntries(names.map(name => [name, codex
         ? { startup: { model: 'gpt-6-luna', effort: 'high' }, complete: true, tokens: { total: 10 } }
         : { evidence: { model: 'claude-haiku-5-5' }, meter: { 'claude-haiku-5-5': {} } }]));
@@ -130,20 +153,19 @@ test('the ordinary CLI requires all 18 receipts and preserves a saved report', t
       const grade = ordinary ? { graderValid: true, hiddenTotal: 75, hiddenPassed: 75, defectsTotal: 13, defectsCaught: 13, unsound: 0 }
         : { hiddenTotal: 7, hiddenPassed: 7, ownTestsPass: true, doneRecords: 1, openRecords: 0, codeCommitted: true };
       const file = path.join(dir, id + '.receipt.json');
-      fs.writeFileSync(file, JSON.stringify({ id, provider, workload, arm, repeat, pin, pinSha256, startupValid: true,
+      fs.writeFileSync(file, JSON.stringify({ id, provider, workload, arm, repeat, pin: pin.commit, pinSha256: pin.sha256, startupValid: true,
         roles, meter, lowerBound: false, result: { grade: { ...grade, gradeable: true } } }));
       written.push(file);
-    }
   }
-  const first = run();
-  assert.equal(first.status, 0, first.stderr);
-  written.push(output);
-  const result = json(output), saved = digest(output);
-  assert.equal(result.liveRuns, 18);
+  const result = run();
+  assert.equal(result.liveRuns, 16);
+  assert.equal(result.transferredRuns, 2);
+  assert.equal(result.item, 'r3-ordinary');
   assert.equal(result.rows.length, 30);
   assert.deepEqual(result.modelTotals.claude.candidate, { tokens: 90, lowerBound: false });
   assert.equal(result.comparisons.length, 4);
   assert.equal(result.pass, true);
-  assert.match(run().stderr, /EEXIST/);
-  assert.equal(digest(output), saved);
+  const name = 'ordinary75-claude-candidate-1.receipt.json';
+  fs.copyFileSync(path.join(checkout, controlsDir, name), path.join(dir, name));
+  assert.throws(run, /commit/);
 });

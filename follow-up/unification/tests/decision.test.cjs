@@ -21,7 +21,7 @@ function unitReports(fail) {
   const ordinaryRows = [...previous], queueRows = queue.historical('queue', []).filter(r => r.arm === 'previous');
   const handoffRows = [], publicRuns = [];
   for (const provider of providers) for (const arm of ['candidate', 'deployed']) {
-    for (let repeat = 1; repeat <= 8; repeat++) {
+    for (let repeat = 1; repeat <= (provider === 'codex' ? 7 : 6); repeat++) {
       const id = [provider, arm, repeat].join('-');
       const candidate = arm === 'candidate', all = meter(candidate ? 100 : 200);
       const unsuccessful = fail && candidate && provider === 'claude' && repeat === 2;
@@ -41,13 +41,13 @@ function unitReports(fail) {
   }
   const results = {};
   function input(item, liveRuns, data, pass) {
-    const report = { item: 'u2-' + item, pin, liveRuns, ...data, pass };
+    const report = { item: 'r3-' + item, pin, liveRuns, ...data, pass };
     results[item] = { report, source: { item: report.item, file: 'test-' + item + '.json', sha256: pin.sha256, blob: 'b'.repeat(40) } };
   }
   const comparisons = providers.flatMap(p => ['ordinary75', 'median'].map(w => ordinary.compare(ordinaryRows, w, p)));
-  input('ordinary', 18, { rows: ordinaryRows, comparisons }, comparisons.every(c => c.pass));
+  input('ordinary', 16, { rows: ordinaryRows, comparisons }, comparisons.every(c => c.pass));
   const models = Object.fromEntries(providers.map(p => [p, publicCoding.compare(publicRuns, p)]));
-  input('public', 24, { runs: publicRuns, models }, Object.values(models).every(c => c.verdict === 'pass'));
+  input('public', 19, { runs: publicRuns, models }, Object.values(models).every(c => c.verdict === 'pass'));
   for (const [item, rows] of [['queue', queueRows], ['handoff', handoffRows]]) {
     const comparisons = providers.map(p => queue.comparison(item, p, rows));
     input(item, 9, { rows, comparisons }, comparisons.every(c => c.pass));
@@ -55,15 +55,18 @@ function unitReports(fail) {
   return results;
 }
 
-test('four consistent reports cover ten comparisons, both token scopes and six fresh installs', () => {
+test('53 measured starts cover ten comparisons while the two eight-pair public release rules remain open', () => {
   const ok = summarize(pin, frozen, unitReports(false));
-  assert.equal(ok.decision, 'qualifies for release');
+  assert.equal(ok.decision, 'keep deployed');
+  assert.equal(ok.liveRuns, 53);
+  assert.equal(ok.plannedRuns, 53);
+  assert.equal(ok.omittedPublicTrials.length, 5);
   assert.equal(ok.cases.length, 10);
   assert.equal(ok.freshStarts.length, 6);
   assert.equal(ok.sources.length, 4);
-  assert.deepEqual(ok.exceptions, []);
+  assert.deepEqual(ok.exceptions, providers.map(provider => ({ provider, workload: 'public', name: 'fullSample', status: 'inconclusive' })));
   const totals = ok.modelTotals.codex;
-  assert.deepEqual(totals.candidate, meter((3 + 3 + 8 + 3 + 3) * 100));
+  assert.deepEqual(totals.candidate, meter((3 + 3 + 7 + 3 + 3) * 100));
   assert.equal(totals.status, 'pass');
   const previous = ok.cases.filter(c => c.rules.previousTokens);
   assert.equal(previous.length, 3);
@@ -74,7 +77,7 @@ test('each failed or unsettled rule survives pooling and setup failures stay vis
   assert.equal(result.decision, 'keep deployed');
   assert(result.exceptions.some(r => r.provider === 'claude' && r.workload === 'median' && r.name === 'ownTests' && r.status === 'fail'));
   assert(result.exceptions.some(r => r.provider === 'codex' && r.workload === 'queue' && r.name === 'previousTokens' && r.status === 'inconclusive'));
-  assert.deepEqual(result.modelTotals.codex.candidate, meter(2000, true));
+  assert.deepEqual(result.modelTotals.codex.candidate, meter(1900, true));
   assert.equal(result.modelTotals.codex.status, 'inconclusive');
   assert.deepEqual(result.cases.find(c => c.provider === 'claude' && c.workload === 'queue').issues[0].unreached, ['leave']);
 });
@@ -87,6 +90,9 @@ test('an inconsistent summary, missing earlier ceiling or different pin prevents
   a.public.report.models.claude.rules.tokens = 'inconclusive';
   assert.throws(() => summarize(pin, frozen, a));
   const b = unitReports(false), report = b.ordinary.report;
+  const original = unitReports(false);
+  original.public.source.item = 'u2-public';
+  assert.throws(() => summarize(pin, frozen, original));
   report.rows = report.rows.filter(r => r.arm !== 'previous');
   report.comparisons = providers.flatMap(p => ['ordinary75', 'median'].map(w => ordinary.compare(report.rows, w, p)));
   assert.throws(() => summarize(pin, frozen, b), /Missing earlier candidate limit/);
@@ -108,7 +114,10 @@ test('recovery appends one findings section and preserves earlier writing', t =>
   addFindings(root, part);
   const first = fs.readFileSync(file, 'utf8');
   assert(first.startsWith(prior));
-  assert(first.includes('c6cdbe0'));
+  assert(first.includes('six on Haiku'));
+  assert(first.includes('53 of 53 scheduled new trials'));
+  assert(first.includes('previously measured Haiku deployed runs'));
+  assert(first.includes('2026-12-08-unified-decision.json'));
   addFindings(root, part);
   assert.equal(fs.readFileSync(file, 'utf8'), first);
   assert.throws(() => addFindings(root, { ...part, text: part.text + ' revised' }), /Existing qualification finding differs/);
@@ -124,7 +133,7 @@ test('a committed terminal failure accounts for partial receipts and leaves unme
   };
   git('init', '-q'); git('config', 'user.name', 'Unit test'); git('config', 'user.email', 'test@example.invalid');
   git('config', 'core.autocrlf', 'true');
-  const id = 'u2-handoff', task = '9', session = 'unit-test', jobFile = 'task_list/queue/' + id + '.md';
+  const id = 'r3-handoff', task = '9', session = 'unit-test', jobFile = 'task_list/queue/' + id + '.md';
   const state = status => '---\nid: ' + id + '\ntitle: Handoff\nrank: 1\nsession: ' + session + '\ntask: ' + task +
     '\nstatus: ' + status + '\nverdict: failed\n---\n';
   write(jobFile, state('taken'));
@@ -147,7 +156,7 @@ test('a committed terminal failure accounts for partial receipts and leaves unme
   write(done, originalDone);
   const result = summarize(pin, frozen, groups);
   assert.equal(result.decision, 'keep deployed');
-  assert.equal(result.liveRuns, 52);
+  assert.equal(result.liveRuns, 45);
   assert.equal(result.sources.at(-1).summary, row.summary);
   assert.equal(result.sources.at(-1).receipts.length, 1);
   const failed = result.cases.find(c => c.provider === 'codex' && c.workload === 'handoff');

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { checkout, project, digest, git, json, lib, stage, install, deployedSha } = require('./drivers/materials.cjs');
-const { inputs, relativePin } = require('./drivers/pin.cjs');
+const { inputs, relativePin, previousPin, controlsDir } = require('./drivers/pin.cjs');
 const { withServer } = require('../../harness/tools/install-skill-config.cjs');
 
 function cleanSource(base, revision) {
@@ -15,7 +15,7 @@ function cleanSource(base, revision) {
   // Compare its raw Git blob in the scratch clone so a fresh checkout can be verified.
   const legacy = 'harness/commands/plan.md';
   fs.writeFileSync(path.join(repo, '.git/info/attributes'), legacy + ' -text !eol\n', { flag: 'wx' });
-  run('-C', repo, 'sparse-checkout', 'set', 'harness', 'follow-up/unification/drivers', 'follow-up/fyld-queue/path-guard');
+  run('-C', repo, 'sparse-checkout', 'set', 'harness', 'follow-up/unification/drivers', 'follow-up/fyld-queue/path-guard', controlsDir);
   run('-C', repo, 'checkout', '-q', '--detach', revision);
   assert.equal(run('-C', repo, 'rev-parse', 'HEAD'), revision);
   assert.equal(run('-C', repo, 'hash-object', '--no-filters', legacy), run('-C', repo, 'rev-parse', 'HEAD:' + legacy));
@@ -75,7 +75,11 @@ async function measure() {
   const target = path.join(checkout, relativePin);
   if (fs.existsSync(target)) throw Error('The retained pin exists. Use --check to verify it.');
   const commit = git('rev-parse', 'HEAD'), tree = git('rev-parse', commit + ':harness');
-  const priorCommit = git('rev-parse', 'f7cc183'), priorTree = git('rev-parse', priorCommit + ':harness');
+  const prior = json(path.join(checkout, previousPin));
+  const priorCommit = git('rev-parse', '0c9b07e'), priorTree = git('rev-parse', priorCommit + ':harness');
+  assert.equal(prior.commit, priorCommit);
+  assert.equal(prior.tree, priorTree);
+  assert.equal(prior.deployedArchiveSha256, deployedSha);
   const binary = json(path.join(project, 'kept-data/2026-12-04-runtime.json'));
   assert.equal(digest(path.join(binary.source, 'codex.exe')), binary.files['codex.exe']);
   process.env.PATH = binary.source + path.delimiter + process.env.PATH;
@@ -93,10 +97,7 @@ async function measure() {
       if (arm !== 'deployed') fs.mkdirSync(source);
       const harness = stage(arm, arm === 'deployed' ? source : path.join(source, 'harness'), arm === 'earlier' ? priorTree : tree);
       const { home } = profile.makeProfile('stock', dir);
-      if (arm === 'earlier' && provider === 'codex') {
-        const env = profile.cleanEnv({ ...profile.isolatedEnv(home), CODEX_HOME: path.join(home, '.codex'), PATH: process.env.PATH });
-        execFileSync(process.execPath, [path.join(harness, 'tools/install-codex-lean.cjs'), '--home', home, '--without-superpowers'], { env, cwd: harness, windowsHide: true });
-      } else install(harness, home, arm, profile);
+      install(harness, home, arm === 'earlier' ? 'candidate' : arm, profile);
       const result = provider === 'codex' ? await codexStartup(home, neutral) : claudeStartup(home);
       startup[arm][provider] = result;
       console.log(arm, provider, result.instructionBytes, 'instruction bytes,', result.enabledSkills, 'enabled skills,', result.hooks.length, 'registered hooks');

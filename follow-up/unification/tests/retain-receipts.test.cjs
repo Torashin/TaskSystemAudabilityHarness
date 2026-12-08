@@ -21,9 +21,9 @@ test('only a matching receipt is kept, once, and a conflicting source cannot rep
   fs.writeFileSync(source, data);
   const result = retain('ordinary', root, live, pin);
   assert.equal(result.count, 1);
-  assert.equal(result.expected, 18);
+  assert.equal(result.expected, 16);
   const first = fs.readFileSync(manifest, 'utf8');
-  assert.match(first, /ordinary75 codex candidate 1 44.81 9.01/);
+  assert.match(first, /ordinary75 codex candidate 1 40.86 8.66/);
   retain('ordinary', root, live, pin);
   assert.equal(fs.readFileSync(manifest, 'utf8'), first);
   fs.appendFileSync(source, ' ');

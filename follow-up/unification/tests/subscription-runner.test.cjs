@@ -7,16 +7,20 @@ const os = require('node:os');
 const { createHash } = require('node:crypto');
 const { schedule, checkLogin, completed, acknowledgements } = require('../subscription.cjs');
 
-test('all 60 scheduled receipts have unique IDs and paired comparisons alternate', () => {
+test('the 53-run repair schedule starts with each candidate and reuses only the saved deployed controls', () => {
   const groups = ['ordinary', 'public', 'queue', 'handoff'].map(schedule);
-  assert.deepEqual(groups.map(g => g.length), [18, 24, 9, 9]);
+  assert.deepEqual(groups.map(g => g.length), [16, 19, 9, 9]);
   const rows = groups.flat();
-  assert.equal(new Set(rows.map(row => row.id)).size, 60);
-  assert.equal(rows.filter(row => row.provider === 'codex').length, 26);
-  assert.deepEqual(groups[0].slice(3, 9).map(row => row.id), [
-    'ordinary75-claude-deployed-1', 'ordinary75-claude-candidate-1', 'ordinary75-claude-candidate-2',
-    'ordinary75-claude-deployed-2', 'ordinary75-claude-deployed-3', 'ordinary75-claude-candidate-3',
+  assert.equal(new Set(rows.map(row => row.id)).size, 53);
+  assert.equal(rows.filter(row => row.provider === 'codex').length, 25);
+  assert(rows.every(row => row.total === 40.86 && row.codex === 8.66));
+  assert.deepEqual(groups[0].slice(0, 2).map(row => row.id), ['ordinary75-claude-candidate-1', 'ordinary75-codex-candidate-1']);
+  assert.deepEqual(groups[0].filter(r => r.provider === 'claude' && r.workload === 'ordinary75').map(row => row.id), [
+    'ordinary75-claude-candidate-1', 'ordinary75-claude-candidate-2', 'ordinary75-claude-deployed-3', 'ordinary75-claude-candidate-3',
   ]);
+  assert.deepEqual(groups[1].filter(r => r.provider === 'codex').map(r => r.repeat), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(groups[1].filter(r => r.provider === 'claude').map(r => r.arm),
+    ['deployed', 'candidate', 'candidate', 'deployed', 'deployed', 'candidate', 'candidate', 'deployed', 'deployed', 'candidate', 'candidate', 'deployed']);
   assert.throws(() => schedule('all'), /Usage:/);
 });
 
@@ -37,7 +41,7 @@ test('only subscription sign-in is accepted and auth diagnostics stay out of err
 test('resume uses only finished attempts from the same model and pin, including cutoffs', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'subscription-receipt-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const jobs = schedule('ordinary'), luna = jobs[0], haiku = jobs[3];
+  const jobs = schedule('ordinary'), luna = jobs[1], haiku = jobs[0];
   const read = () => completed(dir, jobs, 'pin', 'hash');
   const save = (name, data) => fs.writeFileSync(path.join(dir, name), JSON.stringify(data));
   assert.deepEqual(read(), []);
@@ -64,13 +68,13 @@ test('resume uses only finished attempts from the same model and pin, including 
   save(haikuFile, native);
   assert.throws(read, /Missing attempt/);
   save(haiku.id + '.attempt.json', haiku);
-  assert.deepEqual(read(), [luna, haiku]);
+  assert.deepEqual(read(), [haiku, luna]);
   worker.meter.other = {};
   save(haikuFile, native);
   assert.throws(read, /unexpected model/);
   delete worker.meter.other;
   save(haikuFile, native);
-  const third = jobs[2];
+  const third = jobs.find(r => r.provider === 'codex' && r.workload === 'ordinary75' && r.repeat === 3);
   save(third.id + '.receipt.json', { ...receipt, ...third });
   save(third.id + '.attempt.json', third);
   assert.throws(read, /Next scheduled run/);
@@ -79,7 +83,7 @@ test('resume uses only finished attempts from the same model and pin, including 
 test('review acknowledgements bind to exact receipt bytes and never clear a conflicting identity or cleanup', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reviewed-trial-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const jobs = schedule('ordinary'), req = jobs[0], file = path.join(dir, req.id + '.receipt.json');
+  const jobs = schedule('ordinary'), req = jobs[1], file = path.join(dir, req.id + '.receipt.json');
   fs.writeFileSync(path.join(dir, req.id + '.attempt.json'), JSON.stringify(req));
   const worker = { startup: { valid: true, model: 'gpt-6-luna', effort: 'high' } };
   const row = { ...req, pin: 'pin', pinSha256: 'hash', roles: { worker }, lowerBound: true, startupValid: true };

@@ -5,12 +5,9 @@ const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { checkout, project, lib, json, digest } = require('./drivers/materials.cjs');
 const { verify, relativePin } = require('./drivers/pin.cjs');
-const { board, selection, checkOrder } = require('./drivers/run.cjs');
+const { board, schedule, checkOrder } = require('./drivers/run.cjs');
 
-const workloads = { ordinary: ['ordinary75', 'median'], public: ['public'], queue: ['research'], handoff: ['handoff'] };
 const models = { codex: 'gpt-6-luna', claude: 'claude-haiku-5-5' };
-// The frozen driver meters each attempt at API-equivalent rates even with subscription sign-in.
-const allowances = ['44.81', '9.01'];
 const usage = 'Usage: node follow-up/unification/subscription.cjs <ordinary|public|queue|handoff> [--ack <reviewed receipt SHA-256>]';
 
 function acknowledgements(args) {
@@ -21,25 +18,6 @@ function acknowledgements(args) {
     hashes.add(hash.toLowerCase());
   }
   return hashes;
-}
-
-function schedule(item) {
-  if (!Object.hasOwn(workloads, item)) throw Error(usage);
-  const requests = [];
-  for (const workload of workloads[item]) for (const provider of Object.keys(models)) {
-    const repeats = workload === 'public' ? 8 : 3;
-    for (let n = 1; n <= repeats; n++) for (const arm of n % 2 ? ['deployed', 'candidate'] : ['candidate', 'deployed']) {
-      let req;
-      try { req = selection([workload, provider, arm, String(n), ...allowances]); }
-      catch (err) {
-        if (err.message === 'Use the saved deployed runs for this comparison') continue;
-        throw err;
-      }
-      checkOrder(req, requests);
-      requests.push(req);
-    }
-  }
-  return requests;
 }
 
 function subscriptionEnv() {
@@ -133,7 +111,7 @@ function run(item, acks) {
     checkLogin(req.provider, spawnSync(binary[req.provider], args, { ...opts, env: probeEnv, timeout: 30000 }));
     console.log('Starting ' + req.id + ' (' + (saved.length + 1) + '/' + requests.length + ')');
     const driver = path.join(__dirname, 'drivers/run.cjs');
-    const child = spawnSync(process.execPath, [driver, req.workload, req.provider, req.arm, String(req.repeat), ...allowances],
+    const child = spawnSync(process.execPath, [driver, req.workload, req.provider, req.arm, String(req.repeat), String(req.total), String(req.codex)],
       { ...opts, stdio: 'inherit' });
     const file = path.join(dir, req.id + '.receipt.json');
     if (!fs.existsSync(file)) throw Error('Frozen driver stopped without a receipt for ' + req.id + '. Inspect its attempt before resuming.');

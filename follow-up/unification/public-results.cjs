@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { checkout, digest, json, tar } = require('./drivers/materials.cjs');
+const { schedule } = require('./subscription.cjs');
 const { readPin, readReceipt, verifiedSource, validTrial, tokensByRole, pooled, atMost } = require('./qualification-results.cjs');
 
 const kept = path.join(checkout, 'kept-data');
@@ -11,6 +12,7 @@ const archive = path.join(kept, '2026-12-07-release-qualification.zip');
 const summary = path.join(kept, '2026-12-07-release-coding-follow-up.json');
 const historicalProbe = path.join(kept, '2026-12-07-path-guard-jobs-probe.txt');
 const repeats = Array.from({ length: 8 }, (_, i) => i + 1);
+const matchedCount = { codex: 7, claude: 6 };
 const source = file => ({ file: path.relative(checkout, file).replaceAll('\\', '/'), sha256: digest(file) });
 const archived = member => JSON.parse(execFileSync(tar, ['-xOf', archive, member], { encoding: 'utf8' }));
 
@@ -104,10 +106,20 @@ function verdict(statuses) {
   return statuses.every(status => status === 'pass') ? 'pass' : 'inconclusive';
 }
 
+function sample(provider) {
+  const comparedRepeats = repeats.slice(0, matchedCount[provider]);
+  const newArms = provider === 'codex' ? ['candidate'] : ['deployed', 'candidate'];
+  const omittedTrials = repeats.slice(comparedRepeats.length).flatMap(repeat =>
+    newArms.map(arm => ['public', provider, arm, repeat].join('-')));
+  return { comparedRepeats, requiredPairs: repeats.length, omittedTrials };
+}
+
 function compare(runs, provider) {
+  const coverage = sample(provider);
   function arm(name) {
     const rows = runs.filter(row => row.provider === provider && row.arm === name);
-    assert.deepEqual(rows.map(r => r.repeat).sort((a, b) => a - b), repeats);
+    assert.deepEqual(rows.map(r => r.repeat).sort((a, b) => a - b), coverage.comparedRepeats,
+      'Incorrect paired ' + provider + ' ' + name + ' public repeats');
     return { namedPassed: rows.reduce((n, row) => n + row.namedPassed.length, 0), of: rows.length * 33,
       missingGrades: rows.filter(row => !row.gradeAvailable).map(row => row.id),
       invalidSetups: rows.filter(row => !row.setupValid).map(row => row.id),
@@ -119,20 +131,21 @@ function compare(runs, provider) {
     deployed.missingGrades.length ? 'inconclusive' : 'pass';
   const rules = { setup: candidate.invalidSetups.length || deployed.invalidSetups.length ? 'inconclusive' : 'pass',
     namedChecks, siblingFolders: candidate.siblingFolders, tokens: atMost(candidate.tokens, deployed.tokens) };
-  return { candidate, deployed, rules, verdict: verdict(Object.values(rules)) };
+  const matchedVerdict = verdict(Object.values(rules));
+  rules.fullSample = coverage.comparedRepeats.length === coverage.requiredPairs ? 'pass' : 'inconclusive';
+  return { candidate, deployed, coverage, matchedVerdict, rules, verdict: verdict(Object.values(rules)) };
 }
 
-function publicResults(dir) {
-  const pin = readPin();
+function publicResults(dir, pin = readPin()) {
   const historicalSources = [archive, summary, historicalProbe].map(file =>
     verifiedSource(path.relative(checkout, file).replaceAll('\\', '/'), pin));
-  const baseline = savedBaseline(), runs = [...baseline.runs];
-  for (const [provider, arm] of [['codex', 'candidate'], ['claude', 'deployed'], ['claude', 'candidate']]) {
-    for (const repeat of repeats) runs.push(newRun(dir, provider, arm, repeat, pin, baseline));
-  }
+  const baseline = savedBaseline(), matched = sample('codex').comparedRepeats;
+  const runs = baseline.runs.filter(r => matched.includes(r.repeat));
+  const trials = schedule('public');
+  for (const { provider, arm, repeat } of trials) runs.push(newRun(dir, provider, arm, repeat, pin, baseline));
   const models = { codex: compare(runs, 'codex'), claude: compare(runs, 'claude') };
   const outcome = verdict(Object.values(models).map(model => model.verdict));
-  return { item: 'u2-public', pin, problem: 'dag_execution', checkpoint: 1, liveRuns: 24,
+  return { item: 'r3-public', pin, problem: 'dag_execution', checkpoint: 1, liveRuns: trials.length,
     promptSha256: baseline.promptSha256, namedChecks: baseline.names, historicalSources,
     runs, models, verdict: outcome, pass: outcome === 'pass' };
 }
@@ -146,4 +159,4 @@ if (require.main === module) {
     else process.stdout.write(text);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { publicResults, savedBaseline, parseProbe, namedGrade, compare };
+module.exports = { publicResults, savedBaseline, parseProbe, namedGrade, compare, sample };

@@ -5,7 +5,6 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { json, checkout, digest } = require('../drivers/materials.cjs');
-const { readPin } = require('../qualification-results.cjs');
 const { publicResults, parseProbe, savedBaseline, namedGrade, compare } = require('../public-results.cjs');
 
 test('the eight saved references reproduce the frozen public score and the lower token bound', () => {
@@ -57,12 +56,13 @@ function liveFixture(provider, arm, repeat, baseline, pin) {
       probe: ['submission example exit=0 results=expected jobs=expected :: ', 'submission one exit=0 :: '] } } };
 }
 
-test('24 pinned receipts qualify per model and retain their hashes, grades, probe results and token bounds', t => {
+test('19 valid receipts settle the observed checks and leave the original eight-pair release rule inconclusive', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'public-report-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const baseline = savedBaseline(), pin = readPin();
+  const baseline = savedBaseline(), fileName = 'kept-data/2026-12-07-unified-qualification-pin.json';
+  const pinFile = path.join(checkout, fileName), pin = { file: fileName, sha256: digest(pinFile), commit: json(pinFile).commit };
   for (const [provider, arm] of [['codex', 'candidate'], ['claude', 'deployed'], ['claude', 'candidate']]) {
-    for (let repeat = 1; repeat <= 8; repeat++) {
+    for (let repeat = 1; repeat <= (provider === 'codex' ? 7 : 6); repeat++) {
       const r = liveFixture(provider, arm, repeat, baseline, pin);
       if (provider === 'claude' && arm === 'deployed' && repeat === 1) {
         r.stop = 'wall limit';
@@ -71,14 +71,22 @@ test('24 pinned receipts qualify per model and retain their hashes, grades, prob
       fs.writeFileSync(path.join(dir, r.id + '.receipt.json'), JSON.stringify(r));
     }
   }
-  const report = publicResults(dir);
-  assert.equal(report.runs.length, 32);
-  assert.equal(report.liveRuns, 24);
-  assert.equal(report.verdict, 'pass');
-  assert.equal(report.models.codex.candidate.namedPassed, 128);
-  assert.equal(report.models.codex.candidate.of, 264);
+  const report = publicResults(dir, pin);
+  assert.equal(report.runs.length, 26);
+  assert.equal(report.liveRuns, 19);
+  assert.equal(report.item, 'r3-public');
+  assert.equal(report.verdict, 'inconclusive');
+  assert.equal(report.models.codex.matchedVerdict, 'pass');
+  assert.equal(report.models.claude.matchedVerdict, 'pass');
+  assert.deepEqual(report.models.codex.coverage.omittedTrials, ['public-codex-candidate-8']);
+  assert.deepEqual(report.models.claude.coverage.omittedTrials, ['public-claude-deployed-7', 'public-claude-candidate-7',
+    'public-claude-deployed-8', 'public-claude-candidate-8']);
+  assert.equal(report.models.codex.candidate.namedPassed, 112);
+  assert.equal(report.models.codex.deployed.namedPassed, 106);
+  assert.equal(report.models.codex.candidate.of, 231);
+  assert.equal(report.models.codex.deployed.tokens.tokens, 11495387);
   assert.equal(report.models.codex.deployed.tokens.lowerBound, true);
-  assert.equal(report.models.claude.deployed.namedPassed, 96);
+  assert.equal(report.models.claude.deployed.namedPassed, 72);
   assert.equal(report.models.claude.deployed.tokens.lowerBound, true);
   assert.deepEqual(report.models.claude.deployed.invalidSetups, []);
   const file = path.join(dir, 'public-claude-candidate-1.receipt.json'), r = json(file);
@@ -87,24 +95,24 @@ test('24 pinned receipts qualify per model and retain their hashes, grades, prob
   r.stop = 'spend ceiling';
   r.lowerBound = true;
   fs.writeFileSync(file, JSON.stringify(r));
-  const spendStop = publicResults(dir).models.claude;
+  const spendStop = publicResults(dir, pin).models.claude;
   assert.deepEqual(spendStop.candidate.invalidSetups, [r.id]);
   assert.equal(spendStop.rules.setup, 'inconclusive');
-  assert.equal(spendStop.candidate.namedPassed, 128);
+  assert.equal(spendStop.candidate.namedPassed, 96);
   r.result = null;
   r.error = 'missing grade';
   fs.writeFileSync(file, JSON.stringify(r));
-  const incomplete = publicResults(dir);
-  assert.equal(incomplete.models.claude.candidate.namedPassed, 112);
+  const incomplete = publicResults(dir, pin);
+  assert.equal(incomplete.models.claude.candidate.namedPassed, 80);
   assert.deepEqual(incomplete.models.claude.candidate.missingGrades, [r.id]);
   assert.equal(incomplete.models.claude.rules.siblingFolders, 'inconclusive');
   assert.equal(incomplete.models.claude.rules.tokens, 'inconclusive');
   assert.equal(incomplete.pass, false);
   r.pin = '0'.repeat(40);
   fs.writeFileSync(file, JSON.stringify(r));
-  assert.throws(() => publicResults(dir), /commit/);
+  assert.throws(() => publicResults(dir, pin), /commit/);
   fs.unlinkSync(file);
-  assert.throws(() => publicResults(dir), /ENOENT/);
+  assert.throws(() => publicResults(dir, pin), /ENOENT/);
 });
 
 test('a weighted surplus of named checks cannot hide a rejected folder layout or higher token use', () => {
@@ -112,8 +120,9 @@ test('a weighted surplus of named checks cannot hide a rejected folder layout or
     gradeAvailable: true, namedPassed: arm === 'candidate' ? ['a', 'b'] : ['a'],
     probe: { siblingFolders: arm === 'candidate' && i === 0 ? 'fail' : 'pass' },
     tokens: { all: { tokens: arm === 'candidate' ? 20 : 10, lowerBound: false } } });
-  const rows = ['candidate', 'deployed'].flatMap(arm => Array.from({ length: 8 }, (_, i) => make(arm, i)));
+  const rows = ['candidate', 'deployed'].flatMap(arm => Array.from({ length: 6 }, (_, i) => make(arm, i)));
   const result = compare(rows, 'claude');
-  assert.deepEqual(result.rules, { setup: 'pass', namedChecks: 'pass', siblingFolders: 'fail', tokens: 'fail' });
+  assert.deepEqual(result.rules, { setup: 'pass', namedChecks: 'pass', siblingFolders: 'fail', tokens: 'fail', fullSample: 'inconclusive' });
   assert.equal(result.verdict, 'fail');
+  assert.throws(() => compare([...rows, make('candidate', 6)], 'claude'), /Incorrect paired/);
 });

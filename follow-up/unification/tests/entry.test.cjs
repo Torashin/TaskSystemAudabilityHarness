@@ -8,7 +8,7 @@ test('a cancellation on a taken item blocks a new paid start', () => {
   const fs = require('node:fs'), path = require('node:path');
   const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'qualification-claim-'));
   fs.mkdirSync(path.join(root, 'queue'));
-  const file = path.join(root, 'queue/u2-public.md');
+  const file = path.join(root, 'queue/r3-public.md');
   fs.writeFileSync(file, '---\nstatus: taken\ncancelled: owner asked to stop\n---\n');
   assert.throws(() => board('public', root), /cancelled/);
   fs.writeFileSync(file, '---\nstatus: taken\nsession: other\n---\n');
@@ -36,13 +36,13 @@ test('a missing instruction file or failed startup hook invalidates a Claude com
   assert.equal(matchesStartup({ ...start, hooks: [{ event: 'SessionStart', outcome: 'failed', exit: 1 }] }, true, protocol, []), false);
 });
 
-test('the paid schedule contains 26 new Codex runs and 34 new Claude runs', () => {
-  for (const [provider, expected] of [['codex', 26], ['claude', 34]]) {
+test('the repaired schedule accepts exactly 25 new Luna runs and 28 new Haiku runs', () => {
+  for (const [provider, expected] of [['codex', 25], ['claude', 28]]) {
     let runs = 0;
     for (const workload of ['public', 'research', 'handoff', 'ordinary75', 'median']) {
       for (const arm of ['candidate', 'deployed']) for (let repeat = 1; repeat <= (workload === 'public' ? 8 : 3); repeat++) {
         try { selection([workload, provider, arm, String(repeat), '10', '.57']); runs++; }
-        catch (error) { assert.match(error.message, /saved deployed runs/); }
+        catch (error) { assert.match(error.message, /outside the repaired qualification schedule/); }
       }
     }
     assert.equal(runs, expected);

@@ -1,4 +1,19 @@
-# One harness for every model (plan of 7 December 2026, amended after a second review)
+# Repaired candidate comparison, 8 December 2026
+
+The owner switched after seven trials on the first candidate. That comparison ended with a decision to keep deployed. Its decision and seven receipts remain available. [Original decision](kept-data/2026-12-08-unified-decision.json)
+
+The new candidate uses the harness tree at `c6cdbe0`. It resolves the installed task command and its hooks through Windows directory junctions. Freeze the plan, schedule, graders, controller, model binaries and tree before the first trial. Measure fresh installations of deployed, the preceding unified candidate at `0c9b07e` and the repaired candidate. Verify the pin before each start. Run one trial at a time through the signed-in subscriptions with GPT-6-luna and Claude Haiku 5.5 at high effort. Start with one repaired 75-check task on each model. Inspect unexpected startup failures before continuing. Every attempted trial counts.
+
+| Workload | New trials | Controls and comparisons |
+| --- | ---: | --- |
+| Ordinary coding | 16 | Three repeats per arm on each model and fixture. Carry forward deployed Haiku 75-check repeats 1 and 2 only after verifying their original receipt hashes, deployed archive, model, fixture, timing and grader. Keep both original source paths and pins. Use the saved Luna 75-check and Haiku median controls specified below. |
+| Public coding | 19 | Seven fresh Luna candidate runs match the first seven saved Luna deployed repeats. Six fresh Haiku runs for each arm form six pairs. Score checks, folder handling and tokens on these matched samples. |
+| Research queue | 9 | Three fresh Luna candidate runs match the three saved deployed controls. Run three fresh Haiku trials on each arm. Score all five queue rules separately. |
+| Queue handoff | 9 | Run three fresh Luna trials on each arm. Match three fresh Haiku candidate runs to its three saved deployed controls. A passing handoff requires a committed result. |
+
+These 53 new trials use the original quality rules, token bounds and earlier token ceilings below. Count transferred controls separately. Exclude every original candidate receipt from repaired scores. In the public comparison, report the measured pairs and the original eight-pair release requirement separately. The missing Luna candidate repeat 8 and both Haiku arms for repeats 7 and 8 leave that requirement unexercised. Keep deployed when any release check fails or remains inconclusive. The trial count fixes the scope. Dollar equivalents in the driver serve as usage counters for the subscription runs.
+
+# Original comparison of 7 December 2026
 
 Claude Code and Codex must get the same harness: one instruction file, one queue guide, one skill-listing rule, one hook policy and one installer. The candidate's measured failings get fixed in that shared harness. A release then needs the same checks passed on both models. Deployed stays installed until a candidate meets every rule below. [Why: FINDINGS.md, 7 December](FINDINGS.md#the-two-models-get-different-harnesses) · [Board](task_list/SESSION.md)
 
