@@ -1,9 +1,10 @@
 ---
+verdict: inconclusive
 session: 01a2510a-cc47-7171-98a7-9410684bbe60
 task: 99
 id: u2-handoff
 title: Queue handoff from a plain request on both models
-status: taken
+status: done
 rank: 14
 waits_on: u2-pin:result
 adopt_if: 

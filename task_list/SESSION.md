@@ -17,7 +17,7 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 1 waiting, 13 done. So far: 13 items, 918 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 1 waiting, 14 done. So far: 14 items, 971 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,10 +29,11 @@ Queue: 0 ready, 1 taken, 1 waiting, 13 done. So far: 13 items, 918 min, token us
 
 ## Now
 
-- u2-handoff Queue handoff from a plain request on both models (task 99)
+- nothing running
 
 ## Done, newest first
 
+- **u2-handoff Queue handoff from a plain request on both models**: inconclusive (2026-12-08 09:01, task 99, 53 min). The owner switched candidates before any handoff trials started.
 - **u2-queue Research-queue owner controls on both models**: inconclusive (2026-12-08 09:01, task 98, 54 min). The owner switched candidates before any queue trials started.
 - **u2-public Public coding on both models, 8 runs each**: inconclusive (2026-12-08 09:01, task 97, 55 min). The owner switched candidates before any public trials started.
 - **u2-ordinary Ordinary coding on both models, both fixtures**: failed (2026-12-08 09:01, task 96, 690 min). Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials. Results: kept-data/unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-2.receipt.json.

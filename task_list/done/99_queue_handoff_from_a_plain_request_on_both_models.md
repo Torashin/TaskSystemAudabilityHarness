@@ -1,7 +1,7 @@
 ---
 id: "99"
 title: Queue handoff from a plain request on both models
-status: in_progress
+status: done
 session: 01a2510a-cc47-7171-98a7-9410684bbe60
 item: u2-handoff
 files:
@@ -24,12 +24,20 @@ Apply the PLAN.md Step 3 handoff rule, which requires the result file committed,
 
 ## Files
 
-(written by task.js finish)
+- none changed
 
 ## Checked
 
-(written by task.js finish)
+- `node follow-up/unification/retain-receipts.cjs handoff -> 0 of 9 receipts`
+- verdict: inconclusive; no results file; row in task_list/results.jsonl
+- cost: 53 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- tests the diff adds: none
+- new duplicate blocks: 0
+- complexity share (functions over 10): n/a (no functions) (was n/a (no functions))
+- dead code on added lines: 0
+- prose patterns: 0 in 140 words
+- repo structure, last commit → now: code files 417; lines 56,208; median length 92; 90th percentile length 269; over 400 lines 26; over 800 lines 4; deepest folder level 6; lines in repeated 6-line blocks 3,823; internal imports 548; import cycles 2; largest harness/skills/continuous-learning-v2/scripts/instinct-cli.py (1,426 lines); fullest folder harness/task-system/tests (55 code files); most imported harness/task-system/lean-board.js (by 29 files)
 
 ## Left over
 
-(written by task.js finish)
+This workload moves to the repaired comparison.
