@@ -17,7 +17,7 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 2 taken, 1 waiting, 12 done. So far: 12 items, 864 min, token usage unmeasured.
+Queue: 0 ready, 1 taken, 1 waiting, 13 done. So far: 13 items, 918 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -29,11 +29,11 @@ Queue: 0 ready, 2 taken, 1 waiting, 12 done. So far: 12 items, 864 min, token us
 
 ## Now
 
-- u2-queue Research-queue owner controls on both models (task 98)
 - u2-handoff Queue handoff from a plain request on both models (task 99)
 
 ## Done, newest first
 
+- **u2-queue Research-queue owner controls on both models**: inconclusive (2026-12-08 09:01, task 98, 54 min). The owner switched candidates before any queue trials started.
 - **u2-public Public coding on both models, 8 runs each**: inconclusive (2026-12-08 09:01, task 97, 55 min). The owner switched candidates before any public trials started.
 - **u2-ordinary Ordinary coding on both models, both fixtures**: failed (2026-12-08 09:01, task 96, 690 min). Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials. Results: kept-data/unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-2.receipt.json.
 - **u2-pin Startup size per assistant, and pin the tree for the paid runs**: measured (2026-12-07 16:21, task 95, 4 min). Frozen harness eb16cf0 at 0c9b07e. Six fresh installs measured. Both candidate assistants load 6219 primary instruction bytes, one harness skill and four registered hooks. Paid runs check 168 input hashes. Results: kept-data/2026-12-07-unified-qualification-pin.json.
