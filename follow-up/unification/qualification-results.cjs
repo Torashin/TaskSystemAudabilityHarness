@@ -112,7 +112,7 @@ function liveRow(file, expected, pin) {
   const validGrade = grade && typeof grade.gradeable === 'boolean' && grade.hiddenTotal === fixtures[r.workload] &&
     (r.workload === 'median' || (grade.graderValid === true && grade.defectsTotal === 13));
   const row = {
-    ...expected, source: path.resolve(file), sha256: digest(file),
+    ...expected, source: path.relative(checkout, path.resolve(file)).replaceAll('\\', '/'), sha256: digest(file),
     valid: !!(validTrial(r) && validGrade),
     stop: r.stop, error: r.error, cleanupError: r.cleanupError || null, startupValid: r.startupValid,
     gradeable: graded, graderValid: !!validGrade,

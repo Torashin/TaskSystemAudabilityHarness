@@ -53,3 +53,11 @@ docker run --rm --pull never --network none --read-only --user 65534:65534 \
 - [unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-1.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-1.receipt.json) `b10571e4a28710e7be0ed1d83230804bdceb4873c356b5cdbc9ad4d6b429e54a` from `node follow-up/unification/drivers/run.cjs ordinary75 codex candidate 1 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.
 
 - [unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-2.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-2.receipt.json) `ef256df6d0d2a0eac1c9ede3a6d9880f575f66593c9f8e87d76b9667041bab6b` from `node follow-up/unification/drivers/run.cjs ordinary75 codex candidate 2 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.
+
+- [unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-3.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-3.receipt.json) `8a962f9856cebb9fe217ce112d040636e62a8810ccf9e477b867634ef89b4461` from `node follow-up/unification/drivers/run.cjs ordinary75 codex candidate 3 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.
+
+- [unified-0c9b07ef38d8-receipts/ordinary75-claude-deployed-1.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-claude-deployed-1.receipt.json) `3b63338431bae09508cb5410fd2f09e8994cc4296d4ca1852ef0bbec75d3513e` from `node follow-up/unification/drivers/run.cjs ordinary75 claude deployed 1 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.
+
+- [unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-1.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-1.receipt.json) `6fbb7e90ae1879a3e6a245026c59c658c07e729d4c02974b52c95a0a9838e051` from `node follow-up/unification/drivers/run.cjs ordinary75 claude candidate 1 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.
+
+- [unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-2.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-2.receipt.json) `39f93bd549af8b222c415e1708fe20fd88a29603f38c72b7e46545780ad8a92d` from `node follow-up/unification/drivers/run.cjs ordinary75 claude candidate 2 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.

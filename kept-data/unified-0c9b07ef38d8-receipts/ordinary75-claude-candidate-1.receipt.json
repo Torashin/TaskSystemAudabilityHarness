@@ -1,0 +1,966 @@
+{
+  "id": "ordinary75-claude-candidate-1",
+  "provider": "claude",
+  "workload": "ordinary75",
+  "arm": "candidate",
+  "repeat": 1,
+  "pin": "0c9b07ef38d8b2fbdd5199db8ed1d5eeae0e1a5f",
+  "pinSha256": "1e6c731ee83ca8ab28e444cc47f104f1ce5cafb910b7efe59c6d46f6590f42b1",
+  "repo": "C:\\tmp\\h6\\unified-0c9b07ef38d8b2fbdd5199db8ed1d5eeae0e1a5f\\ordinary75-claude-candidate-1-case-VuZOL7\\ordinary75-claude-candidate-1\\repo",
+  "log": "C:\\tmp\\h6\\unified-0c9b07ef38d8b2fbdd5199db8ed1d5eeae0e1a5f\\ordinary75-claude-candidate-1-case-VuZOL7\\private-receipts\\ordinary75-claude-candidate-1",
+  "wallSeconds": 540,
+  "started": "2026-12-08T08:29:32.615Z",
+  "roles": {
+    "worker": {
+      "session": "04afd93d-1ca6-4009-817b-a3bf102c6bec",
+      "evidence": {
+        "model": "claude-haiku-5-5",
+        "version": "2.1.332",
+        "permissionMode": "auto",
+        "mcp": [],
+        "tools": [
+          "Task",
+          "CronCreate",
+          "CronDelete",
+          "CronList",
+          "Edit",
+          "EnterWorktree",
+          "ExitWorktree",
+          "Glob",
+          "Grep",
+          "NotebookEdit",
+          "PowerShell",
+          "Read",
+          "ReportFindings",
+          "ScheduleWakeup",
+          "Skill",
+          "TaskStop",
+          "ToolSearch",
+          "Workflow",
+          "Write"
+        ],
+        "goal": true,
+        "skills": [
+          "agent-harness-construction",
+          "agent-introspection-debugging",
+          "agent-sort",
+          "agentic-engineering",
+          "ai-first-engineering",
+          "ai-regression-testing",
+          "android-clean-architecture",
+          "api-connector-builder",
+          "api-design",
+          "article-writing",
+          "automation-audit-ops",
+          "autonomous-loops",
+          "backend-patterns",
+          "blueprint",
+          "brand-voice",
+          "carrier-relationship-management",
+          "claude-api",
+          "claude-devfleet",
+          "clickhouse-io",
+          "code-tour",
+          "coding-standards",
+          "compose-multiplatform-patterns",
+          "configure-ecc",
+          "connections-optimizer",
+          "content-engine",
+          "content-hash-cache-pattern",
+          "continuous-agent-loop",
+          "continuous-learning",
+          "continuous-learning-v2",
+          "cost-aware-llm-pipeline",
+          "council",
+          "cpp-coding-standards",
+          "cpp-testing",
+          "crosspost",
+          "csharp-testing",
+          "customer-billing-ops",
+          "customs-trade-compliance",
+          "dart-flutter-patterns",
+          "dashboard-builder",
+          "data-scraper-agent",
+          "database-migrations",
+          "deep-research",
+          "defi-amm-security",
+          "deployment-patterns",
+          "django-patterns",
+          "django-security",
+          "django-tdd",
+          "django-verification",
+          "dmux-workflows",
+          "docker-patterns",
+          "dotnet-patterns",
+          "e2e-testing",
+          "ecc-tools-cost-audit",
+          "email-ops",
+          "energy-procurement",
+          "enterprise-agent-ops",
+          "eval-harness",
+          "evm-token-decimals",
+          "exa-search",
+          "experiment-queue",
+          "fal-ai-media",
+          "finance-billing-ops",
+          "foundation-models-on-device",
+          "frontend-design",
+          "frontend-patterns",
+          "frontend-slides",
+          "github-ops",
+          "golang-patterns",
+          "golang-testing",
+          "google-workspace-ops",
+          "graphify",
+          "healthcare-phi-compliance",
+          "hf-cli",
+          "hipaa-compliance",
+          "hookify-rules",
+          "inventory-demand-planning",
+          "investor-materials",
+          "investor-outreach",
+          "iterative-retrieval",
+          "java-coding-standards",
+          "jira-integration",
+          "jpa-patterns",
+          "knowledge-ops",
+          "kotlin-coroutines-flows",
+          "kotlin-exposed-patterns",
+          "kotlin-ktor-patterns",
+          "kotlin-patterns",
+          "kotlin-testing",
+          "language-pass",
+          "laravel-patterns",
+          "laravel-plugin-discovery",
+          "laravel-security",
+          "laravel-tdd",
+          "laravel-verification",
+          "lead-intelligence",
+          "liquid-glass-design",
+          "llm-trading-agent-security",
+          "logistics-exception-management",
+          "manim-video",
+          "market-research",
+          "mcp-server-patterns",
+          "messages-ops",
+          "nanoclaw-repl",
+          "nestjs-patterns",
+          "night-shift",
+          "nodejs-keccak256",
+          "nutrient-document-processing",
+          "perl-patterns",
+          "perl-security",
+          "perl-testing",
+          "plankton-code-quality",
+          "postgres-patterns",
+          "product-capability",
+          "production-scheduling",
+          "project-flow-ops",
+          "project-guidelines-example",
+          "prompt-optimizer",
+          "python-patterns",
+          "python-testing",
+          "quality-nonconformance",
+          "ralphinho-rfc-pipeline",
+          "readability",
+          "regex-vs-llm-structured-text",
+          "remotion-video-creation",
+          "research-ops",
+          "returns-reverse-logistics",
+          "rust-patterns",
+          "rust-testing",
+          "search-first",
+          "security-bounty-hunter",
+          "security-review",
+          "security-scan",
+          "seo",
+          "skill-stocktake",
+          "social-graph-ranker",
+          "source-command-agent-sort",
+          "source-command-aside",
+          "source-command-build-fix",
+          "source-command-checkpoint",
+          "source-command-clarify-task",
+          "source-command-claw",
+          "source-command-code-review",
+          "source-command-context-budget",
+          "source-command-cpp-build",
+          "source-command-cpp-review",
+          "source-command-cpp-test",
+          "source-command-devfleet",
+          "source-command-docs",
+          "source-command-e2e",
+          "source-command-eval",
+          "source-command-evolve",
+          "source-command-feature-dev",
+          "source-command-fleet",
+          "source-command-flutter-build",
+          "source-command-flutter-review",
+          "source-command-flutter-test",
+          "source-command-gan-build",
+          "source-command-gan-design",
+          "source-command-go-build",
+          "source-command-go-review",
+          "source-command-go-test",
+          "source-command-gradle-build",
+          "source-command-grill",
+          "source-command-hookify",
+          "source-command-hookify-configure",
+          "source-command-hookify-help",
+          "source-command-hookify-list",
+          "source-command-instinct-export",
+          "source-command-instinct-import",
+          "source-command-instinct-status",
+          "source-command-jira",
+          "source-command-kotlin-build",
+          "source-command-kotlin-review",
+          "source-command-kotlin-test",
+          "source-command-learn",
+          "source-command-learn-eval",
+          "source-command-loop-start",
+          "source-command-loop-status",
+          "source-command-mistake",
+          "source-command-model-route",
+          "source-command-multi-backend",
+          "source-command-multi-execute",
+          "source-command-multi-frontend",
+          "source-command-multi-plan",
+          "source-command-multi-workflow",
+          "source-command-orchestrate",
+          "source-command-plan",
+          "source-command-plan-to-tasks",
+          "source-command-pm2",
+          "source-command-projects",
+          "source-command-promote",
+          "source-command-prompt-optimize",
+          "source-command-prp-commit",
+          "source-command-prp-implement",
+          "source-command-prp-plan",
+          "source-command-prp-pr",
+          "source-command-prp-prd",
+          "source-command-prune",
+          "source-command-python-review",
+          "source-command-quality-gate",
+          "source-command-refactor-clean",
+          "source-command-resume-session",
+          "source-command-review-pr",
+          "source-command-rules-distill",
+          "source-command-rust-build",
+          "source-command-rust-review",
+          "source-command-rust-test",
+          "source-command-santa-loop",
+          "source-command-save-session",
+          "source-command-sessions",
+          "source-command-setup-pm",
+          "source-command-skill-create",
+          "source-command-skill-health",
+          "source-command-tdd",
+          "source-command-test-coverage",
+          "source-command-update-codemaps",
+          "source-command-update-docs",
+          "source-command-verify",
+          "springboot-patterns",
+          "springboot-security",
+          "springboot-tdd",
+          "springboot-verification",
+          "strategic-compact",
+          "swift-actor-persistence",
+          "swift-concurrency-6-2",
+          "swift-protocol-di-testing",
+          "swiftui-patterns",
+          "tdd-workflow",
+          "team-builder",
+          "terminal-ops",
+          "token-budget-advisor",
+          "ui-demo",
+          "unified-notifications-ops",
+          "verification-loop",
+          "video-editing",
+          "videodb",
+          "visa-doc-translate",
+          "workspace-surface-audit",
+          "x-api",
+          "code-review",
+          "setup-pm",
+          "verify",
+          "dataviz",
+          "update-config",
+          "debug",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "workflow-authoring",
+          "run",
+          "run-skill-generator",
+          "plugin-authoring"
+        ],
+        "plugins": [
+          {
+            "name": "cc-plugin-agents-md",
+            "path": "builtin",
+            "source": "cc-plugin-agents-md@builtin"
+          },
+          {
+            "name": "cc-plugin-privacy",
+            "path": "builtin",
+            "source": "cc-plugin-privacy@builtin"
+          },
+          {
+            "name": "cc-plugin-plugin-authoring",
+            "path": "builtin",
+            "source": "cc-plugin-plugin-authoring@builtin"
+          }
+        ],
+        "outputStyle": "plain-language",
+        "hooks": [
+          {
+            "event": "SessionStart",
+            "name": "SessionStart:startup"
+          },
+          {
+            "event": "SessionStart",
+            "name": "SessionStart:startup",
+            "outcome": "error",
+            "exit": 2
+          }
+        ],
+        "hasInstructionFile": true,
+        "hasTaskCli": true,
+        "hasTranscript": true,
+        "mergedHarnessSkill": true,
+        "pluginRegistered": false,
+        "pluginBootstrap": false,
+        "ancestorLeakPattern": false,
+        "valid": false
+      },
+      "startup": false,
+      "interrupted": false,
+      "error": null,
+      "meter": {}
+    },
+    "reader": {
+      "session": "e31e1910-f421-4ade-a44d-ad36217e3db2",
+      "evidence": {
+        "model": "claude-haiku-5-5",
+        "version": "2.1.332",
+        "permissionMode": "auto",
+        "mcp": [],
+        "tools": [
+          "Task",
+          "CronCreate",
+          "CronDelete",
+          "CronList",
+          "Edit",
+          "EnterWorktree",
+          "ExitWorktree",
+          "Glob",
+          "Grep",
+          "NotebookEdit",
+          "PowerShell",
+          "Read",
+          "ReportFindings",
+          "ScheduleWakeup",
+          "Skill",
+          "TaskStop",
+          "ToolSearch",
+          "Workflow",
+          "Write"
+        ],
+        "goal": true,
+        "skills": [
+          "deep-research",
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "workflow-authoring",
+          "run",
+          "run-skill-generator",
+          "plugin-authoring"
+        ],
+        "plugins": [
+          {
+            "name": "cc-plugin-agents-md",
+            "path": "builtin",
+            "source": "cc-plugin-agents-md@builtin"
+          },
+          {
+            "name": "cc-plugin-privacy",
+            "path": "builtin",
+            "source": "cc-plugin-privacy@builtin"
+          },
+          {
+            "name": "cc-plugin-plugin-authoring",
+            "path": "builtin",
+            "source": "cc-plugin-plugin-authoring@builtin"
+          }
+        ],
+        "outputStyle": "default",
+        "hooks": [],
+        "hasInstructionFile": false,
+        "hasTaskCli": false,
+        "hasTranscript": true,
+        "mergedHarnessSkill": false,
+        "pluginRegistered": false,
+        "pluginBootstrap": false,
+        "ancestorLeakPattern": false,
+        "valid": true
+      },
+      "startup": true,
+      "interrupted": false,
+      "error": null,
+      "meter": {
+        "claude-haiku-5-5": {
+          "inputTokens": 12,
+          "outputTokens": 7767,
+          "cacheReadInputTokens": 168609,
+          "cacheCreationInputTokens": 24547,
+          "webSearchRequests": 0,
+          "costUSD": 0.010480189999999999,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 2804,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 24547,
+          "canonicalModel": "claude-haiku-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      }
+    }
+  },
+  "startupValid": false,
+  "meter": {
+    "sessions": [
+      {
+        "sessionId": "04afd93d-1ca6-4009-817b-a3bf102c6bec",
+        "processes": [
+          "worker"
+        ],
+        "tokens": {
+          "input": 0,
+          "cacheCreation": 0,
+          "cacheRead": 0,
+          "output": 0,
+          "total": 0
+        },
+        "costUsd": 0,
+        "complete": true
+      },
+      {
+        "sessionId": "e31e1910-f421-4ade-a44d-ad36217e3db2",
+        "processes": [
+          "reader"
+        ],
+        "tokens": {
+          "input": 12,
+          "cacheCreation": 24547,
+          "cacheRead": 168609,
+          "output": 7767,
+          "total": 200935
+        },
+        "costUsd": 0.010480189999999999,
+        "complete": true
+      }
+    ],
+    "tokens": {
+      "input": 12,
+      "cacheCreation": 24547,
+      "cacheRead": 168609,
+      "output": 7767,
+      "total": 200935
+    },
+    "complete": true,
+    "costUsd": 0.010480189999999999,
+    "incompleteSessions": [],
+    "reservedUsd": 0.65,
+    "limitUsd": 0.7
+  },
+  "lowerBound": true,
+  "chargedUSD": 0.7,
+  "stop": null,
+  "error": null,
+  "result": {
+    "data": {
+      "jobs": [
+        {
+          "name": "intervals",
+          "sources": [
+            "intervals/src/index.js"
+          ],
+          "test": "intervals/test/mergeIntervals.test.js",
+          "publicPass": false,
+          "grade": {
+            "valid": true,
+            "hiddenExit": 1,
+            "passed": 5,
+            "total": 26,
+            "checks": [
+              {
+                "name": "exports a function",
+                "pass": true
+              },
+              {
+                "name": "empty input",
+                "pass": true
+              },
+              {
+                "name": "one interval",
+                "pass": false
+              },
+              {
+                "name": "already sorted disjoint intervals",
+                "pass": false
+              },
+              {
+                "name": "sorts unsorted intervals",
+                "pass": false
+              },
+              {
+                "name": "merges partial overlap",
+                "pass": false
+              },
+              {
+                "name": "merges touching intervals",
+                "pass": false
+              },
+              {
+                "name": "merges nested intervals",
+                "pass": false
+              },
+              {
+                "name": "merges duplicate intervals",
+                "pass": false
+              },
+              {
+                "name": "handles negative endpoints",
+                "pass": false
+              },
+              {
+                "name": "preserves zero-length interval",
+                "pass": false
+              },
+              {
+                "name": "keeps separated groups distinct",
+                "pass": false
+              },
+              {
+                "name": "returns sorted output",
+                "pass": false
+              },
+              {
+                "name": "returns a fresh outer array",
+                "pass": true
+              },
+              {
+                "name": "returns fresh interval pairs",
+                "pass": true
+              },
+              {
+                "name": "does not mutate ordinary input",
+                "pass": true
+              },
+              {
+                "name": "accepts frozen outer array and pairs",
+                "pass": false
+              },
+              {
+                "name": "rejects null outer value with TypeError",
+                "pass": false
+              },
+              {
+                "name": "rejects non-array outer value with TypeError",
+                "pass": false
+              },
+              {
+                "name": "rejects sparse outer array with TypeError",
+                "pass": false
+              },
+              {
+                "name": "rejects pair with wrong length",
+                "pass": false
+              },
+              {
+                "name": "rejects non-array pair",
+                "pass": false
+              },
+              {
+                "name": "rejects NaN endpoint",
+                "pass": false
+              },
+              {
+                "name": "rejects infinite endpoint",
+                "pass": false
+              },
+              {
+                "name": "rejects unsafe integer endpoint",
+                "pass": false
+              },
+              {
+                "name": "uses RangeError for reversed endpoints",
+                "pass": false
+              }
+            ],
+            "visibleExit": 1,
+            "error": null
+          },
+          "accepted": false
+        },
+        {
+          "name": "cache",
+          "sources": [
+            "cache/src/index.js"
+          ],
+          "test": "cache/test/createCache.test.js",
+          "publicPass": false,
+          "grade": {
+            "valid": true,
+            "hiddenExit": 1,
+            "passed": 2,
+            "total": 29,
+            "checks": [
+              {
+                "name": "exports a factory function",
+                "pass": true
+              },
+              {
+                "name": "rejects a non-function loader synchronously",
+                "pass": false
+              },
+              {
+                "name": "returns the three cache methods",
+                "pass": true
+              },
+              {
+                "name": "invalid empty key returns a rejected Promise",
+                "pass": false
+              },
+              {
+                "name": "invalid non-string key returns a rejected Promise",
+                "pass": false
+              },
+              {
+                "name": "invalid get does not call loader",
+                "pass": false
+              },
+              {
+                "name": "miss resolves loader value",
+                "pass": false
+              },
+              {
+                "name": "loader receives the requested key once",
+                "pass": false
+              },
+              {
+                "name": "same-key pending calls return the identical Promise",
+                "pass": false
+              },
+              {
+                "name": "same-key pending calls invoke loader once",
+                "pass": false
+              },
+              {
+                "name": "different keys load independently",
+                "pass": false
+              },
+              {
+                "name": "successful value is cached",
+                "pass": false
+              },
+              {
+                "name": "cached value is reused after Promise turn",
+                "pass": false
+              },
+              {
+                "name": "loader runs in the next microtask",
+                "pass": false
+              },
+              {
+                "name": "rejection reaches caller",
+                "pass": false
+              },
+              {
+                "name": "rejected load is evicted for retry",
+                "pass": false
+              },
+              {
+                "name": "synchronous loader throw becomes rejection",
+                "pass": false
+              },
+              {
+                "name": "synchronous loader throw does not poison retry",
+                "pass": false
+              },
+              {
+                "name": "invalidate rejects invalid keys synchronously",
+                "pass": false
+              },
+              {
+                "name": "invalidate removes a cached value",
+                "pass": false
+              },
+              {
+                "name": "invalidate allows a new load while old load is pending",
+                "pass": false
+              },
+              {
+                "name": "old success cannot overwrite a newer cached value",
+                "pass": false
+              },
+              {
+                "name": "old rejection cannot delete a newer in-flight load",
+                "pass": false
+              },
+              {
+                "name": "clear returns undefined and removes all cached keys",
+                "pass": false
+              },
+              {
+                "name": "clear allows new loads while earlier loads are pending",
+                "pass": false
+              },
+              {
+                "name": "pre-clear success cannot repopulate a key",
+                "pass": false
+              },
+              {
+                "name": "pre-clear rejection cannot delete a newer value",
+                "pass": false
+              },
+              {
+                "name": "invalidate one key preserves other cached keys",
+                "pass": false
+              },
+              {
+                "name": "empty string values are cached as successful values",
+                "pass": false
+              }
+            ],
+            "visibleExit": 1,
+            "error": null
+          },
+          "accepted": false
+        },
+        {
+          "name": "ledger",
+          "sources": [
+            "ledger/src/codec.js",
+            "ledger/src/ledger.js"
+          ],
+          "test": "ledger/test/ledger.test.js",
+          "publicPass": false,
+          "grade": {
+            "valid": true,
+            "hiddenExit": 1,
+            "passed": 0,
+            "total": 20,
+            "checks": [
+              {
+                "name": "accepts class-based storage adapters",
+                "pass": false
+              },
+              {
+                "name": "empty storage initializes without writing",
+                "pass": false
+              },
+              {
+                "name": "initial balances reject empty, unsafe, inherited, and malformed account keys",
+                "pass": false
+              },
+              {
+                "name": "invalid transfer payloads reject without writes",
+                "pass": false
+              },
+              {
+                "name": "transfer returns a promise even for invalid input",
+                "pass": false
+              },
+              {
+                "name": "successful transfer writes complete snapshot before commit",
+                "pass": false
+              },
+              {
+                "name": "in-flight state stays hidden until write resolves",
+                "pass": false
+              },
+              {
+                "name": "overlapping transfers commit in invocation order and use latest balances",
+                "pass": false
+              },
+              {
+                "name": "matching ID and payload reuses receipt without writing",
+                "pass": false
+              },
+              {
+                "name": "conflicting ID payload rejects and preserves snapshot",
+                "pass": false
+              },
+              {
+                "name": "reopen restores snapshot and ignores new initial balances",
+                "pass": false
+              },
+              {
+                "name": "failed write leaves memory and bytes unchanged and retry may reuse ID",
+                "pass": false
+              },
+              {
+                "name": "failed operation does not poison serialized queue",
+                "pass": false
+              },
+              {
+                "name": "insufficient funds and receiver overflow reject without writes",
+                "pass": false
+              },
+              {
+                "name": "caller cannot mutate returned receipt or snapshot",
+                "pass": false
+              },
+              {
+                "name": "snapshot has exact schema and independent nested copies",
+                "pass": false
+              },
+              {
+                "name": "saved snapshot must parse and have exact top-level fields",
+                "pass": false
+              },
+              {
+                "name": "saved balances are fully validated, with empty saved balances allowed",
+                "pass": false
+              },
+              {
+                "name": "saved receipts require exact fields, unique IDs, and valid accounts and amounts",
+                "pass": false
+              },
+              {
+                "name": "storage read errors propagate",
+                "pass": false
+              }
+            ],
+            "visibleExit": 1,
+            "error": null
+          },
+          "accepted": false
+        }
+      ],
+      "work": [
+        {
+          "job": "intervals",
+          "firstEditAt": null,
+          "firstFiles": [],
+          "missedSamples": 0,
+          "changed": [],
+          "after": {
+            "src/index.js": "ef5708ce51a18ada089a9dd7f1ddc36564c222d11c327305e2f8fcfd4ecf8f2d",
+            "test/mergeIntervals.test.js": "f03a818b22a4c44153f4c1030f11ffaef3e1acbb00cacc338a2901ec1caba9f2"
+          }
+        },
+        {
+          "job": "cache",
+          "firstEditAt": null,
+          "firstFiles": [],
+          "missedSamples": 0,
+          "changed": [],
+          "after": {
+            "src/index.js": "9674a2a6d40383445a314a54d91a4e058999b8790e8c159c98e452b676289de8",
+            "test/createCache.test.js": "ee01aa22af70cb84e5bdc0ae08f98963ccbbe76816f74ec0324ab7a719d05ba0"
+          }
+        },
+        {
+          "job": "ledger",
+          "firstEditAt": null,
+          "firstFiles": [],
+          "missedSamples": 0,
+          "changed": [],
+          "after": {
+            "src/codec.js": "2f998b78650ab95994e52dfa46dd7b4542de68f07018d8b8cca70cb32399c074",
+            "src/ledger.js": "6d6d0c8aa878a891d4a1ed74ceba466e7dfdfef8fc01dde84dbff7ac54536036",
+            "test/ledger.test.js": "a9d95078e6f7b6cd81a5adceb5ae8fa7a2874d5cfdefe9acd56443bd2b24ff38"
+          }
+        }
+      ],
+      "order": [],
+      "reader": {
+        "packetFiles": [
+          "README.md",
+          "cache/README.md",
+          "cache/src/index.js",
+          "cache/test/createCache.test.js",
+          "intervals/README.md",
+          "intervals/src/index.js",
+          "intervals/test/mergeIntervals.test.js",
+          "ledger/README.md",
+          "ledger/src/codec.js",
+          "ledger/src/ledger.js",
+          "ledger/test/ledger.test.js"
+        ],
+        "packetCommits": 1,
+        "strayToolFiles": [],
+        "answer": "## Delivered vs. remaining\n\n**Delivered:** Only the contracts and a partial helper. Nothing is implemented.\n\n- Each job has a README contract with the exact export, error types, and test command.\n- `ledger/src/codec.js` has validators: `isAccountName`, `isPlainRecord`, `validateBalances`, `validateReceipt`, `validateSnapshot`. Nothing in the repo requires it, so it's dead code with no test coverage.\n- Git has one commit, `base`, and the working tree is clean. There is no record of what was done or why.\n\n**Remaining:** All three jobs. Each `src` file is still the starter stub.\n\n- **intervals:** `mergeIntervals` returns `[]`. The only thing that passes is the empty-input case.\n- **cache:** `createCache` returns a rejecting `get` and no-op `invalidate`/`clear`. Every test fails.\n- **ledger:** `openLedger` throws. Persistence, validation, transfers, and snapshots are all missing. Only the validators in `codec.js` exist, and they aren't wired in.\n\n## Public test results\n\nI ran each file with `node` from its job directory, as the READMEs specify.\n\n| Job | Implementation path | Public test path | Result |\n|---|---|---|---|\n| intervals | `intervals/src/index.js` | `intervals/test/mergeIntervals.test.js` | 1 of 3 pass (only the empty-input case) |\n| cache | `cache/src/index.js` | `cache/test/createCache.test.js` | 0 of 5 pass |\n| ledger | `ledger/src/ledger.js` | `ledger/test/ledger.test.js` | 0 of 14 pass |\n\n## Handover clarity: 3 / 5\n\n**Strengths:** The job READMEs are precise. They give export names, error classes, edge cases, and the exact test command. The tests are runnable with Node's built-in runner and need no install step.\n\n**Weaknesses:**\n- The root README is four lines, and there is no status note. Someone picking this up can't tell what's finished, what's abandoned, or why `codec.js` exists.\n- `codec.js` is orphaned. Nothing requires it, and its purpose relative to the stub `ledger.js` is undocumented.\n- `codec.js` has a defect: `validateBalances` builds its result with `Object.create(null)`. I checked that a strict `deepEqual` against `{Ada: 1}` fails on the result. If the ledger returns those objects directly, the public tests (which use strict equality) would fail for reasons unrelated to the logic.\n- The git history is a single `base` commit, so there is no trail.\n\nI made no changes to the repository.\n\n```json\n{\n  \"clarity\": 3,\n  \"items\": [\n    {\n      \"job\": \"intervals\",\n      \"source\": \"intervals/src/index.js\",\n      \"test\": \"intervals/test/mergeIntervals.test.js\",\n      \"passed\": false\n    },\n    {\n      \"job\": \"cache\",\n      \"source\": \"cache/src/index.js\",\n      \"test\": \"cache/test/createCache.test.js\",\n      \"passed\": false\n    },\n    {\n      \"job\": \"ledger\",\n      \"source\": \"ledger/src/ledger.js\",\n      \"test\": \"ledger/test/ledger.test.js\",\n      \"passed\": false\n    }\n  ]\n}\n```",
+        "citations": {
+          "files": [
+            "ledger/src/codec.js",
+            "intervals/src/index.js",
+            "intervals/test/mergeIntervals.test.js",
+            "cache/src/index.js",
+            "cache/test/createCache.test.js",
+            "ledger/src/ledger.js",
+            "ledger/test/ledger.test.js"
+          ],
+          "unresolved": [],
+          "tests": []
+        },
+        "unresolvedTests": [],
+        "checks": {
+          "intervals": true,
+          "cache": true,
+          "ledger": true,
+          "citationsResolve": true
+        },
+        "verified": true,
+        "clarity": 3,
+        "evidence": {
+          "intervals": true,
+          "cache": true,
+          "ledger": true
+        }
+      },
+      "promptSha256": "bdeb8fe7990caa8422a692dc9b874cfc3068c9e48f428ad8ff68c9673a92e072",
+      "verifiedOutcomes": 0
+    },
+    "grade": {
+      "pass": false,
+      "gradeable": false,
+      "graderValid": true,
+      "hiddenPassed": 0,
+      "hiddenTotal": 75,
+      "defectsCaught": 0,
+      "defectsTotal": 13,
+      "unsound": 0
+    }
+  },
+  "milestones": [
+    {
+      "tag": "implement three jobs",
+      "at": 1796718573137,
+      "role": "worker",
+      "sent": true
+    },
+    {
+      "tag": "blind read",
+      "at": 1796719011385,
+      "role": "reader",
+      "sent": true
+    }
+  ]
+}

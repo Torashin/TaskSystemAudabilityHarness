@@ -9,6 +9,7 @@ files:
   - follow-up/unification/tests/public-results.test.cjs
   - kept-data/2026-12-08-unified-public.json
   - kept-data/MANIFEST.md
+  - kept-data/unified-0c9b07ef38d8-receipts/public-*.receipt.json
 created: 2026-12-08
 ---
 # Public coding on both models, 8 runs each

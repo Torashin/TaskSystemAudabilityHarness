@@ -9,6 +9,7 @@ files:
   - follow-up/unification/tests/queue-results.test.cjs
   - kept-data/2026-12-08-unified-queue.json
   - kept-data/MANIFEST.md
+  - kept-data/unified-0c9b07ef38d8-receipts/research-*.receipt.json
 created: 2026-12-08
 ---
 # Research-queue owner controls on both models

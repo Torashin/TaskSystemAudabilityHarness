@@ -15,6 +15,14 @@ files:
   - follow-up/unification/tests/retain-receipts.test.cjs
   - .gitattributes
   - kept-data/2026-12-08-unified-ordinary.json
+  - kept-data/unified-0c9b07ef38d8-receipts/ordinary75-*.receipt.json
+  - kept-data/unified-0c9b07ef38d8-receipts/median-*.receipt.json
+  - follow-up/unification/record-results.cjs
+  - follow-up/unification/tests/record-results.test.cjs
+  - follow-up/unification/campaign.cjs
+  - follow-up/unification/tests/campaign.test.cjs
+  - follow-up/unification/decision.cjs
+  - follow-up/unification/tests/decision.test.cjs
 created: 2026-12-07
 ---
 # Ordinary coding on both models, both fixtures

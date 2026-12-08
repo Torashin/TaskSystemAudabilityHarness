@@ -65,6 +65,18 @@ Queue: 0 ready, 4 taken, 1 waiting, 10 done. So far: 10 items, 119 min, token us
 
 ## Stage updates
 
+### Repaired candidate
+
+The separate candidate at c6cdbe0 contains both startup repairs. Its Claude session-start and prompt hooks now pass under the same Windows permissions used to reproduce the failure. Its installed task command also opens and finishes a verified task for each assistant. The full short-path harness suite passed 440 tests with two skipped and the validator passed 21 checks. The subscription campaign measures the original pinned tree. Its results cannot establish token use or quality for the repaired tree.
+
+### Haiku candidate startup
+
+The first Haiku 75-check candidate recorded no edits or worker model turns. The native log reports that SessionStart and UserPromptSubmit tried to inspect the root of the C drive and Windows denied access. The reader ran. Receipt 6fbb7e90ae1879a3e6a245026c59c658c07e729d4c02974b52c95a0a9838e051 was reviewed and counted once. Deployed completed the same task. Both failing hooks have been reproduced offline under the same guard.
+
+### Luna 75-check coding results
+
+Three completed trials scored 75, 0 and 75 checks. They caught 26 of 39 seeded defects and had no tests fail on the reference implementation. Worker tokens totalled 2,298,437 and all roles used 2,626,050. The earlier candidate used 2,453,274 worker tokens and the deployed harness passed all 225 checks. The frozen candidate fails this quality rule. The isolated repair on fix/unified-installed-cli at 1a14a2f lets both installed commands open and finish a task with junction paths preserved. Its short-path suite passed 440 tests with two skipped and the validator passed 21 checks. Live comparisons continue on the original pin.
+
 ### Luna installed task command
 
 Luna ordinary coding trial 2 finished with 0 of 75 checks and zero edits. Its worker reported a missing .claude/checks/run.cjs. Replaying the installed task command in a fresh scratch Git folder passed with normal Node and failed with the same missing file when Node preserved the installed junction path. Trial 1 passed 75 of 75 with 13 of 13 defects. A separate local candidate branch tests the repair; all 60 scheduled trials still use the frozen tree.

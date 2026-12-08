@@ -138,7 +138,7 @@ function report(item, dir) {
   const rows = schedule(item).map(({ id, workload, provider, arm, repeat }) => {
     const identity = { id, workload, provider, arm, repeat }, file = path.resolve(dir, id + '.receipt.json');
     const r = readReceipt(file, identity, pin), grade = r.result?.grade;
-    return { ...identity, source: file, sha256: digest(file), ...tokenEvidence(r),
+    return { ...identity, source: path.relative(checkout, file).replaceAll('\\', '/'), sha256: digest(file), ...tokenEvidence(r),
       valid: !!(validTrial(r) && grade),
       stop: r.stop, error: r.error, cleanupError: r.cleanupError || null,
       ...(item === 'queue' ? researchGrade(grade) : { pass: handoffPass(grade) }) };

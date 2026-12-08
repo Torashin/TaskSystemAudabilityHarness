@@ -9,6 +9,7 @@ files:
   - follow-up/unification/tests/queue-results.test.cjs
   - kept-data/2026-12-08-unified-handoff.json
   - kept-data/MANIFEST.md
+  - kept-data/unified-0c9b07ef38d8-receipts/handoff-*.receipt.json
 created: 2026-12-08
 ---
 # Queue handoff from a plain request on both models

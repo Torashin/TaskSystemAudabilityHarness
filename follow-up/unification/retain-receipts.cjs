@@ -8,6 +8,22 @@ const { checkout, lib, digest } = require('./drivers/materials.cjs');
 const { readPin } = require('./qualification-results.cjs');
 const { schedule } = require('./subscription.cjs');
 
+function keepBytes(file, bytes, hash) {
+  if (fs.existsSync(file)) {
+    assert.equal(digest(file), hash, 'Retained file differs: ' + path.basename(file));
+    return;
+  }
+  const scratch = fs.mkdtempSync(path.join(path.dirname(file), '.publishing-'));
+  const staged = path.join(scratch, path.basename(file));
+  try {
+    fs.writeFileSync(staged, bytes, { flag: 'wx' });
+    fs.linkSync(staged, file);
+  } finally {
+    if (fs.existsSync(staged)) fs.unlinkSync(staged);
+    fs.rmdirSync(scratch);
+  }
+}
+
 function retain(item, root, live, pin) {
   const dir = 'unified-' + pin.commit.slice(0, 12) + '-receipts';
   const kept = path.join(root, 'kept-data'), target = path.join(kept, dir);
@@ -29,8 +45,7 @@ function retain(item, root, live, pin) {
       const rel = dir + '/' + name, prefix = '- [' + rel + '](' + rel + ') ';
       const existing = entries.find(line => line.startsWith(prefix));
       if (existing) assert(existing.startsWith(prefix + '`' + hash + '` '), 'Different hash already recorded for ' + name);
-      if (fs.existsSync(dest)) assert.equal(digest(dest), hash, 'Retained receipt changed: ' + name);
-      else fs.writeFileSync(dest, bytes, { flag: 'wx' });
+      keepBytes(dest, bytes, hash);
       if (!existing) {
         const cmd = 'node follow-up/unification/drivers/run.cjs ' +
           [req.workload, req.provider, req.arm, req.repeat, req.total, req.codex].join(' ');
@@ -51,4 +66,4 @@ if (require.main === module) {
     console.log(JSON.stringify(retain(item, checkout, path.join(profile.ROOT, 'unified-' + pin.commit), pin)));
   } catch (err) { console.error(err.message); process.exitCode = 1; }
 }
-module.exports = { retain };
+module.exports = { retain, keepBytes };
