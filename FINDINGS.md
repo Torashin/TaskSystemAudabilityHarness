@@ -8,6 +8,8 @@ When Node preserved directory junctions, the installed Claude and Codex task com
 
 The queue smoke test includes the absolute command path twice. At a 107-character harness path, the base and fix both emitted 2,181 bytes against its 2,154-byte limit. At 55 characters the fix emitted 2,077 bytes.
 
+The frozen Haiku ordinary-coding trial also hit a separate failure before its first model turn. Its session-start and prompt hooks tried to read drive-root metadata while resolving the installed task directory. Both hooks returned exit 2 in an offline Windows AppContainer replay. After switching to native junction resolution, both returned exit 0 with the same access rules.
+
 ## FYLD release qualification (7 December 2026)
 
 **Decision: keep deployed installed.** The repaired candidate does not meet the release rule fixed before the runs. It matched or beat deployed on research-queue control, Claude Code queue work and both ordinary-coding checks. It scored lower on the harder public coding task: a mean of 10.0 of 33 checks against 13.7 over the first three runs, and 11.6 against 15.1 over eight runs each.

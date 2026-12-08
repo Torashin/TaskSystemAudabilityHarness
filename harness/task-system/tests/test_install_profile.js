@@ -38,6 +38,15 @@ for (const provider of ['claude', 'codex']) {
 
 test('dedicated installs and hooks use only the active home for instructions', t => {
   const work = repo(t), primary = path.join(DIR, 'primary'), trial = path.join(DIR, 'trial'), second = path.join(DIR, 'second-trial');
+  // The Windows AppContainer can open the installed junction but cannot stat its drive root.
+  const guard = path.join(DIR, 'guarded-junction.cjs');
+  fs.writeFileSync(guard, `
+    const fs = require('node:fs'), resolve = fs.realpathSync;
+    fs.realpathSync = Object.assign((file, ...rest) => {
+      if (file === process.env.TEST_GUARDED_JUNCTION) throw Object.assign(new Error('Cannot stat drive root'), { code: 'EPERM' });
+      return resolve(file, ...rest);
+    }, { native: resolve.native });
+  `);
   for (const [home, marker] of [[primary, 'Primary note'], [trial, 'Trial note'], [second, 'Second note']]) {
     fs.mkdirSync(path.join(home, '.agents'), { recursive: true });
     fs.writeFileSync(path.join(home, '.agents/harness-local.md'), marker);
@@ -60,13 +69,15 @@ test('dedicated installs and hooks use only the active home for instructions', t
       const before = fs.readFileSync(file, 'utf8');
       assert.ok(before.includes(note));
       const digest = require('node:crypto').createHash('sha256').update(before).digest('hex');
-      const hook = spawnSync(process.execPath, [path.join(COPY, 'tools/dispatch.cjs'), provider, 'SessionStart'], {
-        cwd: work, encoding: 'utf8', env: { ...env, USERPROFILE: primary, HOME: primary,
-          [claude ? 'CLAUDE_CONFIG_DIR' : 'CODEX_HOME']: config },
-        input: JSON.stringify({ cwd: work, session_id: 'unique-' + path.basename(home) + provider, source: 'startup' }),
-      });
-      assert.equal(hook.status, 0, hook.stderr);
-      assert.ok(hook.stdout.includes(digest), hook.stdout);
+      for (const event of ['SessionStart', 'UserPromptSubmit']) {
+        const hook = spawnSync(process.execPath, ['--require', guard, path.join(COPY, 'tools/dispatch.cjs'), provider, event], {
+          cwd: work, encoding: 'utf8', env: { ...env, USERPROFILE: primary, HOME: primary,
+            TEST_GUARDED_JUNCTION: path.join(config, 'task-system'), [claude ? 'CLAUDE_CONFIG_DIR' : 'CODEX_HOME']: config },
+          input: JSON.stringify({ cwd: work, session_id: path.basename(home) + provider + event, source: 'startup' }),
+        });
+        assert.equal(hook.status, 0, hook.stderr);
+        assert.ok(hook.stdout.includes(digest), hook.stdout);
+      }
       assert.equal(fs.readFileSync(file, 'utf8'), before);
     }
   }

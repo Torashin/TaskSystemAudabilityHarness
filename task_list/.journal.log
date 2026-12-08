@@ -185,3 +185,6 @@
 2026-12-08 08:18:03 begin 97 open/97_resolve_installed_task_cli_dependencies_through_di.md session 01a2510a-cc47-7171-98a7-9410684bbe60
 2026-12-08 08:19:19 files add 97 FINDINGS.md
 2026-12-08 08:23:30 finish 97 done/97_resolve_installed_task_cli_dependencies_through_di.md
+2026-12-08 08:40:21 begin 98 open/98_resolve_installed_hook_paths_under_restricted_wind.md session 01a2510a-cc47-7171-98a7-9410684bbe60
+2026-12-08 08:43:08 finish-unchecked 98
+2026-12-08 08:43:28 finish 98 done/98_resolve_installed_hook_paths_under_restricted_wind.md

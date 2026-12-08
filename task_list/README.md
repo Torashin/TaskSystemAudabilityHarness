@@ -6,7 +6,8 @@
 In progress:
 - [96](open/96_ordinary_coding_on_both_models_both_fixtures.md) Ordinary coding on both models, both fixtures (session 01a2510a, begun 2026-12-07)
 
-Finished, newest first (25 of 71 in done/):
+Finished, newest first (25 of 72 in done/):
+- [98](done/98_resolve_installed_hook_paths_under_restricted_wind.md) Resolve installed hook paths under restricted Windows accounts (2026-12-08 08:43)
 - [97](done/97_resolve_installed_task_cli_dependencies_through_di.md) Resolve installed task CLI dependencies through directory junctions (2026-12-08 08:23)
 - [95](done/95_startup_size_per_assistant_and_pin_the_tree_for_th.md) Startup size per assistant, and pin the tree for the paid runs (2026-12-07)
 - [94](done/94_port_every_paid_check_to_both_assistants_and_dry_c.md) Port every paid check to both assistants and dry-check the ports (2026-12-07)
@@ -31,7 +32,6 @@ Finished, newest first (25 of 71 in done/):
 - [75](done/75_put_the_wait_for_go_rule_in_the_always_loaded_code.md) Put the wait-for-go rule in the always-loaded Codex instructions (2026-12-06 23:27)
 - [74](done/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md) Tell the queue-only Codex worker to pause and wait for the owner's go (2026-12-06 22:54)
 - [72](done/72_repair_fyld_queue_handoffs_and_candidate_profile_g.md) Repair FYLD queue handoffs and candidate profile guidance (2026-12-06 20:18)
-- [73](done/73_model_driven_research_queue_on_the_repaired_candid.md) Model-driven research queue on the repaired candidate and deployed (2026-12-06)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 16 in queue/.
 <!-- task.js board: end -->
