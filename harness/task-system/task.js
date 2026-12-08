@@ -25,7 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
-const SCRIPT_DIR = __dirname;
+const SCRIPT_DIR = fs.realpathSync.native(__dirname);  // Installed task-system links have no sibling checks folder.
 const SIZE = require(path.join(SCRIPT_DIR, "file-size.js"));  // the 800-line rule: start/lint/verify/audit + the size gate share it
 const TEMPLATE = path.join(SCRIPT_DIR, "template.md");
 const README_TEMPLATE = path.join(SCRIPT_DIR, "readme_template.md");

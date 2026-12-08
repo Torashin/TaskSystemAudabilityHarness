@@ -91,7 +91,8 @@ function hookRevision(provider) {
   const config = (claude ? process.env.CLAUDE_CONFIG_DIR : process.env.CODEX_HOME) || path.join(os.homedir(), '.' + provider);
   const file = path.join(config, claude ? 'CLAUDE.md' : 'AGENTS.md');
   const tasks = path.join(config, 'task-system');
-  if (fs.existsSync(tasks) && !path.relative(path.join(root, 'task-system'), fs.realpathSync(tasks))) {
+  // Native resolution opens the junction directly. Restricted Windows sessions cannot stat the drive root.
+  if (fs.existsSync(tasks) && !path.relative(path.join(root, 'task-system'), fs.realpathSync.native(tasks))) {
     const record = path.join(root, 'installation.json');
     const primary = fs.existsSync(record) && JSON.parse(fs.readFileSync(record, 'utf8')).instructions?.some(f => !path.relative(f, file));
     // A dedicated profile loads its own installed bytes even when the caller kept their ordinary HOME.
