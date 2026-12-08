@@ -16,7 +16,7 @@ Commit hashed results, compare capability and tokens per model, and apply every 
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 5 waiting, 0 done.
+Queue: 0 ready, 0 taken, 5 waiting, 1 done. So far: 1 item, 10 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -24,11 +24,11 @@ Queue: 0 ready, 1 taken, 5 waiting, 0 done.
 
 ## Now
 
-- r3-pin Pin the repaired candidate and the 53 trial schedule (task 101)
+- nothing running
 
 ## Done, newest first
 
-- nothing yet
+- **r3-pin Pin the repaired candidate and the 53 trial schedule**: measured (2026-12-08 09:12, task 101, 10 min). Verified six fresh installations, identical 6219 primary instruction bytes on both repaired models, one listed skill and four hooks. The schedule has 53 fresh trials. Every paid-equivalent subscription start checks the pin and its prior receipts. Results: kept-data/2026-12-08-repaired-qualification-pin-v2.json.
 
 ## Next
 
@@ -40,10 +40,10 @@ Queue: 0 ready, 1 taken, 5 waiting, 0 done.
 
 ## Waiting on other items
 
-- r3-ordinary Ordinary coding on the repaired candidate: waits on r3-pin (needs a result)
-- r3-public Public coding on the repaired candidate: waits on r3-pin (needs a result)
-- r3-queue Research queue on the repaired candidate: waits on r3-pin (needs a result)
-- r3-handoff Queue handoff on the repaired candidate: waits on r3-pin (needs a result)
+- r3-ordinary Ordinary coding on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
+- r3-public Public coding on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
+- r3-queue Research queue on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
+- r3-handoff Queue handoff on the repaired candidate: waits on r3-pin (needs a result: r3-pin's results row is not committed yet)
 - r3-decision Decide the repaired qualification: waits on r3-ordinary, r3-public, r3-queue, r3-handoff
 
 ## History
