@@ -17,7 +17,7 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 1 taken, 4 waiting, 10 done. So far: 10 items, 119 min, token usage unmeasured.
+Queue: 0 ready, 4 taken, 1 waiting, 10 done. So far: 10 items, 119 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -30,6 +30,9 @@ Queue: 0 ready, 1 taken, 4 waiting, 10 done. So far: 10 items, 119 min, token us
 ## Now
 
 - u2-ordinary Ordinary coding on both models, both fixtures (task 96)
+- u2-public Public coding on both models, 8 runs each (task 97)
+- u2-queue Research-queue owner controls on both models (task 98)
+- u2-handoff Queue handoff from a plain request on both models (task 99)
 
 ## Done, newest first
 
@@ -50,17 +53,25 @@ Queue: 0 ready, 1 taken, 4 waiting, 10 done. So far: 10 items, 119 min, token us
 
 ## Waiting on you
 
-- Queue paused: The approval review stopped the first live run before inference. Waiting for specific owner permission to send the staged private test material to OpenAI and Anthropic through the two subscriptions. Offline checks may continue..
+- nothing
 
 ## Waiting on other items
 
-- nothing
+- u2-decision Release decision for the unified candidate: waits on u2-ordinary, u2-public, u2-queue, u2-handoff
 
 ## History
 
 31 archived items. 15 saved results. [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl).
 
 ## Stage updates
+
+### Luna installed task command
+
+Luna ordinary coding trial 2 finished with 0 of 75 checks and zero edits. Its worker reported a missing .claude/checks/run.cjs. Replaying the installed task command in a fresh scratch Git folder passed with normal Node and failed with the same missing file when Node preserved the installed junction path. Trial 1 passed 75 of 75 with 13 of 13 defects. A separate local candidate branch tests the repair; all 60 scheduled trials still use the frozen tree.
+
+### Subscription runs
+
+Owner approved sending the staged harness instructions, fixture code, prompts and grading outputs to OpenAI through ChatGPT for Luna and to Anthropic through Claude Team for Haiku. The first Luna ordinary coding trial started after its pin check.
 
 ### Qualification baselines
 

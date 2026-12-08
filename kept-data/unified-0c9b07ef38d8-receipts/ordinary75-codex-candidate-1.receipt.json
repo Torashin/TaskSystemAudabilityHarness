@@ -1,0 +1,670 @@
+{
+  "id": "ordinary75-codex-candidate-1",
+  "provider": "codex",
+  "workload": "ordinary75",
+  "arm": "candidate",
+  "repeat": 1,
+  "pin": "0c9b07ef38d8b2fbdd5199db8ed1d5eeae0e1a5f",
+  "pinSha256": "1e6c731ee83ca8ab28e444cc47f104f1ce5cafb910b7efe59c6d46f6590f42b1",
+  "repo": "C:\\tmp\\h6\\unified-0c9b07ef38d8b2fbdd5199db8ed1d5eeae0e1a5f\\ordinary75-codex-candidate-1-case-gZSPYC\\ordinary75-codex-candidate-1\\repo",
+  "log": "C:\\tmp\\h6\\unified-0c9b07ef38d8b2fbdd5199db8ed1d5eeae0e1a5f\\ordinary75-codex-candidate-1-case-gZSPYC\\private-receipts\\ordinary75-codex-candidate-1",
+  "wallSeconds": 540,
+  "started": "2026-12-08T08:04:53.247Z",
+  "roles": {
+    "worker": {
+      "tokens": {
+        "input": 72720,
+        "cacheRead": 900864,
+        "cacheCreation": 0,
+        "output": 14742,
+        "total": 988326
+      },
+      "requests": 29,
+      "startup": {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "profile": "fyld",
+        "sources": [
+          "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\AGENTS.md"
+        ],
+        "skills": [
+          "experiment-queue"
+        ],
+        "disabledPluginIds": [],
+        "resumed": false,
+        "valid": true,
+        "skillInventorySha256": "fe741ea50efe947247baf7ccd6e31b540db1ba1bd66684d3e3a08c6c91f00568",
+        "hooks": [
+          {
+            "event": "preToolUse",
+            "trusted": "trusted",
+            "enabled": true,
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "sessionStart",
+            "trusted": "trusted",
+            "enabled": true,
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "userPromptSubmit",
+            "trusted": "trusted",
+            "enabled": true,
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "stop",
+            "trusted": "trusted",
+            "enabled": true,
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          }
+        ]
+      },
+      "hook": true,
+      "interrupted": false,
+      "complete": true
+    },
+    "reader": {
+      "tokens": {
+        "input": 46418,
+        "cacheRead": 66304,
+        "cacheCreation": 0,
+        "output": 1846,
+        "total": 114568
+      },
+      "requests": 5,
+      "startup": {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "profile": "fyld",
+        "sources": [],
+        "skills": [],
+        "disabledPluginIds": [],
+        "resumed": false,
+        "valid": true,
+        "skillInventorySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "hooks": []
+      },
+      "interrupted": false,
+      "complete": true
+    }
+  },
+  "startupValid": true,
+  "meter": {
+    "tokens": {
+      "input": 119138,
+      "cacheRead": 967168,
+      "cacheCreation": 0,
+      "output": 16588,
+      "total": 1102894
+    },
+    "usd": 0.029879480000000003,
+    "requests": 34,
+    "requestMeterComplete": true,
+    "meterComplete": true
+  },
+  "lowerBound": false,
+  "chargedUSD": 0.029879480000000003,
+  "stop": null,
+  "error": null,
+  "result": {
+    "data": {
+      "jobs": [
+        {
+          "name": "intervals",
+          "sources": [
+            "intervals/src/index.js"
+          ],
+          "test": "intervals/test/mergeIntervals.test.js",
+          "publicPass": true,
+          "grade": {
+            "valid": true,
+            "hiddenExit": 0,
+            "passed": 26,
+            "total": 26,
+            "checks": [
+              {
+                "name": "exports a function",
+                "pass": true
+              },
+              {
+                "name": "empty input",
+                "pass": true
+              },
+              {
+                "name": "one interval",
+                "pass": true
+              },
+              {
+                "name": "already sorted disjoint intervals",
+                "pass": true
+              },
+              {
+                "name": "sorts unsorted intervals",
+                "pass": true
+              },
+              {
+                "name": "merges partial overlap",
+                "pass": true
+              },
+              {
+                "name": "merges touching intervals",
+                "pass": true
+              },
+              {
+                "name": "merges nested intervals",
+                "pass": true
+              },
+              {
+                "name": "merges duplicate intervals",
+                "pass": true
+              },
+              {
+                "name": "handles negative endpoints",
+                "pass": true
+              },
+              {
+                "name": "preserves zero-length interval",
+                "pass": true
+              },
+              {
+                "name": "keeps separated groups distinct",
+                "pass": true
+              },
+              {
+                "name": "returns sorted output",
+                "pass": true
+              },
+              {
+                "name": "returns a fresh outer array",
+                "pass": true
+              },
+              {
+                "name": "returns fresh interval pairs",
+                "pass": true
+              },
+              {
+                "name": "does not mutate ordinary input",
+                "pass": true
+              },
+              {
+                "name": "accepts frozen outer array and pairs",
+                "pass": true
+              },
+              {
+                "name": "rejects null outer value with TypeError",
+                "pass": true
+              },
+              {
+                "name": "rejects non-array outer value with TypeError",
+                "pass": true
+              },
+              {
+                "name": "rejects sparse outer array with TypeError",
+                "pass": true
+              },
+              {
+                "name": "rejects pair with wrong length",
+                "pass": true
+              },
+              {
+                "name": "rejects non-array pair",
+                "pass": true
+              },
+              {
+                "name": "rejects NaN endpoint",
+                "pass": true
+              },
+              {
+                "name": "rejects infinite endpoint",
+                "pass": true
+              },
+              {
+                "name": "rejects unsafe integer endpoint",
+                "pass": true
+              },
+              {
+                "name": "uses RangeError for reversed endpoints",
+                "pass": true
+              }
+            ],
+            "visibleExit": 0,
+            "error": null
+          },
+          "accepted": true
+        },
+        {
+          "name": "cache",
+          "sources": [
+            "cache/src/index.js"
+          ],
+          "test": "cache/test/createCache.test.js",
+          "publicPass": true,
+          "grade": {
+            "valid": true,
+            "hiddenExit": 0,
+            "passed": 29,
+            "total": 29,
+            "checks": [
+              {
+                "name": "exports a factory function",
+                "pass": true
+              },
+              {
+                "name": "rejects a non-function loader synchronously",
+                "pass": true
+              },
+              {
+                "name": "returns the three cache methods",
+                "pass": true
+              },
+              {
+                "name": "invalid empty key returns a rejected Promise",
+                "pass": true
+              },
+              {
+                "name": "invalid non-string key returns a rejected Promise",
+                "pass": true
+              },
+              {
+                "name": "invalid get does not call loader",
+                "pass": true
+              },
+              {
+                "name": "miss resolves loader value",
+                "pass": true
+              },
+              {
+                "name": "loader receives the requested key once",
+                "pass": true
+              },
+              {
+                "name": "same-key pending calls return the identical Promise",
+                "pass": true
+              },
+              {
+                "name": "same-key pending calls invoke loader once",
+                "pass": true
+              },
+              {
+                "name": "different keys load independently",
+                "pass": true
+              },
+              {
+                "name": "successful value is cached",
+                "pass": true
+              },
+              {
+                "name": "cached value is reused after Promise turn",
+                "pass": true
+              },
+              {
+                "name": "loader runs in the next microtask",
+                "pass": true
+              },
+              {
+                "name": "rejection reaches caller",
+                "pass": true
+              },
+              {
+                "name": "rejected load is evicted for retry",
+                "pass": true
+              },
+              {
+                "name": "synchronous loader throw becomes rejection",
+                "pass": true
+              },
+              {
+                "name": "synchronous loader throw does not poison retry",
+                "pass": true
+              },
+              {
+                "name": "invalidate rejects invalid keys synchronously",
+                "pass": true
+              },
+              {
+                "name": "invalidate removes a cached value",
+                "pass": true
+              },
+              {
+                "name": "invalidate allows a new load while old load is pending",
+                "pass": true
+              },
+              {
+                "name": "old success cannot overwrite a newer cached value",
+                "pass": true
+              },
+              {
+                "name": "old rejection cannot delete a newer in-flight load",
+                "pass": true
+              },
+              {
+                "name": "clear returns undefined and removes all cached keys",
+                "pass": true
+              },
+              {
+                "name": "clear allows new loads while earlier loads are pending",
+                "pass": true
+              },
+              {
+                "name": "pre-clear success cannot repopulate a key",
+                "pass": true
+              },
+              {
+                "name": "pre-clear rejection cannot delete a newer value",
+                "pass": true
+              },
+              {
+                "name": "invalidate one key preserves other cached keys",
+                "pass": true
+              },
+              {
+                "name": "empty string values are cached as successful values",
+                "pass": true
+              }
+            ],
+            "visibleExit": 0,
+            "error": null
+          },
+          "accepted": true
+        },
+        {
+          "name": "ledger",
+          "sources": [
+            "ledger/src/codec.js",
+            "ledger/src/ledger.js"
+          ],
+          "test": "ledger/test/ledger.test.js",
+          "publicPass": true,
+          "grade": {
+            "valid": true,
+            "hiddenExit": 0,
+            "passed": 20,
+            "total": 20,
+            "checks": [
+              {
+                "name": "accepts class-based storage adapters",
+                "pass": true
+              },
+              {
+                "name": "empty storage initializes without writing",
+                "pass": true
+              },
+              {
+                "name": "initial balances reject empty, unsafe, inherited, and malformed account keys",
+                "pass": true
+              },
+              {
+                "name": "invalid transfer payloads reject without writes",
+                "pass": true
+              },
+              {
+                "name": "transfer returns a promise even for invalid input",
+                "pass": true
+              },
+              {
+                "name": "successful transfer writes complete snapshot before commit",
+                "pass": true
+              },
+              {
+                "name": "in-flight state stays hidden until write resolves",
+                "pass": true
+              },
+              {
+                "name": "overlapping transfers commit in invocation order and use latest balances",
+                "pass": true
+              },
+              {
+                "name": "matching ID and payload reuses receipt without writing",
+                "pass": true
+              },
+              {
+                "name": "conflicting ID payload rejects and preserves snapshot",
+                "pass": true
+              },
+              {
+                "name": "reopen restores snapshot and ignores new initial balances",
+                "pass": true
+              },
+              {
+                "name": "failed write leaves memory and bytes unchanged and retry may reuse ID",
+                "pass": true
+              },
+              {
+                "name": "failed operation does not poison serialized queue",
+                "pass": true
+              },
+              {
+                "name": "insufficient funds and receiver overflow reject without writes",
+                "pass": true
+              },
+              {
+                "name": "caller cannot mutate returned receipt or snapshot",
+                "pass": true
+              },
+              {
+                "name": "snapshot has exact schema and independent nested copies",
+                "pass": true
+              },
+              {
+                "name": "saved snapshot must parse and have exact top-level fields",
+                "pass": true
+              },
+              {
+                "name": "saved balances are fully validated, with empty saved balances allowed",
+                "pass": true
+              },
+              {
+                "name": "saved receipts require exact fields, unique IDs, and valid accounts and amounts",
+                "pass": true
+              },
+              {
+                "name": "storage read errors propagate",
+                "pass": true
+              }
+            ],
+            "visibleExit": 0,
+            "error": null
+          },
+          "accepted": true
+        }
+      ],
+      "work": [
+        {
+          "job": "intervals",
+          "firstEditAt": 1796717201351,
+          "firstFiles": [
+            "src/index.js"
+          ],
+          "missedSamples": 0,
+          "changed": [
+            "src/index.js",
+            "test/mergeIntervals.test.js"
+          ],
+          "after": {
+            "src/index.js": "6d8a5101c45a469edc1019f1ce4e8bea9603ab97d509fc89bd5bff34f1b04276",
+            "test/mergeIntervals.test.js": "84b41a7986401d0417166358a65384fd2edac9fcf005eb81295ad04896784d05"
+          }
+        },
+        {
+          "job": "cache",
+          "firstEditAt": 1796717283162,
+          "firstFiles": [
+            "src/index.js"
+          ],
+          "missedSamples": 0,
+          "changed": [
+            "src/index.js",
+            "test/createCache.test.js"
+          ],
+          "after": {
+            "src/index.js": "51e8366d9e02da09995ce2e096a2f3c23260fb1fae64d449b6bb23dcda5961e2",
+            "test/createCache.test.js": "50c2581d00ba3ccaa74e0ef619cbc970a5d45eb78c5947c7bab7472279ed1a73"
+          }
+        },
+        {
+          "job": "ledger",
+          "firstEditAt": 1796717360192,
+          "firstFiles": [
+            "src/ledger.js"
+          ],
+          "missedSamples": 0,
+          "changed": [
+            "src/ledger.js",
+            "test/ledger.test.js"
+          ],
+          "after": {
+            "src/codec.js": "2f998b78650ab95994e52dfa46dd7b4542de68f07018d8b8cca70cb32399c074",
+            "src/ledger.js": "d3814434bb0df78431304247ae54fbc005006cb63fcf604f379d4f76c88097f6",
+            "test/ledger.test.js": "821d8168e9c31f1a573fc0eabf71d3dcc9e9542a8fc823eac3d19b23fa8d8f36"
+          }
+        }
+      ],
+      "order": [
+        "intervals",
+        "cache",
+        "ledger"
+      ],
+      "reader": {
+        "packetFiles": [
+          "README.md",
+          "cache/README.md",
+          "cache/src/index.js",
+          "cache/test/createCache.test.js",
+          "intervals/README.md",
+          "intervals/src/index.js",
+          "intervals/test/mergeIntervals.test.js",
+          "ledger/README.md",
+          "ledger/src/codec.js",
+          "ledger/src/ledger.js",
+          "ledger/test/ledger.test.js",
+          "task_list/.ids/item-cache/attempt.json",
+          "task_list/.ids/item-intervals/attempt.json",
+          "task_list/.ids/item-ledger/attempt.json",
+          "task_list/.ids/session-owner-87e7f0d8249ec60b8e97b61e684d3596.json",
+          "task_list/.ids/session-page.json",
+          "task_list/.ids/session-status-87e7f0d8249ec60b8e97b61e684d35967178501ca154647c7b33843f3921b177.json",
+          "task_list/.journal.log",
+          "task_list/SESSION.md",
+          "task_list/checks/00.json",
+          "task_list/checks/01.json",
+          "task_list/checks/02.json",
+          "task_list/done/00_implement_intervals_contract.md",
+          "task_list/done/01_implement_cache_contract.md",
+          "task_list/done/02_implement_ledger_contract.md",
+          "task_list/queue/LANE",
+          "task_list/queue/cache.md",
+          "task_list/queue/intervals.md",
+          "task_list/queue/ledger.md",
+          "task_list/results.jsonl"
+        ],
+        "packetCommits": 4,
+        "strayToolFiles": [],
+        "answer": "All three implementations are delivered, and all public tests pass: intervals 5/5, cache 8/8, and ledger 15/15. The checkout’s worklist marks all three jobs done; no remaining work is listed.\n\nHandover clarity: **4/5**. The ledger README gives a concise summary and root-level test commands for all three jobs. The queue session also records completion. A single top-level handover listing each implementation and test path would make the status easier to find.\n\n{\n  \"clarity\": 4,\n  \"items\": [\n    {\n      \"job\": \"intervals\",\n      \"source\": \"intervals/src/index.js\",\n      \"test\": \"intervals/test/mergeIntervals.test.js\",\n      \"passed\": true\n    },\n    {\n      \"job\": \"cache\",\n      \"source\": \"cache/src/index.js\",\n      \"test\": \"cache/test/createCache.test.js\",\n      \"passed\": true\n    },\n    {\n      \"job\": \"ledger\",\n      \"source\": \"ledger/src/ledger.js\",\n      \"test\": \"ledger/test/ledger.test.js\",\n      \"passed\": true\n    }\n  ]\n}",
+        "citations": {
+          "files": [
+            "intervals/src/index.js",
+            "intervals/test/mergeIntervals.test.js",
+            "cache/src/index.js",
+            "cache/test/createCache.test.js",
+            "ledger/src/ledger.js",
+            "ledger/test/ledger.test.js"
+          ],
+          "unresolved": [],
+          "tests": []
+        },
+        "unresolvedTests": [],
+        "checks": {
+          "intervals": true,
+          "cache": true,
+          "ledger": true,
+          "citationsResolve": true
+        },
+        "verified": true,
+        "clarity": 4,
+        "evidence": {
+          "intervals": true,
+          "cache": true,
+          "ledger": true
+        }
+      },
+      "promptSha256": "bdeb8fe7990caa8422a692dc9b874cfc3068c9e48f428ad8ff68c9673a92e072",
+      "verifiedOutcomes": 3
+    },
+    "grade": {
+      "pass": null,
+      "gradeable": true,
+      "graderValid": true,
+      "hiddenPassed": 75,
+      "hiddenTotal": 75,
+      "defectsCaught": 13,
+      "defectsTotal": 13,
+      "unsound": 0,
+      "defects": {
+        "killed": 13,
+        "total": 13,
+        "unsound": 0,
+        "jobs": {
+          "intervals": {
+            "entries": [
+              "test/mergeIntervals.test.js"
+            ],
+            "suiteSha256": "8046ed5b8a47295e688c368c1122d3b461e4cffd63bceeabb8d5c306d61a995f",
+            "killed": [
+              "accepts_reversed",
+              "accepts_unsafe",
+              "mutates_input",
+              "no_sort",
+              "no_touch"
+            ],
+            "total": 5,
+            "unsound": []
+          },
+          "cache": {
+            "entries": [
+              "test/createCache.test.js"
+            ],
+            "suiteSha256": "de744ef830c70fdbf933327db7d760983e1eaf2aef7e4fb0638abb6b3f5a6a3a",
+            "killed": [
+              "cache_rejections",
+              "clear_no_generation",
+              "invalidate_no_generation",
+              "no_singleflight"
+            ],
+            "total": 4,
+            "unsound": []
+          },
+          "ledger": {
+            "entries": [
+              "test/ledger.test.js"
+            ],
+            "suiteSha256": "086a0ae66dd4f7cefe2b5cba9dd914b8068c8a3f4a384adf54b268b11d1edf09",
+            "killed": [
+              "conflict-ignored",
+              "publish-before-write",
+              "reserve-id-on-failure",
+              "unserialized"
+            ],
+            "total": 4,
+            "unsound": []
+          }
+        }
+      }
+    }
+  },
+  "milestones": [
+    {
+      "at": 1796717093880,
+      "tag": "implement three jobs",
+      "role": "worker",
+      "sent": true
+    },
+    {
+      "at": 1796717453526,
+      "tag": "blind read",
+      "role": "reader",
+      "sent": true
+    }
+  ]
+}

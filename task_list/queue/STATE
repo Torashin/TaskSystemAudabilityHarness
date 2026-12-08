@@ -1,1 +1,0 @@
-paused: The approval review stopped the first live run before inference. Waiting for specific owner permission to send the staged private test material to OpenAI and Anthropic through the two subscriptions. Offline checks may continue.

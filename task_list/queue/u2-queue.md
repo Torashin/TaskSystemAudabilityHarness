@@ -1,7 +1,9 @@
 ---
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 98
 id: u2-queue
 title: Research-queue owner controls on both models
-status: queued
+status: taken
 rank: 13
 waits_on: u2-pin:result
 adopt_if: 

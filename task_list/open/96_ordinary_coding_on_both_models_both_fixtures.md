@@ -10,6 +10,11 @@ files:
   - follow-up/unification/tests/subscription.test.cjs
   - kept-data/2026-12-07-unified-ordinary.json
   - kept-data/MANIFEST.md
+  - follow-up/unification/tests/subscription-runner.test.cjs
+  - follow-up/unification/retain-receipts.cjs
+  - follow-up/unification/tests/retain-receipts.test.cjs
+  - .gitattributes
+  - kept-data/2026-12-08-unified-ordinary.json
 created: 2026-12-07
 ---
 # Ordinary coding on both models, both fixtures
