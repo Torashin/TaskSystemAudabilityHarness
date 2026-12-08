@@ -1,9 +1,10 @@
 ---
+verdict: inconclusive
 session: 01a2510a-cc47-7171-98a7-9410684bbe60
 task: 97
 id: u2-public
 title: Public coding on both models, 8 runs each
-status: taken
+status: done
 rank: 12
 waits_on: u2-pin:result
 adopt_if: 
