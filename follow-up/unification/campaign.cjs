@@ -126,6 +126,7 @@ async function main() {
     if (fs.existsSync(pendingFile(board, job.task))) {
       execFileSync(process.execPath, [cli, 'finish', '--item', id, '--commit', message], { ...opts, stdio: 'inherit' });
     }
+    if (require('./decision.cjs').terminalGroup(checkout, item, pin)) continue;
     const expectedHash = interrupted(checkout, item, pin, job);
     if (!expectedHash) {
       if (committed(checkout, item, pin)) continue;
@@ -141,7 +142,7 @@ async function main() {
       '--commit', message], { ...opts, stdio: 'inherit' });
     assert(committed(checkout, item, pin), 'Failed to commit ' + id);
   }
-  console.log('All four comparisons have committed results.');
+  console.log('All four comparison outcomes are committed.');
 }
 
 if (require.main === module) main().catch(err => { console.error(err.message); process.exitCode = 1; });

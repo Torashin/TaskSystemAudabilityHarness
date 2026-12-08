@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { checkout, project, history, git, json, digest, lib } = require('./materials.cjs');
 
-const relativePin = 'kept-data/2026-12-08-repaired-qualification-pin.json';
+const relativePin = 'kept-data/2026-12-08-repaired-qualification-pin-v2.json';
 const previousPin = 'kept-data/2026-12-07-unified-qualification-pin.json';
 const controlsDir = 'kept-data/unified-0c9b07ef38d8-receipts';
 const benchmark = path.join(project, 'private/claude-day-benchmark');

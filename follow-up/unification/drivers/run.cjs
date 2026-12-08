@@ -6,13 +6,28 @@ const { checkout, lib, json, digest } = require('./materials.cjs');
 const { verify, relativePin } = require('./pin.cjs');
 const { readHold } = require('../../../harness/task-system/queue-hold.js');
 const { field, openTasks, sessionId } = require('../../../harness/task-system/lean-board.js');
-const { claimOf } = require('../../../harness/task-system/queue-claim.js');
+const { claimOf, withBoardLock } = require('../../../harness/task-system/queue-claim.js');
 
 const items = { public: 'public', research: 'queue', handoff: 'handoff', ordinary75: 'ordinary', median: 'ordinary' };
 const savedDeployed = { codex: ['public', 'research', 'ordinary75'], claude: ['handoff', 'median'] };
 const allowances = ['40.86', '8.66'];
 const usage = 'node follow-up/unification/drivers/run.cjs <public|research|handoff|ordinary75|median> <codex|claude> <candidate|deployed> <repeat> <approved additional USD> <approved additional Codex USD>';
-const save = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
+function startDir(root, base) {
+  const name = path.basename(base);
+  if (!/^unified-[a-f0-9]{40}$/.test(name)) throw Error('Expected a pinned trial directory');
+  return path.join(root, 'task_list', '.ids', name + '-starts');
+}
+
+function save(file, data, root = checkout) {
+  const bytes = JSON.stringify(data, null, 2) + '\n';
+  if (file.endsWith('.attempt.json')) {
+    // The second copy survives loss of the scratch disk between the model call and receipt retention.
+    const dir = startDir(root, path.dirname(file));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, path.basename(file)), bytes, { flag: 'wx', flush: true });
+  }
+  fs.writeFileSync(file, bytes, { flag: 'wx' });
+}
 
 function comparison(workload, provider) {
   const repeats = workload === 'public' ? (provider === 'codex' ? 7 : 6) : 3;
@@ -81,6 +96,36 @@ function checkOrder(req, rows) {
   if (req.id !== next) throw Error('Next scheduled run for this comparison: ' + (next || 'none'));
 }
 
+function checkHistory(base, pin, root = checkout) {
+  if (path.basename(base) !== 'unified-' + pin.commit) throw Error('Unexpected trial directory for pin');
+  const starts = startDir(root, base), dir = 'unified-' + pin.commit.slice(0, 12) + '-receipts';
+  const kept = path.join(root, 'kept-data'), pinHash = digest(path.join(root, relativePin));
+  withBoardLock(path.join(root, 'task_list'), 'qualification-receipts', () => {
+    const manifest = fs.readFileSync(path.join(kept, 'MANIFEST.md'), 'utf8').split(/\r?\n/);
+    for (const item of new Set(Object.values(items))) for (const req of schedule(item)) {
+      const name = req.id + '.receipt.json', attemptName = req.id + '.attempt.json';
+      const marker = path.join(starts, attemptName), attempt = path.join(base, attemptName);
+      const scratch = path.join(base, name), archived = path.join(kept, dir, name);
+      const rel = dir + '/' + name, prefix = '- [' + rel + '](' + rel + ') ';
+      const entries = manifest.filter(line => line.startsWith(prefix));
+      if (!entries.length && ![marker, attempt, scratch, archived].some(file => fs.existsSync(file))) continue;
+      if (![marker, attempt, scratch].every(file => fs.existsSync(file)) || digest(marker) !== digest(attempt)) {
+        throw Error('Reconcile the missing or changed trial start or receipt: ' + req.id);
+      }
+      const started = json(attempt), receipt = json(scratch);
+      for (const key of ['id', 'provider', 'arm', 'workload', 'repeat']) {
+        if (started[key] !== req[key] || receipt[key] !== req[key]) throw Error('Trial identity mismatch: ' + req.id);
+      }
+      if (receipt.pin !== pin.commit || receipt.pinSha256 !== pinHash) throw Error('Trial pin mismatch: ' + req.id);
+      if (!entries.length && !fs.existsSync(archived)) continue;
+      const hash = digest(scratch);
+      if (!fs.existsSync(archived) || digest(archived) !== hash || entries.length !== 1 || !entries[0].startsWith(prefix + '`' + hash + '` ')) {
+        throw Error('Reconcile the retained receipt, scratch bytes and manifest: ' + req.id);
+      }
+    }
+  });
+}
+
 async function execute(req, pin, base, runtime, allowance) {
   const { workload, provider, id } = req;
   const driver = require('./' + workload + '.cjs');
@@ -146,6 +191,7 @@ async function main(argv) {
   fs.mkdirSync(base, { recursive: true });
   const fd = fs.openSync(lock, 'wx');
   try {
+    checkHistory(base, pin);
     budget(base, req);
     const files = fs.readdirSync(base);
     const attempts = files.filter(n => n.endsWith('.attempt.json'));
@@ -166,4 +212,4 @@ if (require.main === module) {
   if (process.argv[2] === '--help') console.log(usage);
   else main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1; });
 }
-module.exports = { schedule, selection, headroom, checkOrder, budget, board, main };
+module.exports = { schedule, selection, headroom, checkOrder, checkHistory, save, budget, board, main };

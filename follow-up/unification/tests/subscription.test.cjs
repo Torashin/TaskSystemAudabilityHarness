@@ -145,17 +145,17 @@ test('the repaired report requires 16 new receipts, cites two original controls 
   for (const { workload, provider, arm, repeat, id } of schedule('ordinary')) {
     const ordinary = workload === 'ordinary75', codex = provider === 'codex';
     const names = ordinary ? ['worker', 'reader'] : ['worker'];
-      const roles = Object.fromEntries(names.map(name => [name, codex
-        ? { startup: { model: 'gpt-6-luna', effort: 'high' }, complete: true, tokens: { total: 10 } }
-        : { evidence: { model: 'claude-haiku-5-5' }, meter: { 'claude-haiku-5-5': {} } }]));
-      const meter = { tokens: { total: names.length * 10 } };
-      if (!codex) meter.sessions = names.map(name => ({ processes: [name], tokens: { total: 10 }, complete: true }));
-      const grade = ordinary ? { graderValid: true, hiddenTotal: 75, hiddenPassed: 75, defectsTotal: 13, defectsCaught: 13, unsound: 0 }
-        : { hiddenTotal: 7, hiddenPassed: 7, ownTestsPass: true, doneRecords: 1, openRecords: 0, codeCommitted: true };
-      const file = path.join(dir, id + '.receipt.json');
-      fs.writeFileSync(file, JSON.stringify({ id, provider, workload, arm, repeat, pin: pin.commit, pinSha256: pin.sha256, startupValid: true,
-        roles, meter, lowerBound: false, result: { grade: { ...grade, gradeable: true } } }));
-      written.push(file);
+    const roles = Object.fromEntries(names.map(name => [name, codex
+      ? { startup: { model: 'gpt-6-luna', effort: 'high' }, complete: true, tokens: { total: 10 } }
+      : { evidence: { model: 'claude-haiku-5-5' }, meter: { 'claude-haiku-5-5': {} } }]));
+    const meter = { tokens: { total: names.length * 10 } };
+    if (!codex) meter.sessions = names.map(name => ({ processes: [name], tokens: { total: 10 }, complete: true }));
+    const grade = ordinary ? { graderValid: true, hiddenTotal: 75, hiddenPassed: 75, defectsTotal: 13, defectsCaught: 13, unsound: 0 }
+      : { hiddenTotal: 7, hiddenPassed: 7, ownTestsPass: true, doneRecords: 1, openRecords: 0, codeCommitted: true };
+    const file = path.join(dir, id + '.receipt.json');
+    fs.writeFileSync(file, JSON.stringify({ id, provider, workload, arm, repeat, pin: pin.commit, pinSha256: pin.sha256, startupValid: true,
+      roles, meter, lowerBound: false, result: { grade: { ...grade, gradeable: true } } }));
+    written.push(file);
   }
   const result = run();
   assert.equal(result.liveRuns, 16);

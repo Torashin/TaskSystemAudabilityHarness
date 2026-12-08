@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { selection, headroom, checkOrder, budget, board } = require('../drivers/run.cjs');
+const { schedule, selection, headroom, checkOrder, checkHistory, save, budget, board } = require('../drivers/run.cjs');
 const { matchesStartup } = require('../drivers/claude.cjs');
 
 test('a cancellation on a taken item blocks a new paid start', () => {
@@ -22,6 +22,50 @@ test('later runs cannot raise either recorded campaign limit', () => {
   assert.doesNotThrow(() => budget(dir, req));
   assert.throws(() => budget(dir, { ...req, total: 11 }), /recorded campaign budget/);
   assert.throws(() => budget(dir, { ...req, codex: 1 }), /recorded campaign budget/);
+});
+
+test('a durable trial start and every retained receipt across groups must match scratch before another launch', t => {
+  const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+  const { relativePin } = require('../drivers/pin.cjs'), { digest } = require('../drivers/materials.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-history-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const pin = { commit: 'a'.repeat(40) }, base = path.join(root, 'scratch', 'unified-' + pin.commit);
+  const dir = 'unified-' + pin.commit.slice(0, 12) + '-receipts', archive = path.join(root, 'kept-data', dir);
+  fs.mkdirSync(archive, { recursive: true }); fs.mkdirSync(base, { recursive: true });
+  const pinFile = path.join(root, relativePin), manifest = path.join(root, 'kept-data/MANIFEST.md');
+  fs.writeFileSync(pinFile, JSON.stringify(pin)); fs.writeFileSync(manifest, '');
+  const req = schedule('public')[0], name = req.id + '.receipt.json';
+  const attempt = path.join(base, req.id + '.attempt.json'), receipt = path.join(base, name), kept = path.join(archive, name);
+  const check = () => checkHistory(base, pin, root);
+  assert.doesNotThrow(check);
+  save(attempt, req, root);
+  const attemptBytes = fs.readFileSync(attempt);
+  fs.unlinkSync(attempt);
+  assert.throws(check, /Reconcile the missing or changed trial start/);
+  assert.throws(() => save(attempt, req, root), /EEXIST/);
+  fs.writeFileSync(attempt, attemptBytes);
+  const data = { ...req, pin: pin.commit, pinSha256: digest(pinFile) };
+  save(receipt, data, root);
+  assert.doesNotThrow(check);
+  fs.copyFileSync(receipt, kept);
+  const citation = '- [' + dir + '/' + name + '](' + dir + '/' + name + ') `' + digest(kept) + '` from original command\n';
+  fs.writeFileSync(manifest, citation);
+  assert.doesNotThrow(check);
+  fs.writeFileSync(attempt, JSON.stringify({ ...req, repeat: 3 }));
+  assert.throws(check, /Reconcile the missing or changed trial start/);
+  fs.writeFileSync(attempt, attemptBytes);
+  for (const [updates, error] of [[{ pin: 'wrong' }, /pin mismatch/], [{ id: 'other' }, /identity mismatch/], [{ extra: true }, /scratch bytes/]]) {
+    fs.writeFileSync(receipt, JSON.stringify({ ...data, ...updates }));
+    assert.throws(check, error);
+  }
+  fs.copyFileSync(kept, receipt); fs.unlinkSync(kept);
+  assert.throws(check, /retained receipt/);
+  fs.copyFileSync(receipt, kept); fs.writeFileSync(manifest, '');
+  assert.throws(check, /manifest/);
+  fs.writeFileSync(manifest, citation); fs.unlinkSync(receipt);
+  assert.throws(check, /missing or changed trial start or receipt/);
+  fs.unlinkSync(attempt);
+  assert.throws(check, /missing or changed trial start or receipt/);
 });
 
 test('a missing instruction file or failed startup hook invalidates a Claude comparison', () => {

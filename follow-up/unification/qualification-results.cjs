@@ -133,6 +133,7 @@ function liveRow(file, expected, pin, r = readReceipt(file, expected, pin)) {
 }
 
 function deployedInputs(original, repaired) {
+  assert.notEqual(repaired.commit, original.commit, 'Expected the repaired qualification pin');
   assert.equal(repaired.deployedArchiveSha256, original.deployedArchiveSha256, 'Changed deployed archive');
   const before = original.startup.deployed.claude, after = repaired.startup.deployed.claude;
   for (const key of ['instructionBytes', 'skills', 'hooks']) assert.deepEqual(after[key], before[key], 'Changed deployed ' + key);
@@ -144,13 +145,16 @@ function deployedInputs(original, repaired) {
   const runner = 'follow-up/unification/drivers/run.cjs';
   const treatment = commit => {
     const code = git('show', commit + ':' + runner);
-    const start = code.indexOf('async function execute('), end = code.indexOf('\nif (require.main', start);
-    assert(start >= 0 && end > start, 'Cannot verify trial execution and role limits');
-    return code.slice(start, end);
+    const execution = code.match(/async function execute\([\s\S]*?\n\}(?=\n\nasync function main\()/);
+    const allocation = code.match(/const allowance = req\.provider[\s\S]*?;\n/);
+    const runtime = code.match(/const runtime = [^\n]+\n\s*await execute\([^\n]+/);
+    assert(execution && allocation && runtime, 'Cannot verify trial execution and role limits');
+    return [execution[0], allocation[0], runtime[0]].join('\n');
   };
-  assert.equal(treatment(repaired.commit), treatment(original.commit), 'Changed trial execution or role limits');
+  const originalTreatment = treatment(original.commit);
+  assert.equal(treatment(repaired.commit), originalTreatment, 'Changed trial execution or role limits');
   return { deployedArchiveSha256: original.deployedArchiveSha256, matchedInputs: inputs.length,
-    executionSha256: createHash('sha256').update(treatment(original.commit)).digest('hex') };
+    executionSha256: createHash('sha256').update(originalTreatment).digest('hex') };
 }
 
 function transferredControls(pin, frozen) {
