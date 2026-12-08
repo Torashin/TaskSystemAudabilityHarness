@@ -2,6 +2,12 @@
 
 *Updated 13 October 2026: "The lean harness as built (v2)" records what was built, with before and after examples, and what to improve and test next. Earlier the same day the resized Study 2 ran; lean meets the decision rule set before it ran (see "Resized Study 2: result"). Before that, 12 October 2026, after the Study 2 pilot: all 9 sessions run, graded and blind-reviewed. **Read "The isolation leak" below before using any harness-setup number:** four of the six pilot runs could see this study's own task board, and two of them were seriously affected. This file is the source of truth for findings and the proposed harness, and an owner-approved exception to the README-only documentation rule.*
 
+## Installed task command on Windows (8 December 2026)
+
+When Node preserved directory junctions, the installed Claude and Codex task commands both failed at `begin`. Each looked for `checks/run.cjs` inside the assistant's home. The command now resolves the installed task directory before loading its dependencies. A fresh-install regression for each assistant begins a coding task and closes it with a verified check.
+
+The queue smoke test includes the absolute command path twice. At a 107-character harness path, the base and fix both emitted 2,181 bytes against its 2,154-byte limit. At 55 characters the fix emitted 2,077 bytes.
+
 ## FYLD release qualification (7 December 2026)
 
 **Decision: keep deployed installed.** The repaired candidate does not meet the release rule fixed before the runs. It matched or beat deployed on research-queue control, Claude Code queue work and both ordinary-coding checks. It scored lower on the harder public coding task: a mean of 10.0 of 33 checks against 13.7 over the first three runs, and 11.6 against 15.1 over eight runs each.

@@ -6,7 +6,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { repo, env } = require('./queue-fixture.js');
+const { repo, env, as, ok, writeGoal } = require('./queue-fixture.js');
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-profile-'));
 test.after(() => fs.rmSync(DIR, { recursive: true, force: true }));
 const COPY = path.join(DIR, 'harness'), SAFE_HOME = path.join(DIR, 'safe-home');
@@ -15,6 +15,26 @@ const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'too
   { env: { ...process.env, USERPROFILE: SAFE_HOME, HOME: SAFE_HOME }, encoding: 'utf8', windowsHide: true, timeout: 300000 });
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
 const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
+
+for (const provider of ['claude', 'codex']) {
+  test('fresh installed ' + provider + ' CLI begins and verifies work with preserved junctions', t => {
+    const home = path.join(DIR, 'cli-' + provider), work = repo(t);
+    ok(run('install.cjs', '--home', home));
+    writeGoal(work);
+    ok(as(work, 'owner', 'queue', 'add', 'Check the installed CLI', '--id', 'repair'));
+    const cli = path.join(home, '.' + provider, 'task-system', 'task.js');
+    const call = (...args) => spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', cli, ...args], {
+      cwd: work, encoding: 'utf8', windowsHide: true, env: { ...env, HOME: home, USERPROFILE: home,
+        [provider === 'claude' ? 'CLAUDE_CODE_SESSION_ID' : 'CODEX_THREAD_ID']: 'installed-worker' },
+    });
+    ok(call('begin', '--from', 'repair', '--files', 'verify.cjs'));
+    fs.writeFileSync(path.join(work, 'verify.cjs'), "console.log('installed check passed');\n");
+    ok(call('finish', '--item', 'repair', '--verdict', 'adopted', '--run', 'node', 'verify.cjs'));
+    const result = JSON.parse(fs.readFileSync(path.join(work, 'task_list', 'results.jsonl'), 'utf8'));
+    const receipt = JSON.parse(fs.readFileSync(path.join(work, result.result.path), 'utf8'));
+    assert.deepEqual([result.verdict, receipt.exit, receipt.stdout.trim()], ['adopted', 0, 'installed check passed']);
+  });
+}
 
 test('dedicated installs and hooks use only the active home for instructions', t => {
   const work = repo(t), primary = path.join(DIR, 'primary'), trial = path.join(DIR, 'trial'), second = path.join(DIR, 'second-trial');
