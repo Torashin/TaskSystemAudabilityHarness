@@ -1,9 +1,10 @@
 ---
+verdict: failed
 session: 01a2510a-cc47-7171-98a7-9410684bbe60
 task: 96
 id: u2-ordinary
 title: Ordinary coding on both models, both fixtures
-status: taken
+status: done
 rank: 11
 waits_on: u2-pin:result
 adopt_if: 
