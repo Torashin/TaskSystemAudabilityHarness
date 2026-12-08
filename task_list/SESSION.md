@@ -17,7 +17,7 @@ Release only when quality passes and tokens stay within the agreed ceiling separ
 
 ## Queue status
 
-Queue: 0 ready, 0 taken, 1 waiting, 14 done. So far: 14 items, 971 min, token usage unmeasured.
+Queue: 0 ready, 0 taken, 0 waiting, 15 done. So far: 15 items, 971 min, token usage unmeasured.
 
 ## Latest changes
 
@@ -33,6 +33,7 @@ Queue: 0 ready, 0 taken, 1 waiting, 14 done. So far: 14 items, 971 min, token us
 
 ## Done, newest first
 
+- **u2-decision Release decision for the unified candidate**: measured (2026-12-08 09:02, task 100, 0 min). Keep deployed. The original candidate failed ordinary coding. The remaining trials moved to the repaired comparison. Results: kept-data/2026-12-08-unified-decision.json.
 - **u2-handoff Queue handoff from a plain request on both models**: inconclusive (2026-12-08 09:01, task 99, 53 min). The owner switched candidates before any handoff trials started.
 - **u2-queue Research-queue owner controls on both models**: inconclusive (2026-12-08 09:01, task 98, 54 min). The owner switched candidates before any queue trials started.
 - **u2-public Public coding on both models, 8 runs each**: inconclusive (2026-12-08 09:01, task 97, 55 min). The owner switched candidates before any public trials started.
@@ -54,7 +55,7 @@ Queue: 0 ready, 0 taken, 1 waiting, 14 done. So far: 14 items, 971 min, token us
 
 ## Waiting on you
 
-- Queue paused: Owner switched the remaining trials to a fresh comparison of the repaired candidate c6cdbe0. Do not start another original-pin trial. Preserve the in-flight trial and all original evidence..
+- nothing
 
 ## Waiting on other items
 

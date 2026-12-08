@@ -63,3 +63,5 @@ docker run --rm --pull never --network none --read-only --user 65534:65534 \
 - [unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-2.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-2.receipt.json) `39f93bd549af8b222c415e1708fe20fd88a29603f38c72b7e46545780ad8a92d` from `node follow-up/unification/drivers/run.cjs ordinary75 claude candidate 2 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.
 
 - [unified-0c9b07ef38d8-receipts/ordinary75-claude-deployed-2.receipt.json](unified-0c9b07ef38d8-receipts/ordinary75-claude-deployed-2.receipt.json) `d9dff428c40c5403c30fc09ec83de0127d38405ceaa392d649bfd9205291d226` from `node follow-up/unification/drivers/run.cjs ordinary75 claude deployed 2 44.81 9.01`. Read by `follow-up/unification/qualification-results.cjs`.
+
+- [2026-12-08-unified-decision.json](2026-12-08-unified-decision.json) `4dcaf7e97c07cd0b29474d3f3e3ba4765e8be90b7d07d5c00e6f72e45a636d3d` from `node follow-up/unification/decision.cjs`. Read by the queue and FINDINGS.md.

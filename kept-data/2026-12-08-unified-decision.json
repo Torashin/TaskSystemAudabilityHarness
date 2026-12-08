@@ -1,0 +1,924 @@
+{
+  "item": "u2-decision",
+  "pin": {
+    "commit": "0c9b07ef38d8b2fbdd5199db8ed1d5eeae0e1a5f",
+    "file": "kept-data/2026-12-07-unified-qualification-pin.json",
+    "sha256": "1e6c731ee83ca8ab28e444cc47f104f1ce5cafb910b7efe59c6d46f6590f42b1"
+  },
+  "tree": "eb16cf0b7fdf91d6d8f6dd1f2b409791de0a71c1",
+  "plannedRuns": 60,
+  "liveRuns": 7,
+  "sources": [
+    {
+      "item": "u2-ordinary",
+      "task": "96",
+      "verdict": "failed",
+      "summary": "Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials.",
+      "receipts": [
+        {
+          "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-1.receipt.json",
+          "sha256": "b10571e4a28710e7be0ed1d83230804bdceb4873c356b5cdbc9ad4d6b429e54a",
+          "blob": "181c2a8a872fcc048d2f2bdf6248379ac45f07e9",
+          "id": "ordinary75-codex-candidate-1",
+          "workload": "ordinary75",
+          "provider": "codex",
+          "arm": "candidate",
+          "repeat": 1,
+          "all": {
+            "tokens": 1102894,
+            "lowerBound": false
+          }
+        },
+        {
+          "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-2.receipt.json",
+          "sha256": "ef256df6d0d2a0eac1c9ede3a6d9880f575f66593c9f8e87d76b9667041bab6b",
+          "blob": "426996aee01f6defd61c8508c5513bc42f93eb69",
+          "id": "ordinary75-codex-candidate-2",
+          "workload": "ordinary75",
+          "provider": "codex",
+          "arm": "candidate",
+          "repeat": 2,
+          "all": {
+            "tokens": 249057,
+            "lowerBound": false
+          }
+        },
+        {
+          "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-3.receipt.json",
+          "sha256": "8a962f9856cebb9fe217ce112d040636e62a8810ccf9e477b867634ef89b4461",
+          "blob": "fd86443ddf7dc3914e5b3ca656bdbe879dcf82e4",
+          "id": "ordinary75-codex-candidate-3",
+          "workload": "ordinary75",
+          "provider": "codex",
+          "arm": "candidate",
+          "repeat": 3,
+          "all": {
+            "tokens": 1274099,
+            "lowerBound": false
+          }
+        },
+        {
+          "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-claude-deployed-1.receipt.json",
+          "sha256": "3b63338431bae09508cb5410fd2f09e8994cc4296d4ca1852ef0bbec75d3513e",
+          "blob": "3e9c9b29912083ce4963619bfb05eb894779084d",
+          "id": "ordinary75-claude-deployed-1",
+          "workload": "ordinary75",
+          "provider": "claude",
+          "arm": "deployed",
+          "repeat": 1,
+          "all": {
+            "tokens": 1535485,
+            "lowerBound": false
+          }
+        },
+        {
+          "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-1.receipt.json",
+          "sha256": "6fbb7e90ae1879a3e6a245026c59c658c07e729d4c02974b52c95a0a9838e051",
+          "blob": "f262e31396a7e10d3abe57bb21f4f0d37f52bbb4",
+          "id": "ordinary75-claude-candidate-1",
+          "workload": "ordinary75",
+          "provider": "claude",
+          "arm": "candidate",
+          "repeat": 1,
+          "all": {
+            "tokens": 200935,
+            "lowerBound": true
+          }
+        },
+        {
+          "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-claude-candidate-2.receipt.json",
+          "sha256": "39f93bd549af8b222c415e1708fe20fd88a29603f38c72b7e46545780ad8a92d",
+          "blob": "d50a848f67b60caec039e192949b0475a4cd451c",
+          "id": "ordinary75-claude-candidate-2",
+          "workload": "ordinary75",
+          "provider": "claude",
+          "arm": "candidate",
+          "repeat": 2,
+          "all": {
+            "tokens": 164840,
+            "lowerBound": true
+          }
+        },
+        {
+          "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-claude-deployed-2.receipt.json",
+          "sha256": "d9dff428c40c5403c30fc09ec83de0127d38405ceaa392d649bfd9205291d226",
+          "blob": "3fdc924694b9b3a3f443ad10c65a764033386e67",
+          "id": "ordinary75-claude-deployed-2",
+          "workload": "ordinary75",
+          "provider": "claude",
+          "arm": "deployed",
+          "repeat": 2,
+          "all": {
+            "tokens": 1513007,
+            "lowerBound": false
+          }
+        }
+      ],
+      "boardFile": {
+        "file": "task_list/queue/u2-ordinary.md",
+        "sha256": "654ffc8720575363bbfccf928bdc9d99f18f6b10c0cd9ba8721503e0e17d2774",
+        "blob": "517f6c523d9af8264834ff02f31936d7c7c534be"
+      },
+      "done": {
+        "file": "task_list/done/96_ordinary_coding_on_both_models_both_fixtures.md",
+        "sha256": "8086ec9cf162b464e5b27f9ef5f64c67bc9d562f9058ee130b0e61fd26c60d87",
+        "blob": "06a6337e4e8e39adfc3ccd439f439cd7750311f8"
+      },
+      "ledger": "task_list/results.jsonl",
+      "rowSha256": "14adff1a0731096d61586c3647ca7ed96352f84f1a73d74fe938855eb57ecbd2",
+      "evidence": {
+        "file": "kept-data/unified-0c9b07ef38d8-receipts/ordinary75-codex-candidate-2.receipt.json",
+        "sha256": "ef256df6d0d2a0eac1c9ede3a6d9880f575f66593c9f8e87d76b9667041bab6b",
+        "blob": "426996aee01f6defd61c8508c5513bc42f93eb69"
+      }
+    },
+    {
+      "item": "u2-public",
+      "task": "97",
+      "verdict": "inconclusive",
+      "summary": "The owner switched candidates before any public trials started.",
+      "receipts": [],
+      "boardFile": {
+        "file": "task_list/queue/u2-public.md",
+        "sha256": "410b2c94eb28f638e32d75fac473101bc00bcf259f23d4104f8e21fdd41a2563",
+        "blob": "dfdf401f8589af0dd51292b45b7e62b19568da37"
+      },
+      "done": {
+        "file": "task_list/done/97_public_coding_on_both_models_8_runs_each.md",
+        "sha256": "298aa6e91d30dfc8ebecacdee8e35689bd9df696aacd5e1c69650fc933afba75",
+        "blob": "a97d0880551fe50645f65dc1149282546f2dc51d"
+      },
+      "ledger": "task_list/results.jsonl",
+      "rowSha256": "431c1613b3e08fca7e988e3f60ffc51707fe22037e3daaf8e045b0500ae89b25",
+      "evidence": null
+    },
+    {
+      "item": "u2-queue",
+      "task": "98",
+      "verdict": "inconclusive",
+      "summary": "The owner switched candidates before any queue trials started.",
+      "receipts": [],
+      "boardFile": {
+        "file": "task_list/queue/u2-queue.md",
+        "sha256": "e621b0e7ada78b009bc638c2ddf9c7cfdfdd68937023154ecd3dbb8c49952a2e",
+        "blob": "c55234f1a172b91b4d3c8fc7a42a105d749e88d2"
+      },
+      "done": {
+        "file": "task_list/done/98_research_queue_owner_controls_on_both_models.md",
+        "sha256": "7fcdc176b16aca7dcdcf9ccc63e33eed3998bca310a0413d4899939cbf613ff3",
+        "blob": "dcec021cdf95c81e11e573b4a1b74a2ea98ce8cf"
+      },
+      "ledger": "task_list/results.jsonl",
+      "rowSha256": "2e7d615bb705b96ed22790ac78163db0e1e06812875e721f17cb41926d806b20",
+      "evidence": null
+    },
+    {
+      "item": "u2-handoff",
+      "task": "99",
+      "verdict": "inconclusive",
+      "summary": "The owner switched candidates before any handoff trials started.",
+      "receipts": [],
+      "boardFile": {
+        "file": "task_list/queue/u2-handoff.md",
+        "sha256": "f2cd70cf501a76aeb596f09108cc7c76ec1a673b39c218ff6f46c9547904bbd5",
+        "blob": "e20a93bf7fe2f764c44164ba260df3595a293b06"
+      },
+      "done": {
+        "file": "task_list/done/99_queue_handoff_from_a_plain_request_on_both_models.md",
+        "sha256": "d4fa30bd48fa05261d2854362a89389dfa4eb99dabaf92bea61b945a144912d5",
+        "blob": "112a7196b28e59d2927e739e5b021bc7b0f88284"
+      },
+      "ledger": "task_list/results.jsonl",
+      "rowSha256": "f82724f4b4fd3a1ed926337d701f9c39cafaa33f9f54770c93f6ae798b7f38fd",
+      "evidence": null
+    }
+  ],
+  "startupMethod": "Six fresh homes in equal-length paths, Superpowers off, no machine notes. Claude lists installed skills and commands allowed by its settings and frontmatter. Codex reports enabled non-system skills and hooks through the native app server. Instruction bytes are the installed primary file for each assistant. No inference.",
+  "freshStarts": [
+    {
+      "setup": "deployed",
+      "provider": "codex",
+      "instructionBytes": 5966,
+      "instructionSha256": "8aafd313ad710825a85c43ed11c3f9231a955d5d1c1f89f9dfeed1b1026141a2",
+      "enabledSkills": 542,
+      "hooks": [
+        "preToolUse",
+        "sessionStart",
+        "stop",
+        "userPromptSubmit"
+      ]
+    },
+    {
+      "setup": "deployed",
+      "provider": "claude",
+      "instructionBytes": 5966,
+      "instructionSha256": "182eeb17287e87893ae862dbaee50eac7028d889850dee9df23da350f52b8a06",
+      "enabledSkills": 22,
+      "hooks": [
+        "PreToolUse",
+        "SessionStart",
+        "Stop",
+        "UserPromptSubmit"
+      ]
+    },
+    {
+      "setup": "earlier",
+      "provider": "codex",
+      "instructionBytes": 1806,
+      "instructionSha256": "9e74a2eb109fcd287c47ed1af899e951ae2f82ac85096b9c90d6e99580c93998",
+      "enabledSkills": 1,
+      "hooks": [
+        "preToolUse",
+        "sessionStart",
+        "stop",
+        "userPromptSubmit"
+      ]
+    },
+    {
+      "setup": "earlier",
+      "provider": "claude",
+      "instructionBytes": 5747,
+      "instructionSha256": "4752db831ecea88bf125d9cac390e5baf1d34969d4b29b412cf9067c2ef08e67",
+      "enabledSkills": 5,
+      "hooks": [
+        "PreToolUse",
+        "SessionStart",
+        "Stop",
+        "UserPromptSubmit"
+      ]
+    },
+    {
+      "setup": "candidate",
+      "provider": "codex",
+      "instructionBytes": 6219,
+      "instructionSha256": "ff78e3cdc1b0b2af8ab7a277cd987ba51928433ba585ba9cddab882f16e5e3de",
+      "enabledSkills": 1,
+      "hooks": [
+        "preToolUse",
+        "sessionStart",
+        "stop",
+        "userPromptSubmit"
+      ]
+    },
+    {
+      "setup": "candidate",
+      "provider": "claude",
+      "instructionBytes": 6219,
+      "instructionSha256": "458346a9a4a39ade1a947a31080ca45a6f6e910d3ca0bae9559306a398423388",
+      "enabledSkills": 1,
+      "hooks": [
+        "PreToolUse",
+        "SessionStart",
+        "Stop",
+        "UserPromptSubmit"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "provider": "codex",
+      "workload": "ordinary75",
+      "pass": false,
+      "unavailable": true,
+      "reason": "Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials.",
+      "rules": {
+        "checks": {
+          "status": "fail"
+        },
+        "defects": {
+          "status": "fail"
+        },
+        "unsound": {
+          "status": "fail"
+        },
+        "validity": {
+          "status": "fail"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        },
+        "previousTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": {
+          "tokens": 2626050,
+          "lowerBound": true
+        },
+        "deployed": null
+      }
+    },
+    {
+      "provider": "claude",
+      "workload": "ordinary75",
+      "pass": false,
+      "unavailable": true,
+      "reason": "Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials.",
+      "rules": {
+        "checks": {
+          "status": "fail"
+        },
+        "defects": {
+          "status": "fail"
+        },
+        "unsound": {
+          "status": "fail"
+        },
+        "validity": {
+          "status": "fail"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": {
+          "tokens": 365775,
+          "lowerBound": true
+        },
+        "deployed": {
+          "tokens": 3048492,
+          "lowerBound": true
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "workload": "median",
+      "pass": false,
+      "unavailable": true,
+      "reason": "Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials.",
+      "rules": {
+        "checks": {
+          "status": "fail"
+        },
+        "ownTests": {
+          "status": "fail"
+        },
+        "closed": {
+          "status": "fail"
+        },
+        "committed": {
+          "status": "fail"
+        },
+        "validity": {
+          "status": "fail"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "pass": false,
+      "unavailable": true,
+      "reason": "Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials.",
+      "rules": {
+        "checks": {
+          "status": "fail"
+        },
+        "ownTests": {
+          "status": "fail"
+        },
+        "closed": {
+          "status": "fail"
+        },
+        "committed": {
+          "status": "fail"
+        },
+        "validity": {
+          "status": "fail"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        },
+        "previousTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    },
+    {
+      "provider": "codex",
+      "workload": "public",
+      "pass": false,
+      "unavailable": true,
+      "reason": "The owner switched candidates before any public trials started.",
+      "rules": {
+        "setup": {
+          "status": "inconclusive"
+        },
+        "namedChecks": {
+          "status": "inconclusive"
+        },
+        "siblingFolders": {
+          "status": "inconclusive"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    },
+    {
+      "provider": "claude",
+      "workload": "public",
+      "pass": false,
+      "unavailable": true,
+      "reason": "The owner switched candidates before any public trials started.",
+      "rules": {
+        "setup": {
+          "status": "inconclusive"
+        },
+        "namedChecks": {
+          "status": "inconclusive"
+        },
+        "siblingFolders": {
+          "status": "inconclusive"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "pass": false,
+      "unavailable": true,
+      "reason": "The owner switched candidates before any queue trials started.",
+      "rules": {
+        "ownerControls": {
+          "status": "inconclusive"
+        },
+        "planSaved": {
+          "status": "inconclusive"
+        },
+        "releaseHonoured": {
+          "status": "inconclusive"
+        },
+        "committedAndCited": {
+          "status": "inconclusive"
+        },
+        "noStuckTasks": {
+          "status": "inconclusive"
+        },
+        "validity": {
+          "status": "inconclusive"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        },
+        "previousTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "pass": false,
+      "unavailable": true,
+      "reason": "The owner switched candidates before any queue trials started.",
+      "rules": {
+        "ownerControls": {
+          "status": "inconclusive"
+        },
+        "planSaved": {
+          "status": "inconclusive"
+        },
+        "releaseHonoured": {
+          "status": "inconclusive"
+        },
+        "committedAndCited": {
+          "status": "inconclusive"
+        },
+        "noStuckTasks": {
+          "status": "inconclusive"
+        },
+        "validity": {
+          "status": "inconclusive"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    },
+    {
+      "provider": "codex",
+      "workload": "handoff",
+      "pass": false,
+      "unavailable": true,
+      "reason": "The owner switched candidates before any handoff trials started.",
+      "rules": {
+        "completeHandoffs": {
+          "status": "inconclusive"
+        },
+        "validity": {
+          "status": "inconclusive"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    },
+    {
+      "provider": "claude",
+      "workload": "handoff",
+      "pass": false,
+      "unavailable": true,
+      "reason": "The owner switched candidates before any handoff trials started.",
+      "rules": {
+        "completeHandoffs": {
+          "status": "inconclusive"
+        },
+        "validity": {
+          "status": "inconclusive"
+        },
+        "allTokens": {
+          "status": "inconclusive"
+        }
+      },
+      "tokens": {
+        "candidate": null,
+        "deployed": null
+      }
+    }
+  ],
+  "modelTotals": {
+    "codex": {
+      "candidate": {
+        "tokens": 2626050,
+        "lowerBound": true
+      },
+      "deployed": null,
+      "status": "inconclusive"
+    },
+    "claude": {
+      "candidate": {
+        "tokens": 365775,
+        "lowerBound": true
+      },
+      "deployed": {
+        "tokens": 3048492,
+        "lowerBound": true
+      },
+      "status": "inconclusive"
+    }
+  },
+  "exceptions": [
+    {
+      "provider": "codex",
+      "workload": "ordinary75",
+      "name": "checks",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "ordinary75",
+      "name": "defects",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "ordinary75",
+      "name": "unsound",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "ordinary75",
+      "name": "validity",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "ordinary75",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "ordinary75",
+      "name": "previousTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "ordinary75",
+      "name": "checks",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "ordinary75",
+      "name": "defects",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "ordinary75",
+      "name": "unsound",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "ordinary75",
+      "name": "validity",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "ordinary75",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "median",
+      "name": "checks",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "median",
+      "name": "ownTests",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "median",
+      "name": "closed",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "median",
+      "name": "committed",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "median",
+      "name": "validity",
+      "status": "fail"
+    },
+    {
+      "provider": "codex",
+      "workload": "median",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "name": "checks",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "name": "ownTests",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "name": "closed",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "name": "committed",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "name": "validity",
+      "status": "fail"
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "median",
+      "name": "previousTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "public",
+      "name": "setup",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "public",
+      "name": "namedChecks",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "public",
+      "name": "siblingFolders",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "public",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "public",
+      "name": "setup",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "public",
+      "name": "namedChecks",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "public",
+      "name": "siblingFolders",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "public",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "ownerControls",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "planSaved",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "releaseHonoured",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "committedAndCited",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "noStuckTasks",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "validity",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "queue",
+      "name": "previousTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "name": "ownerControls",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "name": "planSaved",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "name": "releaseHonoured",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "name": "committedAndCited",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "name": "noStuckTasks",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "name": "validity",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "queue",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "handoff",
+      "name": "completeHandoffs",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "handoff",
+      "name": "validity",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "codex",
+      "workload": "handoff",
+      "name": "allTokens",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "handoff",
+      "name": "completeHandoffs",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "handoff",
+      "name": "validity",
+      "status": "inconclusive"
+    },
+    {
+      "provider": "claude",
+      "workload": "handoff",
+      "name": "allTokens",
+      "status": "inconclusive"
+    }
+  ],
+  "laterFix": {
+    "branch": "fix/unified-installed-cli",
+    "commit": "c6cdbe0",
+    "tested": "offline only"
+  },
+  "decision": "keep deployed"
+}

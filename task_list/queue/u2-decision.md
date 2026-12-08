@@ -1,7 +1,10 @@
 ---
+verdict: measured
+session: 01a2510a-cc47-7171-98a7-9410684bbe60
+task: 100
 id: u2-decision
 title: Release decision for the unified candidate
-status: queued
+status: done
 rank: 15
 waits_on: u2-ordinary,u2-public,u2-queue,u2-handoff
 adopt_if: every Step 3 rule in PLAN.md holds on both models, and on each model the candidate's raw-token subtotal is settled as at most deployed's

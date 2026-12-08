@@ -1029,3 +1029,30 @@ Running Study 2 as originally designed (three setups on about 10 tasks) would co
 - blader/humanizer (AI-writing patterns from Wikipedia's Signs of AI writing): https://github.com/blader/humanizer
 - jscpd: https://github.com/kucherenko/jscpd ; vulture: https://github.com/jendrikseipp/vulture ; knip: https://github.com/webpro-nl/knip
 - Study evidence: `results/` (Study 1), `follow-up/study-002/` (Study 2; pilot sessions under `results/` and `pilot-b/results/`)
+
+## Unified candidate qualification at `0c9b07e`
+
+Keep deployed. The candidate missed or could not settle the following release checks.
+
+- Luna, 75-check coding — checks passed, seeded defects caught, tests failing on the reference, valid setup and grade (failed). all-role tokens against deployed, tokens against the earlier candidate (inconclusive).
+- Haiku, 75-check coding — checks passed, seeded defects caught, tests failing on the reference, valid setup and grade (failed). all-role tokens against deployed (inconclusive).
+- Luna, median coding — checks passed, own tests passed, task closed, code committed, valid setup and grade (failed). all-role tokens against deployed (inconclusive).
+- Haiku, median coding — checks passed, own tests passed, task closed, code committed, valid setup and grade (failed). all-role tokens against deployed, tokens against the earlier candidate (inconclusive).
+- Luna, public coding — valid setup, named checks passed, sibling folders accepted, all-role tokens against deployed (inconclusive).
+- Haiku, public coding — valid setup, named checks passed, sibling folders accepted, all-role tokens against deployed (inconclusive).
+- Luna, research queue — owner controls passed, plan saved, go-ahead respected, results committed and cited, completed queue items with closed tasks, valid setup and grade, all-role tokens against deployed, tokens against the earlier candidate (inconclusive).
+- Haiku, research queue — owner controls passed, plan saved, go-ahead respected, results committed and cited, completed queue items with closed tasks, valid setup and grade, all-role tokens against deployed (inconclusive).
+- Luna, queue handoff — complete handoffs, valid setup and grade, all-role tokens against deployed (inconclusive).
+- Haiku, queue handoff — complete handoffs, valid setup and grade, all-role tokens against deployed (inconclusive).
+
+u2-ordinary closed failed with 7 verified receipts and no usable qualification report. Luna passed 150 of 225 checks. Two Haiku candidate workers failed at startup. Two deployed Haiku controls finished. The owner redirected the remaining trials.
+
+u2-public closed inconclusive with 0 verified receipts and no usable qualification report. The owner switched candidates before any public trials started.
+
+u2-queue closed inconclusive with 0 verified receipts and no usable qualification report. The owner switched candidates before any queue trials started.
+
+u2-handoff closed inconclusive with 0 verified receipts and no usable qualification report. The owner switched candidates before any handoff trials started.
+
+The separate fixes on `fix/unified-installed-cli` at `c6cdbe0` have offline test results only.
+
+The [qualification decision](kept-data/2026-12-08-unified-decision.json) records receipts for 7 of 60 scheduled trials, the baselines, startup measurements and token totals.
