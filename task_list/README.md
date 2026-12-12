@@ -5,7 +5,14 @@
 
 In progress: none.
 
-Finished, newest first (25 of 70 in done/):
+Finished, newest first (25 of 77 in done/):
+- [102](done/102_publish_three_harness_branches_and_define_the_rele.md) Publish three harness branches and define the release tests (2026-12-12 18:39)
+- [101](done/101_pin_the_repaired_candidate_and_the_53_trial_schedu.md) Pin the repaired candidate and the 53 trial schedule (2026-12-08 09:12)
+- [100](done/100_release_decision_for_the_unified_candidate.md) Release decision for the unified candidate (2026-12-08 09:02)
+- [99](done/99_queue_handoff_from_a_plain_request_on_both_models.md) Queue handoff from a plain request on both models (2026-12-08 09:01)
+- [98](done/98_research_queue_owner_controls_on_both_models.md) Research-queue owner controls on both models (2026-12-08 09:01)
+- [97](done/97_public_coding_on_both_models_8_runs_each.md) Public coding on both models, 8 runs each (2026-12-08 09:01)
+- [96](done/96_ordinary_coding_on_both_models_both_fixtures.md) Ordinary coding on both models, both fixtures (2026-12-08 09:01)
 - [95](done/95_startup_size_per_assistant_and_pin_the_tree_for_th.md) Startup size per assistant, and pin the tree for the paid runs (2026-12-07 16:21)
 - [94](done/94_port_every_paid_check_to_both_assistants_and_dry_c.md) Port every paid check to both assistants and dry-check the ports (2026-12-07 16:16)
 - [93](done/93_parity_tests_on_installed_homes_that_fail_if_the_m.md) Parity tests on installed homes that fail if the models' harnesses split again (2026-12-07 15:48)
@@ -24,15 +31,8 @@ Finished, newest first (25 of 70 in done/):
 - [80](done/80_codex_ordinary_coding_on_the_release_tree.md) Codex ordinary coding on the release tree (2026-12-07 02:23)
 - [79](done/79_claude_code_ordinary_coding_on_the_release_tree_an.md) Claude Code ordinary coding on the release tree and deployed (2026-12-07 01:44)
 - [78](done/78_harder_public_coding_task_for_the_queue_only_profi.md) Harder public coding task for the queue-only profile (2026-12-07 01:41)
-- [77](done/77_claude_code_queue_run_on_the_repaired_candidate.md) Claude Code queue run on the repaired candidate (2026-12-07 00:43)
-- [76](done/76_queue_runs_on_the_fixed_candidate.md) Queue runs on the fixed candidate (2026-12-07 00:37)
-- [73](done/73_model_driven_research_queue_on_the_repaired_candid.md) Model-driven research queue on the repaired candidate and deployed (2026-12-07 00:37)
-- [75](done/75_put_the_wait_for_go_rule_in_the_always_loaded_code.md) Put the wait-for-go rule in the always-loaded Codex instructions (2026-12-06 23:27)
-- [74](done/74_tell_the_queue_only_codex_worker_to_pause_and_wait.md) Tell the queue-only Codex worker to pause and wait for the owner's go (2026-12-06 22:54)
-- [72](done/72_repair_fyld_queue_handoffs_and_candidate_profile_g.md) Repair FYLD queue handoffs and candidate profile guidance (2026-12-06 20:18)
-- [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 16 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

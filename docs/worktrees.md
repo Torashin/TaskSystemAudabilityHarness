@@ -1,6 +1,8 @@
 # Worktrees and recovery
 
-27 November 2026. Use the primary checkout at `C:/Users/james/Documents/TaskSystemAudabilityHarness` on `dev` for the next session. It supplies the installed harness. [Release check](../PLAN.md#weekend-release-check)
+12 December 2026. The primary checkout supplies the installed harness. Its detached revision `19a7656` plus the local kept-data rule matches the harness on `dev`. Leave the live files and board in place. Work on `candidate` in `private/candidate-review`. See the [comparison and release rules](qualification.md).
+
+Local refs under `refs/archive/2026-12-12/` preserve the seven original branch tips by name. Run `git for-each-ref refs/archive/2026-12-12` to list them. The merge preview and installed CLI checkouts remain at `374a232` and `c6cdbe0` with detached heads. The merged history retains each original board at its own commit.
 
 ## Study 6 archive
 

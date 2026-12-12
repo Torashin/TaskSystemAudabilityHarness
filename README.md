@@ -9,7 +9,9 @@
 
 For a coding task, it saves the goal, changes and test results in your repository. For a queue, it also saves the order of work and gives you a live page where you can follow each result.
 
-The lean Codex profile pairs Superpowers 7.0.2 with Fyld’s task records and verified queue handoffs. The four-way comparison covers everyday coding, audited coding and owner-steered research. [Install the lean profile](harness/README.md#lean-codex-profile-for-coding-and-queues) · [Before and after](follow-up/fyld-queue/four-way/before-and-after.md)
+**candidate | Under evaluation** · [Published main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main) · [Live PC dev](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/dev) · [Branch differences, results and release tests](docs/qualification.md)
+
+Candidate adds a shared installer, skill selection and queue instructions for Claude Code and Codex, plus Windows path repairs. Keep dev installed during testing. The repaired build has yet to beat either baseline. The [four-way comparison](follow-up/fyld-queue/four-way/before-and-after.md) covers an earlier profile.
 
 <details>
 <summary><strong>What you want to do</strong></summary>
