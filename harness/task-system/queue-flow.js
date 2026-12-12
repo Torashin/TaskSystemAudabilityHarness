@@ -38,11 +38,11 @@ function receipt(root, result) {
   if (!result) return null;
   const file = safePath(root, result.path, 'file');
   let data = result.data, changed = false;
-  // Large receipts have only a path and hash in the ledger. A newer file at that path belongs to a different run.
-  if (data == null && file && result.sha256 && /\.json$/i.test(file)) {
+  // Even when the ledger holds a copy, the link may now lead to another run.
+  if (file && result.sha256) {
     const bytes = fs.readFileSync(file);
     changed = createHash('sha256').update(bytes).digest('hex') !== result.sha256;
-    if (!changed) {
+    if (!changed && data == null && /\.json$/i.test(file)) {
       try { data = JSON.parse(bytes.toString('utf8')); }
       catch (error) { if (!(error instanceof SyntaxError)) throw error; }
     }

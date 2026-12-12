@@ -12,7 +12,9 @@ const check = ['finish', '--item', 'repair', '--verdict', 'adopted', '--run', 'n
 
 test('finish help gives the first-pass command without opening a board', t => {
   const root = repo(t);
-  assert.match(ok(as(root, 'W', 'finish', '--help')), /--verdict adopted --run <program>/);
+  const help = ok(as(root, 'W', 'finish', '--help'));
+  assert.match(help, /Put --run last/);
+  assert.match(help, /--verdict measured --result .*--checked .*--summary/);
   assert.equal(fs.existsSync(path.join(root, 'task_list')), false);
 });
 
@@ -25,6 +27,19 @@ function fixture(t, script) {
   ok(as(root, 'W', 'begin', '--from', 'repair', '--files', 'a.py,verify.cjs'));
   return root;
 }
+
+test('the coding example commits the finding and sends only test arguments to the program', t => {
+  const root = fixture(t, 'console.log("ok");\n');
+  const help = ok(as(root, 'W', 'finish', '--help'));
+  const example = help.split('\n').find(line => line.includes('--verdict adopted'));
+  const args = example.slice(example.indexOf('finish --item')).match(/"[^"]*"|\S+/g)
+    .map(word => word.replaceAll('"', '').replace('<id>', 'repair'));
+  ok(as(root, 'W', ...args));
+  const row = JSON.parse(ok(git(root, 'show', 'HEAD:task_list/results.jsonl')));
+  assert.equal(row.summary, args[args.indexOf('--summary') + 1]);
+  assert.equal(ok(git(root, 'log', '-1', '--format=%s')).trim(), args[args.indexOf('--commit') + 1]);
+  assert.deepEqual(row.result.data.argv, ['node', 'verify.cjs']);
+});
 
 test('one passing execution closes the repaired item and its committed evidence releases the reader', t => {
   const root = fixture(t, [

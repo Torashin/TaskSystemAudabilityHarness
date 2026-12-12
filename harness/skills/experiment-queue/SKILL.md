@@ -17,7 +17,17 @@ When the owner asks to see the order and wait, run `T queue pause "<owner's word
 
 On the owner's go, run `T queue release`. If you are the worker, find and claim the first ready job in the same shell call after release succeeds. Use `T next`, then `T begin --from <id> --files <paths>` before editing. The owner can steer from a separate chat. Workers do the jobs. Add `--lane <worker>` for a named assignment or `--model <label>` for a model assignment. Match the model on the worker's claim with `--model` or `HARNESS_MODEL`. Give helpers distinct `T next <id> --brief` outputs. Use `--brief --compact` for a short research handoff. Each worker claims and finishes its own item.
 
-Check the inputs in the brief. Record missing evidence. For a fix, reproduce the failure and run its regression. Use `T finish --item <id> --verdict adopted --commit "<one line>" --run <program> <args>`. A passing check records its inputs and output. For research use `T finish --item <id> --verdict measured --result <file> --checked "<command> -> <result>" --summary "<finding>" --commit "<one line>"`. Commit the result and its citation. Record failed or inconclusive work with its cause. Run `T next` again. Stop on a pause or when no item is ready and no proposal waits. If the queue is stuck, correct the named wait or skip the blocked item with its reason.
+Check the inputs in the brief. Record missing evidence.
+
+- For code, reproduce the failure and replace `node verify.cjs` with the regression test. Put `--run` last. Everything after it goes to the test.
+
+  `T finish --item <id> --verdict adopted --summary "<what passed>" --commit "<commit message>" --run node verify.cjs`
+
+- For research, save each run to a separate file. Say what changed, what you found and what follows.
+
+  `T finish --item <id> --verdict measured --result <file> --checked "<command> -> <result>" --summary "<finding>" --commit "<commit message>"`
+
+Record failed or inconclusive work with its cause. Run `T next` again. Stop on a pause or when no item is ready and no proposal waits. If the queue is stuck, correct the named wait or skip the blocked item with its reason.
 
 ## Owner controls
 

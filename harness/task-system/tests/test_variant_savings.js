@@ -122,7 +122,8 @@ test('a claim prints the job brief, and next reprints it with the latest owner w
   assert.match(claim, /^Job baseline: Baseline run$/m);
   assert.match(claim, /^Goal: Measure the baseline on both walks$/m);
   assert.match(claim, /^Files: measurements\/baseline\.result\.json$/m);
-  assert.match(claim, /^Evidence: node ".*task\.js" finish --item baseline --commit/m);
+  assert.match(claim, /Put --run last/);
+  assert.match(claim, /^node ".*task\.js" finish --item baseline --verdict adopted .*--summary .*--commit .*--run node verify\.cjs$/m);
   const full = ok(as(root, 'OTHER', 'next', 'filtering', '--brief'));
   const brief = claim.slice(claim.indexOf('Job baseline'));
   assert.ok(brief.length < full.length / 2, brief.length + ' vs ' + full.length);

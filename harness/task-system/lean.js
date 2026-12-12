@@ -398,7 +398,11 @@ function run(cmd, argv, board) {
     if (argv.length !== 1) die("usage: task.js queue flow");
     return say(require("./queue-flow.js").write(board));
   }
-  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") return say('task.js finish --checked "<command> -> <result>" [--left <text>]\nCoding item: task.js finish --item <id> --verdict adopted --run <program> [args]\nResearch item: task.js finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary <outcome>');
+  if (cmd === "finish" && argv.length === 1 && argv[0] === "--help") {
+    const { CLI, finishHelp } = require("./job-brief.js");
+    return say(CLI + ' finish --checked "<command> -> <result>" [--left <text>]\n' + finishHelp("<id>") +
+      "\nFor failed or inconclusive work, use --verdict failed or --verdict inconclusive and explain why in --summary.");
+  }
   if (cmd === "queue" && (argv[0] === "--help" || argv[0] === "help")) return say(queue.USAGE);
   const a = parse(cmd, argv), session = sessionId();
   if (!context.enabled) return command(cmd, a, board);

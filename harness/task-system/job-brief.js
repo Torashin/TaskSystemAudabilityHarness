@@ -14,6 +14,16 @@ function ownerWords(taskRoot, queue) {
   return { direction: queue.itemDirections(queue.items(taskRoot)).at(-1), steer: queue.steerLines(taskRoot).at(-1) };
 }
 
+function finishHelp(id) {
+  const finish = CLI + " finish --item " + id;
+  return [
+    "For code, use your actual test command. Put --run last. Everything after it goes to the test.",
+    finish + ' --verdict adopted --summary "<what passed>" --commit "<commit message>" --run node verify.cjs',
+    "For a measurement, save each run to a separate file.",
+    finish + ' --verdict measured --result <file> --checked "<command> -> <outcome>" --summary "<finding>" --commit "<commit message>"',
+  ].join("\n");
+}
+
 function jobBrief(item, files, { direction, steer } = {}) {
   const plan = flat(section(item.text, "Plan"));
   return [
@@ -21,8 +31,7 @@ function jobBrief(item, files, { direction, steer } = {}) {
     "Goal: " + flat(section(item.text, "Goal")),
     ...(plan && plan !== "1. " + item.title ? ["Plan: " + plan] : []),
     "Files: " + files.join(", "),
-    "Evidence: " + CLI + " finish --item " + item.id + ' --commit "<one line>", then --verdict adopted --run <test> [args] for code,' +
-      ' or --verdict <measured|inconclusive|failed> --result <file> --checked "<command> -> <outcome>" --summary "<finding>" for a measurement.',
+    finishHelp(item.id),
     ...(direction ? ["Latest owner instruction: " + flat(direction).replace(/^- /, "")] : []),
     ...(steer ? ["Latest plan change: " + flat(steer).replace(/^- /, "")] : []),
   ].join("\n");
@@ -37,4 +46,4 @@ function heldBrief(taskRoot, record, queue) {
   return item ? claimBrief(taskRoot, item, filesOf(record.text), queue) : "";
 }
 
-module.exports = { CLI, jobBrief, claimBrief, heldBrief };
+module.exports = { CLI, finishHelp, jobBrief, claimBrief, heldBrief };

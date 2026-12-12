@@ -12,4 +12,6 @@ test('the shared queue guide covers the owner controls, including takeover and c
     'queue lane --mode interactive', 'queue lane --mode unattended',
   ];
   for (const command of controls) assert.ok(guide.includes(command), command);
+  assert.match(guide, /Put .--run. last/);
+  assert.match(guide, /--verdict adopted --summary "[^"]+" --commit "[^"]+" --run node verify\.cjs/);
 });

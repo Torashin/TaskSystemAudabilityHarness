@@ -52,7 +52,8 @@ function trials(runs) {
 function details(item, dir) {
   const fact = (label, value) => value ? `<div><dt>${label}</dt><dd>${h(value)}</dd></div>` : '';
   const proof = item.evidence;
-  const sourceLinks = [link(dir, item.itemFile, 'Queue item'), link(dir, item.record, 'Task record'), link(dir, proof?.file, 'Result file')];
+  const resultFile = proof?.hash && !proof.changed ? proof.file : null;
+  const sourceLinks = [link(dir, item.itemFile, 'Queue item'), link(dir, item.record, 'Task record'), link(dir, resultFile, 'Result file')];
   const recordCost = item.raw === null ? '' : n(item.raw) + ' raw tokens in the task window, including cache reads and writes.';
   const shared = item.shared.length ? 'An owning session also held ' + item.shared.join(', ') + ' during this window. Its token counts can overlap.' : '';
   const left = /^none\.?$/i.test(item.left || '') ? '' : item.left;
@@ -65,6 +66,7 @@ function details(item, dir) {
     <div class="sources">${sourceLinks.filter(Boolean).join('')}
     ${proof?.hash ? `<span title="${h(proof.hash)}">Recorded SHA-256 <code>${h(proof.hash.slice(0, 12))}</code></span>` : ''}
     ${proof && !proof.file ? '<span>Result file unavailable on this checkout</span>' : ''}
+    ${proof?.file && !proof.hash ? '<span>Result file unverified. No hash was recorded.</span>' : ''}
     ${proof?.changed ? '<span>Result file changed since finish</span>' : ''}</div></div>`;
 }
 

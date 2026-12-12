@@ -92,7 +92,33 @@ test('history uses a ledger-only finish and a hash-matched receipt when the ledg
   fs.writeFileSync(path.join(b.root, filename), '{"rows":[{"run":"different run","requests":99}]}');
   const updated = b.draw();
   assert.match(updated, /Result file changed since finish/);
+  assert.doesNotMatch(updated, /href="[^"]*run%20%231\.json"/);
   assert.doesNotMatch(updated, /different run|small worker/);
+});
+
+test('a saved summary stays visible when its file is replaced, missing or unverified', t => {
+  const b = board(t), file = path.join(b.root, 'trial.json');
+  const data = { rows: [{ run: 'first run', requests: 1 }] };
+  const bytes = JSON.stringify(data);
+  const result = { path: 'trial.json', data, sha256: createHash('sha256').update(bytes).digest('hex') };
+  const link = /href="[^"]*trial\.json"/;
+  b.ledger({ item: 'trial', task: '1', verdict: 'measured', result });
+  const missing = b.draw();
+  assert.match(missing, /Result file unavailable/);
+  assert.match(missing, /first run/);
+  fs.writeFileSync(file, '{"rows":[{"run":"later run","requests":2}]}');
+  const changed = b.draw();
+  assert.match(changed, /first run/);
+  assert.match(changed, /Result file changed since finish/);
+  assert.doesNotMatch(changed, link);
+  assert.doesNotMatch(changed, /later run/);
+  fs.writeFileSync(file, bytes);
+  assert.match(b.draw(), link);
+  delete result.sha256;
+  b.ledger({ item: 'trial', task: '1', verdict: 'measured', result });
+  const unverified = b.draw();
+  assert.match(unverified, /Result file unverified/);
+  assert.doesNotMatch(unverified, link);
 });
 
 test('an early result cannot finish an open claim, and an empty board can render without a journal', t => {
