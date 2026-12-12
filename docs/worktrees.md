@@ -1,6 +1,6 @@
 # Worktrees and recovery
 
-27 November 2026. Use the primary checkout at `C:/Users/james/Documents/TaskSystemAudabilityHarness` on `dev` for the next session. It supplies the installed harness. [Release check](../PLAN.md#weekend-release-check)
+12 December 2026. The primary checkout supplies the live harness. Its detached revision 19a7656 plus the kept-data rule from 1fd1ef4 matches the dev harness. Leave its working files and board in place. See the [branch guide](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/candidate/docs/qualification.md). [Release check](../PLAN.md#weekend-release-check)
 
 ## Study 6 archive
 

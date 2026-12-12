@@ -7,7 +7,15 @@
 
 <p align="center"><strong>The harness gives Claude Code and Codex the same working rules.</strong></p>
 
+**dev | Live PC testing** | [Published main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main) | [Candidate results and release rules](https://github.com/jkind9/TaskSystemAudabilityHarness/blob/candidate/docs/qualification.md)
+
+Compared with main, dev verifies queue handoffs against checked inputs, records worker token use and keeps reused outputs with their hashes. Candidate changes the shared installer, skill selection and queue instructions. Keep dev installed while those changes are tested.
+
 For a coding task, it saves the goal, changes and test results in your repository. For a queue, it also saves the order of work and gives you a live page where you can follow each result.
+
+Study outputs used as inputs by later stages live in [kept-data](kept-data/MANIFEST.md). The manifest records each file's hash, origin and reader.
+
+For the four-profile Windows comparison, use the [December test runner](follow-up/overnight-2026-12-04/README.md).
 
 <details>
 <summary><strong>What you want to do</strong></summary>

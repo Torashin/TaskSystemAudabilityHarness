@@ -1,0 +1,10 @@
+- Pin the harness commit and the Superpowers revision in every trial.
+- Run new trials on GPT only, one at a time. Within each comparison use the same model, effort, fixture and grader. Keep earlier Haiku receipts in their own block.
+- Change one thing at a time. Price a feature from a matched change and label shared request costs as shared.
+- Use saved receipts first. Spend live calls only on a comparison that could change the decision.
+- Incremental code tests finish inside one minute. Live benchmarks get enough time to finish.
+- Report requests, cache reads, total raw tokens, estimated dollars, elapsed time and completed turns. Mark an incomplete meter as a lower bound.
+- Score the common outcome for every setup. List extra audit benefit apart from it.
+- The exploration dial stays parked.
+- The four-way GPT campaign has a $3.40 cumulative ceiling and a $0.01 launch reserve. Carry forward the earlier $1.7498506078 estimate, count interrupted and incomplete runs, and use the benchmark's fixed rates.
+- Repeat each deciding comparison in the reverse order before recommending.

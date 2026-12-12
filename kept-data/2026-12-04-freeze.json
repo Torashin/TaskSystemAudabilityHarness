@@ -1,0 +1,199 @@
+{
+  "at": "2026-12-04T22:22:24.767Z",
+  "clockStartUtc": "2026-12-04T22:11:19.6672903Z",
+  "preflightDeadlineUtc": "2026-12-04T22:23:19.6672903Z",
+  "deadlineUtc": "2026-12-05T00:11:19.6672903Z",
+  "model": "gpt-6-luna",
+  "effort": "high",
+  "inputs": {
+    "previous": 1.8319754878,
+    "codexSha": "3b0b6d91b32a43b6e708a200445a7dff190b0116009ca29c3bca3623a1bbb69e",
+    "availableBinary": "C:\\Users\\james\\.local\\bin\\codex.exe",
+    "manifest": "953514ccb9f4cd58a76489b5aa73f7b3d7a402de130437f5bd0dc4818f2d1b20",
+    "zip": "2bcc4097f5d1f85d6f18c7c68851f23e9d09f3aad0b9d12cb0e5d611d36ba8f4",
+    "files": 1399
+  },
+  "previousUSD": 1.8319754878,
+  "ceilingUSD": 3.4,
+  "reserveUSD": 0.01,
+  "ramFloorMiB": 3500,
+  "modelTurns": 0,
+  "newTrialUSD": 0,
+  "sharedProfile": "C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/profile",
+  "protocol": "PLAN.md",
+  "candidate": "374a2328d1d868c234f0b0db2bb6a286cb5b7f6e",
+  "superpowers": {
+    "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "version": "7.0.2",
+    "archiveSha256": "e043fe85a450b9ffeb48dea552b081215e2a8654195b173aa4f6622645fdac8e",
+    "digests": {
+      "skills": "1c934ac979ecde0ad268dd5d5ff3c4c434d6500c4e1ea7534970f352506fb1cf",
+      ".codex-plugin": "aba8cf727c14a98d318a009556970a84bf57a4dc1ee4e5a13283c4b0e837f068"
+    }
+  },
+  "controls": {
+    "stock": {
+      "at": "2026-12-04T22:20:09.421Z",
+      "valid": true,
+      "skills": 0,
+      "inventory": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "tokens": {
+        "input": 0,
+        "cacheRead": 0,
+        "cacheCreation": 0,
+        "output": 0,
+        "total": 0
+      },
+      "turns": 0
+    },
+    "superpowers": {
+      "at": "2026-12-04T22:20:12.231Z",
+      "valid": true,
+      "skills": 15,
+      "inventory": "f1e3f8388321064f01a09d7b880a464efde1b36cef7547a8c32007f9f1cc4611",
+      "tokens": {
+        "input": 0,
+        "cacheRead": 0,
+        "cacheCreation": 0,
+        "output": 0,
+        "total": 0
+      },
+      "turns": 0
+    }
+  },
+  "fyld": {
+    "deployed": {
+      "manifest": "953514ccb9f4cd58a76489b5aa73f7b3d7a402de130437f5bd0dc4818f2d1b20",
+      "dispatcher": "a968372013e669d93e6e8183bade57ef83ae7b2d9d03bdb30992574d0904085a",
+      "instructions": "0ad5604af032ba17c66fa87338aeab7bb37fc6f033a725b62a9471024063ccf4",
+      "instructionBytes": 7348,
+      "hooks": "23f6ca50da19828719bd940170c823bbf4f512cbad45576b1e1c4339ec20d950",
+      "expectedSkills": 271,
+      "native": {
+        "hooks": [
+          {
+            "event": "preToolUse",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex PreToolUse",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "sessionStart",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex SessionStart",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "userPromptSubmit",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex UserPromptSubmit",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "stop",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/deployed/harness/tools/dispatch.cjs\" codex Stop",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          }
+        ],
+        "errors": [],
+        "skills": 271,
+        "extra": [
+          {
+            "path": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\four-way-december-2026-12-04-v2\\deployed\\harness\\skills\\synced\\8c998b39-b35f-45ee-9ed9-cf4f8e6cac6e_76bb27cf-df2c-41fa-baa0-376ec2833862\\artifact-emulator\\SKILL.md",
+            "scope": "user"
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "tree": "0605fc9341c268b7d25579c786681f11fe0a2ba4",
+      "manifest": "2516df66c8f19df43428fc1b7f3b7ed633b499417dec6bda24b1e4aaad599eb1",
+      "dispatcher": "69ba4fbdb6ea37c515be43ada501eaa00330895f0b542e9ec7ae528b56f05d39",
+      "instructions": "248832e29328756c1d40e79259291c9cf012c7c0f0c1afce904ad1657ce2fc60",
+      "instructionBytes": 1574,
+      "hooks": "05c5eb9aa924eef86ff1500ffef12afcd28bd69640f73f954eb353d17760356c",
+      "expectedSkills": 16,
+      "native": {
+        "hooks": [
+          {
+            "event": "preToolUse",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex PreToolUse",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "sessionStart",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex SessionStart",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "userPromptSubmit",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex UserPromptSubmit",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          },
+          {
+            "event": "stop",
+            "trust": "modified",
+            "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04-v2/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex Stop",
+            "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+          }
+        ],
+        "errors": [],
+        "skills": 16,
+        "extra": []
+      }
+    }
+  },
+  "permissions": "Named fyld filesystem profile. Worker writes its disposable repo and its Git metadata. The stock reader has read access. Shell network is disabled. No interactive model approvals.",
+  "invocations": {
+    "prepare": "node private/overnight-2026-12-04-v2/gpt-four-way.cjs --prepare 374a2328d1d868c234f0b0db2bb6a286cb5b7f6e",
+    "review": "node private/overnight-2026-12-04-v2/gpt-four-way.cjs --review <deployed|candidate>",
+    "check": "node private/overnight-2026-12-04-v2/gpt-four-way.cjs --check <arm>",
+    "audit": "node private/overnight-2026-12-04-v2/gpt-four-way.cjs --run audit <arm> 1",
+    "read1": "node private/overnight-2026-12-04-v2/gpt-four-way.cjs --run read1 <arm> 1",
+    "reverse": "node private/overnight-2026-12-04-v2/gpt-four-way.cjs --run audit <arm> 2"
+  },
+  "order": {
+    "audit": [
+      "stock",
+      "deployed",
+      "superpowers",
+      "candidate"
+    ],
+    "read1": [
+      "candidate",
+      "superpowers",
+      "deployed",
+      "stock"
+    ],
+    "reverse": [
+      "candidate",
+      "superpowers",
+      "deployed",
+      "stock"
+    ]
+  },
+  "fixture": {
+    "path": "kept-data/2026-12-04-read1.json",
+    "sha": "5c02a2f112d4419a1d8e87db77a4b9e4346bd1db6a4ef2c3d829e518becc264a",
+    "checks": "OpenCV read 3 H.264 frames at 50 fps. Independent local check found A motion missing. B reader returned pairs at 0, 20 and 40 ms. Only worker inputs were copied into a clean Git checkout."
+  },
+  "studyFiles": {
+    "PLAN.md": "1dd2d4c6d30fda881de6042dcda72a40a0f67b6588367dc3a1f7339d83739b80",
+    "follow-up/overnight-2026-12-04/stage.cjs": "bf241847e88f70753d12b0758787d9440d0d4576cc4b41529d636e1536fe196d",
+    "follow-up/overnight-2026-12-04/read1.cjs": "adfec411c17dde2f291c1c74cd1c8bed8d99a449b541ee835c00cd67abee5a59",
+    "private/overnight-2026-12-04-v2/gpt-four-way.cjs": "0bb58da17280935c7db0a35404af2ed307835978979537f888889640bc983755",
+    "private/overnight-2026-12-04-v2/gpt-decision.cjs": "5589b221be5f08df0ab2af275028d01931e5872bc41cd1ea8a9466159f0adff3",
+    "private/overnight-2026-12-04-v2/gpt-four-way-workloads.cjs": "314e7e320fae115687a79bbb941843a3fe9e82039a4bcb6e5b474f329673d34e",
+    "private/overnight-2026-12-04-v2/gpt-four-way-profile.cjs": "e2e5ec38529da464896c732d5e8d3b26d79215ffd6cdc72305faee3e21f154b8",
+    "private/overnight-2026-12-04-v2/gpt-session.cjs": "ee52e7d4b6ef054200561a0dc24a49a8aebf13162876eab0b9705a10e198f95e",
+    "private/overnight-2026-12-04-v2/gpt-four-way-grade.cjs": "0b822b7bea8f87e30ce53f6945f96222696c698d60dc6f797019a8d3c2db3533",
+    "private/claude-day-benchmark/follow-up/study-008/queued.json": "fc860f9ff8355a13fa16cacb5ce50e957a4505934e7bb95fc81406cc01fecdfa",
+    "private/claude-day-benchmark/follow-up/study-008/queued.cjs": "c9e7af9078d6f145a49fbb881d11c9fad4d59e976ec754915af7562cfc062f2b",
+    "private/claude-day-benchmark/follow-up/study-008/mutations.cjs": "9d95b202af0cc966e9a7b6795de155b88aff3eb56cb77b10b5e19c20b02e9f6f"
+  },
+  "scopeProbe": "Fyld preflight stopped at native hook trust, before its dispatcher scope probe. A native end-to-end write check is still open."
+}

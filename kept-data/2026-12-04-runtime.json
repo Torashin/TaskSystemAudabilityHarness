@@ -1,0 +1,31 @@
+{
+  "version": "0.173.0-alpha.4.1",
+  "source": "C:\\Users\\james\\.vscode\\extensions\\openai.chatgpt-26.1123.101703-win32-x64\\bin\\windows-x86_64",
+  "files": {
+    "codex-code-mode-host.exe": "2096333ca82ff5431affbe46364c95f057701fc3295c24bb26632c9689034853",
+    "codex-command-runner.exe": "b292780f3e786d5e5af36fc58026115bd8c9da614a9ce157de5e1a91cb98d745",
+    "codex-package.json": "7fcbb242d0e86e9a8b5d2c2a67a87f33687cf1b7ca357707be44512bc9724123",
+    "codex-windows-sandbox-setup.exe": "152d1f2cebe79b1c0f342ac7c703f080d03fc8147ffe7ba94afc44fae34727d2",
+    "codex.exe": "aa231023f1409fbe9dca5234c252b64fbb56daed98f7c39d7d5f0fcd747a889d",
+    "rg.exe": "9d694d44b868b28dbe7e06cb83879021a4411622d0337c757ff35f3b57dac2a5"
+  },
+  "profilesSha256": "1a57a7a56a391aad9bc2c715d89d45ef68b86663546343d2000260bc1a91bdad",
+  "baselineUSD": 1.8349659878,
+  "previousAttempt": {
+    "arm": "stock",
+    "run": "r1-audit-stock",
+    "usd": 0.0029905,
+    "requests": 6,
+    "tokens": {
+      "input": 20444,
+      "cacheRead": 37760,
+      "cacheCreation": 0,
+      "output": 1137,
+      "total": 59341
+    },
+    "seconds": 90.956,
+    "receiptSha256": "6693964cc152309f04b913b41560b038e986d0ed9b5abf88e8d4c94eed575e48",
+    "graderSha256": "98a98ba1a2277febc3a047d7757c6d27a766ea8083b94db6860497ce0928a08c",
+    "cause": "Standalone binary started model turns but lacked codex-code-mode-host.exe. Worker and reader could not execute tests."
+  }
+}

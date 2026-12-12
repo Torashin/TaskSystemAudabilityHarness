@@ -16,4 +16,4 @@ function addedTests(files) {
     .filter(Boolean).map(name => f.path + '::' + name));
 }
 
-module.exports = { addedTests };
+module.exports = { addedTests, TEST_FILE };

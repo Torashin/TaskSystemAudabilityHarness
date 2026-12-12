@@ -1,10 +1,10 @@
 "use strict";
 // A queue of work items, one file per item in task_list/queue/<id>.md, so a session asks for the next
 // ready item instead of reading a long queue document, and parallel sessions never edit one file.
-//   queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal ..] [--plan ..] [--rank n] [--proposed]
+//   queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--goal ..] [--plan ..] [--rank n] [--proposed]
 //   queue                    lists every item with its status and verdict (for the owner)
 //   queue skip <id> "<why>"  takes an item off the queue without running it, or rejects a proposal
-//   queue rank <id> <n>      accepts a proposal, or moves a queued item; the lowest rank runs first
+//   queue rank <id> <n> [--remove-wait "<entry>"]  moves an item; an explicit removal changes one prerequisite
 //   queue steer "<owner's words>" --change "<what changed>"   records the change on SESSION.md
 //   queue pause [reason] / queue release   hold new claims until the owner gives the go-ahead
 //   queue page               rewrites task_list/SESSION.md
@@ -36,13 +36,16 @@ const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue
 const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, describeLanes, joinLane } = require("./queue-claim.js");
 
 const VERDICTS = ["adopted", "not-adopted", "measured", "inconclusive", "failed"];
+const route = require("./queue-routing.js");
 const BRIEF_DECISIONS = 10;
 const TASK = 'node "$HOME/.claude/task-system/task.js"';
 const FINISH = TASK + ' finish --checked "<command> -> <result>" --verdict <' + VERDICTS.join("|") + '> --result <results file it wrote> --summary "<two or three plain sentences: what ran, what it found, what changes>" --left "<what is left, or none>"';
 const finishItem = id => FINISH + " --item " + id;
+const codingCheck = id => "For a coding fix, run its first full check with task.js finish --item " + id + " --verdict adopted --run <program> [args].";
 const queueDir = taskRoot => path.join(taskRoot, "queue");
 const rulesFile = taskRoot => path.join(queueDir(taskRoot), "RULES.md");
 const steerFile = taskRoot => path.join(queueDir(taskRoot), "STEERS");
+const ownerWait = /^owner(?:\s*:\s*|\s+|$)/i;
 /** The board folder as named from the repository top (locate.js finds task_list/ or docs/tasks/). */
 const boardName = taskRoot => (/[\\/]docs[\\/]tasks$/.test(taskRoot) ? "docs/tasks" : "task_list");
 const local = iso => new Date(iso).toLocaleString("sv-SE").slice(0, 16);
@@ -59,12 +62,13 @@ function items(taskRoot) {
   const hold = readHold(taskRoot);
   return itemFiles(taskRoot).map(({ file, text, archived }) => {
     const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
-    const deps = waits.filter(w => !/^owner\b/i.test(w)).map(w => w.split(":").map(s => s.trim()));
+    const deps = waits.filter(w => !ownerWait.test(w)).map(w => w.split(":").map(s => s.trim()));
     return {
       id: field(text, "id") || path.basename(file, ".md"), path: file, text, title: field(text, "title"), hold, archived,
       status: field(text, "status") || "queued", rank: Number(field(text, "rank")) || 0, task: field(text, "task"),
       verdict: field(text, "verdict"), adoptIf: field(text, "adopt_if"),
-      owner: waits.filter(w => /^owner\b/i.test(w)).map(w => w.replace(/^owner:?\s*/i, "")),
+      model: field(text, "model"), lane: field(text, "lane"),
+      owner: waits.filter(w => ownerWait.test(w)).map(w => w.replace(ownerWait, "")),
       after: deps.map(d => d[0]), needs: Object.fromEntries(deps.map(([id, need]) => [id.toLowerCase(), need || "done"])),
     };
   }).sort((x, y) => x.rank - y.rank || x.id.localeCompare(y.id, undefined, { numeric: true }));
@@ -119,7 +123,10 @@ function proof(dep) {
   const file = path.join(root, r.path), bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
   if (!r.blob) return { why: !bytes ? r.path + " is missing" : sha256(bytes) === r.sha256 ? "" : r.path + " changed since finish" };
   if (!heads.has(root)) { try { heads.set(root, require(GITREAD).headFiles(root).files); } catch { heads.set(root, new Map()); } }
-  if (heads.get(root).get(r.path) === r.blob) return { why: "" };
+  if (heads.get(root).get(r.path) === r.blob) {
+    if (r.verified && !require("./verified-check.js").committed(root, r, heads.get(root))) return { why: dep.id + " needs the checked inputs committed with its evidence", pending: true };
+    return { why: "" };
+  }
   // The blob git would store: the bytes as they are, or with CRLF turned into LF (core.autocrlf).
   const asIs = bytes && [bytes, Buffer.from(bytes.toString("latin1").replace(/\r\n/g, "\n"), "latin1")].some(b => blobId(b) === r.blob);
   return asIs ? { why: r.path + " is not committed yet", pending: true } : { why: r.path + (bytes ? " changed since finish" : " is missing") };
@@ -127,10 +134,10 @@ function proof(dep) {
 
 /** The id git gives `file` once committed (git hash-object applies the line-ending rules), or null
  *  when git ignores the file or cannot start: then the row's SHA-256 of the working file is the check. */
-function blobFor(root, file) {
+function blobFor(root, file, requireCommit = false) {
   const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true });
   const rel = path.relative(root, file);
-  if (git("check-ignore", "-q", "--", rel).status !== 1) return null;
+  if (!requireCommit && git("check-ignore", "-q", "--", rel).status !== 1) return null;
   const r = git("hash-object", "--", rel);
   return r.status === 0 ? r.stdout.trim() : null;
 }
@@ -175,29 +182,31 @@ function setFields(item, fields, words, change) {
     if (!set) return null;
     for (const [name, value] of Object.entries(set)) {
       const line = name + ": " + value;
-      text = new RegExp("^" + name + ":.*$", "m").test(frontOf(text)) ? text.replace(new RegExp("^" + name + ":.*$", "m"), line) : text.replace(/^---\n/, "---\n" + line + "\n");
+      text = new RegExp("^" + name + ":.*$", "m").test(frontOf(text)) ? text.replace(new RegExp("^" + name + ":.*$", "m"), () => line) : text.replace(/^---\n/, () => "---\n" + line + "\n");
     }
     fs.writeFileSync(item.path, recordDirection(text, words, change));
     return set;
   });
 }
 /** Only a lane may decide a proposal once the queue has one (LANE); before, the owner is building it. */
-function laneOnly(taskRoot, item, verb) {
+function laneOnly(taskRoot, item, verb, changingWait = false) {
   const all = lanes(taskRoot), me = laneId();
-  if (item.status === "proposed" && all.length && me && !all.includes(me)) die("only a session running this queue (" + boardName(taskRoot) + "/queue/LANE: " + all.join(", ") + ") " + verb + " proposals. Nothing was changed. If the owner says this session runs the queue now, run task.js queue lane first.");
+  if ((item.status === "proposed" || changingWait) && all.length && me && !all.includes(me)) die("only a session running this queue (" + boardName(taskRoot) + "/queue/LANE: " + all.join(", ") + ") " + (changingWait ? "removes a wait" : verb + " proposals") + ". Nothing was changed. If the owner says this session runs the queue now, run task.js queue lane first.");
 }
 
 function add(a, { taskRoot }) {
   const title = a._[1];
-  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
+  if (!title || !a.id) die('usage:  task.js queue add "<title>" --id <id> [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--goal "<text>"] [--plan "<text>"] [--rank <n>] [--proposed]');
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(a.id)) die("--id may hold letters, digits, dots, dashes and underscores only.");
   if (find(taskRoot, a.id)) die("item " + a.id + " is already in the queue. Nothing was changed.");
-  const odd = String(a["waits-on"] || "").split(",").map(s => s.trim()).filter(w => w && !/^owner\b/i.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
+  const waits = String(a["waits-on"] || "").split(",").map(s => s.trim());
+  if (a["waits-on"] !== undefined && (!a["waits-on"].trim() || a._.length > 2 || waits.some(w => /^owner\s*:?\s*$/i.test(w)))) die('Give the reason and quote the complete argument, for example --waits-on "owner: confirm the dataset".');
+  const odd = waits.filter(w => w && !ownerWait.test(w) && w.includes(":") && !NEEDS.includes(w.split(":")[1].trim()));
   if (odd.length) die("--waits-on " + odd.join(", ") + ": after the colon put result (a results file, not failed) or adopted; a plain id waits for the item to finish. Nothing was changed.");
   const active = items(taskRoot).filter(i => !i.archived);
   const rank = a.rank || String(active.length ? Math.max(...active.map(i => i.rank)) + 1 : 1);
   const front = ["id: " + a.id, "title: " + title, "status: " + (a.proposed ? "proposed" : "queued"), "rank: " + rank, "waits_on: " + (a["waits-on"] || ""), "adopt_if: " + (a["adopt-if"] || ""),
-    ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
+    ...route.fields(a), ...(a.proposed ? ["proposed_by: " + (sessionId() || "unknown")] : []), "changed_by: " + (sessionId() || "unknown")];
   fs.mkdirSync(queueDir(taskRoot), { recursive: true });
   fs.writeFileSync(path.join(queueDir(taskRoot), a.id + ".md"), recordDirection("---\n" + front.join("\n") + "\n---\n# " + title + "\n\n## Goal\n\n" + (a.goal || title) + "\n\n## Plan\n\n" + (a.plan || "1. " + title) + "\n", a.steer, "Queued " + a.id), { flag: "wx" });
   // The session that builds the queue runs it, so only it decides proposals (a research session
@@ -238,18 +247,26 @@ function cancelNote(taskRoot, record) {
  *  so 2.5 puts an item between ranks 2 and 3, and 0 runs it before every item ranked 1 or more. */
 function rank(a, { taskRoot }) {
   const [, id, n] = a._;
-  const item = id && find(taskRoot, id);
-  if (!item || !/^-?\d+(\.\d+)?$/.test(n || "")) die("usage:  task.js queue rank <id> <n>   (accepts a proposed item or moves a queued one; the lowest rank runs first)");
+  const item = id && find(taskRoot, id), remove = a["remove-wait"];
+  if (!item || a._.length !== 3 || !/^-?\d+(\.\d+)?$/.test(n || "")) die('usage:  task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"]');
   if (!["queued", "proposed"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so it cannot be ranked. Nothing was changed.");
   if (item.status === "proposed" && field(item.text, "proposed_by") === sessionId()) die("this session proposed " + item.id + "; the queue session decides whether it runs. Nothing was changed.");
-  laneOnly(taskRoot, item, "accepts");
+  laneOnly(taskRoot, item, "accepts", Boolean(remove));
   setFields(item, text => {
     if (!["queued", "proposed"].includes(field(text, "status"))) die("item " + item.id + " is " + field(text, "status") + ", so it cannot be ranked. Nothing was changed.");
-    return { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
-  }, a.steer, "Rank " + item.id + " at " + n);
+    const update = { status: "queued", rank: n, changed_by: sessionId() || "unknown" };
+    if (remove) {
+      const waits = field(text, "waits_on").split(",").map(s => s.trim()).filter(Boolean);
+      if (!waits.includes(remove)) die("Item " + item.id + " has no wait named " + JSON.stringify(remove) + ". Current waits: " + waits.join(", "));
+      update.waits_on = waits.filter(w => w !== remove).join(", ");
+    }
+    return update;
+  }, a.steer, "Rank " + item.id + " at " + n + (remove ? " and remove wait " + remove : ""));
   writePage(taskRoot);
-  const order = items(taskRoot).filter(i => i.status === "queued").map(i => i.id);
-  say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queued items in run order: " + order.join(", ") + ".");
+  const all = items(taskRoot), order = all.filter(i => i.status === "queued").map(i => i.id);
+  const current = all.find(i => i.id === item.id), why = blocker(current, all);
+  say((item.status === "proposed" ? "Accepted " : "Moved ") + item.id + " to rank " + n + ". Queue by rank: " + order.join(", ") + ".");
+  if (why) say(item.id + " " + why + "." + (why.startsWith("waits on ") ? ' If the owner changed a prerequisite, use --remove-wait "<one complete wait entry>". Current waits: ' + field(current.text, "waits_on") : ""));
 }
 
 /** The proposals waiting on the queue session, as one paragraph, or "". */
@@ -266,7 +283,7 @@ function list({ taskRoot }) {
   const hold = readHold(taskRoot);
   if (hold) say("Queue " + hold + ".");
   if (!active.length) return say("The queue is empty. See " + boardName(taskRoot) + "/SESSION.md.");
-  for (const i of active) say([i.id, i.status, i.verdict || blocker(i, all) || "ready", i.title].join("  |  "));
+  for (const i of active) say([i.id, i.status, i.verdict || blocker(i, all) || "ready", i.title + route.suffix(i)].join("  |  "));
   if (proposalNote(all)) say(proposalNote(all));
 }
 
@@ -278,6 +295,7 @@ function counts(all) {
 }
 
 function next(a, { taskRoot }) {
+  if (a.compact && !a.brief) die("Use next <item> --brief --compact for a research handoff.");
   const pause = readHold(taskRoot);
   const held = openIn(taskRoot, sessionId());
   const cancelled = held.map(t => cancelNote(taskRoot, t.text)).filter(Boolean);
@@ -290,18 +308,26 @@ function next(a, { taskRoot }) {
     return say([...cancelled, note, "To dispatch another ready item, run task.js next --brief."].join("\n"));
   }
   const all = items(taskRoot);
-  const ready = all.filter(i => !blocker(i, all));
+  const available = all.filter(i => !blocker(i, all));
+  const unsuitable = i => a.brief && !a.model ? "" : route.mismatch(i, a.model);
+  const ready = available.filter(i => !unsuitable(i));
   // next <id> names one ready item, for a session that must pass over the first one (the owner said
   // not to run it, or skipping it was refused): Study 3b sessions stopped there with others ready.
   const asked = a._[0] && all.find(i => i.id.toLowerCase() === a._[0].toLowerCase());
   if (a._[0] && !asked) die("no item " + a._[0] + " in the queue. Run task.js next to see what is ready.");
   if (asked && blocker(asked, all)) die("item " + asked.id + " is not ready: " + blocker(asked, all) + ".");
+  if (asked && unsuitable(asked)) die(asked.id + " is " + unsuitable(asked) + ". Request its handoff with next " + asked.id + " --brief.");
   const item = asked || ready[0];
   const proposals = proposalNote(all);
   const { broken, stuck } = deadEnds(all, never);
+  if (available.length) {
+    const why = cannotStart(taskRoot, all);
+    if (why) die(why);
+  }
   // Three ways to have nothing ready, each with its own words: stuck (a dependency can never be met,
   // which the session must fix), waiting (on the owner or a running item), finished.
   if (!item) {
+    if (available.length) return say("Ready for other workers: " + available.map(i => i.id + route.suffix(i)).join(", ") + ". Use next <id> --brief to dispatch one.");
     const left = all.filter(i => !["done", "skipped", "proposed"].includes(i.status));
     if (proposals) say("No item is ready, but proposals wait for you. Accept or reject each, then run task.js next again.\n" + proposals);
     else if (broken.length || stuck.length) die("The queue is stuck: no item is ready. " + fixDeps(taskRoot, [...broken, ...stuck]) + "\n" + counts(all));
@@ -310,16 +336,15 @@ function next(a, { taskRoot }) {
     for (const i of left) say("  " + i.id + ": " + blocker(i, all));
     return say(counts(all));
   }
-  const why = cannotStart(taskRoot, all);
-  if (why) die(why);
   // A dispatcher hands the brief to a worker unread, so proposals are decided before any worker starts.
   if (a.brief && proposals) return say(proposals + "\nDecide these before the next worker starts, then run task.js next --brief again.");
-  if (a.brief) return say(brief(taskRoot, item));
+  if (a.brief) return say(brief(taskRoot, item, a.compact));
   const others = ready.filter(i => i !== item).map(i => i.id);
   if (proposals) say(proposals + "\n\n");
   say("Next: " + item.id + " " + item.title + (item.adoptIf ? "\nAdopt if: " + item.adoptIf : "") + "\n\nGoal: " + section(item.text, "Goal") + "\n\nPlan:\n" + section(item.text, "Plan"));
-  say("\nStart it with:\n  " + TASK + " begin --from " + item.id + " --files <the files you will change>");
+  say("\nStart it with:\n  " + TASK + " begin --from " + item.id + route.claimModel(item) + " --files <the files you will change>");
   say("When it is done (failed and inconclusive are allowed results; never write numbers you did not measure):\n  " + finishItem(item.id));
+  say(codingCheck(item.id));
   say("Then run task.js next again.\n" + counts(all) + (others.length ? " Also ready: " + others.join(", ") + " (task.js next <id> shows one)." : "")
     + (stuck.length ? "\nCan never start: " + stuck.join("; ") + ". Skip each, or correct its waits_on line." : ""));
 }
@@ -342,7 +367,7 @@ function steer(a, { taskRoot }) {
 /** Everything a fresh worker needs for one item, so it starts from a small context: the owner's end
  *  goal, the item, the standing rules, earlier items' decisions, the results it builds on, the
  *  commands and the reply wanted. */
-function brief(taskRoot, item) {
+function brief(taskRoot, item, compact) {
   const rules = fs.existsSync(rulesFile(taskRoot)) ? readText(rulesFile(taskRoot)).trim() : "";
   const done = rows(taskRoot);
   const archived = new Set(items(taskRoot).filter(i => i.archived).map(i => i.id.toLowerCase()));
@@ -350,11 +375,12 @@ function brief(taskRoot, item) {
   const change = latestChange(taskRoot), direction = itemDirections([item]).at(-1);
   const builds = item.after.map(id => done.filter(r => r.item.toLowerCase() === id.toLowerCase()).pop()).filter(Boolean)
     .map(r => "- " + r.item + " " + r.verdict + ": " + (r.summary || JSON.stringify(r.result?.data ?? null).slice(0, 300)) + (r.result?.path ? " (results: " + r.result.path + ")" : ""));
+  if (compact) return route.compact(item, goalText(taskRoot), rules, steerLines(taskRoot).at(-1), direction, builds);
   return [
-    "You are doing one queue item in this repository, start to finish, in this one turn. Work in the current folder.",
+    "You are doing one queue item in this folder. Finish it this turn.",
     "", "The owner's end goal, which this item serves (" + boardName(taskRoot) + "/SESSION.md):", planText(goalText(taskRoot)),
     ...(change ? ["", "Latest plan change: " + change] : []),
-    "", "Item " + item.id + ": " + item.title, ...(item.adoptIf ? ["Adopt if: " + item.adoptIf] : []),
+    "", "Item " + item.id + ": " + item.title + route.suffix(item), ...(item.adoptIf ? ["Adopt if: " + item.adoptIf] : []),
     "", "Goal: " + section(item.text, "Goal"), "", "Plan:", section(item.text, "Plan"),
     ...(direction ? ["", "Latest direction for this item:", direction] : []),
     ...(rules ? ["", "Standing rules from the owner (" + boardName(taskRoot) + "/SESSION.md):", rules] : []),
@@ -362,13 +388,14 @@ function brief(taskRoot, item) {
     ...(decisions.length > BRIEF_DECISIONS ? ["See " + boardName(taskRoot) + "/results.jsonl for all " + decisions.length + " decisions."] : []),
     ...(builds.length ? ["", "Results this item builds on:", ...builds] : []),
     "", "Steps:",
-    "1. " + TASK + " begin --from " + item.id + " --files <the files you will change>",
-    "   If begin is refused, correct a command error before retrying. Otherwise stop and report item " + item.id + " and the reason to the dispatcher so it can choose the next item.",
-    "2. Do the work. Run every command in the foreground: give a long command a Bash timeout of up to 600000 ms, and wait for longer jobs in steps of up to 10 minutes. Never start a background job: you stop when you reply, and nothing would watch it.",
+    "1. " + TASK + " begin --from " + item.id + route.claimModel(item) + " --files <the files you will change>",
+    "   If begin is refused, fix command errors and retry. Otherwise stop and report " + item.id + " and the reason to the dispatcher.",
+    "2. Run commands in the foreground. For long Bash commands allow 600000 ms and wait in steps of up to 10 minutes. Never start a background job.",
     "3. " + finishItem(item.id),
+    "   " + codingCheck(item.id),
     "   failed and inconclusive are allowed results; never write numbers you did not measure.",
     "4. Commit your files and the task board files finish names, with git add of named files.",
-    "5. Reply in at most five lines: the item and its verdict; the headline numbers; the files changed; any problem; anything the owner must decide.",
+    "5. In five lines or fewer, give the item, verdict, numbers, files, problems and owner decisions.",
   ].join("\n");
 }
 
@@ -434,13 +461,13 @@ function refreshPage(taskRoot, inputs) {
   const ready = active.filter(i => !blocker(i, all));
   const page = [
     "# Queue session", "", ...(goal ? [planBlock(goal), ""] : []),
-    "## Queue status", "", counts(all) + spentSoFar(done),
+    "## Queue status", "", counts(all) + spentSoFar(done, taskRoot),
     ...(!goal ? ["", "Set the plan with task.js queue goal before starting an item."] : []),
     ...(changes.length ? ["", "## Latest changes", "", ...changes.map(change => "- " + change)] : []),
-    "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
+    "", "## Now", "", list(all.filter(i => i.status === "taken").map(i => "- " + i.id + " " + i.title + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? "; cancelled by the owner: " + field(i.text, "cancelled") : "")), "- nothing running"),
     "", "## Done, newest first", "", list(done.slice(0, 25).map(r => "- **" + r.item + " " + r.title + "**: " + r.verdict + (when(r) ? " (" + when(r) + ")" : "") + "." + (r.summary ? " " + r.summary : "") + (r.result?.path ? " Results: " + r.result.path + "." : "")), "- nothing yet")
       + (done.length > 25 ? "\n- and " + (done.length - 25) + " more: task.js queue" : ""),
-    "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title), "- nothing ready"),
+    "", "## Next", "", list(ready.map((i, n) => (n + 1) + ". " + i.id + " " + i.title + route.suffix(i)), "- nothing ready"),
     ...(all.some(i => i.status === "proposed") ? ["", "## Proposed, waiting for the queue session", "", all.filter(i => i.status === "proposed").map(i => "- " + i.id + " " + i.title).join("\n")] : []),
     "", "## Waiting on you", "", list([...(hold ? ["- Queue " + hold + "."] : []), ...all.filter(i => i.status === "queued" && i.owner.length).map(i => "- " + i.id + " " + i.title + ": " + i.owner.join("; "))], "- nothing"),
     "", "## Waiting on other items", "", list(all.filter(i => i.status === "queued" && !i.hold && !i.owner.length && blocker(i, all)).map(i => "- " + i.id + " " + i.title + ": " + blocker(i, all)), "- nothing"),
@@ -452,10 +479,10 @@ function refreshPage(taskRoot, inputs) {
   if (stages.length) page.push("", "## Stage updates", "", ...stages.map(n => "### " + n.name + "\n\n" + n.text + "\n"));
   const short = text => text.replace(/\s+/g, " ").slice(0, 360);
   const live = all.filter(i => i.status === "taken"), waiting = all.filter(i => i.status === "queued" && i.owner.length);
-  const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
+  const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
     Lanes: describeLanes(taskRoot),
     "Waiting on you": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", "))].filter(Boolean).join("; ") || "nothing",
-    Next: ready.slice(0, 3).map(i => i.id + " " + i.title).join(", ") || "nothing ready",
+    Next: ready.slice(0, 3).map(i => i.id + " " + i.title + route.suffix(i)).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
     "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
   pageStore.publish(taskRoot, page.join("\n") + "\n", view, inputs);
@@ -466,15 +493,18 @@ const fmt = x => Math.round(x).toLocaleString("en-US");
 /** An item's cost and what finish refused, from its row's metrics: ["12 min", "1,234,567 priced tokens", "refused once"]. */
 function spentText(m) {
   if (!m) return [];
-  return [m.minutes !== null && m.minutes !== undefined && m.minutes + " min", m.priced && fmt(m.priced) + " priced tokens",
+  return [m.minutes !== null && m.minutes !== undefined && m.minutes + " min", Number.isFinite(m.priced) && fmt(m.priced) + " priced tokens",
     m.finishRefusals && "finish refused " + m.finishRefusals + " time" + (m.finishRefusals === 1 ? "" : "s")].filter(Boolean);
 }
 /** " So far: 4 items, 31 min, 5,012,345 priced tokens." over the rows that carry metrics. */
-function spentSoFar(done) {
+function spentSoFar(done, taskRoot) {
   const measured = done.filter(r => r.metrics);
-  if (!measured.length) return "";
+  if (!done.length) return "";
   const sum = key => measured.reduce((s, r) => s + (r.metrics[key] || 0), 0);
-  return " So far: " + measured.length + " item" + (measured.length === 1 ? "" : "s") + ", " + fmt(sum("minutes")) + " min, " + fmt(sum("priced")) + " priced tokens.";
+  const prices = measured.filter(r => Number.isFinite(r.metrics.priced)).map(r => ({ id: r.task, ...r.metrics }));
+  const total = require("./usage-total.js").combinedPrice(taskRoot, prices);
+  const cost = require("./usage.js").queuePriceText(total, prices.length, done.length);
+  return " So far: " + done.length + " item" + (done.length === 1 ? "" : "s") + (measured.length ? ", " + fmt(sum("minutes")) + " min" : "") + ", " + cost + ".";
 }
 
 /** A fresh session can outlive a hold before it joins and starts receiving board changes. */
@@ -494,16 +524,16 @@ function inQueue(taskRoot, session) {
   const me = laneId(session);
   if (!me || !lanes(taskRoot).includes(me) || readHold(taskRoot)) return false;
   const all = items(taskRoot);
-  return all.some(i => ["taken", "done"].includes(i.status)) && all.some(i => i.status === "taken" || !blocker(i, all));
+  return all.some(i => ["taken", "done"].includes(i.status)) && all.some(i => i.status === "taken" || (!blocker(i, all) && !route.mismatch(i, undefined, me)));
 }
 const AWAY = "Queue mode: the owner is away, so a question stops the queue until they return. Do not ask: decide it yourself (the safer choice when unsure) and write the question and your choice in finish --left.";
 
 /** begin --from: the item to take, refused unless it is ready. */
-function itemToTake(taskRoot, id) {
+function itemToTake(taskRoot, id, model) {
   const all = items(taskRoot);
   const item = all.find(i => i.id.toLowerCase() === String(id).toLowerCase());
   if (!item) die("no item " + id + " in the queue. Run task.js next to see what is ready. Nothing was changed.");
-  const why = blocker(item, all);
+  const why = blocker(item, all) || route.mismatch(item, model);
   if (why) die("item " + item.id + " cannot start: " + why + ". Run task.js next to see what is ready. Nothing was changed.");
   const stop = cannotStart(taskRoot, all);
   if (stop) die(stop + "\nNothing was changed.");
@@ -527,7 +557,7 @@ function take(item, taskId, taskRoot) {
  *  A verdict on a task with no item, on a board with a queue, is refused too: the item it ran would
  *  stay queued (Study 3b: a Haiku worker began with a title instead of --from, and its item never
  *  closed). --item <id> ties the task to its item at finish. */
-function checkVerdict(a, record, taskRoot, taskId) {
+function checkVerdict(a, record, taskRoot, taskId, pendingCheck = false) {
   const linked = field(record, "item");
   if (linked && a.item && linked.toLowerCase() !== a.item.toLowerCase()) die("Task " + taskId + " holds item " + linked + ". Nothing was changed.");
   const itemId = linked || a.item || "";
@@ -536,6 +566,8 @@ function checkVerdict(a, record, taskRoot, taskId) {
   // A task closes only the item it holds, or an unclaimed one; a done item of its own is a retried
   // finish (the first attempt stopped after writing the row), which recordResult does not repeat.
   const item = itemId ? find(taskRoot, itemId) : null;
+  if (item && !linked && (item.model || item.lane)) die("Claim routed item " + item.id + " with begin --from before closing it.");
+  if (pendingCheck && (item?.status !== "taken" || item.task !== taskId || field(item.text, "cancelled"))) die("This coding check needs an active, uncancelled claim on " + itemId + ".");
   if (item && item.task && item.task !== taskId) die("item " + item.id + " belongs to task " + item.task + ", not task " + taskId + ". Nothing was changed.");
   if (item && !item.task && !["queued", "taken"].includes(item.status)) die("item " + item.id + " is " + item.status + ", so no task can close it. Nothing was changed.");
   const all = items(taskRoot);
@@ -552,7 +584,7 @@ function checkVerdict(a, record, taskRoot, taskId) {
   // says why. The audit adopted an item with neither, and its dependent started.
   if (!["failed", "inconclusive"].includes(a.verdict) && !a.result) die("--verdict " + a.verdict + " needs --result <the results file the run wrote>: an item that builds on this one reads it. A run with no results file finishes failed or inconclusive, with the cause in --summary. Nothing was changed.");
   if (["failed", "inconclusive"].includes(a.verdict) && !a.summary) die("--verdict " + a.verdict + ' needs --summary "<what went wrong, in two or three plain sentences>". Nothing was changed.');
-  if (a.result && !fs.existsSync(path.resolve(a.result))) die("--result " + a.result + " does not exist. Point it at the file the run wrote, or leave it out for a failed run.");
+  if (a.result && !pendingCheck && !fs.existsSync(path.resolve(a.result))) die("--result " + a.result + " does not exist. Point it at the file the run wrote, or leave it out for a failed run.");
   return item?.id || itemId;
 }
 
@@ -567,7 +599,9 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
     const file = path.resolve(a.result), bytes = fs.readFileSync(file);
     let data = null;
     try { if (bytes.length <= 20000) data = JSON.parse(bytes.toString("utf8")); } catch { /* not JSON: path and hash only */ }
-    result = { path: path.relative(root, file).replace(/\\/g, "/"), sha256: sha256(bytes), blob: blobFor(root, file), data };
+    const blob = blobFor(root, file, Boolean(a.verified));
+    if (a.verified && !blob) throw new Error("Git could not verify the coding receipt. The item stays open.");
+    result = { path: path.relative(root, file).replace(/\\/g, "/"), sha256: sha256(bytes), blob, data, ...(a.verified ? { verified: a.verified } : {}) };
   }
   // The commit the work ran on. The row is written before the work is committed and results.jsonl is
   // in that commit, so no row can name the commit holding its own results: result.blob ties the two.
@@ -581,13 +615,20 @@ function recordResult(a, { root, taskRoot }, taskId, title, itemId, metrics = nu
   const earlier = rows(taskRoot).find(r => r.task === taskId && r.item === (itemId || ""));
   const cancelled = item ? field(item.text, "cancelled") : "";
   const row = earlier || { item: itemId || "", task: taskId, title, verdict: a.verdict, adoptIf: item?.adoptIf || "", summary: a.summary || "", left: a.left || "",
+    ...(item?.model ? { requestedModel: item.model } : {}), ...(item?.lane ? { assignedLane: item.lane } : {}),
     ...(cancelled ? { cancelled } : {}), result, ran_at: ranAt, finished: new Date().toISOString(), metrics };
   return {
     line: "- verdict: " + row.verdict + (row.adoptIf ? " (adopt if: " + row.adoptIf + ")" : "") + (row.result ? "; result " + row.result.path + " sha256 " + row.result.sha256.slice(0, 12) : "; no results file") + "; row in " + boardName(taskRoot) + "/results.jsonl"
       + (row.result?.blob ? ". Commit " + row.result.path + " with the work: an item that needs this result starts once it is committed" : ""),
     files: [path.join(taskRoot, "results.jsonl"), ...(item ? [item.path] : []), ...(items(taskRoot).length ? [pageFile(taskRoot)] : [])],
     publish() {
-      if (!earlier) fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
+      if (!earlier) withBoardLock(taskRoot, "results", () => {
+        const known = rows(taskRoot);
+        if (known.some(r => r.task === taskId && r.item === row.item)) return;
+        const captured = result && known.find(r => r.captured && r.result?.path === result.path && r.result.sha256 === result.sha256);
+        if (captured) row.previouslyCapturedAt = captured.finished;
+        fs.appendFileSync(path.join(taskRoot, "results.jsonl"), JSON.stringify(row) + "\n");
+      });
       if (item) setFields(item, { status: "done", verdict: row.verdict, task: taskId });
       writePage(taskRoot);
     },
@@ -608,7 +649,9 @@ function boardChanges(root, taskRoot, known) {
   const split = (own, others) => ({ mine: own.filter(p => !reserved(p)), others: others.filter(p => !reserved(p)),
     reserved: [...own, ...others].filter(reserved) });
   const ownsHold = () => session && holdChangedBy(taskRoot) === session;
-  const r = spawnSync("git", ["status", "--porcelain", "-z", "--no-renames", "-uall", "--", rel(taskRoot) || "."], { cwd: root, encoding: "utf8", windowsHide: true });
+  const r = spawnSync("git", ["status", "--porcelain", "-z", "--no-renames", "-uall", "--", rel(taskRoot) || "."], {
+    cwd: root, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true,
+  });
   if (r.error || r.status !== 0) {
     const present = mine.filter(p => fs.existsSync(p));
     if (ownsHold() && stateDiffers(root, state, rel(state))) present.push(state);
@@ -645,15 +688,17 @@ function stateDiffers(root, state, rel) {
 const USAGE = [
   'usage:  task.js queue            (list the items)',
   '        task.js queue --help     (show the commands)',
-  '        task.js queue add "<title>" --id <id> [--waits-on a,b,owner: <reason>] [--adopt-if "<rule>"] [--proposed]',
+  '        task.js queue add "<title>" --id <id> [--model <label>] [--lane <worker>] [--waits-on "a,b,owner: <reason>"] [--adopt-if "<rule>"] [--proposed]',
+  '        task.js next [<id>] [--model <label>] [--brief [--compact]]',
   '        task.js queue skip <id> "<why>"',
-  '        task.js queue rank <id> <n>',
+  '        task.js queue rank <id> <n> [--remove-wait "<one complete wait entry>"] [--steer "<owner words>"]',
   '        task.js queue steer "<the owner\'s words>" --change "<what you changed>"',
   '        task.js queue lane [--replace <ended lane>] [--mode interactive|unattended]',
   '        task.js queue leave    (this session stops running the queue)',
   '        task.js queue pause [reason]',
   '        task.js queue release',
   '        task.js queue page',
+  '        task.js queue flow         (write queue-flow.html on the board)',
   '        task.js queue status [--full]',
   '        task.js queue goal --goal <project> --target <run> --done <success>',
   '        task.js queue note <stage> [<update>] [--replace <old text>]',
@@ -662,6 +707,9 @@ const USAGE = [
 
 function run(cmd, a, board) {
   if (cmd === "next") return next(a, board);
+  if ((a.model !== undefined || a.lane !== undefined) && a._[0] !== "add") die("--model and --lane apply to queue add.");
+  if (a["remove-wait"] !== undefined && (a._[0] !== "rank" || !a["remove-wait"].trim())) die('--remove-wait needs one complete wait entry and applies to queue rank.');
+  if (a._[0] === "rank" && a["waits-on"] !== undefined) die('To remove a prerequisite, use queue rank with --remove-wait "<one complete wait entry>".');
   if (["pause", "release"].includes(a._[0])) {
     const paused = a._[0] === "pause";
     if (!paused && a._.length > 1) die("usage: task.js queue release");

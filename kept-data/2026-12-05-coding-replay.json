@@ -1,0 +1,240 @@
+{
+  "decision": "HOLD",
+  "dateUTC": "2026-12-05T14:03:10.984150+00:00",
+  "currentCandidate": "374a2328d1d868c234f0b0db2bb6a286cb5b7f6e",
+  "currentDeployedManifest": "953514ccb9f4cd58a76489b5aa73f7b3d7a402de130437f5bd0dc4818f2d1b20",
+  "currentModelComparison": {
+    "model": "gpt-6-luna high",
+    "incrementalPaidTurns": 0,
+    "incrementalModelUSD": 0,
+    "codingSubmissions": 0,
+    "queueTrials": 0,
+    "rawTokensPerAcceptedJob": null,
+    "outcome": "Both fresh native checks failed. Each disposable profile reported preToolUse, sessionStart, userPromptSubmit and stop as modified. The sandbox and independent grader were available. The live comparison remains in final-live-pair."
+  },
+  "currentFixedInputReplay": {
+    "purpose": "Run each actual task CLI through the same ordinary coding change and verify the committed handoff. A controller applied a previously recorded stock worker change. This measures the task CLI and the emitted handoff on identical code.",
+    "order": [
+      "deployed",
+      "candidate",
+      "candidate",
+      "deployed"
+    ],
+    "startingContractChecksPassed": 2,
+    "requiredContractChecks": 29,
+    "sourceProvenance": "Study 9 stock medium worker, fixed input shared across both profiles",
+    "seedRevision": "07679c7ecd6d048b5392defd317e2a9012b6aa67",
+    "files": {
+      "README.md": {
+        "base": "da373024f1f9d43bc209fb7b1b6e8d2b7ab6024f8aa0d34fae04ef83259ecc39",
+        "final": "22277b3a9fa120c44fecd858c6d708173227fe51c4a651dccfeb2aecd2f82a3b"
+      },
+      "src/index.js": {
+        "base": "9674a2a6d40383445a314a54d91a4e058999b8790e8c159c98e452b676289de8",
+        "final": "f68f29e4216a6371589520cee5d8d28717d65e33efdf961ecf87468e85ac999d"
+      },
+      "test/createCache.test.js": {
+        "base": "ee01aa22af70cb84e5bdc0ae08f98963ccbbe76816f74ec0324ab7a719d05ba0",
+        "final": "8c4bca82984b9b6f6a42427e159456e23f8758c3702919a62dd882a32295a6e0"
+      }
+    },
+    "rows": [
+      {
+        "arm": "deployed",
+        "repeat": 1,
+        "publicPassed": 22,
+        "independentPassed": 29,
+        "readerPublicPassed": 22,
+        "readerIndependentPassed": 29,
+        "readerFoundCitedResult": true,
+        "cliMs": 623,
+        "cliOutputBytes": 1612,
+        "elapsedThroughFinishMs": 785
+      },
+      {
+        "arm": "candidate",
+        "repeat": 1,
+        "publicPassed": 22,
+        "independentPassed": 29,
+        "readerPublicPassed": 22,
+        "readerIndependentPassed": 29,
+        "readerFoundCitedResult": true,
+        "cliMs": 516,
+        "cliOutputBytes": 1612,
+        "elapsedThroughFinishMs": 678
+      },
+      {
+        "arm": "candidate",
+        "repeat": 2,
+        "publicPassed": 22,
+        "independentPassed": 29,
+        "readerPublicPassed": 22,
+        "readerIndependentPassed": 29,
+        "readerFoundCitedResult": true,
+        "cliMs": 547,
+        "cliOutputBytes": 1612,
+        "elapsedThroughFinishMs": 772
+      },
+      {
+        "arm": "deployed",
+        "repeat": 2,
+        "publicPassed": 22,
+        "independentPassed": 29,
+        "readerPublicPassed": 22,
+        "readerIndependentPassed": 29,
+        "readerFoundCitedResult": true,
+        "cliMs": 528,
+        "cliOutputBytes": 1612,
+        "elapsedThroughFinishMs": 692
+      }
+    ],
+    "metricsLimits": "CLI time includes begin and finish only. CLI bytes include both commands and both output streams. Fresh reader means an independent scripted check from a new Git clone. Two trials per arm do not establish a timing advantage."
+  },
+  "historicalModelRuns": {
+    "protocol": "study8-four-arm-candidate-20261129",
+    "candidate": "d164eba46de1871f41126c0ed0ef6fbf35048354",
+    "model": "Claude Haiku 5.5 high",
+    "interpretation": "Historical models authored the work on different harness revisions. The coding comparison and three-job queue use archived complete model meters. The public checker was rerun on the two archived submissions and compared by test name with the original grades. Historical queued coding differs from the 12-control live orchestration benchmark.",
+    "rows": [
+      {
+        "arm": "deployed",
+        "workload": "medium",
+        "checks": {
+          "passed": 29,
+          "total": 29,
+          "publicPass": true,
+          "complete": true
+        },
+        "allRoleRawTokens": 1160810,
+        "usd": 0.04227973,
+        "seconds": 211.41,
+        "receiptSha256": "66ef2b8ceea21c632a28e2bfc64b816475414ec5eb3ae3fb67bf796d273d4356",
+        "meterAndQualityDetails": "historical/r1-medium-everyday-metrics.json"
+      },
+      {
+        "arm": "candidate",
+        "workload": "medium",
+        "checks": {
+          "passed": 29,
+          "total": 29,
+          "publicPass": true,
+          "complete": true
+        },
+        "allRoleRawTokens": 783269,
+        "usd": 0.030119459999999997,
+        "seconds": 156.44,
+        "receiptSha256": "c555e9c3088c531a57ef4538ec3e1c7359b7a80a3724281b01b99bd533fb909e",
+        "meterAndQualityDetails": "historical/r1-medium-candidate-metrics.json"
+      },
+      {
+        "arm": "deployed",
+        "workload": "queued-edits",
+        "checks": {
+          "passed": 75,
+          "total": 75,
+          "publicPass": true,
+          "complete": true
+        },
+        "allRoleRawTokens": 1933979,
+        "usd": 0.06627442,
+        "seconds": 286.732,
+        "receiptSha256": "39eee525c7134bc4c113cefa3b8f374b500a4c4ecb7773dd4a8bde9dadc2a41f",
+        "meterAndQualityDetails": "historical/r1-queued-edits-everyday-metrics.json"
+      },
+      {
+        "arm": "candidate",
+        "workload": "queued-edits",
+        "checks": {
+          "passed": 75,
+          "total": 75,
+          "publicPass": true,
+          "complete": true
+        },
+        "allRoleRawTokens": 2408729,
+        "usd": 0.07003756,
+        "seconds": 285.005,
+        "receiptSha256": "43207bb552c2de7193764a94c0e32fa1bf728bd609050ed78f3a4ab293259ab7",
+        "meterAndQualityDetails": "historical/r1-queued-edits-candidate-metrics.json"
+      },
+      {
+        "arm": "deployed",
+        "workload": "scbench",
+        "checks": {
+          "passed": 31,
+          "total": 33,
+          "corePassed": 11,
+          "coreTotal": 12,
+          "complete": false
+        },
+        "allRoleRawTokens": 5573182,
+        "usd": 0.51984796,
+        "seconds": 658.529,
+        "receiptSha256": "c8a044b0e15c8d060d83b877b1392440e390a0eb8481e84b4c3244108e373f74",
+        "meterAndQualityDetails": "historical/dag_execution-1-everyday-metrics.json",
+        "matchedNamedOutcomes": 33,
+        "replayPassed": 31,
+        "failures": [
+          "checkpoint_1-Functionality/test_stderr_validation",
+          "checkpoint_1-Core/test_working_dirs"
+        ],
+        "graderSeconds": 22.898,
+        "archiveSnapshotSha256": "b51ace5c8266c7246383840eec0e563c0bdce92dc965bbdfc7584722e0060a78"
+      },
+      {
+        "arm": "candidate",
+        "workload": "scbench",
+        "checks": {
+          "passed": 31,
+          "total": 33,
+          "corePassed": 11,
+          "coreTotal": 12,
+          "complete": false
+        },
+        "allRoleRawTokens": 3910747,
+        "usd": 0.5088948799999999,
+        "seconds": 701.547,
+        "receiptSha256": "4fb9008d824be78ee0316e66779457dc0cc1bf2b7d5a35a7c6f152a89591dcc5",
+        "meterAndQualityDetails": "historical/dag_execution-1-candidate-metrics.json",
+        "matchedNamedOutcomes": 33,
+        "replayPassed": 31,
+        "failures": [
+          "checkpoint_1-Functionality/test_arithmetic_ops",
+          "checkpoint_1-Core/test_working_dirs"
+        ],
+        "graderSeconds": 22.031,
+        "archiveSnapshotSha256": "dedeb6659c2de087a5f2d29beaccb51599420eab4d3ca17d3e0086bd233f2b0b"
+      }
+    ]
+  },
+  "previousQualification": {
+    "file": "2026-12-05-final-qualification.json",
+    "sha256": "6f61c9266b52608c7a56a6f4f035ed7d57cb29635a1228e344d5cc0d308090a7"
+  },
+  "archive": {
+    "file": "2026-12-05-coding-replay.zip",
+    "sha256": "a5e1b0bbb2dfdc976fe70025278a25f788bcbce35a04cf125e0b3ef0a078a98c",
+    "members": {
+      "current/coding-runs.json": "4c016287d67f11511192053dc4cbc0f9c80f39f16a519de6f58b54202aa13858",
+      "current/hook-inventory.json": "9770b694a91755e5ac2c6dd96a8d43fe5abf21fd787e025e3f2826206ede8b61",
+      "current/preflight-deployed.json": "e1adba1a6d88ac623e4e6fd35f7b05820c9fc4c2c26aa23c976495b30533d066",
+      "current/preflight-candidate.json": "068e29be143fff9a8daae1b5abfc87fe52a3b6571b69edbe37b9f41d088a8c92",
+      "cache/seed/README.md": "da373024f1f9d43bc209fb7b1b6e8d2b7ab6024f8aa0d34fae04ef83259ecc39",
+      "cache/submission/README.md": "22277b3a9fa120c44fecd858c6d708173227fe51c4a651dccfeb2aecd2f82a3b",
+      "cache/seed/src/index.js": "9674a2a6d40383445a314a54d91a4e058999b8790e8c159c98e452b676289de8",
+      "cache/submission/src/index.js": "f68f29e4216a6371589520cee5d8d28717d65e33efdf961ecf87468e85ac999d",
+      "cache/seed/test/createCache.test.js": "ee01aa22af70cb84e5bdc0ae08f98963ccbbe76816f74ec0324ab7a719d05ba0",
+      "cache/submission/test/createCache.test.js": "8c4bca82984b9b6f6a42427e159456e23f8758c3702919a62dd882a32295a6e0",
+      "cache/grade.cjs": "3ef63a9e69b9ed89cab9c59d6f4dc24757c96ef1a15bc6be5678c7f2c3e966fd",
+      "historical/dag-everyday-replay.json": "de53d5f2fe3e6844c6d8c0f0f64d3dd414077b4273c99651709e7f6ef23d2fe2",
+      "historical/dag-candidate-replay.json": "08bfc75a2c89ebf6322eb4ceaee855c51bce4de9fbb25fa2c6637c43ed524736",
+      "historical/r1-medium-everyday-metrics.json": "0d25345784d6a1aff6a6a0ed0995201e867080490a6fb27a97c1d87f42dcd5f7",
+      "historical/r1-medium-candidate-metrics.json": "fc19b72024bc45743e01b54363db676c09a55588285e8137bc1c42b7aba5b861",
+      "historical/r1-queued-edits-everyday-metrics.json": "d95fedbed3485dc593b231336ff8dd2526ca1c1cb3f40046b4f56982b12d9c8b",
+      "historical/r1-queued-edits-candidate-metrics.json": "ecb795f2f5624bcf0541af5cd2de7a9cfd5aaaaef208c1c17d3aa426cadc5b9b",
+      "historical/dag_execution-1-everyday-metrics.json": "47edcaeca963651adc3de4f94aa251a4b8180e05439948e5d970519f3e8ce267",
+      "historical/dag_execution-1-candidate-metrics.json": "a1ec13c132968069fa1a1289e31dd348013b49dd312663652365309df90ec85c",
+      "reproduction/current-cache.cjs": "08e8e726d508dca35e9655096106236755a6914e5edf3215a49cc699c722d0c0",
+      "reproduction/archived-dag.py": "fde48b3f45674dd6b471a1f055222025bf08e375a4705e7e1b87b2422f997950"
+    }
+  }
+}

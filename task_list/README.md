@@ -3,36 +3,38 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [100](open/100_document_the_before_and_after_and_consolidate_bran.md) Document the before and after and consolidate branches (session 01a22c43, begun 2026-11-30 21:55)
+- [98](open/98_run_the_four_way_gpt_comparison.md) Run the four-way GPT comparison (session 01a22c43, begun 2026-11-30 21:03)
 
-Finished, newest first (25 of 36 in done/):
-- [71](done/71_use_the_wide_eyed_octopus_for_the_readme_cover.md) Use the wide-eyed octopus for the README cover (2026-11-28 00:25)
-- [70](done/70_place_the_approved_octopus_cover_in_the_root_readm.md) Place the approved octopus cover in the root README (2026-11-27 23:47)
-- [56](done/56_prepare_the_next_coding_and_queue_tests_offline.md) Prepare the next coding and queue tests offline (2026-11-27 15:28)
-- [55](done/55_supply_only_the_state_a_long_running_worker_needs.md) Supply only the state a long-running worker needs (2026-11-27 14:41)
-- [54](done/54_separate_record_closure_from_queue_membership.md) Separate record closure from queue membership (2026-11-27 14:27)
-- [53](done/53_name_the_regression_test_and_commit_in_each_record.md) Name the regression test and commit in each record (2026-11-27 14:21)
-- [52](done/52_freeze_the_everyday_stock_and_pure_ecc_profiles.md) Freeze the everyday, stock and pure ECC profiles (2026-11-27 14:13)
-- [51](done/51_organise_the_study_worktrees_and_finalise_the_next.md) Organise the study worktrees and finalise the next harness plan (2026-11-27 13:33)
-- [59](done/59_refresh_dev_documentation_and_retire_study_worktre.md) Refresh dev documentation and retire study worktrees (2026-11-27)
-- [58](done/58_help_fresh_queue_workers_join_and_take_over.md) Help fresh queue workers join and take over (2026-11-27)
-- [57](done/57_measure_routine_coding_records_and_plain_english.md) Measure routine coding, records and plain English (2026-11-27)
-- [39](done/39_refresh_status_after_an_interrupted_board_publicat.md) Refresh status after an interrupted board publication (2026-11-26 22:50)
-- [38](done/38_update_the_shared_session_page_by_change_and_repor.md) Update the shared session page by change and report only new status (2026-11-26 22:35)
-- [37](done/37_use_the_shared_project_board_for_queue_planning_an.md) Use the shared project board for queue planning and status (2026-11-26 20:55)
-- [36](done/36_parallel_queue_items_in_one_session.md) Parallel queue items in one session (2026-11-25 14:47)
-- [35](done/35_study_graders_failed_references_stop_the_grade_eve.md) Study graders: failed references stop the grade, every attempt audited, steering rubric fixed, archives re-graded (audit fix 8) (2026-11-25 14:34)
-- [34](done/34_queue_crash_safety_one_change_per_item_at_a_time_a.md) Queue crash safety, one change per item at a time, and the lane (audit fixes 4-6) (2026-11-25 14:17)
-- [33](done/33_queue_readiness_rule_and_committed_evidence_before.md) Queue readiness rule and committed evidence before release (audit fixes 2 and 3) (2026-11-25 14:04)
-- [32](done/32_queue_end_goal_launch_check_and_handover_audit_fix.md) Queue end goal, launch check and handover (audit fixes 1 and 7) (2026-11-25 13:58)
-- [30](done/30_queue_review_fixes_finish_lists_only_its_own_files.md) Queue review fixes: finish lists only its own files, no self-accepted proposals, no brief while proposals wait, dependencies that need a result (2026-11-25 11:09)
-- [29](done/29_queue_integrity_one_claim_per_item_finish_closes_o.md) Queue integrity: one claim per item, finish closes only its own item, a retried finish adds no second row, adopt moves the claim (2026-11-25 11:02)
-- [28](done/28_queue_steering_by_message_proposals_from_a_paralle.md) Queue steering by message: proposals from a parallel session, re-ranking, questions; trial compaction against a fresh worker per item (2026-11-25 10:57)
-- [27](done/27_queue_sessions_never_wait_on_the_owner_for_an_answ.md) Queue sessions never wait on the owner for an answer (2026-11-25 08:41)
-- [26](done/26_merge_every_harness_branch_into_a_dev_branch_and_t.md) Merge every harness branch into a dev branch and test it (2026-11-25 08:33)
-- [24](done/24_verify_and_fix_the_seven_harness_audit_findings.md) Verify and fix the seven harness audit findings (2026-11-24 19:01)
+Finished, newest first (25 of 83 in done/):
+- [110](done/110_run_the_two_live_deployment_benchmarks.md) Run the two live deployment benchmarks (2026-12-05 23:45)
+- [109](done/109_verify_the_unattended_fyld_benchmark_setup.md) Verify the unattended Fyld benchmark setup (2026-12-05 21:38)
+- [108](done/108_measure_four_current_harness_profiles_on_gpt_luna.md) Measure four current harness profiles on GPT Luna (2026-12-05 15:19)
+- [107](done/107_measure_the_current_coding_workflow_and_replay_the.md) Measure the current coding workflow and replay the public benchmark (2026-12-05 14:03)
+- [106](done/106_make_the_final_deployment_decision_on_two_benchmar.md) Make the final deployment decision on two benchmarks (2026-12-05 12:52)
+- [105](done/105_repair_the_runner_and_resume_eligible_december_tri.md) Repair the runner and resume eligible December trials (2026-12-05 09:39)
+- [104](done/104_write_the_morning_comparison_and_fyld_issue_list.md) Write the morning comparison and FYLD issue list (2026-12-04 22:25)
+- [103](done/103_freeze_four_profiles_and_verify_overnight_readines.md) Freeze four profiles and verify overnight readiness (2026-12-04 22:23)
+- [102](done/102_prepare_the_smallest_candidate_patches_and_focused.md) Prepare the smallest candidate patches and focused checks (2026-12-04 22:14)
+- [101](done/101_inventory_the_deployed_behavior_and_candidate_inpu.md) Inventory the deployed behavior and candidate inputs (2026-12-04 22:07)
+- [99](done/99_build_and_verify_the_merge_candidate.md) Build and verify the merge candidate (2026-11-30 21:54)
+- [97](done/97_remove_verified_redundant_study_data.md) Remove verified redundant study data (2026-11-30 21:12)
+- [92](done/92_select_daily_and_long_session_defaults.md) Select daily and long-session defaults (2026-11-30 16:35)
+- [86](done/86_grade_quality_independently_for_every_setup.md) Grade quality independently for every setup (2026-11-30 16:35)
+- [96](done/96_test_five_token_savings_on_the_fyld_hybrid_against.md) Test five token savings on the Fyld hybrid against GPT baselines (2026-11-30 16:34)
+- [91](done/91_repeat_the_deciding_comparison_in_reverse_order.md) Repeat the deciding comparison in reverse order (2026-11-30 16:34)
+- [94](done/94_test_a_superpowers_hybrid_on_the_owner_steered_res.md) Test a Superpowers hybrid on the owner-steered research queue (2026-11-30 11:35)
+- [95](done/95_count_shared_token_usage_once_in_harness_totals.md) Count shared token usage once in harness totals (2026-11-30 11:17)
+- [93](done/93_render_the_queue_as_a_time_and_worker_flow_map.md) Render the queue as a time and worker flow map (2026-11-30 10:16)
+- [90](done/90_carry_the_kept_assignment_changes_to_the_three_job.md) Carry the kept assignment changes to the three-job coding queue (2026-11-30 09:52)
+- [89](done/89_check_whether_a_windows_safe_commit_removes_the_co.md) Check whether a Windows-safe commit removes the commit retries (2026-11-30 09:32)
+- [88](done/88_close_on_the_first_passing_check.md) Close on the first passing check (2026-11-30 09:32)
+- [87](done/87_supply_the_exact_scoped_claim_in_the_assignment.md) Supply the exact scoped claim in the assignment (2026-11-30 09:32)
+- [85](done/85_compare_unchanged_superpowers_with_the_current_can.md) Compare unchanged Superpowers with the current candidate on the three-job coding queue (2026-11-30 09:22)
+- [84](done/84_attribute_benchmark_tokens_to_the_capabilities_the.md) Attribute benchmark tokens to the capabilities they exercised (2026-11-30 08:37)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 8 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 13 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

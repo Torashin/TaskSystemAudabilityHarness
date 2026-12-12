@@ -1,0 +1,80 @@
+{
+  "stock": {
+    "hooks": [],
+    "errors": [],
+    "skills": 1,
+    "extra": [
+      {
+        "path": "C:\\Users\\james\\Documents\\TaskSystemAudabilityHarness\\harness\\skills\\synced\\8c998b39-b35f-45ee-9ed9-cf4f8e6cac6e_76bb27cf-df2c-41fa-baa0-376ec2833862\\artifact-emulator\\SKILL.md",
+        "scope": "user"
+      }
+    ]
+  },
+  "deployed": {
+    "hooks": [
+      {
+        "event": "preToolUse",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/deployed/harness/tools/dispatch.cjs\" codex PreToolUse",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      },
+      {
+        "event": "sessionStart",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/deployed/harness/tools/dispatch.cjs\" codex SessionStart",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      },
+      {
+        "event": "userPromptSubmit",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/deployed/harness/tools/dispatch.cjs\" codex UserPromptSubmit",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      },
+      {
+        "event": "stop",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/deployed/harness/tools/dispatch.cjs\" codex Stop",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      }
+    ],
+    "errors": [],
+    "skills": 271,
+    "extra": [
+      {
+        "path": "C:\\Users\\james\\Documents\\TaskSystemAudabilityHarness\\harness\\skills\\synced\\8c998b39-b35f-45ee-9ed9-cf4f8e6cac6e_76bb27cf-df2c-41fa-baa0-376ec2833862\\artifact-emulator\\SKILL.md",
+        "scope": "user"
+      }
+    ]
+  },
+  "candidate": {
+    "hooks": [
+      {
+        "event": "preToolUse",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex PreToolUse",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      },
+      {
+        "event": "sessionStart",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex SessionStart",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      },
+      {
+        "event": "userPromptSubmit",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex UserPromptSubmit",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      },
+      {
+        "event": "stop",
+        "trust": "modified",
+        "command": "node \"C:/Users/james/AppData/Local/FyldBenchmarks/decision-01a22c43/four-way-december-2026-12-04/candidate-374a2328d1d868c234f0b0db2bb6a286cb5b7f6e/source/harness/tools/dispatch.cjs\" codex Stop",
+        "source": "C:\\Users\\james\\AppData\\Local\\FyldBenchmarks\\decision-01a22c43\\profile\\hooks.json"
+      }
+    ],
+    "errors": [],
+    "skills": 16,
+    "extra": []
+  }
+}

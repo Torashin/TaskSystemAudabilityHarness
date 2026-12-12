@@ -63,9 +63,13 @@ test('queue: items by state, and the verdicts, cost, pace, refusals and structur
   item('E1', 'done'); item('E2', 'done'); item('E3', 'queued', 'owner: data'); item('E4', 'queued');
   const metrics = (minutes, priced, refusals, lines) => ({ minutes, priced, sessions: 1, finishRefusals: refusals, files: 2, added: 10, removed: 1, duplicates: 0, complexityShare: 0, prosePatterns: 0,
     structure: { codeFiles: 1, lines, median: 0, p90: 0, over400: 0, over800: 0, depth: 0, repeatedLines: 0, imports: 1, cycles: 0 } });
+  fs.writeFileSync(path.join(board, '.journal.log'), [
+    '2026-11-24 09:50:00 begin 01 open/01.md session owner', '2026-11-24 10:00:00 finish 01 done/01.md',
+    '2026-11-24 11:30:00 begin 02 open/02.md session owner', '2026-11-24 12:00:00 finish 02 done/02.md',
+  ].join('\n'));
   fs.writeFileSync(path.join(board, 'results.jsonl'), [
-    { item: 'E1', verdict: 'adopted', finished: '2026-11-24T10:00:00Z', metrics: metrics(10, 1000, 0, 20) },
-    { item: 'E2', verdict: 'failed', finished: '2026-11-24T12:00:00Z', metrics: metrics(30, 3000, 2, 5) },
+    { item: 'E1', task: '01', verdict: 'adopted', finished: '2026-11-24T10:00:00Z', metrics: metrics(10, 1000, 0, 20) },
+    { item: 'E2', task: '02', verdict: 'failed', finished: '2026-11-24T12:00:00Z', metrics: metrics(30, 3000, 2, 5) },
     { item: 'D1', verdict: 'measured', finished: '2026-11-01T00:00:00Z' },  // before the period
   ].map(r => JSON.stringify(r)).join('\n') + '\n');
   const q = queueStats(board, new Date('2026-11-20T00:00:00Z'));
@@ -77,6 +81,30 @@ test('queue: items by state, and the verdicts, cost, pace, refusals and structur
   assert.match(text, /per item: median 10 min and 1,000 priced tokens; total 40 min and 4,000 priced tokens \(2 of 2 items measured\)/);
   assert.match(text, /pace: 0\.5 items an hour, first to last finish; finish refused 2 time\(s\) on queue items/);
   assert.equal(queueStats(fs.mkdtempSync(path.join(os.tmpdir(), 'report-noqueue-')), new Date(0)), null, 'no queue, no section');
+});
+
+test('the page and queue report distinguish missing prices, partial coverage and a measured zero', t => {
+  const { repo, as, ok, writeGoal } = require('./queue-fixture.js');
+  const root = repo(t), board = path.join(root, 'task_list');
+  writeGoal(root);
+  for (const id of ['E1', 'E2']) {
+    fs.writeFileSync(path.join(board, 'queue', id + '.md'), '---\nid: ' + id + '\ntitle: ' + id + '\nstatus: done\n---\n# ' + id + '\n');
+  }
+  const cases = [
+    [[null, undefined], /token usage unmeasured/, null, 0],
+    [[500, undefined], /500 priced tokens from 1 of 2 items/, 500, 1],
+    [[0, 0], /0 priced tokens/, 0, 2],
+  ];
+  for (const [prices, label, total, count] of cases) {
+    const rows = prices.map((priced, i) => ({ item: 'E' + (i + 1), verdict: 'measured', finished: '2026-11-20T12:00:00Z',
+      ...(priced === undefined ? {} : { metrics: { minutes: 1, priced } }) }));
+    fs.writeFileSync(path.join(board, 'results.jsonl'), rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+    ok(as(root, 'owner', 'queue', 'page'));
+    assert.match(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), label);
+    const q = queueStats(board, new Date(0));
+    assert.deepEqual([q.priced.total, q.pricedItems], [total, count]);
+    assert.match(queueLines(q).join('\n'), label);
+  }
 });
 
 test('task.js report: finished tasks, finish refusals and structure for the repository it runs in', t => {

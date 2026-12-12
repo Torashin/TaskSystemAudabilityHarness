@@ -46,12 +46,17 @@ function othersLines(all, working) {
  *  (FYLD_research is public and excludes one), and the page is committed, so its title must not appear. */
 function visible(taskRoot) {
   const all = tasks(taskRoot);
+  if (!all.length) return [];
   const rel = t => path.relative(taskRoot, t.path).replace(/\\/g, "/");
-  const r = spawnSync("git", ["check-ignore", "--stdin", "-z"], { cwd: taskRoot, input: all.map(rel).join("\0"), encoding: "utf8", windowsHide: true });
-  // Status 1: nothing ignored. 128: the board is not in a repository, so nothing on it is published.
-  if (![0, 1, 128].includes(r.status)) throw new Error("git check-ignore failed: " + (r.stderr || r.error?.message || r.status));
-  const ignored = new Set(r.status === 0 ? r.stdout.split("\0").filter(Boolean) : []);
-  return all.filter(t => !ignored.has(rel(t)));
+  // Git lists the records this repository can publish without reading names from an input pipe.
+  const folders = [...new Set(all.map(t => t.folder))];
+  const r = spawnSync("git", ["--literal-pathspecs", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", ...folders], {
+    cwd: taskRoot, env: { ...process.env, LC_ALL: "C" }, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true,
+  });
+  if (r.status === 128 && r.stderr.startsWith("fatal: not a git repository (or any ")) return all;
+  if (r.status !== 0 || r.error) throw new Error("git ls-files failed: " + (r.stderr || r.error?.message || r.status));
+  const visiblePaths = new Set(r.stdout.split("\0"));
+  return all.filter(t => visiblePaths.has(rel(t)));
 }
 
 function sectionLines(taskRoot) {

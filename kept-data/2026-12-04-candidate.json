@@ -1,0 +1,22 @@
+{
+  "revision": "374a2328d1d868c234f0b0db2bb6a286cb5b7f6e",
+  "harnessTree": "0605fc9341c268b7d25579c786681f11fe0a2ba4",
+  "parent": "a11fd9095162a60417f233f4335e5d8fe3b005ef",
+  "clockStartUtc": "2026-12-04T22:11:19.6672903Z",
+  "deadlineUtc": "2026-12-05T00:11:19.6672903Z",
+  "preflightDeadlineUtc": "2026-12-04T22:23:19.6672903Z",
+  "changed": [
+    "H13 records the canonical Git blob when finishing an ignored result. A published result now needs its matching citation. Existing local-only rows retain their original SHA check.",
+    "Q7 gives the full steering command. READ1 guidance checks the named input before building, uses the claimed brief, and sizes verification to the decision.",
+    "The lean and full instructions preserve the deployed kept-data rule. The lean instructions ask for a real caller or independent use before adding a public module."
+  ],
+  "checks": [
+    {"command": "node --test --test-name-pattern='initially ignored CRLF' harness/task-system/tests/test_queue_integrity.js", "beforeFix": "Failed because the downstream item was offered before the citation reached Git."},
+    {"command": "node --test --test-name-pattern='initially ignored CRLF|CRLF results file|results file git ignores' harness/task-system/tests/test_queue_integrity.js", "passed": 3, "milliseconds": 5833},
+    {"command": "node --test --test-name-pattern='current plan and change|dependent needing a result|tracked adoption needs its own' harness/task-system/tests/test_queue_integrity.js harness/task-system/tests/test_owner_controls.js", "passed": 3, "milliseconds": 4540},
+    {"command": "node --test harness/task-system/tests/test_install_codex_lean.js", "passed": 3, "milliseconds": 1403},
+    {"command": "git diff --check", "result": "Clean"}
+  ],
+  "newProductionModules": 0,
+  "remaining": "See 2026-12-04-inventory.md for the other FYLD cases. The native READ1 decision, headless scope, token efficiency, and release suite remain unmeasured on this revision."
+}

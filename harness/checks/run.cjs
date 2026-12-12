@@ -3,14 +3,14 @@
 // with the checkout at `task.js begin` (baseline.cjs), or with the last commit for a task begun
 // without one: the files changed, new duplicate blocks, complexity share before and after,
 // dead code on added lines, prose patterns in the task record and the docs it changed, and code
-// files over 800 lines. Only a new duplicate block or a code file over 800 lines that grew refuses.
+// files over 800 lines. A copy involving production code or growth over the size limit blocks closure.
 // The last commit is read straight from .git and the diff is computed here, because inside Codex's
 // Windows sandbox Node cannot start any other program; the git program is only a fallback reader.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { findPython } = require('./python.cjs');
-const { newDuplicateBlocks } = require('./duplicates.cjs');
+const { newDuplicateBlocks, describeBlock } = require('./duplicates.cjs');
 const { functionComplexity, complexityShare, PYTHON, SCRIPT } = require('./complexity.cjs');
 const { deadCode } = require('./deadcode.cjs');
 const { prosePatterns } = require('./prose.cjs');
@@ -103,10 +103,9 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const docProse = prosePatterns(docs);
   const words = record.words + docProse.words, hits = [...record.hits, ...docProse.hits];
   result.prose = { words, hits, per1000: words ? Math.round((hits.length / words) * 100000) / 100 : null };
-  if (result.duplicates.count) {
-    const range = e => e.file + ':' + e.start + '-' + e.end;
-    const examples = result.duplicates.examples.map(e => range(e) + (e.match ? ' matches ' + range(e.match) : ''));
-    result.refusals.push(result.duplicates.count + ' new duplicate block(s), e.g. ' + examples.join('; '));
+  const blocking = result.duplicates.count - result.duplicates.testOnly;
+  if (blocking) {
+    result.refusals.push(blocking + ' new duplicate block(s), e.g. ' + result.duplicates.examples.map(describeBlock).join('; '));
   }
   for (const f of result.overLimit.filter(f => f.lines > f.was)) result.refusals.push(f.path + ' is ' + f.lines + ' lines (limit ' + LONG_FILE + (f.was > LONG_FILE ? ', was ' + f.was : '') + ')');
   return result;

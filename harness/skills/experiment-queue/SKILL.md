@@ -38,12 +38,16 @@ Loop until the queue is done:
 1. `T next`. If it lists proposals, decide them first: accept with `T queue rank <id> <n>` (the lowest rank runs first; 0 runs it next), or reject with `T queue skip <id> "<why>"`, for example because it repeats an item already queued or done.
 2. `T begin --from <id> --files <files you will change>`.
 3. Do the work. Follow the standing rules shown on `SESSION.md`. Never write numbers you did not measure.
-4. `T finish --item <id> --checked "<command> -> <result>" --verdict <adopted|not-adopted|measured|inconclusive|failed> --result <results file> --summary "<two or three plain sentences>" --left "<what is left, or none>"`. adopted, not-adopted and measured need `--result`. failed and inconclusive need `--summary` with the cause.
+4. For a coding fix, claim its source, test and other check inputs. Run the first full check with `T finish --item <id> --verdict adopted --run <program> [args]`. Put the program last with its arguments. A passing check saves the command, output and input hashes under the board's `checks/` and closes the item. A failure or changed input keeps it open. File patterns cover Git-visible regular files. For an existing measured result use `T finish --item <id> --checked "<command> -> <result>" --verdict <verdict> --result <file> --summary "<outcome>" --left "<remaining work>"`. Failed and inconclusive items can close with the cause in `--summary`.
 5. Commit the work, its results file and the board files `finish` names, with `git add` of named files. An item that needs this one's result or adoption starts only once the results file is committed as `finish` recorded it. Files it lists as "also changed" are not this item's: commit a rule or proposal change of yours on its own, and leave other sessions' files alone.
 
 When `T next` prints "No item is ready" with no proposal waiting, quote that line in your last message and stop. When it says "The queue is stuck", do not stop: skip each item it names or correct its `waits_on` line, then run `T next` again.
 
 To hand ready items to helpers in the same session, give each helper `T next <id> --brief` for a distinct item. Each helper waits for its `begin --from` to succeed before writing and uses `finish --item <id>` to close its record. If a helper needs to list another file, it uses `files add <path> --task <id>` with the task number printed by `begin`.
+
+For a model-specific assignment, add `--model <label>` to `queue add`. Select that model in your worker launcher. Its worker claims with `begin --from <id> --model <label>`, or sets `HARNESS_MODEL`. Use `--lane <worker>` when a named lane or session should get exactly one particular job. Two independent items and a merge with `--waits-on a:result,b:result` form a comparison. The ledger records the requested model. Provider receipts identify the model that actually ran.
+
+Use `T next <id> --brief --compact` for a short research task. It gives the worker the task CLI path, constraints and prerequisite results without loading a full worker profile. A worker using the CLI checks status for owner changes. For a read-only lookup the claiming lane can send just the question and source paths to a helper, then verify its answer and record the result itself.
 
 ## 4. While it runs
 
