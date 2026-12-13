@@ -12,6 +12,21 @@ test('equal workload weights, including zero, exclude one-sided ratings and inco
   assert.deepEqual(pairedMeans(values),{means:[0.5,0.25],pairs:3,workloads:2});
   assert.deepEqual(pairedMeans(values.slice(3)),{means:[],pairs:0,workloads:0});
 });
+test('four-way calibration stays separate from the primary results',()=>{
+  const {base,write}=fixture();
+  const name='parallel115a',rows=require('../../../follow-up/unification/matched/matrix.cjs').schedule('calibration');
+  const rounds=Object.values(Object.groupBy(rows,r=>r.round)).map(group=>group.map(r=>r.id));
+  const plan={name,kind:'calibration',execution:'simulation',builds:{dev:{},candidate:{}},rows,parallel:{rounds}};
+  write('kept-data/matched-'+name+'/plan.json',plan);
+  write('docs/benchmarks/'+name+'/scorecard.json',{...plan,rounds,rows:rows.map(r=>({...r,status:r.round===7?'running':'unattempted'}))});
+  const {snapshot}=require('../snapshot.cjs');
+  const view=snapshot(base,name,true,true);
+  assert.equal(view.progress.running,4);
+  assert.deepEqual(view.samples,[]);
+  assert.equal(snapshot(base).campaign,'coordination112b');
+  assert.equal(require('../query.cjs').query(base,{versions:'all'}).snapshots[name],undefined);
+});
+
 async function start(base,readOnly=false){
   const {server,token}=create({base,readOnly});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

@@ -25,7 +25,7 @@ function progress(result,closed) {
   const shared=result.rounds||[];
   const order=shared.flat();
   if (order.length) outstanding.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
-  const remaining=shared.reduce((n,ids)=>n+Math.max(...ids.map(id=>times.get(id)||0)),0)+
+  const remaining=result.kind==='calibration'?require('./matrix.cjs').roundSeconds(pending):shared.reduce((n,ids)=>n+Math.max(...ids.map(id=>times.get(id)||0)),0)+
     pending.filter(r=>!order.includes(r.id)).reduce((n,r)=>n+times.get(r.id),0);
   return {completed:finished.length,total:result.rows.length,running,interrupted,outstanding,
     lastVerified:last?.id || null,elapsed,remaining:closed?0:remaining,stopReason:closed?.reason||result.stopReason};
@@ -43,7 +43,13 @@ function dashboard(storage,result) {
     name+' | '+(closed?'stopped · partial':result.execution)+' | '+p.completed+'/'+p.total+' receipts verified | '+p.outstanding.length+' unattempted',
     'Running '+list(p.running)+'. Interrupted without a receipt '+list(p.interrupted)+'.',
     'Last verified case '+(p.lastVerified || 'none')+'.',
-    ...(result.rounds?['Parallel from case '+(result.rows.length-result.rounds.flat().length+1)+'. One case per model. Allow the slower case in each round. Compare elapsed times within the same launch conditions. See scorecard.json rounds for launch order.']:[]),
+    ...(result.kind==='calibration'?result.rounds.map((ids,i)=>{
+      const rows=result.rows.filter(r=>ids.includes(r.id));
+      const codex=rows.filter(r=>r.provider==='codex').length;
+      const review=result.reviews?.find(r=>r.round===i+1);
+      return 'Round '+(i+1)+' intended '+ids.length+' ('+codex+' Codex, '+(ids.length-codex)+' Claude), observed '+
+        (review?review.peak+' active for '+review.seconds+' s':'unverified')+'. '+rows.map(r=>r.id+' '+r.status).join(', ');
+    }):result.rounds?['Parallel from case '+(result.rows.length-result.rounds.flat().length+1)+'. One case per model. Allow the slower case in each round. Compare elapsed times within the same launch conditions. See scorecard.json rounds for launch order.']:[]),
     'Controller cutoffs with receipts · '+list(result.rows.filter(r=>r.controllerInterrupted).map(r=>r.id))+
       '. Full allowances reserved. Interrupted usage is a lower bound.',
     ...result.rows.filter(r=>r.regraded).map(r=>'Offline [grade]('+evidence+'/regrade.json) for '+r.id+'. Original grader error retained. Edit order from successful writes and commits.'),

@@ -25,7 +25,7 @@ function query(base,options={},readOnly=false){
   check(numeric.includes(field)&&['lt','eq','gt'].includes(op)&&(!value||Number.isFinite(Number(value))),'Invalid comparison');
   check((!preset||presets.includes(preset))&&(!text||text.length<=180),'Unsupported search');
   const cat=catalog(base),matches=[],excluded=[],snapshots={};
-  const names=versions?cat.campaigns.map(c=>c.name).sort():[campaign];
+  const names=versions?cat.campaigns.filter(c=>c.role!=='calibration').map(c=>c.name).sort():[campaign];
   for(const name of names){
     let v;
     try{v=snapshot(base,name,false,readOnly)}catch(e){

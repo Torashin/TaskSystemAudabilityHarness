@@ -124,12 +124,13 @@ function score(plan, receipts) {
       else assert.equal(identity.version,plan.versions.claude);
       assert(Object.keys(r.installation).length>0);
       if (!row.previous) {
-        const key=row.work+'-'+row.repeat;
+        const key=plan.kind==='calibration'?row.work:row.work+'-'+row.repeat;
         if (seeds.has(key)) assert.equal(r.seed,seeds.get(key),'Starting files differ');
         seeds.set(key,r.seed);
       }
       if (row.expectedChecks) {
         assert(r.contract,'Missing coding contract');
+        if (plan.kind==='calibration') assert.equal(r.contract,plan.contract);
         const key=row.work+row.checkpoint;
         if (contracts.has(key)) assert.equal(r.contract,contracts.get(key),'Coding contract differs');
         contracts.set(key,r.contract);
@@ -179,6 +180,7 @@ function score(plan, receipts) {
   if (decision==='eligible') decision=plan.kind==='quick' ? 'advance to full review' : 'sample passed';
   const spend = sum(rows.map(r=>r.charged || 0));
   const next = rows.find(r=>r.status==='unattempted');
+  if (plan.kind==='calibration') decision='calibration only';
   const outOfTime = Boolean(plan.clock && next && receipts.every(r=>(r.complete || r.controllerInterrupted) && r.valid) && !fits(plan,next));
   return { kind: plan.kind, execution: plan.execution, builds:plan.builds, pin:plan.pin, clock:plan.clock, estimate:plan.estimate,
     versions:plan.versions, prediction:plan.prediction, failure:plan.failure, usd:plan.usd, lunaUSD:plan.lunaUSD,
@@ -192,7 +194,7 @@ function markdown(report) {
   const diff = n => Number.isFinite(n) ? +n.toFixed(2) : '—';
   const lines = ['# ' + report.kind.toUpperCase() + ' · ' + report.execution, '',
     report.recommendation + ' · ' + report.decision, '',
-    ...(report.rounds?['One Codex and one Claude case per round from case '+(report.rows.length-report.rounds.flat().length+1)+'. See scorecard.json rounds for the amended order. Earlier cases ran serially. Interpret timing and timeout changes separately.','']:[]),
+    ...(report.kind==='calibration'?['Median calibration. Compare equal accepted work within each stage only.','']:report.rounds?['One Codex and one Claude case per round from case '+(report.rows.length-report.rounds.flat().length+1)+'. See scorecard.json rounds for the amended order. Earlier cases ran serially. Interpret timing and timeout changes separately.','']:[]),
     ...(report.stopReason ? ['Stopped · '+report.stopReason,''] : []),
     ...(report.pin ? ['Runner '+report.pin,''] : []),
     ...(report.continuation ? ['Continuation after case 1 '+(report.continuation.previous || report.continuation.runner),'',

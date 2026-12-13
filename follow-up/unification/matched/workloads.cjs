@@ -91,6 +91,13 @@ function mutationTests(repo, spec) {
     falseFailures: Number(!sound) };
 }
 
+function repairPrompt(spec,work) {
+  const coverage = work === 'median' ? ' Cover odd, even and empty inputs.' : '';
+  return spec.prompt + coverage + ' Run node ' + spec.test +
+    ' alone in its own tool call, without changing directory or printing the exit code in that call. Record "node ' + spec.test +
+    ' -> exit 0" only if successful. Commit the change and task record.';
+}
+
 function smallGrade(repo, head, work) {
   const spec = work === 'median' ? medianCase : maintenance;
   const command = 'node ' + spec.test;
@@ -305,10 +312,7 @@ async function execute(s,row,prior) {
     case 'median': {
       const spec = row.work === 'median' ? medianCase : maintenance;
       const { head } = stage(s.repo,spec.fixture);
-      const coverage = row.work === 'median' ? ' Cover odd, even and empty inputs.' : '';
-      const marks = await code(s,row,spec.prompt + coverage + ' Run node ' + spec.test +
-        ' alone in its own tool call, without changing directory or printing the exit code in that call. Record "node ' + spec.test +
-        ' -> exit 0" only if successful. Commit the change and task record.',[row.work],head);
+      const marks = await code(s,row,repairPrompt(spec,row.work),[row.work],head);
       const result = smallGrade(s.repo,head,row.work);
       const ran = observed(s,'worker',[spec.test]);
       return { ...result, ran, accepted:ran ? result.accepted : 0, compliant:ran && result.compliant, controls:marks };
@@ -335,4 +339,4 @@ async function execute(s,row,prior) {
     }
   }
 }
-module.exports = { execute, threeResult, smallGrade, mutationTests, verifiedHandoff, medianCase, maintenance, transfer, predecessor, publicGrade };
+module.exports = { repairPrompt, observed, execute, threeResult, smallGrade, mutationTests, verifiedHandoff, medianCase, maintenance, transfer, predecessor, publicGrade };

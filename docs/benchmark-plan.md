@@ -92,6 +92,8 @@ The root [PLAN.md](../PLAN.md), archived drivers and December receipts belong to
 
 ## Next comparison after FULL
 
+**Task 115, 13 December 2026.** The owner authorised the [bounded median calibration](parallel115a.md). Keep the original products and closed FULL results fixed. Stop at the assessment.
+
 **Stock baseline.** Run an unmodified client on each model to measure the value of adding a harness. Keep the [historical stock pilot](quick108a.md) separate. Its median fixture, older candidate and partial schedule cannot answer that question for this FULL run. Keep the proposed Claude Code `/goal` experiment separate as well.
 
 Save one stock campaign with repeats for each fixed benchmark version. Match client build, model, effort, tools, permissions, workload, input, clock limits, cache policy, concurrency and scorer. Retain the outcomes, raw records, meters, hashes and run dates. Compare common outcomes such as accepted work, reproducible results, reader evidence and usage. Score native queue commands only on systems that support them. Let stock use ordinary files. Verify a small matched sample when reusing an older baseline to detect service drift. If conditions change, label old evidence historical and rerun affected comparisons. A later Superpowers arm would need a pinned version, clean installation and the same controls. No additional live runs are part of B.

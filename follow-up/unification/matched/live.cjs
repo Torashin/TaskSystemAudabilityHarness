@@ -4,7 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { tar, checkout, digest, json, lib } = require('../drivers/materials.cjs');
-const { privateRuntime } = require('../drivers/private-tools.cjs');
+
 const { sha, git, readFile, records } = require('../drivers/one-turn.cjs');
 const { prepare, config } = require('./runtime.cjs');
 const { scratch, dependencies, fingerprint } = require('./preflight.cjs');
@@ -180,6 +180,16 @@ function admission(plan,row,receipts,now=Date.now()) {
 }
 
 function admitBatch(plan,rows,receipts) {
+  if (plan.kind==='calibration') {
+    const bad=receipts.find(blocks);
+    if (bad) return bad.status+' evidence for '+bad.id;
+    if (!fits(plan,rows[0])) return 'Insufficient time for matched group';
+    const unseen=plan.rows.filter(r=>r.repeat===rows[0].repeat&&!receipts.some(s=>s.id===r.id));
+    const held=[...receipts,...unseen.map(r=>({...r,charged:r.reserve}))];
+    if (!within(plan,{reserve:0},held)) return 'Insufficient total budget';
+    if (!within(plan,{reserve:0,provider:'codex'},held)) return 'Insufficient Luna budget';
+    return null;
+  }
   const reserved=[...receipts];
   for (const row of rows) {
     const reason=admission(plan,row,reserved);
@@ -267,11 +277,14 @@ function reportFor(plan,receipts,storage) {
   const failed=receipts.find(blocks);
   const change=amendment(storage);
   const batches=parallel.batches(plan,change);
-  const rounds=batches.filter(batch=>batch.length>1).map(batch=>batch.map(r=>r.id));
+  const pilot=plan.kind==='calibration';
+  const stop=pilot && fs.existsSync(storage.file('stop.json')) && storage.read('stop.json');
+  const rounds=batches.filter(batch=>pilot||batch.length>1).map(batch=>batch.map(r=>r.id));
   const seen=new Set(receipts.map(r=>r.id));
   const next=batches.map(batch=>batch.filter(r=>!seen.has(r.id))).find(batch=>batch.length);
   return {...score(plan,receipts),...(change && {continuation:change}),...(rounds.length&&{rounds}),
-    stopReason:failed && plan.name ? failed.status+' evidence for '+failed.id :
+    ...(pilot&&{reviews:require('./calibration.cjs').reviews(storage)}),
+    stopReason:stop?stop.reason:failed && plan.name ? failed.status+' evidence for '+failed.id :
       parallel.pilotHold(plan,change,receipts) ? 'Parallel pilot awaiting evidence review' :
       next ? admitBatch(plan,next,receipts) || 'Paused before '+next.map(r=>r.id).join(', ') : null};
 }
@@ -298,6 +311,7 @@ function finalize(storage,row,archive) {
   const outcome=storage.read(row.id+'.outcome.json');
   assert.equal(outcome.id,row.id);
   const result={...outcome,archive,evidenceSha256:digest(storage.file(archive))};
+  if (outcome.memoryPolicy) result.sealedAt=new Date().toISOString();
   storage.save(row.id+'.json',result);
   return storage.read(row.id+'.json');
 }
@@ -346,7 +360,8 @@ async function campaign(plan, name, output, storage=store(plan.command,name), wo
   const simulated=plan.execution==='simulation';
   const { read,save,file,check } = storage;
   const release=locked ? null : acquire(storage);
-  const tools = new Map();
+  const pilot=plan.kind==='calibration' && !simulated;
+  const calibration=require('./calibration.cjs');
   try {
     storage.recover();
     assert(!closure(storage),'Closed campaign');
@@ -357,6 +372,11 @@ async function campaign(plan, name, output, storage=store(plan.command,name), wo
     const running=new Set();
     for (const batch of parallel.batches(plan,amendment(storage))) {
       const pending=batch.filter(row=>!receipts.some(r=>r.id===row.id));
+      if (pilot) {
+        if (fs.existsSync(file('stop.json')) || receipts.some(blocks)) break;
+        if (!pending.length) calibration.verifyRound(plan,batch,storage);
+        else assert.equal(pending.length,batch.length,'Partial round. No additional launches.');
+      }
       if (!pending.length) continue;
       if (parallel.pilotHold(plan,amendment(storage),receipts)) break;
       if (admitBatch(plan,pending,receipts)) break;
@@ -370,24 +390,37 @@ async function campaign(plan, name, output, storage=store(plan.command,name), wo
           if (admitBatch(plan,pending,receipts)) break;
         }
       }
+      if (pilot) {
+        const reason=await require('./resources.cjs').admit(storage,batch,plan.rows.length-receipts.length);
+        if (reason) {save('stop.json',{reason,at:Date.now()});break;}
+        if (admitBatch(plan,pending,receipts)) break;
+      }
+      const finish=pilot && require('./resources.cjs').monitor(batch.length);
       const calls=[];
       try {
-        for (const row of pending) calls.push(startCase(row,batch.length>1));
-      } catch (error) {
-        await Promise.allSettled(calls);
-        throw error;
+        const launches=pending.map(startCase);
+        for (const launch of launches) if (launch) calls.push(launch());
+      } finally {
+        const settled=await Promise.allSettled(calls);
+        if (pilot) save('load-'+batch[0].round+'.json',{samples:await finish()});
+        for (const r of settled) if (r.status==='rejected') throw r.reason;
       }
-      const settled=await Promise.allSettled(calls);
-      for (const r of settled) if (r.status==='rejected') throw r.reason;
+      if (pilot && !receipts.some(blocks)) {
+        assert(Date.now()<plan.clock.deadline-30000,'Time exhausted before review');
+        calibration.verifyRound(plan,batch,storage);
+        checkpoint(plan,storage,receipts);
+      }
     }
     return checkpoint(plan,storage,retained(plan,storage));
 
-    function startCase(row,concurrent) {
+    function startCase(row) {
       const base = scratch();
       const previous = receipts.find(r=>r.id===row.previous);
       let prior;
-      if (row.previous && !simulated) {
-        if (row.mode==='queue' && ['plan','release','handoff'].some(k=>previous?.controls?.[k]!=='passed')) {
+      if (row.previous) {
+        assert(previous && plan.rows.some(p=>p.id===previous.id && p.arm===row.arm && p.provider===row.provider &&
+          p.work===row.work && p.checkpoint===row.checkpoint-1),'Wrong predecessor');
+        if (previous.status==='blocked' || (row.mode==='queue' && ['plan','release','handoff'].some(k=>previous.controls?.[k]!=='passed'))) {
           const blocked = { id:row.id,provider:row.provider,status:'blocked',complete:true,valid:true,charged:0,previous:row.previous };
           save(row.id+'.start.json',{id:row.id,base,time:new Date().toISOString()});
           save(row.id+'.json',blocked);
@@ -397,9 +430,12 @@ async function campaign(plan, name, output, storage=store(plan.command,name), wo
         }
         assert(previous?.archive);
         check(previous.archive);
-        const restore = scratch();
-        execFileSync(tar,['-xf',file(previous.archive),'-C',restore,'case/repo'],{windowsHide:true});
-        prior = { ...previous,repo:path.join(restore,'case/repo') };
+        if (simulated) prior=previous;
+        else {
+          const restore = scratch();
+          execFileSync(tar,['-xf',file(previous.archive),'-C',restore,'case/repo'],{windowsHide:true});
+          prior = { ...previous,repo:path.join(restore,'case/repo') };
+        }
       }
       assert(fits(plan,row),'Insufficient time after restoring predecessor');
       const start={id:row.id,base,time:new Date().toISOString(),pid:process.pid};
@@ -407,21 +443,14 @@ async function campaign(plan, name, output, storage=store(plan.command,name), wo
       assert.deepEqual(read(row.id+'.start.json'),start);
       running.add(row.id);
       checkpoint(plan,storage,receipts,[...running]);
-      return execute(row,base,prior,concurrent);
+      return ()=>execute(row,base,prior);
     }
 
-    async function execute(row,base,prior,concurrent) {
+    async function execute(row,base,prior) {
       let result;
       try {
-        if (simulated) result=await worker(row);
-        else if (concurrent) {
-          const key=row.work+'-'+row.provider;
-          if (!tools.has(key)) tools.set(key,path.join(scratch(),'tools'));
-          result=await parallel.isolated({row,plan,base,prior,tools:tools.get(key)});
-        } else {
-          if (!tools.has(row.work)) tools.set(row.work,privateRuntime(path.join(scratch(),'tools')));
-          result=await trial(row,plan,base,prior,tools.get(row.work));
-        }
+        if (simulated) result=await worker(row,prior);
+        else result=await parallel.isolated({row,plan,base,prior,tools:path.join(scratch(),'tools')});
       } catch (e) {
         result={id:row.id,status:'infrastructure',valid:false,complete:false,error:e.stack,base};
       }
@@ -444,6 +473,9 @@ async function campaign(plan, name, output, storage=store(plan.command,name), wo
       running.delete(row.id);
       checkpoint(plan,storage,receipts,[...running]);
     }
+  } catch (error) {
+    if (pilot && !fs.existsSync(file('stop.json'))) save('stop.json',{reason:'Safety stop. Review controller error.',at:Date.now()});
+    throw error;
   } finally { release?.(); }
 }
 

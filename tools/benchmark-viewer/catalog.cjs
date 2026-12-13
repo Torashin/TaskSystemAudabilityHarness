@@ -32,6 +32,7 @@ function catalog(base=root){
   check(safe(index.primary),'Invalid primary');
   const gaps=[], campaigns=[];
   const names=[index.primary,index.pilot?.name,...(index.historical||[]),...Object.keys(legacy)];
+  if(fs.existsSync(file(base,'kept-data/matched-parallel115a/plan.json')))names.push('parallel115a');
   for(const name of new Set(names.filter(Boolean))){
     if(!safe(name)){gaps.push('Unsupported index entry');continue}
     const dir='kept-data/matched-'+name;
@@ -42,7 +43,7 @@ function catalog(base=root){
     if(!fs.existsSync(file(base,dir+'/plan.json')) && name!==index.primary){
       gaps.push(name+' missing frozen plan');continue;
     }
-    campaigns.push({name,dir,role:name===index.primary?'primary':name===index.pilot?.name?'pilot':'history',
+    campaigns.push({name,dir,role:name==='parallel115a'?'calibration':name===index.primary?'primary':name===index.pilot?.name?'pilot':'history',
       closed:name===index.primary&&index.state==='stopped',
       review:name===index.primary?index.decision:'historical',legacy:published?null:old,
       source:old&&!published?'docs/benchmark-results-'+old+'.json':modern});

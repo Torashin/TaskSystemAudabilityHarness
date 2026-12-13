@@ -175,17 +175,20 @@ function workerInterval(row,logs) {
     return [Date.parse(log.messages[0].sentAt),Date.parse(log.exited.at)];
   }
   const events=lines(read(path.join(logs,'worker.gpt.jsonl')));
-  return [Date.parse(events.find(e=>e.type==='sent').at),Date.parse(events.at(-1).at)];
+  return [Date.parse(events.find(e=>e.type==='sent').at),Date.parse(events.findLast(e=>e.type==='turn-end').at)];
 }
 
 function overlaps(rounds,windows) {
   const result=[];
   for (const ids of rounds) {
-    const [a,b]=ids.map(id=>windows.get(id));
-    if (!a||!b) continue;
-    const ms=Math.min(a[1],b[1])-Math.max(a[0],b[0]);
-    assert(Number.isFinite(ms));
-    result.push({ids,seconds:Math.max(0,ms)/1000});
+    const intervals=ids.map(id=>windows.get(id));
+    if (intervals.some(v=>!v)) continue;
+    assert.equal(new Set(ids).size,ids.length);
+    assert(intervals.every(([a,b])=>Number.isFinite(a)&&b>=a&&Number.isFinite(b)));
+    const ms=Math.min(...intervals.map(v=>v[1]))-Math.max(...intervals.map(v=>v[0]));
+    const peak=Math.max(...intervals.map(([t])=>intervals.filter(([a,b])=>a<=t&&t<b).length));
+    if (ids.length>2) assert(ms>0,'Incomplete worker overlap');
+    result.push({ids,seconds:Math.max(0,ms)/1000,...(ids.length!==2&&{peak})});
   }
   return result;
 }
@@ -205,11 +208,12 @@ function audit(name) {
   const report=card && read(path.join(reports,'report.md'));
   if (card) {
     assert.equal(plan.name,name);
+    if (plan.kind==='calibration') assert.deepEqual(card.rounds,plan.parallel.rounds);
     assert.deepEqual(plan.builds,card.builds);
     assert.deepEqual(plan.rows.map(r=>r.id),card.rows.map(r=>r.id));
     assert.equal(plan.pin,card.pin);
   }
-  const windows=new Map();
+  const windows=new Map(),roots=new Set();
   for (const spec of plan.rows) {
     if (!fs.existsSync(path.join(dir,spec.id+'.json'))) {
       assert(!card?.rows[spec.order-1].archive,'Published case lacks its receipt');
@@ -286,6 +290,24 @@ function audit(name) {
     for (const prompt of row.prompts || []) assert.equal(sha(prompt.text),prompt.hash);
     const repo=path.join(folder,'case/repo');
     let details;
+    if (plan.kind==='calibration' && row.valid) {
+      assert.deepEqual(row.memoryPolicy.roles,['worker']);
+      for (const dir of [row.repo,row.log,row.tools]) {
+        assert(dir && !roots.has(path.resolve(dir).toLowerCase()),'Reused case path');
+        roots.add(path.resolve(dir).toLowerCase());
+      }
+      assert(row.memoryPolicy.launches===1 && row.roles.worker.startup);
+      const {smallGrade,observed,medianCase}=require('../follow-up/unification/matched/workloads.cjs');
+      const commands=row.provider==='codex'?lines(read(path.join(logs,'worker.gpt.jsonl'))).filter(e=>e.type==='command'):[];
+      const ran=observed({provider:row.provider,log:logs,roles:new Map([['worker',{commands}]])},'worker',[medianCase.test]);
+      assert.equal(ran,row.ran);
+      assert.equal(row.contract,plan.contract);
+      assert.equal(row.prompts[0].hash,plan.contract);
+      const grade=smallGrade(repo,row.initialCommit,'median');
+      for (const key of ['checks','caught','possible','closed','clean','completed']) assert.equal(grade[key],row[key],key);
+      assert.equal(row.accepted,row.ran?grade.accepted:0);
+      details={interval:windows.get(row.id),checks:grade.checks,ran:row.ran};
+    }
     if (row.work==='replication' && row.expected) details=experiment(row,repo);
     if (['interactive','recovery'].includes(row.work) && row.events) details=steering(row,repo);
     if (row.workload==='public' && row.grade) {
@@ -303,7 +325,8 @@ function audit(name) {
     rows.push({id:row.id,status:row.status,accepted:row.accepted,complete:row.complete,tokens,details});
   }
   return {name,cases:rows.length,sessions:seen.size,totals:sum(rows.flatMap(r=>r.tokens || [])),rows,
-    overlap:overlaps(card?.rounds||[],windows)};
+    overlap:overlaps(card?.rounds||[],windows).map(o=>plan.kind==='calibration'?
+      {...o,peak:o.peak??(o.seconds>0?2:1)}:o)};
 }
 if (require.main===module) console.log(JSON.stringify(audit(process.argv[2]),null,2));
 module.exports={audit,recompute,overlaps};

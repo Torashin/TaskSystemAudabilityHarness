@@ -47,12 +47,14 @@ function assemble(base,c,plan,card,hash,time){
   const pairs=compare(rows,card,c.legacy);
   const pending=new Map(rows.filter(r=>['running','unattempted'].includes(r.status)).map(r=>[r.id,r.seconds+(plan.rows[r.order-1].overheadSeconds||0)]));
   const rounds=card?.rounds||[];
+  const calibration=plan.kind==='calibration';
+  if(calibration&&card)check(equal(rounds,plan.parallel.rounds),'Changed calibration rounds');
   for(const [n,round] of rounds.entries()){
     const matches=rows.filter(r=>round.includes(r.id));
-    check(round.length===2&&matches.length===2&&matches[0].provider!==matches[1].provider&&matches.every(r=>!r.round),'Invalid parallel schedule');
+    check(calibration?matches.length===round.length&&matches.every(r=>plan.rows[r.order-1].round===n+1):round.length===2&&matches.length===2&&matches[0].provider!==matches[1].provider&&matches.every(r=>!r.round),'Invalid parallel schedule');
     for(const r of matches)r.round=n+1;
   }
-  const remaining=rows.filter(r=>!r.round).reduce((sum,r)=>sum+(pending.get(r.id)||0),0)+
+  const remaining=calibration?require('../../follow-up/unification/matched/matrix.cjs').roundSeconds(plan.rows.filter(r=>pending.has(r.id))):rows.filter(r=>!r.round).reduce((sum,r)=>sum+(pending.get(r.id)||0),0)+
     rounds.reduce((sum,round)=>sum+Math.max(...round.map(id=>pending.get(id)||0)),0);
   const last=rows.filter(r=>r.finishedAt||r.start).flatMap(r=>[r.finishedAt,r.start]).filter(Boolean).sort().at(-1);
   return {schema:1,campaign:c.name,snapshot:hash,checkpoint:time,last,progress,remaining,waiting,

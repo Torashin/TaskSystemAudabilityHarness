@@ -11,6 +11,27 @@ node tools/audit-matched.cjs coordination112b
 
 Expect 52 verified receipts, 89 sessions and at least 79,980,651 tokens. The last case was `dag_execution-2-1-claude-ordinary-dev`. Keep the [snapshot](../kept-data/coordination112b-final.zip), [archives](../kept-data/matched-coordination112b/) and [manifest](../kept-data/MANIFEST.md) together. They stay local. A clone alone cannot recover this evidence.
 
+## Median calibration parallel115a
+
+Keep the [calibration dashboard](parallel115a.md) separate. The commands below identify the original launch and its recovery path. Never repeat a live launch or reopen a stopped pilot.
+
+```powershell
+node follow-up/unification/matched/compare.cjs calibration --dry
+node follow-up/unification/matched/compare.cjs calibration --simulate
+node follow-up/unification/matched/compare.cjs calibration
+node follow-up/unification/matched/compare.cjs calibration --live
+node follow-up/unification/matched/compare.cjs status --name parallel115a
+node tools/audit-matched.cjs parallel115a
+```
+
+After a power loss, check status first. Keep the local manifest, matched-stress115a, matched-parallel115a and private scratch folders. Leave the lock in place. Only a dead controller with verified prior rounds, time remaining and no interrupted calls or safety stop may continue. Use this single resume command.
+
+```powershell
+node follow-up/unification/matched/compare.cjs resume --name parallel115a
+```
+
+A complete outcome and archive can seal without a model call. Preserve fragments and full reservations for all other interrupted calls. Check the local docs/benchmarks/parallel115a dashboard and each review against the receipts. Do not substitute a narrower round.
+
 ## Historical recovery decisions
 
 **Resumed from case 14.** The owner approved [verified cutoffs before a provider cost arrives](../kept-data/matched-coordination112b/revision-3.json) after case 13. The [runner](../kept-data/coordination112b-cutoff.zip) keeps the cost unknown and reserves the full allowance. Missing costs without a confirmed cutoff and reported overages still block starts.

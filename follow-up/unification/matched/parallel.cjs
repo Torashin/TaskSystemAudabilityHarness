@@ -17,6 +17,11 @@ function rounds(rows) {
   return result;
 }
 function batches(plan,change) {
+  if (plan.kind==='calibration') {
+    const groups=Object.values(Object.groupBy(plan.rows,r=>r.round));
+    assert.deepEqual(plan.parallel.rounds,groups.map(rows=>rows.map(r=>r.id)));
+    return groups;
+  }
   const spec=plan.execution==='simulation'?plan.parallel:change?.revisions?.find(r=>r.rounds);
   if (!spec) return plan.rows.map(r=>[r]);
   const {after}=spec;
@@ -54,15 +59,38 @@ function memoryOff(provider,profile) {
   const policy={provider,launches:0,setting:claude?'CLAUDE_CODE_DISABLE_AUTO_MEMORY=1':'--disable memories --disable external_agent_memory_import'};
   profile[key]=(...args)=>{
     const spec=original(...args);
-    if (claude) spec.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY='1';
-    else spec.args.push(...policy.setting.split(' '));
+    if (claude) {
+      spec.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY='1';
+      if (spec.bin) spec.args.push('--settings','{"autoMemoryEnabled":false}');
+    }
+    else if (!spec.args.includes('external_agent_memory_import')) spec.args.push(...policy.setting.split(' '));
     policy.launches++;
     return spec;
   };
   return policy;
 }
 
-async function run({row,plan,base,prior,tools}) {
+// Authenticate over the private app-server pipe. Never stage refresh tokens or shared state.
+function bindClient(gp,policy) {
+  const {lib,project,json}=require('../drivers/materials.cjs');
+  const shared=json(project+'/kept-data/2026-12-04-freeze.json').sharedProfile;
+  const {access_token,account_id}=json(shared+'/auth.json').tokens;
+  assert(access_token && account_id,'Missing benchmark login');
+  gp.common.push(...policy.setting.split(' '));
+  gp.Client=class extends gp.Client {
+    async initialize() {
+      await super.initialize();
+      const features=(await this.call('config/read',{})).config.features;
+      assert.equal(features.memories,false);
+      assert.equal(features.external_agent_memory_import,false);
+      await this.call('account/login/start',{type:'chatgptAuthTokens',accessToken:access_token,chatgptAccountId:account_id});
+      assert.equal((await this.call('account/read',{refreshToken:false})).account?.type,'chatgpt');
+      policy.verified.push(this.proc.pid);
+    }
+  };
+}
+
+async function run({row,plan,base,prior,tools,probe}) {
   const {trial,simulate}=require('./live.cjs');
   if (plan.execution==='simulation') return simulate(row);
   const path=require('node:path');
@@ -71,9 +99,16 @@ async function run({row,plan,base,prior,tools}) {
   const profile=row.provider==='claude'?require(path.join(runtime.e2e,'profile.cjs')):lib('gpt-profile');
   if (row.provider==='claude') assert(!require.cache[require.resolve(path.join(runtime.e2e,'campaign.cjs'))]);
   const policy=memoryOff(row.provider,profile);
+  policy.verified=[];
+  if (row.provider==='codex') bindClient(profile,policy);
+  if (probe) {
+    const result=await require('./preflight.cjs').native(plan.builds[row.arm].tree,row.provider,runtime,base,policy,row.id);
+    return {base,tools,policy,result};
+  }
   const result=await trial(row,plan,base,prior,runtime);
-  if (result.valid&&!policy.launches) Object.assign(result,{valid:false,status:'infrastructure',error:'Memory policy unconfirmed'});
-  return {...result,memoryPolicy:policy};
+  policy.roles=Object.keys(result.roles||{});
+  if (result.valid&&(!policy.launches || policy.launches<policy.roles.length)) Object.assign(result,{valid:false,status:'infrastructure',error:'Memory policy unconfirmed'});
+  return {...result,memoryPolicy:policy,tools};
 }
 module.exports={rounds,batches,isolated,memoryOff,pilotHold};
 if (workerData?.matchedTrial) run(workerData.matchedTrial).then(r=>parentPort.postMessage(JSON.parse(JSON.stringify(r))));

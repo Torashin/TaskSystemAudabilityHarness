@@ -21,13 +21,19 @@ function parse(args) {
   const { positionals, values } = parseArgs({args,allowPositionals:true,options:Object.fromEntries([
     ...strings.map(k=>[k,{type:'string'}]),...flags.map(k=>[k,{type:'boolean'}])])});
   const [kind] = positionals;
-  assert(positionals.length === 1 && ['quick','full','preflight','replay','controls','report','status','resume'].includes(kind),'Unknown benchmark command');
+  assert(positionals.length === 1 && ['calibration','quick','full','preflight','replay','controls','report','status','resume'].includes(kind),'Unknown benchmark command');
   if (['status','resume'].includes(kind)) assert(values.name && Object.keys(values).length===1,'Supply only --name');
   assert(!incompatible(kind,values),'Option incompatible with command');
   assert(!values.first || (kind==='quick' && !values.base && !values.candidate),'First pair uses dev and candidate');
   assert(!values.stock || (kind==='quick' && !values.base && !values.candidate),'Stock pilot uses dev and candidate');
   assert([values.dry,values.simulate,values.live].filter(Boolean).length<=1,'Choose one execution mode');
-  assert(!values.live || ['quick','full'].includes(kind));
+  if (kind==='calibration') {
+    assert(Object.keys(values).every(k=>['live','simulate','dry','headless'].includes(k)));
+    Object.assign(values,{name:'parallel115a',usd:'2.52','luna-usd':'0.72',
+      prediction:'Greater width reduces wall time for four equally accepted median cases.',
+      failure:'Lost evidence, unequal delivery, absent overlap or no time saving.'});
+  }
+  assert(!values.live || ['calibration','quick','full'].includes(kind));
   if (values.live) {
     assert(values.name && values.prediction && values.failure,'Supply campaign name, prediction and falsifier');
     assert(+values.usd>0 && Number.isFinite(+values.usd) && +values['luna-usd']>0 && +values['luna-usd']<=+values.usd,'Specify approved total and Luna caps');
@@ -40,8 +46,15 @@ function incompatible(kind,options) {
   return (options.base && kind!=='quick') || (options.official && kind!=='replay') || (kind==='report' && !options.name);
 }
 
-async function preflight(builds) {
+async function preflight(builds,pilot=false) {
   const result = { environment:dependencies(), pin:fingerprint(), grader:official('probe'), installations:{} };
+  if (pilot) {
+    const finish=require('./resources.cjs').monitor(4);
+    try {result.installations=await require('./calibration.cjs').startup(builds);}
+    catch (error) {await finish().catch(e=>console.error(e.message));throw error;}
+    result.samples=await finish();
+    return result;
+  }
   for (const [arm,{tree}] of Object.entries(builds)) {
     result.installations[arm] = {};
     for (const provider of ['codex','claude']) result.installations[arm][provider] = await native(tree,provider);
@@ -71,7 +84,7 @@ async function reopen(name,resume,root) {
   } finally { release(); }
   const closed=closure(storage);
   const state=progress(result,closed);
-  if (closed || !resume || !state.outstanding.length || state.interrupted.length || result.rows.some(r=>r.status!=='unattempted' && blocks(r)) ||
+  if (closed || fs.existsSync(storage.file('stop.json')) || !resume || !state.outstanding.length || state.interrupted.length || result.rows.some(r=>r.status!=='unattempted' && blocks(r)) ||
       require('./parallel.cjs').pilotHold(plan,result.continuation,result.rows.filter(r=>r.status!=='unattempted'))) return state;
   if (plan.execution==='simulation') return progress(await campaign(plan,name,storage.reports,storage));
   const launch=parse(plan.args);
@@ -117,14 +130,15 @@ async function main(args) {
     timing = v.live ? campaignClock(kind,startedAt,store(command,v.name)) : clock(kind,startedAt);
     watch(timing.deadline-30000);
   }
-  const builds = v.stock ? {stock:{ref:'native',commit:null,tree:null},candidate:resolve('candidate'),deployed:resolve('dev')} :
+  const builds = kind==='calibration'?require('./calibration.cjs').products():v.stock ? {stock:{ref:'native',commit:null,tree:null},candidate:resolve('candidate'),deployed:resolve('dev')} :
     kind==='quick' && !v.first ? { base:resolve(v.base || 'dev'), candidate:resolve(v.candidate || 'candidate') } :
     { ...(kind==='preflight' ? {main:resolve('main')} : {}),dev:resolve('dev'),candidate:resolve(v.candidate || 'candidate') };
   if (kind==='preflight') return console.log(JSON.stringify(await preflight(builds),null,2));
   const execution = v.live ? 'live' : v.simulate ? 'simulation' : v.dry ? 'dry' : 'offline';
   const plan = { kind,execution,builds,environment:config,estimate:estimate(rows),rows };
   plan.versions={codex:config.codex.version,claude:'2.1.332'};
-  if (v.simulate) plan.pin=fingerprint();
+  if (kind==='calibration') Object.assign(plan,require('./calibration.cjs').protocol(rows,v));
+  if (v.simulate || kind==='calibration') plan.pin=fingerprint();
   if (timing) plan.clock = timing;
   if (v.dry) return console.log(JSON.stringify(plan,null,2));
   let storage,release;
@@ -135,6 +149,7 @@ async function main(args) {
     release=acquire(storage);
     try {
       const change=amendment(storage);
+      if (kind==='calibration') assert(!change,'No calibration exceptions');
       if (change) {
         assert.equal(plan.pin,change.runner,'Continuation drift');
         plan.pin=change.original;
@@ -175,9 +190,20 @@ async function execute(plan,v,command,storage) {
     if (v.live) storage.save('checks-'+startedAt+'.json',checks);
     console.log(JSON.stringify(checks,null,2));
     if (!Object.values(checks).every(result=>result.ok)) { process.exitCode=1; return; }
-    if (kind==='full' || v.live) {
-      const report = await preflight(builds);
+    if (kind==='full' || kind==='calibration' || v.live) {
+      const report = await preflight(builds,kind==='calibration');
       save('preflight.json',report);
+      if (kind==='calibration') {
+        assert.equal(plan.pin,report.pin,'Runner drift');
+        const stress=store(command,'stress115a');
+        const file='offline-'+plan.pin+'.json';
+        if (v.live) {
+          const prior=stress.read(file);
+          assert.equal(prior.pin,plan.pin);
+          storage.save('stress-'+startedAt+'.json',{samples:[...prior.samples,...report.samples]});
+        } else if (!fs.existsSync(stress.file(file))) stress.save(file,report);
+        console.log(JSON.stringify({clients:report.installations.length,samples:report.samples.length}));
+      }
       if (v.live) storage.save('preflight-'+startedAt+'.json',report);
       plan.pin = report.pin;
     }

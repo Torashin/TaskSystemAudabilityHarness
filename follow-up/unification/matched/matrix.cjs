@@ -20,7 +20,8 @@ function resolve(ref) {
 
 function schedule(kind, { fixture = 'median', control, reverse = false, stock=false, first=false } = {}) {
   const quick = kind === 'quick';
-  assert(quick || kind === 'full', 'Choose quick or full');
+  const pilot=kind==='calibration';
+  assert(quick || pilot || kind === 'full', 'Choose quick or full');
   assert(['median', 'ordinary75', 'maintenance', ...Object.keys(problems)].includes(fixture));
   assert(!control || controls.includes(control));
   assert(quick || (!control && !reverse && fixture === 'median'), 'FULL has a fixed schedule');
@@ -47,7 +48,16 @@ function schedule(kind, { fixture = 'median', control, reverse = false, stock=fa
         estimatedTokens: tokens, estimatedUSD: provider === 'codex' ? luna : haiku });
     }
   }
-  if (quick) {
+  if (pilot) {
+    for (const repeat of [1,2,3]) {
+      add('median',1,'codex','ordinary',repeat===2?1:0,repeat);
+      add('median',1,'claude','ordinary',repeat===2?0:1,repeat);
+      const start=rows.length-4;
+      [rows[start+1],rows[start+2]]=[rows[start+2],rows[start+1]];
+      for (const [i,row] of rows.slice(start).entries())
+        row.round=[0,4,6][repeat-1]+1+Math.floor(i/2**(repeat-1));
+    }
+  } else if (quick) {
     for (const [provider, mode, offset] of [['codex','ordinary',0], ['claude','queue',1], ['codex','queue',1], ['claude','ordinary',0]]) {
       add(fixture, 1, provider, mode, stock ? rows.length/3 : offset);
     }
@@ -74,13 +84,17 @@ function schedule(kind, { fixture = 'median', control, reverse = false, stock=fa
   return rows.map((row, i) => ({ ...row, order: i + 1 }));
 }
 
+function roundSeconds(rows) {
+  return Object.values(Object.groupBy(rows,r=>r.round)).reduce((n,group)=>
+    n+Math.max(...group.map(r=>r.seconds))+group.reduce((s,r)=>s+r.overheadSeconds,0),0);
+}
 function estimate(rows) {
   const sum = key => +rows.reduce((n, r) => n + r[key], 0).toFixed(4);
-  const kind = rows.length===2 || rows.some(r=>r.arm==='base' || r.arm==='stock') ? 'quick' : 'full';
+  const kind = rows[0]?.round ? 'calibration' : rows.length===2 || rows.some(r=>r.arm==='base' || r.arm==='stock') ? 'quick' : 'full';
   const { setupSeconds, targetSeconds, hardSeconds } = budget[kind];
-  const seconds = sum('seconds'), overheadSeconds = setupSeconds + sum('overheadSeconds');
+  const seconds = kind==='calibration'?roundSeconds(rows)-sum('overheadSeconds'):sum('seconds'), overheadSeconds = setupSeconds + sum('overheadSeconds');
   return { cases: rows.length, seconds, overheadSeconds, plannedSeconds:seconds+overheadSeconds, targetSeconds, hardSeconds,
     tokens: sum('estimatedTokens'), usd: sum('estimatedUSD'), reservedUSD: sum('reserve'),
     reservedLunaUSD: +rows.filter(r=>r.provider==='codex').reduce((n,r)=>n+r.reserve,0).toFixed(4) };
 }
-module.exports = { schedule, resolve, estimate, problems, controls };
+module.exports = { roundSeconds, schedule, resolve, estimate, problems, controls };

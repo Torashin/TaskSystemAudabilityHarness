@@ -49,23 +49,12 @@ async function prepare(request) {
       const gp = lib('gpt-profile'), profiles = lib('gpt-four-way-profile');
       const root = path.join(base, 'native'), profile = path.join(root, 'profile');
       fs.mkdirSync(profile, { recursive: true });
-      const shared = material.json(path.join(project, 'kept-data/2026-12-04-freeze.json')).sharedProfile;
       const location = { root, profile, plugin: path.join(root, 'disabled'), candidate: path.join(root, 'unused') };
-      if (request.live) {
-        // Only the dedicated benchmark login is eligible. No credentials enter the evidence directory.
-        location.root = path.dirname(shared);
-        location.profile = shared;
-      }
       const { fundedSkillSetting } = material.json(path.join(material.history, 'four-way/profiles.json'));
       const frozen = { deployed: {}, candidate: { skillSetting: null }, fundedSkillSetting };
-      if (request.live) {
-        const settings = lib('gpt-four-way-skills');
-        frozen.fundedSkillSetting = await settings.withHome(location, location.root, shared, settings.readSkillSetting);
-      } else {
-        await lib('gpt-four-way-skills').withHome(location, root, profile, client =>
+      await lib('gpt-four-way-skills').withHome(location, root, profile, client =>
           client.call('config/value/write', { keyPath: 'skills.config', value: fundedSkillSetting,
             mergeStrategy: 'replace', filePath: path.join(profile, 'config.toml') }));
-      }
       if (arm==='stock') stockLocation={...location,four:frozen};
       replacements.install = (harness, home, role, profile) => {
         material.install(harness, home, role, profile);

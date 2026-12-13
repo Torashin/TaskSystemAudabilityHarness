@@ -8,6 +8,8 @@ const budget = {
   full: { setupSeconds:900, targetSeconds:20*3600, hardSeconds:24*3600 }
 };
 
+budget.calibration=budget.quick;
+
 function clock(kind, startedAt, now=Date.now()) {
   assert(Number.isSafeInteger(startedAt) && startedAt <= now, 'Invalid campaign start');
   const { targetSeconds, hardSeconds } = budget[kind];
@@ -16,6 +18,10 @@ function clock(kind, startedAt, now=Date.now()) {
 
 // Keep time for a final receipt and for terminating a blocked process tree.
 function fits(plan, row, now=Date.now()) {
+  if (plan.kind==='calibration') {
+    const group=plan.rows.filter(r=>r.repeat===row.repeat && r.round>=row.round);
+    return now<plan.clock.targetAt && now+require('./matrix.cjs').roundSeconds(group)*1000<=plan.clock.deadline-60000;
+  }
   const remaining = plan.rows.filter(r=>r.pair===row.pair && r.order>=row.order);
   const seconds = remaining.reduce((n,r)=>n+r.seconds+r.overheadSeconds,0);
   const first = plan.rows.find(r=>r.pair===row.pair);
