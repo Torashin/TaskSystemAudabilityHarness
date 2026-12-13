@@ -6,6 +6,8 @@ The owner wants problems that need coordination. FULL now targets candidate and 
 
 ## Final checkpoint · stopped at 52 of 76
 
+**13 December 2026 · Task 116.** The [independent investigation](harness-investigation/README.md) covers all 52 cases. The [proposed next evaluation](harness-investigation/evaluation.md) starts with offline replay and separate coding and queue controls. Any future pilot needs separate approval. Serial remains the default.
+
 Task 112 uses this plan in the candidate worktree. Leave the old 53-trial board alone. The root has no AGENTS.md file. Use the supplied instructions and the candidate's core rules. [Task 111](replication111a.md) is historical.
 
 **Keep deployed.** The owner closed [coordination112b](benchmark-dashboard.md) after case 52 exceeded its cost limit. No launches remain authorised. The [recovery page](benchmarks/coordination112b/recovery.md) identifies the last receipt and all 24 unattempted cases. Verify locally with `node follow-up/unification/matched/compare.cjs status --name coordination112b`. The [closure](../kept-data/matched-coordination112b/closed.json) binds the schedule, last receipt, scorecard and report to their hashes. Earlier instructions in this log describe past work.
@@ -93,6 +95,8 @@ The root [PLAN.md](../PLAN.md), archived drivers and December receipts belong to
 ## Next comparison after FULL
 
 **Task 115, 13 December 2026.** The [median calibration](parallel115a.md) closed after one accepted serial repair. Projected available RAM fell below 2 GiB before case two. Eleven cases remain unattempted. Keep serial execution and the closed FULL assessment. No live parallel speedup was measured.
+
+**Task 114 · 13 December 2026.** The [parallel benchmark plan and execution prompt](parallel-benchmark-plan.md) propose one problem at three levels of concurrency. The plan is ready for review. No new campaign has started. Keep coordination112b closed. A later FULL needs a separate decision after calibration.
 
 **Stock baseline.** Run an unmodified client on each model to measure the value of adding a harness. Keep the [historical stock pilot](quick108a.md) separate. Its median fixture, older candidate and partial schedule cannot answer that question for this FULL run. Keep the proposed Claude Code `/goal` experiment separate as well.
 

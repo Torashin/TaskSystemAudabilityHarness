@@ -11,7 +11,9 @@ For a coding task, it saves the goal, changes and test results in your repositor
 
 **candidate | Under evaluation** · [Published main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main) · [Live PC dev](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/dev) · [Branch differences, results and release tests](docs/qualification.md)
 
-Candidate adds a shared installer, skill selection and queue instructions for Claude Code and Codex, plus Windows path repairs. Keep dev installed during testing. The repaired build has yet to beat either baseline. The [four-way comparison](follow-up/fyld-queue/four-way/before-and-after.md) covers an earlier profile.
+**Primary benchmark · [Current dashboard](docs/benchmark-dashboard.md)** · [Working plan](docs/benchmark-plan.md) · [Procedure](docs/testing-procedure.md) · [Results](docs/benchmark-results.json) · [Recovery](docs/benchmark-recovery.md). Keep deployed installed. The [12 December opening pair](docs/replication111a.md) and median smoke tests are historical.
+
+[Why the candidate fell short](docs/harness-investigation/README.md) reviews all 52 retained cases, checks the chart definitions and proposes separate tests for coding and queue work. The study is closed at 52/76. The [private evidence](docs/benchmark-recovery.md) remains local.
 
 <details>
 <summary><strong>What you want to do</strong></summary>
@@ -321,6 +323,10 @@ The command prints its report on demand. The proposed `task_list/REPORT.md` woul
 
 ## View benchmark results
 
+The public repository includes the summaries, dashboards, reports and recovery guides. Links to raw scorecards, the task 111 session export, controller snapshots, archives and receipts require the retained local checkout. Keep those files with the full local `kept-data/MANIFEST.md`. The committed manifest covers the earlier public qualification inputs. Some historical tools read it directly from Git. Keep private manifest additions out of commits. The task journal and per-session claim files stay local too.
+
+On an evidence checkout, `git ls-files -v -- kept-data/MANIFEST.md` shows `S` if Git skips local changes to that tracked file. Back up the full local copy before switching branches or changing the index. To review those changes, run `git update-index --no-skip-worktree -- kept-data/MANIFEST.md` and inspect the diff. This setting is local to the checkout. It does not protect the file from other tools.
+
 The [52-case assessment](docs/benchmark-dashboard.md) recommends keeping deployed. [Preview the charts](tools/benchmark-viewer/screens/performance.png) without the private case files.
 
 From a candidate checkout with local benchmark records, run
@@ -332,6 +338,8 @@ The private browser tab follows the primary campaign. **Performance** charts han
 [Viewer guide](tools/benchmark-viewer/README.md) · [Viewer plan](docs/benchmark-viewer-plan.md)
 
 ## Trial results
+
+Use the [primary dashboard](docs/benchmark-dashboard.md) for this candidate. The [opening pair](docs/quick-pilot.md) was a separate diagnostic. The earlier trials below used different products, workloads or scoring rules. Keep them for historical reference only.
 
 > **Stock** means the same assistant with its built-in tools. Each grid compares setups on the same cases. **Raw tokens** include cached input. **Priced tokens** weight input, output and cache use by their relative price. A fraction counts passes out of attempts unless the row names a different unit.
 
@@ -565,4 +573,4 @@ From this repository's root, `node --test harness/task-system/tests/test_fast_sc
 
 Before the 27 November 2026 deployment, 325 harness tests passed and two install-history tests skipped. All 15 focused queue checks passed on the installed copy. To watch an issue log for new or revised numbered entries, use `node tools/watch-harness-bugs.cjs "<path-to-HARNESS_BUGS.md>"`. [Deployment record](task_list/done/58_help_fresh_queue_workers_join_and_take_over.md) · [Issue watcher](tools/watch-harness-bugs.cjs)
 
-For in-place or separate installations, testing a change before it goes live, recovery and older versions, use the [maintenance guide](docs/maintenance.md). For release-specific results and the next review, see the [harness comparison](docs/current-harness-comparison.md) and the [release checklist](PLAN.md#weekend-release-check).
+Use the [maintenance guide](docs/maintenance.md) for installations and recovery. For a change or release review, start with the [testing procedure](docs/testing-procedure.md). The [November comparison](docs/current-harness-comparison.md) and [frozen December plan](PLAN.md) preserve earlier studies.

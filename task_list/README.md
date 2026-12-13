@@ -5,7 +5,22 @@
 
 In progress: none.
 
-Finished, newest first (25 of 77 in done/):
+Finished, newest first (25 of 92 in done/):
+- [117](done/117_publish_the_research_and_separate_local_benchmark_.md) Publish the research and separate local benchmark files from project history (2026-12-13 21:39)
+- [116](done/116_investigate_the_frozen_harness_comparison_and_desi.md) Investigate the frozen harness comparison and design the next evaluation (2026-12-13 21:38)
+- [115](done/115_calibrate_isolated_parallel_median_cases.md) Calibrate isolated parallel median cases (2026-12-13 21:04)
+- [114](done/114_plan_parallel_benchmark_calibration_and_handoff.md) Plan parallel benchmark calibration and handoff (2026-12-13 20:33)
+- [112](done/112_verify_candidate_handovers_and_recoverable_matched.md) Verify candidate handovers and recoverable matched benchmarks (2026-12-13 20:20)
+- [113](done/113_build_a_local_benchmark_viewer_and_isolated_trial_.md) Build a local benchmark viewer and isolated trial playground (2026-12-13 13:11)
+- [111](done/111_select_and_rehearse_multi_agent_problems_for_full.md) Select and rehearse multi-agent problems for FULL (2026-12-12 23:21)
+- [110](done/110_fix_finish_guidance_and_result_links_and_validate_.md) Fix finish guidance and result links and validate the first FULL problem (2026-12-12 22:37)
+- [109](done/109_run_quick_against_deployed_and_review_the_candidat.md) Run QUICK against deployed and review the candidate (2026-12-12 22:11)
+- [108](done/108_run_the_three_way_quick_pilot_and_publish_the_prim.md) Run the three way QUICK pilot and publish the primary result (2026-12-12 21:43)
+- [107](done/107_calibrate_matched_benchmarks_and_verify_offline_re.md) Calibrate matched benchmarks and verify offline readiness (2026-12-12 21:15)
+- [106](done/106_write_the_benchmark_overhaul_and_readiness_plan_fo.md) Write the benchmark overhaul and readiness plan for a fresh session (2026-12-12 20:46)
+- [105](done/105_bound_quick_and_full_elapsed_time_while_keeping_ma.md) Bound QUICK and FULL elapsed time while keeping matched coverage (2026-12-12 20:40)
+- [104](done/104_repair_and_calibrate_matched_benchmark_comparisons.md) Repair and calibrate matched benchmark comparisons (2026-12-12 20:22)
+- [103](done/103_record_the_benchmark_review_and_define_quick_and_f.md) Record the benchmark review and define quick and full comparisons (2026-12-12 19:42)
 - [102](done/102_publish_three_harness_branches_and_define_the_rele.md) Publish three harness branches and define the release tests (2026-12-12 18:39)
 - [101](done/101_pin_the_repaired_candidate_and_the_53_trial_schedu.md) Pin the repaired candidate and the 53 trial schedule (2026-12-08 09:12)
 - [100](done/100_release_decision_for_the_unified_candidate.md) Release decision for the unified candidate (2026-12-08 09:02)
@@ -16,21 +31,6 @@ Finished, newest first (25 of 77 in done/):
 - [95](done/95_startup_size_per_assistant_and_pin_the_tree_for_th.md) Startup size per assistant, and pin the tree for the paid runs (2026-12-07 16:21)
 - [94](done/94_port_every_paid_check_to_both_assistants_and_dry_c.md) Port every paid check to both assistants and dry-check the ports (2026-12-07 16:16)
 - [93](done/93_parity_tests_on_installed_homes_that_fail_if_the_m.md) Parity tests on installed homes that fail if the models' harnesses split again (2026-12-07 15:48)
-- [92](done/92_one_installer_for_both_assistants.md) One installer for both assistants (2026-12-07 15:41)
-- [91](done/91_hide_a_second_installed_harness_from_a_scratch_cod.md) Hide a second installed harness from a scratch Codex home (2026-12-07 15:33)
-- [90](done/90_shared_coding_rule_preserve_allowed_inputs_and_run.md) Shared coding rule: preserve allowed inputs and run the worked example (2026-12-07 15:28)
-- [89](done/89_one_queue_guide_for_both_assistants_keeping_every_.md) One queue guide for both assistants, keeping every owner control (2026-12-07 15:28)
-- [87](done/87_submission_probe_explicit_list_absolute_paths_pars.md) Submission probe: explicit list, absolute paths, parsed job records (2026-12-07 15:28)
-- [88](done/88_one_skill_listing_rule_hide_the_same_skills_from_c.md) One skill-listing rule: hide the same skills from Codex as from Claude Code (2026-12-07 15:26)
-- [86](done/86_let_a_worker_relay_the_owner_s_reorder_without_tak.md) Let a worker relay the owner's reorder without taking the rank from the owner (2026-12-07 15:24)
-- [85](done/85_one_instruction_file_for_claude_code_and_codex.md) One instruction file for Claude Code and Codex (2026-12-07 15:24)
-- [84](done/84_amend_the_unification_plan_after_the_second_review.md) Amend the unification plan after the second review (2026-12-07 11:05)
-- [83](done/83_integrate_the_path_guard_review_and_plan_model_uni.md) Integrate the path-guard review and plan model unification (2026-12-07 09:30)
-- [82](done/82_release_decision_for_the_repaired_candidate.md) Release decision for the repaired candidate (2026-12-07 03:59)
-- [81](done/81_five_more_public_coding_rounds_queue_only_candidat.md) Five more public coding rounds: queue-only candidate against deployed (2026-12-07 03:57)
-- [80](done/80_codex_ordinary_coding_on_the_release_tree.md) Codex ordinary coding on the release tree (2026-12-07 02:23)
-- [79](done/79_claude_code_ordinary_coding_on_the_release_tree_an.md) Claude Code ordinary coding on the release tree and deployed (2026-12-07 01:44)
-- [78](done/78_harder_public_coding_task_for_the_queue_only_profi.md) Harder public coding task for the queue-only profile (2026-12-07 01:41)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

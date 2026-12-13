@@ -1,6 +1,8 @@
-# Harness comparison and weekend release
+# Historical harness comparison and weekend release
 
-## Current dev release
+**Stale for current ranking.** This report covers November builds. Use the [closed FULL dashboard](benchmark-dashboard.md) for the current comparison and the [testing procedure](testing-procedure.md) for its scoring rules.
+
+## Dev release at the time of this study
 
 The live `dev` harness at `5ac2717` includes the fresh-worker fix. The latest benchmark compared its predecessor `18a9068` with the previously deployed harness at `3677d38`.
 
