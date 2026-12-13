@@ -71,6 +71,10 @@ else {
     assert.match(admitBatch({...plan,usd:.83},[rows[0]],[]),/total/);
     assert.match(admitBatch({...plan,lunaUSD:.23},[rows[0]],[]),/Luna/);
     assert.equal(admitBatch({...plan,usd:.84,lunaUSD:.24},rows.slice(-4),[]),null);
+    const finishedAt=new Date(plan.clock.startedAt+1000).toISOString();
+    const closed={after:1,last:rows[0].id,finishedAt,stoppedAt:plan.clock.startedAt+42000};
+    const state=require('../matched/dashboard.cjs').progress({...plan,rows:[{...rows[0],finishedAt,status:'graded'}]},closed);
+    assert.equal(state.elapsed,42);
     plan.clock.targetAt=0;
     assert.match(admitBatch(plan,[rows[0]],[]),/time/);
   });

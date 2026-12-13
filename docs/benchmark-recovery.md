@@ -13,7 +13,7 @@ Expect 52 verified receipts, 89 sessions and at least 79,980,651 tokens. The las
 
 ## Median calibration parallel115a
 
-Keep the [calibration dashboard](parallel115a.md) separate. The commands below identify the original launch and its recovery path. Never repeat a live launch or reopen a stopped pilot.
+**Closed after case 1. Do not resume.** The RAM margin stopped admission before case 2. Local status reports 463 seconds elapsed, zero remaining allowance and 11 unattempted cases. Audit should find one session and 209,311 tokens. Keep the [calibration dashboard](parallel115a.md) separate. The commands below identify the original launch and its recovery path. Never repeat a live launch or reopen a stopped pilot.
 
 ```powershell
 node follow-up/unification/matched/compare.cjs calibration --dry
@@ -24,7 +24,7 @@ node follow-up/unification/matched/compare.cjs status --name parallel115a
 node tools/audit-matched.cjs parallel115a
 ```
 
-After a power loss, check status first. Keep the local manifest, matched-stress115a, matched-parallel115a and private scratch folders. Leave the lock in place. Only a dead controller with verified prior rounds, time remaining and no interrupted calls or safety stop may continue. Use this single resume command.
+The following recovery procedure applied only before closure. After a power loss, check status first. Keep the local manifest, matched-stress115a, matched-parallel115a and private scratch folders. Leave the lock in place. Only a dead controller with verified prior rounds, time remaining and no interrupted calls or safety stop may continue. Use this single resume command.
 
 ```powershell
 node follow-up/unification/matched/compare.cjs resume --name parallel115a

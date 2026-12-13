@@ -92,7 +92,7 @@ The root [PLAN.md](../PLAN.md), archived drivers and December receipts belong to
 
 ## Next comparison after FULL
 
-**Task 115, 13 December 2026.** The owner authorised the [bounded median calibration](parallel115a.md). Keep the original products and closed FULL results fixed. Stop at the assessment.
+**Task 115, 13 December 2026.** The [median calibration](parallel115a.md) closed after one accepted serial repair. Projected available RAM fell below 2 GiB before case two. Eleven cases remain unattempted. Keep serial execution and the closed FULL assessment. No live parallel speedup was measured.
 
 **Stock baseline.** Run an unmodified client on each model to measure the value of adding a harness. Keep the [historical stock pilot](quick108a.md) separate. Its median fixture, older candidate and partial schedule cannot answer that question for this FULL run. Keep the proposed Claude Code `/goal` experiment separate as well.
 

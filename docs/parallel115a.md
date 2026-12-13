@@ -1,8 +1,36 @@
 # Median calibration dashboard
 
-13 December 2026 | Task 115 | Offline qualification
+13 December 2026 | Task 115 | Closed after 1 of 12 cases
 
-This pilot measures elapsed time for four ordinary median repairs at a time. Product scores stay on the [closed FULL dashboard](benchmark-dashboard.md). Its last 24 cases remain unattempted.
+**Keep serial execution.** Before the second serial case, the controller projected 1.848 GiB available RAM, 156 MiB below the 2 GiB minimum. No live parallel round ran. The result cannot rank widths, clients or builds. Keep coordination tasks serial too. Their multiple roles and shared state require separate evidence.
+
+| Stage | Completed | Accepted | Live evidence |
+|---|---:|---:|---|
+| Serial | 1/4 | 1 | Codex deployed only |
+| One per model | 0/4 | Unmeasured | No starts |
+| Two per model | 0/4 | Unmeasured | No starts |
+
+The first attempt at preflight ended before any worker start. The error output was truncated and its cause is unknown. A separate non-interactive startup check passed without prompts. One resume retained the original clock and pin. No model call was repeated. The controller stopped on the next admission check and sealed the pilot with 11 unseen cases.
+
+## What the one receipt proves
+
+The archived Codex submission passed 7/7 checks and caught all three seeded faults. The independent audit verified the successful test command, committed repair, closed record, session identity, memory controls and usage. The provider estimate was USD 0.0072579. No Claude or candidate case started.
+
+| Model and build | Uncached input | Cache reads | Cache writes | Output | Total |
+|---|---:|---:|---:|---:|---:|
+| GPT-6-luna deployed | 42,790 | 163,840 | 0 | 2,681 | 209,311 |
+
+The campaign ran from 20:54:43.521 to 21:02:26.657 UTC. Its 463.136 seconds comprise 329.458 seconds before the first start, 91.667 seconds through the sealed receipt, 1.408 seconds to the review and 40.603 seconds through the stop. The receipt records 4.854 seconds of client setup, 74.178 seconds of worker time and 0.936 seconds of grading. Native timestamps span 74.083 seconds from send through turn end. The start-to-receipt time also includes tool staging and archiving. No four-case wall time, comparable jobs per hour, speedup or token saving can be estimated. Cache reads already account for 163,840 tokens in the first observation. Stage order and warming remain uncontrolled.
+
+## Why admission stopped
+
+Across 19 samples of the active case, host CPU peaked at 24.16% over a sampling interval. Available memory reached a low of 3.31 GiB, committed memory peaked at 52.81 GiB and disk free space reached a low of 151.86 GiB. Up to 37 processes appeared in the combined controller, child, WSL and Docker sample. Short grader processes can fall between samples.
+
+At the second gate the host had 4.823 GiB available. The observed 2.976 GiB increase in total committed memory set the projection. Private bytes in the sampled process trees rose by only 0.061 GiB. The host-wide change cannot be attributed to one client. The preceding CPU average was 15.54% and projected free disk was 18.62 GiB. Neither was the binding limit. Do not relax the margin on the strength of this sample.
+
+The live implementation was commit `75a7f45`. The post-run dashboard uses the stop time and links to this assessment. The local closure binds the plan, receipt, review, stop, scorecard and report hashes. The receipt SHA-256 is `22759c9b25d71d284857014e5aa58f97bc21d1d83cf5e4776ca3060429d1e808`. The private evidence stays in the candidate checkout.
+
+The planned comparison covers four ordinary median repairs per stage. Product scores stay on the [closed FULL dashboard](benchmark-dashboard.md). Its last 24 cases remain unattempted.
 
 ## Frozen inputs
 

@@ -56,7 +56,7 @@ function monitor(){
     dialog.replaceChildren(button('Close',()=>dialog.close()),title('docs/benchmark-recovery.md'),el('pre','',text));dialog.showModal();
   })));
   if(v.stop)main.append(note('Recorded stop · '+v.stop));
-  if(v.closed)main.append(note('Closed by the owner. Unattempted cases remain unmeasured.'));
+  if(v.closed)main.append(note('Campaign closed. Unattempted cases remain unmeasured.'));
   else if(v.role==='primary'&&!v.progress.running&&p.unattempted&&v.lock==='absent')main.append(note('No lock observed with unfinished cases. Check recovery instructions before interpreting the pause.'));
   if(v.attention.length)main.append(table(['Case','Observed fact','Consequence','Evidence'],v.attention.map(a=>{
     const r=row(a.id);

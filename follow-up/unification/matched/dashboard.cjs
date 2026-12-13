@@ -18,7 +18,7 @@ function progress(result,closed) {
     assert.equal(closed.last,last.id);
     assert.equal(closed.finishedAt,last.finishedAt);
   }
-  const end=last?.finishedAt && (closed||finished.length===result.rows.length) ? Date.parse(last.finishedAt) : Date.now();
+  const end=closed?.stoppedAt ?? (last?.finishedAt && (closed||finished.length===result.rows.length) ? Date.parse(last.finishedAt) : Date.now());
   const elapsed=Math.max(0,Math.round((end-result.clock.startedAt)/1000));
   const pending=result.rows.filter(r=>!finished.includes(r));
   const times=new Map(pending.map(r=>[r.id,r.seconds+r.overheadSeconds]));
@@ -39,6 +39,7 @@ function dashboard(storage,result) {
   const duration=s=>Math.floor(s/3600)+'h '+Math.floor(s/60)%60+'m '+s%60+'s';
   const list=values=>values.join(', ') || 'none';
   const command='node follow-up/unification/matched/compare.cjs ';
+  const assessment=result.kind==='calibration'?name:'benchmark-dashboard';
   const state=[
     name+' | '+(closed?'stopped · partial':result.execution)+' | '+p.completed+'/'+p.total+' receipts verified | '+p.outstanding.length+' unattempted',
     'Running '+list(p.running)+'. Interrupted without a receipt '+list(p.interrupted)+'.',
@@ -53,14 +54,14 @@ function dashboard(storage,result) {
     'Controller cutoffs with receipts · '+list(result.rows.filter(r=>r.controllerInterrupted).map(r=>r.id))+
       '. Full allowances reserved. Interrupted usage is a lower bound.',
     ...result.rows.filter(r=>r.regraded).map(r=>'Offline [grade]('+evidence+'/regrade.json) for '+r.id+'. Original grader error retained. Edit order from successful writes and commits.'),
-    'Elapsed '+duration(p.elapsed)+(closed?'. No more launches. [Assessment](../../benchmark-dashboard.md).':'. Estimated time left at scheduled limits '+duration(p.remaining)+'.'),
+    'Elapsed '+duration(p.elapsed)+(closed?'. No more launches. [Assessment](../../'+assessment+'.md).':'. Estimated time left at scheduled limits '+duration(p.remaining)+'.'),
     'Hard stop '+new Date(result.clock.deadline).toISOString()+'.',
     ...(p.stopReason && !p.running.length ? [p.stopReason] : []),
     '[Schedule]('+evidence+'/plan.json) | [Evidence]('+evidence+'/) | [Hashes]('+evidence+'/../MANIFEST.md) | [Scorecard](scorecard.json) | [Report](report.md)'
   ];
   const recovery=['# Recovery for '+name,...state,
     'From the candidate-review root, verify the current state with','    '+command+'status --name '+name,
-    ...(closed?['The owner closed this campaign. Do not resume. The saved cases remain available for offline verification.']:
+    ...(closed?[(result.kind==='calibration'?'This campaign is closed.':'The owner closed this campaign.')+' Do not resume. The saved cases remain available for offline verification.']:
       ['Resume only this campaign with','    '+command+'resume --name '+name,
        'Resume verifies the frozen inputs and skips sealed cases. A missing outcome or archive stops the run. Keep every attempt. A retry requires separate authorisation and a new name.']),
     '## Unattempted in order',list(p.outstanding)];

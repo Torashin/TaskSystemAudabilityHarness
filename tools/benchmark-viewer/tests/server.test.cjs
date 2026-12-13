@@ -23,6 +23,8 @@ test('four-way calibration stays separate from the primary results',()=>{
   const view=snapshot(base,name,true,true);
   assert.equal(view.progress.running,4);
   assert.deepEqual(view.samples,[]);
+  write('kept-data/matched-'+name+'/closed.json',{after:1});
+  assert.equal(snapshot(base,name).remaining,0);
   assert.equal(snapshot(base).campaign,'coordination112b');
   assert.equal(require('../query.cjs').query(base,{versions:'all'}).snapshots[name],undefined);
 });
