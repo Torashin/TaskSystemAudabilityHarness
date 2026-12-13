@@ -39,6 +39,7 @@ test('the coding example commits the finding and sends only test arguments to th
   assert.equal(row.summary, args[args.indexOf('--summary') + 1]);
   assert.equal(ok(git(root, 'log', '-1', '--format=%s')).trim(), args[args.indexOf('--commit') + 1]);
   assert.deepEqual(row.result.data.argv, ['node', 'verify.cjs']);
+  assert.match(ok(git(root, 'show', 'HEAD:task_list/SESSION.md')), /## Next\s+1\. reader /);
 });
 
 test('one passing execution closes the repaired item and its committed evidence releases the reader', t => {

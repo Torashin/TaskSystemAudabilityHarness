@@ -35,7 +35,7 @@ process.stdin.on('end', () => {
     const all = queued ? items(board) : [];
     const ready = all.find(i => !blocker(i, all) && !mismatch(i, undefined, laneId(session)));
     if (!ready) { console.log(d); process.exit(0); }
-    console.error('[Hook] Item ' + ready.id + ' is ready. ' + (away ? AWAY + ' Then run: ' : 'Run: ') + CLI + ' next. If the owner told you to stop, stop again.');
+    console.error('[Hook] Item ' + ready.id + ' is ready. If the owner set a stopping point or asked to leave it unclaimed, stop now. Otherwise run ' + CLI + ' next.' + (away ? ' ' + AWAY : ''));
     process.exit(2);
   } catch { console.log(d); process.exit(0); }
 });

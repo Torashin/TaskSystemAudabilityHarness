@@ -257,6 +257,10 @@ function closeRecord(root, taskRoot, task, commit, pending = commit) {
   if (!pending) fs.unlinkSync(task.path);
   baseline.drop(root, task.id);
   if (pending) fs.rmSync(commits.pendingFile(taskRoot, task.id), { force: true });
+  if (commit) {
+    try { queue.afterCommit(taskRoot); }
+    catch (error) { say("Commit succeeded. Refresh the working page with task.js queue page: " + error.message); }
+  }
   say("Task " + task.id + " done: " + path.relative(process.cwd(), path.join(taskRoot, "done", task.file)).replace(/\\/g, "/"));
   return Boolean(field(task.text, "item"));
 }

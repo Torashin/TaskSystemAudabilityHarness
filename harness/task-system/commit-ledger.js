@@ -34,9 +34,9 @@ function withRow(prior, working, row) {
   return rows.join("\n") + "\n";
 }
 
-function putLedger(run, ledger, contents) {
-  const oid = checked(run(["hash-object", "-w", "--path", ledger, "--stdin"], { input: contents, stdio: ["pipe", "pipe", "pipe"] })).trim();
-  checked(run(["update-index", "--add", "--cacheinfo", "100644," + oid + "," + ledger]));
+function putFile(run, file, contents) {
+  const oid = checked(run(["hash-object", "-w", "--path", file, "--stdin"], { input: contents, stdio: ["pipe", "pipe", "pipe"] })).trim();
+  checked(run(["update-index", "--add", "--cacheinfo", "100644," + oid + "," + file]));
 }
 
 /** Git commits this private index, so a peer's unpublished ledger row never enters this handoff.
@@ -67,7 +67,12 @@ function commit(root, saved, old, verify) {
       const tracked = new Set(other.length ? names(staged(["ls-files", "-z", "--", ...other])) : []);
       const add = other.filter(n => tracked.has(n) || fs.existsSync(path.join(root, n)));
       if (add.length) checked(staged(["add", "-f", "-A", "--", ...add]));
-      putLedger(staged, saved.ledger, withRow(prior?.stdout || "", working, saved.row));
+      putFile(staged, saved.ledger, withRow(prior?.stdout || "", working, saved.row));
+      const page = path.posix.join(path.posix.dirname(saved.ledger), "SESSION.md");
+      if (other.includes(page)) {
+        const board = path.dirname(path.join(root, saved.ledger));
+        putFile(staged, page, require("./queue.js").refreshPage(board, null, JSON.parse(saved.row)));
+      }
       const changes = new Set(names(staged(["diff", "--cached", "--no-renames", "--name-only", "-z"])));
       const missing = saved.required.find(name => !changes.has(name));
       if (missing || (prior?.stdout || "").split(/\r?\n/).includes(saved.row)) throw new Error((missing || saved.ledger) + " was committed separately. The original single-commit handoff cannot be confirmed.");
@@ -87,7 +92,7 @@ function commit(root, saved, old, verify) {
   const normal = run(["show", ":" + saved.ledger], { maxBuffer: Infinity });
   if (normal.status === 0) {
     const merged = withRow(normal.stdout, working, saved.row);
-    if (merged !== normal.stdout) putLedger(run, saved.ledger, merged);
+    if (merged !== normal.stdout) putFile(run, saved.ledger, merged);
   } else if (!saved.keepStagedLedgerDeletion) checked(run(["reset", "-q", "HEAD", "--", saved.ledger]));
   return sha;
 }

@@ -119,6 +119,7 @@ const heads = new Map();  // the last commit's files, read once per command
  *  when committing the file as it stands would do. The audit removed and replaced results files
  *  after finish, and the dependent still started. */
 function proof(dep, need) {
+  if (dep.publishing) return { why: "" };
   const taskRoot = path.resolve(path.dirname(dep.path), dep.archived ? "../.." : ".."), root = repoTop(taskRoot);
   if (dep.task && fs.existsSync(require("./finish-commit.js").pendingFile(taskRoot, dep.task))) return { why: dep.id + " is waiting for its requested Git commit", pending: true };
   const row = rows(taskRoot).findLast(x => x.item === dep.id && (!dep.task || dep.task === x.task) && !x.captured), r = row?.result;
@@ -448,8 +449,13 @@ function savePlan(taskRoot, values) {
   writePage(taskRoot);
 }
 
-function refreshPage(taskRoot, inputs) {
+function refreshPage(taskRoot, inputs, publishing) {
   const all = items(taskRoot);
+  // Only the private Git index sees the verified result before its commit succeeds.
+  if (publishing) {
+    const item = all.find(i => i.id === publishing.item && i.task === publishing.task);
+    if (item && publishing.result && item.verdict === publishing.verdict) item.publishing = true;
+  }
   const active = all.filter(i => !i.archived);
   const archived = new Set(all.filter(i => i.archived).map(i => i.id.toLowerCase()));
   const stages = pageStore.notes(taskRoot);
@@ -483,6 +489,7 @@ function refreshPage(taskRoot, inputs) {
       + archivedResults + " saved result" + (archivedResults === 1 ? "" : "s") + ". [Queue archive](queue/archive/) · [Archived sessions](archive/queue-plans/) · [Results ledger](results.jsonl)."] : []),
   ];
   if (stages.length) page.push("", "## Stage updates", "", ...stages.map(n => "### " + n.name + "\n\n" + n.text + "\n"));
+  if (publishing) return page.join("\n") + "\n";
   const short = text => text.replace(/\s+/g, " ").slice(0, 360);
   const live = all.filter(i => i.status === "taken"), waiting = all.filter(i => i.status === "queued" && i.owner.length);
   const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
@@ -787,4 +794,5 @@ function reassign(taskRoot, itemId, session) {
 }
 
 const withPublication = (taskRoot, id, fn) => withBoardLock(taskRoot, "publish-" + id.toLowerCase(), fn);
-module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, reassign, checkVerdict, withPublication, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE };
+module.exports = { run, startup, items, rows, blocker, itemDirections, steerLines, latestChange, claim, release, itemToTake, take, reassign, checkVerdict, withPublication, recordResult, boardChanges, stateLine, inQueue, cancelNote, AWAY, VERDICTS, USAGE,
+  refreshPage, afterCommit(taskRoot) { heads.clear(); writePage(taskRoot); } };

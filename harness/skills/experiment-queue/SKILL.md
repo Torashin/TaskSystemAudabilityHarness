@@ -27,7 +27,7 @@ Check the inputs in the brief. Record missing evidence.
 
   `T finish --item <id> --verdict measured --result <file> --checked "<command> -> <result>" --summary "<finding>" --commit "<commit message>"`
 
-Record failed or inconclusive work with its cause. Run `T next` again. Stop on a pause or when no item is ready and no proposal waits. If the queue is stuck, correct the named wait or skip the blocked item with its reason.
+Record failed or inconclusive work with its cause. If told to stop after this job or leave the next job unclaimed, run `T queue leave` before finishing your last job and stop after its commit. Otherwise run `T next` again. Stop on a pause or when no item is ready and no proposal waits. If the queue is stuck, correct the named wait or skip the blocked item with its reason.
 
 ## Owner controls
 

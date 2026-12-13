@@ -185,5 +185,8 @@ test('finish --commit on a measurement commits the result with its citation, so 
     '--checked', 'node experiment.cjs baseline -> error 2', '--summary', 'Baseline measured.', '--commit', 'Record the baseline result'));
   assert.match(out, /^Committed [0-9a-f]{7,}: .*measurements\/baseline\.result\.json/m);
   assert.match(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /task_list\/results\.jsonl/);
+  assert.match(ok(git(root, 'show', 'HEAD:task_list/SESSION.md')), /## Next\s+1\. filtering /);
+  ok(as(root, 'P', 'queue', 'page'));
+  ok(git(root, 'diff', '--exit-code', '--', 'task_list/SESSION.md'));
   assert.match(ok(as(root, 'P', 'next')), /^Next: filtering/m);
 });
