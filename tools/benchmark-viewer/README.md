@@ -20,7 +20,9 @@ Only the live checkpoint screenshot uses retained progress. All other screenshot
 
 ## Performance
 
-In read-only mode the primary FULL campaign opens on **Performance**. Choose a model and optionally one workload. The top counts compare accepted jobs in each finished, valid pair. A tie includes pairs where neither build delivered anything. Each row identifies a workload, checkpoint and repeat. Deployed appears first. Select a row to open the underlying case.
+In read-only mode the primary FULL campaign opens on **Performance**. Choose a model and optionally one workload. The top counts compare accepted jobs in each finished, valid pair. A tie includes pairs where neither build delivered anything. Each chart compares deployed and candidate. Expand **Individual cases** and choose a workload, checkpoint and repeat to open the underlying evidence.
+
+For each measure, include only pairs with values on both builds. Calculate the fraction for each case before averaging. Average the repeats and checkpoints of each workload together, then weight each represented workload equally. **Coverage by workload** shows the matched sample for each figure. Raw token averages exclude incomplete meters. Case details retain the reported lower bounds. Lower raw use or fewer lines on unfinished work cannot earn an efficiency win. The averages describe the selected observations and have no effect on the official scores.
 
 - **Handover clarity** is the fresh reader’s 1–5 judgment on the repairs or research handover. A missing rating stays unrated. Word and sentence counts describe the displayed reader answer. They cannot establish the quality of the original writing.
 - **Research traceability** counts results reproduced from final source, committed and cited in the record. Divide by all requested jobs. The writing table also shows the fraction of submitted results with all three checks. A missing result cannot improve the first fraction.

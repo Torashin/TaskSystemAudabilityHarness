@@ -5,6 +5,13 @@ const {spawnSync}=require('node:child_process');
 const {create}=require('../serve.cjs');
 const {fixture}=require('./fixture.cjs');
 const {sha,file}=require('../catalog.cjs');
+const {pairedMeans}=require('../public/performance.js');
+test('equal workload weights, including zero, exclude one-sided ratings and incomplete meters',()=>{
+  const pair=(work,a,b,incomplete=false)=>({s:{r:{work}},values:[a,b].map(value=>value==null?null:{value,incomplete})});
+  const values=[pair('repair',1,0),pair('research',0,1),pair('research',0,0),pair('audit',null,5),pair('short',10,11,true)];
+  assert.deepEqual(pairedMeans(values),{means:[0.5,0.25],pairs:3,workloads:2});
+  assert.deepEqual(pairedMeans(values.slice(3)),{means:[],pairs:0,workloads:0});
+});
 async function start(base,readOnly=false){
   const {server,token}=create({base,readOnly});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

@@ -52,6 +52,16 @@ main{padding-bottom:65px}
 .rail{height:9px;background:#eaf0f1;border-radius:2px;overflow:hidden}
 .rail .dev,.rail .candidate{height:100%;background:#495995}
 .rail .candidate{background:var(--accent)}
+.coverage{font-size:13px;color:var(--muted);margin:12px 0 6px}
+.mean .barline{grid-template-columns:78px minmax(0,1fr) 88px;line-height:2.1}
+.mean .barline span:first-child{text-align:left;font:600 14px "Segoe UI",system-ui,sans-serif}
+.mean .rail{height:14px}
+.metric details{border:0;padding-bottom:0}
+.metric summary{color:var(--accent)}
+.metric .measure{grid-template-columns:35% minmax(0,1fr)}
+.metric .measure .barline{gap:6px}
+.metric .measure button{overflow-wrap:anywhere}
+@media(min-width:1150px){.charts:has(>.metric:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}.metric .muted{min-height:42px}.metric{padding:16px 18px}}
 .empty{padding:15px;background:#f3f6f7;font-size:14px;color:var(--muted)}
 @media(max-width:980px){.charts{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}}
 .columns{grid-template-columns:repeat(2,minmax(0,1fr))}
