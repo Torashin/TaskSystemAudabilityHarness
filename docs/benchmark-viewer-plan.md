@@ -2,6 +2,14 @@
 
 Implementation plan and design review · 13 December 2026 · Candidate review checkout
 
+## Current viewer
+
+Run `node tools/benchmark-viewer/serve.cjs --read-only --open` from the candidate checkout with retained data. [Viewer guide](../tools/benchmark-viewer/README.md) · [Benchmark plan](benchmark-plan.md)
+
+Task 113 delivered the local browser and isolated trial tools. Task 112 adds an explicit read-only session during FULL. The server limits active and upcoming cases to progress. Completed pairs have comparison, search and inspection. The Monitor examples show the first available reader sample with citation checks, comparable code and usage, a research shortfall and a review handoff difference. These examples illustrate the measurements. Use Compare for the full distribution.
+
+The default viewer and command-line queries keep their original restrictions. Review forms, file imports, synthetic examples and trial preparation stay outside read-only sessions. A saved observation can be incomplete. A completed case counts once even if the scorer accepts no work.
+
 **Follow-up after the current parallel test set finishes**
 
 - [ ] Run QUICK with the benchmark board open. Check that the board follows each case from start to finish, then compare the displayed pairings, accepted jobs, verdicts and token counts with the saved QUICK results.

@@ -70,7 +70,7 @@ function header(){
   const v=view;
   $('#headline').replaceChildren(div('heading',div('',div('eyebrow',v.kind?.toUpperCase()+'   /   '+v.execution+'   /   '+v.role),
     el('h1','',v.campaign),div('muted','Checkpoint   '+date(v.checkpoint)+(v.checkpoint?' · '+duration(Math.max(0,(Date.now()-Date.parse(v.checkpoint))/1000))+' ago':''))),
-    div('right',badge('Review '+v.review),v.restricted?null:badge(v.decision||'Grade pending'),div('muted','Last read   '+date(v.read)))));
+    div('right',v.readOnly?badge('Read-only'):null,badge('Review '+v.review),v.restricted?null:badge(v.decision||'Grade pending'),div('muted','Last read   '+date(v.read)))));
   $('#health').textContent=paused?'Display paused':v.error?'Read failed':'Connected';
   const active=v.rows.find(r=>r.status==='running');
   if($('#allowance')&&active?.start&&Date.now()>Date.parse(active.start)+active.seconds*1000)
@@ -78,7 +78,8 @@ function header(){
 }
 function navigate(name){
   page=name;selection++;
-  const pages=['Monitor','Compare','History','Playground'];
+  const pages=['Monitor','Compare','History'];
+  if(!view.readOnly)pages.push('Playground');
   $('nav').replaceChildren(...pages.map(p=>{
     const b=button(p,()=>navigate(p),p===name?'active':'');
     if(p===name)b.setAttribute('aria-current','page');
@@ -91,7 +92,7 @@ function navigate(name){
   if(name==='Monitor')monitor();
   if(name==='Compare')matrix();
   if(name==='History')searchView();
-  if(name==='Playground')playground();
+  if(name==='Playground'&&!view.readOnly)playground();
 }
 function restriction(){
   return div('notice',title('Progress only during live testing'),

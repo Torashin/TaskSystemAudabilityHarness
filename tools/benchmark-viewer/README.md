@@ -2,6 +2,12 @@
 
 Run from the candidate-review root with Node 22 on Windows.
 
+    node tools/benchmark-viewer/serve.cjs --read-only --open
+
+**Read-only** follows the primary campaign during a run. Monitor shows examples from completed pairs. Compare opens the decision, timeline, language, code, usage and provenance tabs. History searches finished observations across separately labelled campaigns. Active and future cases expose progress only. The server disables simulated examples, trial preparation, review forms and recovery instructions in this mode. A browser parameter cannot enable this mode. Keep the private tab away from workers.
+
+To explore simulated results and the playground in the standard viewer, run
+
     node tools/benchmark-viewer/serve.cjs --open --examples
 
 The viewer binds to an available port on 127.0.0.1 and opens a private tab. The terminal prints the public address. The tab drops its credential fragment after loading. Keep the tab open. A copied URL or reload alone cannot authenticate. To get another tab, start a new viewer. In an interactive terminal you can omit `--open` and open the private link yourself. Never share that link. Use `--campaign coordination112b --port 4173` to pin a campaign and port. A busy port fails without stopping its owner. Ctrl+C stops the foreground viewer.
@@ -32,7 +38,7 @@ The benchmark operates independently. The viewer never calls status, resume, gra
 
 Use `--examples` for generated cases. Add `--limit 40 --offset 40` for another page. Maximum page size is 200. Other filters include mode, model, arm, status, tree, text and `--field accepted --op lt --value 3`. Presets are reader-short, citations, partial, wording, restart and unmatched. Exit codes are 0 for a successful read, 1 for empty matches and 2 for errors or restricted queries.
 
-Profiles on this machine can share an OS identity. While a matched campaign lock is visible or unreadable, recorded queries and detail routes are restricted. A live running row also restricts its campaign. The CLI and browser expose schedule progress during that period. A lock may cover setup. Its absence cannot prove every worker has stopped. The viewer cannot deny same-account access to the underlying checkout. Keep credentials, private exports and the authenticated browser away from workers. Do not run a remote tunnel. A record hash identifies bytes and cannot certify an independent audit.
+Profiles on this machine can share an OS identity. While a matched campaign lock is visible or unreadable, the default viewer and CLI restrict recorded queries and details to progress. A live running row also restricts its campaign. Only the explicit read-only viewer can inspect finished cases during that period. It reads published fields and checks receipt digests on inspection. Raw archives and code diffs that require extraction stay offline. A lock may cover setup. Its absence cannot prove every worker has stopped. The viewer cannot deny same-account access to the underlying checkout. Keep credentials, private exports and the authenticated browser away from workers. Do not run a remote tunnel. A record hash identifies bytes and cannot certify an independent audit.
 
 ## Offline evidence and review
 

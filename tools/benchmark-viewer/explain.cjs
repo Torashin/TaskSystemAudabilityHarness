@@ -134,4 +134,19 @@ function detail(base,c,row,r={},snapshot,card){
       skills:r.roles?.worker?.evidence?.skills?.length,hooks:r.roles?.worker?.evidence?.hooks?.length},
     originalError:clean(r.originalError?.split('\n')[0])};
 }
-module.exports={explain,compare,attention,detail,clean,prose,difference};
+function samples(rows,pairs,card){
+  const done=new Map(rows.filter(r=>r.finished&&r.valid!==false).map(r=>[r.id,r]));
+  const metrics=r=>{
+    const raw=card.rows[r.order-1],text=prose(answer(raw));
+    const controls=Object.values(r.controls);
+    const values={...pick(r,'order checks requested accepted caught tokens reviewReady reviewUnclaimed citations complete'),
+      lines:raw.stats?.lines,duplicates:raw.stats?.duplicated,words:text?.words,sentence:text?.wordsPerSentence,
+      controls:controls.length,passed:controls.filter(v=>v==='passed').length};
+    return Object.fromEntries(Object.entries(values).filter(([,v])=>Number.isFinite(v)||typeof v==='boolean'));
+  };
+  return pairs.filter(p=>done.has(p.a)&&done.has(p.b)&&p.reference==='dev').map(p=>({
+    dev:metrics(done.get(p.a)),candidate:metrics(done.get(p.b)),
+    delta:Number.isFinite(p.difference?.tokens)?p.difference.tokens:null
+  }));
+}
+module.exports={explain,compare,attention,detail,clean,prose,difference,samples};

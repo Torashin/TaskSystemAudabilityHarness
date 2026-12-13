@@ -8,12 +8,12 @@ const {query}=require('./query.cjs');
 const assets={'/':'index.html','/app.js':'app.js','/views.js':'views.js','/inspect.js':'inspect.js','/lab.js':'lab.js','/style.css':'style.css'};
 const mime={html:'text/html',js:'text/javascript',css:'text/css'};
 assets['/plan.js']='plan.js';
-function inventory(base){
+function inventory(base,readOnly){
   const cat=catalog(base);
   const trees=new Map();
   for(const c of cat.campaigns){
     try{
-      const v=snapshot(base,c.name);
+      const v=snapshot(base,c.name,false,readOnly);
       c.kind=v.kind;
       c.execution=v.execution;
       c.detail=v.restricted?'progress only':c.legacy?'summary':'scorecard';
@@ -32,10 +32,11 @@ function inventory(base){
   }
   return {...cat,trees:[...trees.values()]};
 }
-function api(base,route,url,req,res){
+function api(base,route,url,req,res,readOnly){
+  check(!readOnly||!['builds','rubric','recovery'].includes(route),'Read-only viewer');
   const params=Object.fromEntries(url.searchParams);
-  if(route==='campaigns')return inventory(base);
-  if(route==='query')return query(base,params);
+  if(route==='campaigns')return inventory(base,readOnly);
+  if(route==='query')return query(base,params,readOnly);
   if(route==='rubric'){
     const {AUDIT_QUESTIONS,RUBRIC_TEXT}=require('../../follow-up/study-002/measures/forms.cjs');
     return {questions:AUDIT_QUESTIONS,rubric:RUBRIC_TEXT};
@@ -49,14 +50,15 @@ function api(base,route,url,req,res){
   const match=/^campaigns\/([a-z0-9-]+)\/(snapshot|cases\/([\w-]+))$/.exec(route);
   check(match,'Unknown route');
   const [,name,,id]=match;
-  if(id)return inspect(base,name,id,params.snapshot);
-  const v=snapshot(base,name,params.refresh==='1');
-  const etag='"'+sha(JSON.stringify([v.campaign,v.snapshot,v.lock,v.role,v.review,v.error,v.restricted,v.checkpoint]))+'"';
+  if(id)return inspect(base,name,id,params.snapshot,readOnly);
+  const v=snapshot(base,name,params.refresh==='1',readOnly);
+  const etag='"'+sha(JSON.stringify([v.campaign,v.snapshot,v.lock,v.role,v.review,v.error,v.restricted,v.readOnly,v.checkpoint]))+'"';
   res.setHeader('ETag',etag);
   if(req.headers['if-none-match']===etag&&!v.error){res.writeHead(304);res.end();return}
   return v;
 }
-function create({base=root,campaign='primary',examples=false}={}){
+function create({base=root,campaign='primary',examples=false,readOnly=false}={}){
+  check(!examples||!readOnly,'Choose either recordings or examples');
   const token=randomBytes(32).toString('hex');
   const demo=examples?require('./tests/fixture.cjs').fixture().base:null;
   const server=http.createServer((req,res)=>{
@@ -83,7 +85,7 @@ function create({base=root,campaign='primary',examples=false}={}){
       const test=path.startsWith('/examples/');
       check((!test||demo)&&path.startsWith(test?'/examples/':'/api/v1/'),'Unknown route');
       const route=path.slice(test?10:8);
-      const data=route==='config'?{campaign,examples}:api(test?demo:base,route,url,req,res);
+      const data=route==='config'?{campaign,examples,readOnly}:api(test?demo:base,route,url,req,res,readOnly);
       if(!res.writableEnded)res.end(JSON.stringify(data));
     }catch(e){
       res.writeHead(e.public?409:503);
@@ -93,8 +95,8 @@ function create({base=root,campaign='primary',examples=false}={}){
   return {server,token};
 }
 if(require.main===module){
-  const {values}=parseArgs({options:{campaign:{type:'string'},port:{type:'string'},examples:{type:'boolean'},open:{type:'boolean'}}});
-  const {server,token}=create(values);
+  const {values}=parseArgs({options:{'read-only':{type:'boolean'},campaign:{type:'string'},port:{type:'string'},examples:{type:'boolean'},open:{type:'boolean'}}});
+  const {server,token}=create({...values,readOnly:values['read-only']});
   server.on('error',e=>{console.error('Viewer could not listen ('+e.code+')');process.exitCode=1});
   server.listen(Number(values.port||0),'127.0.0.1',()=>{
     const url='http://127.0.0.1:'+server.address().port+'/';

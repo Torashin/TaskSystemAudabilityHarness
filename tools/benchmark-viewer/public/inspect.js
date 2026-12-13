@@ -5,7 +5,7 @@ function windowsByRole(lanes){
   const starts=lanes.map(events=>Math.min(...events.map(e=>e.at).filter(Number.isFinite)));
   const span=Math.max(1,...lanes.flatMap((events,i)=>events.filter(e=>Number.isFinite(e.finishedAt)).map(e=>e.finishedAt-starts[i])));
   return div('columns',lanes.map((events,i)=>{
-    const chart=div('panel',div('eyebrow','Elapsed · 0 to '+fmt(span/1000)+' s'));
+    const chart=div('panel');
     for(const role of new Set(events.map(e=>e.actor||e.role))){
       const track=div('track');
       for(const e of events.filter(e=>(e.actor||e.role)===role&&Number.isFinite(e.at)&&e.finishedAt>e.at)){
@@ -17,7 +17,8 @@ function windowsByRole(lanes){
       }
       if(track.childElementCount)chart.append(div('lane',role,track));
     }
-    if(chart.childElementCount===1)chart.append(note('No complete intervals'));
+    if(chart.childElementCount)chart.prepend(div('eyebrow','Elapsed · 0 to '+fmt(span/1000)+' s'));
+    else chart.append(note('No complete intervals'));
     return chart;
   }));
 }
@@ -47,11 +48,11 @@ function diff(a,b){
   }
   return out;
 }
-async function openPair(pair,campaign=view.campaign,hash=view.snapshot){
+async function openPair(pair,campaign=view.campaign,hash=view.snapshot,tab='Decision'){
   const targets=[pair.a,pair.b].map(id=>id&&{row:{campaign,id},hash});
-  await openEvidence(targets,pair);
+  await openEvidence(targets,pair,tab);
 }
-async function openEvidence(items,pair){
+async function openEvidence(items,pair,initial='Decision'){
   const seq=++selection;
   const details=await Promise.all(items.map(item=>item&&(item.detail||api('campaigns/'+item.row.campaign+'/cases/'+item.row.id+'?snapshot='+item.hash))));
   if(seq!==selection)return;
@@ -106,7 +107,7 @@ async function openEvidence(items,pair){
       for(const k of tab==='Code & tests'?['diff']:['reader','worker','task','docs']){
         dialog.append(fold(k+' · line differences',diff(a?.text[k],b?.text[k])));
       }
-      dialog.append(button('Open blind review form',()=>reviewPacket(details.filter(Boolean)),'link'));
+      if(!view.readOnly)dialog.append(button('Open blind review form',()=>reviewPacket(details.filter(Boolean)),'link'));
     }
     if(tab==='Usage')dialog.append(note('Raw usage includes failures. ≥ indicates incomplete meters. Shared sessions count once. Subscription quotas are unknown.'));
     dialog.append(div('columns',details.map(d=>{
@@ -133,7 +134,7 @@ async function openEvidence(items,pair){
       if(tab==='Code & tests'){
         col.append(title('Recorded code'),facts({'Strict pass':r.strict,'Core':r.core,'Regressions':r.regressions,'Recoveries':r.recoveries}),
           describe(d.code),title('Changed lines'),pre(d.text.diff));
-        if(d.identity.evidenceSha256){
+        if(!view.readOnly&&d.identity.evidenceSha256){
           const file=input('Open offline analysis','','file');
           file.accept='.json';
           file.onchange=async()=>{
@@ -159,18 +160,18 @@ async function openEvidence(items,pair){
           stack.append(s);
         }
         col.append(facts({'All roles':(r.complete===false?'≥ ':'')+fmt(r.tokens),'Worker':r.worker,'Meter complete':r.complete,'Tokens / accepted job':r.perJob??r.perJobReason,
-          [r.scope+' seconds']:r.duration,'Allowance · s':r.seconds,'Observed USD':r.usd,'Charged USD':r.charged,'Reserved USD':r.reserve}),stack,describe(comp),title('Session components'),describe(d.parts),describe(d.meter));
+          [r.scope+' seconds']:r.duration,'Allowance · s':r.seconds,'Observed USD':r.usd,'Charged USD':r.charged,'Reserved USD':r.reserve}),stack,facts({'Uncached input':comp.input,'Cache reads':comp.cacheRead,'Cache writes':comp.cacheCreation,'Output':comp.output,'Meter total':comp.total}),title('Session components'),describe(d.parts),describe(d.meter));
       }
       if(tab==='Provenance')col.append(title('Recorded source'),code(r.source+'#'+r.pointer),pre(d.snapshot),describe(r.build),
         facts({'Runner':r.runner,'Client':r.client,'Model':r.model,'Effort':r.effort}),describe(d.identity),
         title('Original receipt'),describe(d.original),pre(d.originalError||d.original?.error||'No recorded error'),
         title('Offline amendment'),describe(d.amended),note('A matching digest verifies bytes only. No independent audit is implied.'),
-        fold('Recorded input',describe(d.prompts)),fold('Projected fields',describe(r)),
-        button('Use input in playground',()=>{trialSource=d.prompts?.[0]?.text||'';dialog.close();navigate('Playground');draftView()}));
+        fold('Recorded input',describe(d.prompts)),fold('Projected fields',describe(r)));
+      if(tab==='Provenance'&&!view.readOnly)col.append(button('Use input in playground',()=>{trialSource=d.prompts?.[0]?.text||'';dialog.close();navigate('Playground');draftView()}));
       return col;
     })));
     dialog.scrollTop=0;
   }
-  change('Decision');
+  change(initial);
   dialog.showModal();
 }

@@ -5,8 +5,8 @@ const {spawnSync}=require('node:child_process');
 const {create}=require('../serve.cjs');
 const {fixture}=require('./fixture.cjs');
 const {sha,file}=require('../catalog.cjs');
-async function start(base){
-  const {server,token}=create({base});
+async function start(base,readOnly=false){
+  const {server,token}=create({base,readOnly});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url='http://127.0.0.1:'+server.address().port;
   const get=(route,h={})=>fetch(url+'/api/v1/'+route,{headers:{Authorization:'Bearer '+token,...h}});
@@ -36,8 +36,37 @@ test('server requires credential, origin, generation and fixed paths',async t=>{
   assert.equal((await get('query?sql=1')).status,409);
   write('kept-data/matched-other/.running','?');
   assert.equal((await get(details+body.snapshot)).status,409);
-  assert.equal((await (await get(route)).json()).rows[0].id,undefined);
+  const progress=await (await get(route+'?readOnly=true')).json();
+  assert.equal(progress.rows[0].id,undefined);
+  assert.deepEqual(progress.samples,[]);
+  assert.equal((await get('query?versions=all')).status,409);
   assert.equal((await get('recovery')).status,409);
+});
+test('Read-only mode exposes finished comparisons and history while protecting active work',async t=>{
+  const {base,card,source,write}=fixture();
+  card.rows[0].reader.answer='A private sentence. Another sentence.';
+  card.rows[0].stats={lines:192,duplicated:0,source:'private text'};
+  card.rows[2].tokens='private value';
+  card.rows[3].status='running';
+  write(source,card);
+  write('kept-data/matched-coordination112b/.running','?');
+  const {get,close}=await start(base,true);t.after(close);
+  const body=await (await get(route)).json();
+  assert(!body.restricted&&body.readOnly);
+  assert.equal(body.rows[3].tokens,undefined);
+  assert.equal(body.rows[3].id,undefined);
+  assert.equal(body.rows[11].id,undefined);
+  const detail=i=>'campaigns/primary/cases/'+card.rows[i].id+'?snapshot='+body.snapshot;
+  assert.equal((await get(detail(0))).status,200);
+  for(const path of [detail(3),detail(11),'rubric','builds','recovery'])assert.equal((await get(path)).status,409);
+  const history=await (await get('query?versions=all')).json();
+  assert(history.total>0&&history.matches.every(m=>m.row.finished));
+  assert.equal((await (await get('query?text=private')).json()).total,1);
+  assert.throws(()=>create({base,examples:true,readOnly:true}));
+  assert.equal(body.samples[0].dev.lines,192);
+  assert.equal(body.samples[0].dev.words,5);
+  assert(!body.samples.some(s=>s.dev.order===3));
+  assert.doesNotMatch(JSON.stringify(body.samples),/private|reply|session|\.json|prompt/i);
 });
 test('CLI and API agree on history, reasons, exclusions, IDs and denominators',async t=>{
   const {get,close}=await start(fixture().base);t.after(close);
@@ -59,10 +88,10 @@ test('identical publication with observer off, on and restarted',async t=>{
   const {base,source,card,write}=fixture();
   const before=fs.readdirSync(base,{recursive:true}).sort();
   const expected=[];
-  for(const mode of ['off','on','restart']){
+  for(const mode of ['off','on','restart','read-only']){
     const times=[];
     for(let i=0;i<3;i++){
-      let observer=mode==='off'?null:await start(base);
+      let observer=mode==='off'?null:await start(base,mode==='read-only');
       const startTime=performance.now();
       for(const status of ['unattempted','running','graded']){
         card.rows[11].status=status;

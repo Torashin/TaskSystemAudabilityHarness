@@ -16,7 +16,7 @@ function metric(row,key){
     unit:key==='duration'?row.scope+' seconds':key==='tokens'?'tokens':key.endsWith('Clarity')?'rating':typeof value==='boolean'?'boolean':'count',
     availability:reason?'unavailable':'present',reason,origin:'Recorded',source:row.source,pointer:row.pointer&&row.pointer+'/'+(paths[key]||key)};
 }
-function query(base,options={}){
+function query(base,options={},readOnly=false){
   const {campaign='primary',versions,field='accepted',op='eq',value,preset,text,attention}=options;
   for(const k of Object.keys(options))check([...fields,'field','op','value','preset','text','campaign','versions','limit','offset','attention'].includes(k),'Unknown filter');
   check(!versions||versions==='all','Expected all versions');
@@ -28,7 +28,7 @@ function query(base,options={}){
   const names=versions?cat.campaigns.map(c=>c.name).sort():[campaign];
   for(const name of names){
     let v;
-    try{v=snapshot(base,name)}catch(e){
+    try{v=snapshot(base,name,false,readOnly)}catch(e){
       if(!versions)throw e;
       excluded.push({campaign:name,reason:'unreadable_campaign'});continue;
     }
@@ -40,15 +40,16 @@ function query(base,options={}){
     snapshots[v.campaign]=v.snapshot;
     if(attention)return {schema:1,campaign:v.campaign,snapshot:v.snapshot,attention:v.attention};
     for(const r of v.rows){
+      if(readOnly&&!r.finished)continue;
       if(!fields.every(k=>!options[k]||String(k==='tree'?r.build.tree||'stock':k==='case'?r.id:r[k])===options[k]))continue;
       const pair=v.pairs.find(p=>p.a===r.id||p.b===r.id);
-      const peer=v.rows.find(x=>x.id===(pair.a===r.id?pair.b:pair.a));
+      const peer=v.rows.find(x=>x.id&&x.id===(pair.a===r.id?pair.b:pair.a));
       const unmatched=!peer?.finished||!r.finished;
       const context=unmatched?'missing counterpart':!r.model||!r.effort||!r.runner?'conditions unknown':
         pair.decision?'matched within campaign':'historical context';
       let ok=true;
       if(value!=null)ok=r[field]==null?null:({eq:r[field]===+value,lt:r[field]<+value,gt:r[field]>+value})[op];
-      const sample=x=>inspect(base,x.campaign,x.id,v.snapshot).text;
+      const sample=x=>inspect(base,x.campaign,x.id,v.snapshot,readOnly).text;
       if(ok&&text){
         const excerpts=Object.values(sample(r)).filter(Boolean);
         ok=excerpts.length?excerpts.some(t=>t.toLowerCase().includes(text.toLowerCase())):null;

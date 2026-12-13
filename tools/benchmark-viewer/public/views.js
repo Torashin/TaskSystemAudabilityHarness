@@ -2,7 +2,31 @@
 const labels={ordinary75:'Three repairs',replication:'Two sites',interactive:'Steering',maintenance:'Maintenance',median:'Median'};
 const work=r=>labels[r.work]||r.work;
 const arm=r=>r.arm==='candidate'?'Candidate':r.arm==='stock'?'Stock':'Deployed';
-const row=id=>view.rows.find(r=>r.id===id);
+const row=id=>id&&view.rows.find(r=>r.id===id);
+function examples(v){
+  const cards=div('examples');
+  function show(item,tabs,measures){
+    if(!item)return;
+    const {dev:a,candidate:b}=item;
+    const r=v.rows.find(r=>r.order===a.order);
+    const pair=v.pairs.find(p=>p.a===r.id);
+    const metrics=Object.fromEntries(measures.map(([label,k])=>[label,fmt(a[k])+' → '+fmt(b[k])]));
+    const links=tabs.map(tab=>button(tab+' ↗',()=>openPair(pair,v.campaign,v.snapshot,tab),'link'));
+    cards.append(div('panel',div('eyebrow',r.provider+' · #'+a.order+' / #'+b.order),
+      title(work(r).replaceAll('_',' ')),facts(metrics),div('tools',links)));
+  }
+  const data=v.samples||[];
+  show(data.find(s=>s.dev.words&&s.candidate.words&&s.dev.citations!=null),['Language & audit'],
+    [['Reader words','words'],['Words per sentence','sentence'],['Citations resolve','citations'],['Defects caught','caught']]);
+  const code=data.find(s=>s.delta!=null&&s.dev.lines&&s.candidate.lines);
+  show(code,['Code & tests','Usage'],[['Lines','lines'],['Duplicated','duplicates'],['Checks passed','checks'],['Total tokens','tokens']]);
+  show(data.find(s=>v.rows[s.dev.order-1].work==='research'&&s.dev.accepted>s.candidate.accepted),['Decision'],
+    [['Jobs requested','requested'],['Accepted jobs','accepted'],['Controls passed','passed'],['Meter complete','complete']]);
+  show(data.find(s=>s.dev.reviewReady!==s.candidate.reviewReady&&s.dev.passed===s.dev.controls&&s.candidate.passed===s.candidate.controls),['Timeline'],
+    [['Controls passed','passed'],['Review ready','reviewReady'],['Left unclaimed','reviewUnclaimed'],['Accepted jobs','accepted']]);
+  if(cards.childElementCount)main.append(title('Recorded examples · deployed → candidate'),cards,
+    note('Open a pair to see the evidence. Shorter text and fewer lines alone cannot establish quality. Usage examples require a comparison allowed by the scorer.'));
+}
 function monitor(){
   const v=view,p=v.progress,active=v.rows.find(r=>r.status==='running');
   const strip=div('strip',v.rows.map(r=>{
@@ -25,7 +49,8 @@ function monitor(){
     main.append(restriction(),title('Case log'),table(['Case','Publication','Start · UTC','Allowance'],v.rows.filter(r=>r.status!=='unattempted').reverse().map(r=>['#'+r.order,badge(r.status),date(r.start),duration(r.seconds)])));
     return;
   }
-  main.append(div('heading',title('Needs attention · '+v.attention.length),button('Recovery guide',async()=>{
+  if(v.readOnly)examples(v);
+  main.append(div('heading',title('Needs attention · '+v.attention.length),v.readOnly?null:button('Recovery guide',async()=>{
     const {text}=await api('recovery');
     dialog.replaceChildren(button('Close',()=>dialog.close()),title('docs/benchmark-recovery.md'),el('pre','',text));dialog.showModal();
   })));
@@ -130,7 +155,7 @@ function searchView(){
     if(seq!==generation)return;
     const cli='node tools/benchmark-viewer/query.cjs '+(demo?'--examples ':'')+'--versions all '+Object.entries(opts).filter(([k])=>k!=='text').map(([k,v])=>'--'+k+' '+v).join(' ')+' --json';
     const controls=div('tools',title(q.total+(q.total===1?' observation':' observations')),note(q.excluded.filter(x=>x.reason==='missing_input').length+' missing inputs'),
-      button('Copy CLI',async()=>{await navigator.clipboard.writeText(cli);$('#message').textContent='Copied filters without excerpt text.'}));
+      view.readOnly?null:button('Copy CLI',async()=>{await navigator.clipboard.writeText(cli);$('#message').textContent='Copied filters without excerpt text.'}));
     if(offset)controls.append(button('Previous',()=>run(offset-40)));
     if(q.total>offset+40)controls.append(button('Next',()=>run(offset+40)));
     results.replaceChildren(controls,div('live',pin?'Pinned · '+pin.row.campaign+' / '+arm(pin.row)+' / #'+pin.row.order:'Pin a baseline or open a recorded pair.',

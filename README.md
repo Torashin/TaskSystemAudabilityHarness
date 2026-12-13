@@ -319,6 +319,16 @@ The command prints its report on demand. The proposed `task_list/REPORT.md` woul
 
 </details>
 
+## View benchmark results
+
+From a candidate checkout with local benchmark records, run
+
+    node tools/benchmark-viewer/serve.cjs --read-only --open
+
+The private browser tab follows the primary campaign. Choose **Monitor** for progress and worked examples, **Compare** for side-by-side checks, writing samples, code structure and token use, or **History** to search earlier campaigns. Only finished cases expose details. The viewer cannot change or restart a run. Keep the tab private.
+
+[Viewer guide](tools/benchmark-viewer/README.md) · [Viewer plan](docs/benchmark-viewer-plan.md)
+
 ## Trial results
 
 > **Stock** means the same assistant with its built-in tools. Each grid compares setups on the same cases. **Raw tokens** include cached input. **Priced tokens** weight input, output and cache use by their relative price. A fraction counts passes out of attempts unless the row names a different unit.

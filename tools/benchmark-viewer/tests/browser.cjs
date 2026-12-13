@@ -83,6 +83,22 @@ const {fixture}=require('./fixture.cjs');
     await click('Close evidence');
     await click('Try examples');await text('Simulated examples');
     await click('Return to recordings');await text('Needs attention');
+    write('kept-data/matched-coordination112b/.running','?');
+    const observer=create({base,readOnly:true});
+    await new Promise(resolve=>observer.server.listen(0,'127.0.0.1',resolve));
+    try{
+      await page.goto('http://127.0.0.1:'+observer.server.address().port+'/#'+observer.token);
+      await text('Read-only');
+      assert.equal(await page.locator('nav').innerText(),'Monitor\nCompare\nHistory');
+      await click('Language & audit ↗');
+      await text('Recorded evidence');
+      assert.equal(await page.getByText('Open blind review form').count(),0);
+      await click('Provenance');
+      assert.equal(await page.getByText('Use input in playground').count(),0);
+      await click('Close evidence');
+      await click('History');await text('17 observations');
+      await click('Compare');await text('6 of 6 pairs');
+    }finally{observer.server.close()}
     assert.deepEqual(errors,[]);
     console.log('Keyboard, refresh, comparison, history, review and draft passed');
   }catch(e){console.error((await page.locator('body').innerText()).slice(0,560));throw e}
