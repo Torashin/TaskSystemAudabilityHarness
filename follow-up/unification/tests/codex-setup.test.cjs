@@ -8,6 +8,11 @@ const { lib, git, project, json } = require('../drivers/materials.cjs');
 const { prepare } = require('../drivers/codex.cjs');
 
 test('both staged Codex profiles expose their installed hooks without starting a model', { timeout: 240000 }, async t => {
+  const historical = json(path.join(project, 'kept-data/2026-12-04-runtime.json'));
+  if (!fs.existsSync(path.join(historical.source, 'codex-code-mode-host.exe'))) {
+    t.skip('Historical 26.1123.101703 missing. Matched inventory runs separately on its own pin.');
+    return;
+  }
   const gp = lib('gpt-profile'), profiles = lib('gpt-four-way-profile');
   const shared = json(path.join(project, 'kept-data/2026-12-04-freeze.json')).sharedProfile;
   const previous = process.env.FYLD_GPT_PROFILE, previousPath = process.env.PATH;
@@ -48,5 +53,16 @@ test('both staged Codex profiles expose their installed hooks without starting a
     } finally { clearTimeout(setup.s.timer); await setup.restore(); }
     assert.ok(!fs.existsSync(path.join(profile, 'AGENTS.md')));
     assert.ok(!fs.existsSync(path.join(base, 'trial.lock')));
+  }
+});
+
+test('matched Codex inventory verifies all three Git trees in separate homes', async () => {
+  const { native } = require('../matched/preflight.cjs');
+  const { verifyFiles, binary } = require('../matched/runtime.cjs');
+  verifyFiles(binary.source, binary.files);
+  for (const ref of ['main','dev','candidate']) {
+    const inventory = await native(git('rev-parse', ref + ':harness'), 'codex');
+    assert.equal(inventory.hooks.length, 4);
+    assert.ok(inventory.skills > 0);
   }
 });

@@ -9,6 +9,22 @@
 /follow-up/study-002/probes/*/
 /follow-up/study-002/probes/*.bundle
 
+# Local campaign receipts, workspaces, controller snapshots and raw scorecards.
+# Keep the public dashboards, reports, procedures and summary tables visible.
+/kept-data/matched-*/
+/kept-data/benchmark-*/
+/kept-data/benchmark-*.zip
+/kept-data/*-runner.zip
+/kept-data/coordination112b-*.zip
+/docs/benchmarks/*/scorecard.json
+# The historical 111 export also embeds native session identifiers.
+/docs/benchmark-results-111.json
+
+# Local task journal, claim attempts and session ownership.
+/task_list/.journal.log
+/task_list/.ids/item-*/attempt.json
+/task_list/.ids/session-owner-*.json
+
 # Rebuilt page index and each reader's last-seen position.
 /task_list/.ids/session-page.json
 /task_list/.ids/session-status-*.json
