@@ -321,6 +321,8 @@ The command prints its report on demand. The proposed `task_list/REPORT.md` woul
 
 ## View benchmark results
 
+The [52-case assessment](docs/benchmark-dashboard.md) recommends keeping deployed. [Preview the charts](tools/benchmark-viewer/screens/performance.png) without the private case files.
+
 From a candidate checkout with local benchmark records, run
 
     node tools/benchmark-viewer/serve.cjs --read-only --open

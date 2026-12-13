@@ -53,7 +53,7 @@ function api(base,route,url,req,res,readOnly){
   const [,name,,id]=match;
   if(id)return inspect(base,name,id,params.snapshot,readOnly);
   const v=snapshot(base,name,params.refresh==='1',readOnly);
-  const etag='"'+sha(JSON.stringify([v.campaign,v.snapshot,v.lock,v.role,v.review,v.error,v.restricted,v.readOnly,v.checkpoint]))+'"';
+  const etag='"'+sha(JSON.stringify([v.campaign,v.snapshot,v.lock,v.role,v.review,v.error,v.restricted,v.readOnly,v.closed,v.checkpoint]))+'"';
   res.setHeader('ETag',etag);
   if(req.headers['if-none-match']===etag&&!v.error){res.writeHead(304);res.end();return}
   return v;

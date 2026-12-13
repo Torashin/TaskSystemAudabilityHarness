@@ -28,7 +28,8 @@ function examples(v){
     note('Open a pair to see the evidence. Shorter text and fewer lines alone cannot establish quality. Usage examples require a comparison allowed by the scorer.'));
 }
 function monitor(){
-  const v=view,p=v.progress,active=v.rows.find(r=>r.status==='running');
+  const v=view,p=v.progress,active=v.rows.filter(r=>r.status==='running');
+  const names=active.map(r=>'#'+r.order+' · '+r.provider+' / '+work(r)+' / '+arm(r)+' · started '+date(r.start));
   const strip=div('strip',v.rows.map(r=>{
     const item=el('span','slot '+(r.status==='graded'?'done':r.status==='running'?'now':r.finished||r.status==='interrupted'?'other':''));
     item.title='#'+r.order+' '+r.status;
@@ -42,8 +43,8 @@ function monitor(){
   main.append(div('overview',div('panel',div('eyebrow','Published progress'),div('big',fmt(p.finished),el('span','',' / '+p.scheduled+' finished')),strip,
     div('counts',...['graded','running','unattempted','blocked','interrupted','missing'].map(k=>div('',el('strong','',p[k]),k))),
     note('One segment per scheduled case. Graded cases count as finished. Interruptions can overlap either count.'),
-    div('live',v.waiting?'Awaiting first checkpoint':active?'Running at checkpoint · #'+active.order+(active.provider?' · '+active.provider+' / '+work(active)+' / '+arm(active):'')+' · started '+date(active.start):'No running case at checkpoint',
-      note(active&&active.start&&Date.now()>Date.parse(active.start)+active.seconds*1000?'Past scheduled allowance. Check the runner.':'No newer checkpoint. Progress changes only on publication.'))),clock));
+    div('live',v.waiting?'Awaiting first checkpoint':active.length?'Running at checkpoint · '+names.join(' · '):'No running case at checkpoint',
+      note(active.some(r=>r.start&&Date.now()>Date.parse(r.start)+r.seconds*1000)?'Past scheduled allowance. Check the runner.':'No newer checkpoint. Progress changes only on publication.'))),clock));
   main.querySelector('.live p').id='allowance';
   if(v.restricted){
     main.append(restriction(),title('Case log'),table(['Case','Publication','Start · UTC','Allowance'],v.rows.filter(r=>r.status!=='unattempted').reverse().map(r=>['#'+r.order,badge(r.status),date(r.start),duration(r.seconds)])));
@@ -55,7 +56,8 @@ function monitor(){
     dialog.replaceChildren(button('Close',()=>dialog.close()),title('docs/benchmark-recovery.md'),el('pre','',text));dialog.showModal();
   })));
   if(v.stop)main.append(note('Recorded stop · '+v.stop));
-  if(v.role==='primary'&&!v.progress.running&&p.unattempted&&v.lock==='absent')main.append(note('No lock observed with unfinished cases. Check recovery instructions before interpreting the pause.'));
+  if(v.closed)main.append(note('Closed by the owner. Unattempted cases remain unmeasured.'));
+  else if(v.role==='primary'&&!v.progress.running&&p.unattempted&&v.lock==='absent')main.append(note('No lock observed with unfinished cases. Check recovery instructions before interpreting the pause.'));
   if(v.attention.length)main.append(table(['Case','Observed fact','Consequence','Evidence'],v.attention.map(a=>{
     const r=row(a.id);
     return ['#'+a.order+'  '+work(r),div('',badge(['Operational','Evidence','Delivery'][a.priority]),' ',a.fact),a.effect,

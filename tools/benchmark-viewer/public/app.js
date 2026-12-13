@@ -68,12 +68,11 @@ function schedule(ms=5000){
 }
 function header(){
   const v=view;
-  $('#headline').replaceChildren(div('heading',div('',div('eyebrow',v.kind?.toUpperCase()+'   /   '+v.execution+'   /   '+v.role),
+  $('#headline').replaceChildren(div('heading',div('',div('eyebrow',v.kind?.toUpperCase()+'   /   '+(v.closed?'Stopped · partial':v.execution)+'   /   '+v.role),
     el('h1','',v.campaign),div('muted','Checkpoint   '+date(v.checkpoint)+(v.checkpoint?' · '+duration(Math.max(0,(Date.now()-Date.parse(v.checkpoint))/1000))+' ago':''))),
     div('right',v.readOnly?badge('Read-only'):null,badge('Review '+v.review),v.restricted?null:badge(v.decision||'Grade pending'),div('muted','Last read   '+date(v.read)))));
   $('#health').textContent=paused?'Display paused':v.error?'Read failed':'Connected';
-  const active=v.rows.find(r=>r.status==='running');
-  if($('#allowance')&&active?.start&&Date.now()>Date.parse(active.start)+active.seconds*1000)
+  if($('#allowance')&&v.rows.some(r=>r.status==='running'&&r.start&&Date.now()>Date.parse(r.start)+r.seconds*1000))
     $('#allowance').textContent='Past scheduled allowance. Check the runner. Cause unknown.';
 }
 function navigate(name){

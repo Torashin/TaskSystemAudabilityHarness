@@ -20,6 +20,8 @@ Only the live checkpoint screenshot uses retained progress. All other screenshot
 
 ## Performance
 
+[Chart preview](screens/performance.png) · [Assessment](../../docs/benchmark-dashboard.md). The primary campaign stopped after case 52 of 76. Monitor shows the final state without a forecast. The last pair had a spending violation and remains visible in Compare. Performance excludes it.
+
 In read-only mode the primary FULL campaign opens on **Performance**. Choose a model and optionally one workload. The top counts compare accepted jobs in each finished, valid pair. A tie includes pairs where neither build delivered anything. Each chart compares deployed and candidate. Expand **Individual cases** and choose a workload, checkpoint and repeat to open the underlying evidence.
 
 For each measure, include only pairs with values on both builds. Calculate the fraction for each case before averaging. Average the repeats and checkpoints of each workload together, then weight each represented workload equally. **Coverage by workload** shows the matched sample for each figure. Raw token averages exclude incomplete meters. Case details retain the reported lower bounds. Lower raw use or fewer lines on unfinished work cannot earn an efficiency win. The averages describe the selected observations and have no effect on the official scores.

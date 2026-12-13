@@ -45,7 +45,15 @@ function assemble(base,c,plan,card,hash,time){
     blocked:count(r=>r.status==='blocked'),interrupted:count(r=>r.status==='interrupted'||r.controllerInterrupted),
     running:count(r=>r.status==='running'),unattempted:count(r=>r.status==='unattempted'),missing:count(r=>r.status==='missing')};
   const pairs=compare(rows,card,c.legacy);
-  const remaining=plan.rows.reduce((sum,p,i)=>sum+(['running','unattempted'].includes(rows[i].status)?p.seconds+(p.overheadSeconds||0):0),0);
+  const pending=new Map(rows.filter(r=>['running','unattempted'].includes(r.status)).map(r=>[r.id,r.seconds+(plan.rows[r.order-1].overheadSeconds||0)]));
+  const rounds=card?.rounds||[];
+  for(const [n,round] of rounds.entries()){
+    const matches=rows.filter(r=>round.includes(r.id));
+    check(round.length===2&&matches.length===2&&matches[0].provider!==matches[1].provider&&matches.every(r=>!r.round),'Invalid parallel schedule');
+    for(const r of matches)r.round=n+1;
+  }
+  const remaining=rows.filter(r=>!r.round).reduce((sum,r)=>sum+(pending.get(r.id)||0),0)+
+    rounds.reduce((sum,round)=>sum+Math.max(...round.map(id=>pending.get(id)||0)),0);
   const last=rows.filter(r=>r.finishedAt||r.start).flatMap(r=>[r.finishedAt,r.start]).filter(Boolean).sort().at(-1);
   return {schema:1,campaign:c.name,snapshot:hash,checkpoint:time,last,progress,remaining,waiting,
     kind:plan.kind,execution:plan.execution,clock:pick(plan.clock,'startedAt targetAt deadline'),pin:plan.pin,
@@ -91,9 +99,10 @@ function snapshot(base=root,which='primary',force=false,readOnly=false){
   const v=entry.view,observed=lock(base,c.dir);
   const restricted=!readOnly&&(guarded(base)||v.execution==='live'&&Boolean(v.progress.running));
   const header={...pick(v,'schema campaign snapshot checkpoint last remaining waiting kind execution'),clock:v.clock,progress:v.progress,
+    closed:c.closed,remaining:c.closed?0:v.remaining,
     readOnly,samples:readOnly&&c.role==='primary'?v.samples:[],
     lock:observed,restricted,error,review:c.review,role:c.role,read:new Date(error?entry.checked:Date.now()).toISOString()};
-  const progress=r=>pick(r,'order status start seconds provider work arm mode repeat finished');
+  const progress=r=>pick(r,'order status start seconds provider work arm mode repeat finished round');
   if(restricted)return {...header,rows:v.rows.map(progress),pairs:[],attention:[]};
   if(readOnly){
     const done=v.rows.filter(r=>r.finished);

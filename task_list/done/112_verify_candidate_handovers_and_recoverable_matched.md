@@ -1,0 +1,445 @@
+---
+id: "112"
+title: Verify candidate handovers and recoverable matched benchmarks
+status: done
+session: 01a26ee5-9a1c-72c2-b454-8ab36fc285c7
+files:
+  - harness/task-system/finish-commit.js
+  - harness/task-system/tests/test_verified_check.js
+  - harness/scripts/hooks/lean-stop-gate.js
+  - harness/task-system/tests/test_lean_hooks.js
+  - harness/skills/experiment-queue/SKILL.md
+  - docs/benchmark-plan.md
+  - docs/benchmark-readiness.md
+  - docs/testing-procedure.md
+  - docs/benchmark-results.json
+  - docs/benchmark-results-111.json
+  - docs/quick-pilot.md
+  - docs/replication111a.md
+  - docs/benchmark-recovery.md
+  - docs/benchmark-dashboard.md
+  - docs/maintenance-review.md
+  - kept-data/MANIFEST.md
+  - follow-up/unification/matched/compare.cjs
+  - follow-up/unification/matched/live.cjs
+  - follow-up/unification/matched/checkpoints.cjs
+  - follow-up/unification/matched/dashboard.cjs
+  - follow-up/unification/tests/recovery.test.cjs
+  - follow-up/unification/tests/safety.test.cjs
+  - harness/task-system/queue.js
+  - harness/task-system/commit-ledger.js
+  - harness/task-system/lean.js
+  - harness/task-system/tests/test_variant_savings.js
+  - follow-up/unification/matched/scorecard.cjs
+  - follow-up/unification/tests/comparison.test.cjs
+  - tools/audit-matched.cjs
+  - docs/benchmarks
+  - kept-data/benchmark-112.zip
+  - kept-data/matched-replication112a
+  - kept-data/matched-coordination112a
+  - kept-data/replication112a-runner.zip
+  - docs/replication112a.md
+  - follow-up/unification/matched/workloads.cjs
+  - follow-up/unification/tests/maintenance.test.cjs
+  - follow-up/unification/matched/controls.cjs
+  - follow-up/unification/tests/controls.test.cjs
+  - follow-up/unification/tests/audit.test.cjs
+  - README.md
+  - kept-data/matched-coordination112b
+  - kept-data/coordination112a-runner.zip
+  - kept-data/coordination112b-runner.zip
+  - follow-up/unification/matched/interruption.cjs
+  - kept-data/coordination112b-amendment.zip
+  - tools/regrade-112.cjs
+  - kept-data/coordination112b-grader.zip
+  - kept-data/coordination112b-steering.zip
+  - kept-data/coordination112b-claude.zip
+  - kept-data/coordination112b-cutoff.zip
+  - kept-data/coordination112b-research.zip
+  - kept-data/coordination112b-resolve.zip
+  - kept-data/coordination112b-batch.zip
+  - tools/benchmark-viewer/snapshot.cjs
+  - tools/benchmark-viewer/explain.cjs
+  - tools/benchmark-viewer/public/views.js
+  - tools/benchmark-viewer/public/app.js
+  - tools/benchmark-viewer/public/style.css
+  - tools/benchmark-viewer/tests/server.test.cjs
+  - tools/benchmark-viewer/README.md
+  - tools/benchmark-viewer/serve.cjs
+  - tools/benchmark-viewer/query.cjs
+  - tools/benchmark-viewer/public/inspect.js
+  - docs/benchmark-viewer-plan.md
+  - tools/benchmark-viewer/tests/browser.cjs
+  - tools/benchmark-viewer/public/performance.js
+  - tools/benchmark-viewer/public/index.html
+  - follow-up/unification/matched/parallel.cjs
+  - follow-up/unification/tests/parallel.test.cjs
+  - kept-data/coordination112b-parallel.zip
+  - kept-data/coordination112b-final.zip
+  - tools/benchmark-viewer/catalog.cjs
+  - tools/benchmark-viewer/screens/performance.png
+created: 2026-12-13
+---
+# Verify candidate handovers and recoverable matched benchmarks
+
+## Goal
+
+Decide whether the frozen candidate improves on deployed using verifiable and recoverable matched trials.
+
+## Plan
+
+1. Test and freeze the two candidate fixes. 2. Exercise durable restart with killed simulated workers. 3. Review the holdout and audit the revised pair. 4. Run FULL if ready. 5. Reconcile evidence and report the decision.
+
+## Files
+
+- README.md (+14 -2, 570 lines)
+- docs/benchmark-dashboard.md (+56 -0, 56 lines)
+- docs/benchmark-plan.md (+54 -2, 204 lines)
+- docs/benchmark-readiness.md (+18 -10, 184 lines)
+- docs/benchmark-recovery.md (+30 -0, 30 lines)
+- docs/benchmark-results-111.json (+285 -0, 285 lines)
+- docs/benchmark-results.json (+58 -278, 64 lines)
+- docs/benchmark-viewer-plan.md (+313 -0, 313 lines)
+- docs/benchmarks/coordination112a/dashboard.md (+46 -0, 46 lines)
+- docs/benchmarks/coordination112a/recovery.md (+29 -0, 29 lines)
+- docs/benchmarks/coordination112a/report.md (+223 -0, 223 lines)
+- docs/benchmarks/coordination112a/scorecard.json (+8047 -0, 8047 lines)
+- docs/benchmarks/coordination112b/dashboard.md (+124 -0, 124 lines)
+- docs/benchmarks/coordination112b/recovery.md (+29 -0, 29 lines)
+- docs/benchmarks/coordination112b/report.md (+423 -0, 423 lines)
+- docs/benchmarks/coordination112b/scorecard.json (+51555 -0, 51555 lines)
+- docs/benchmarks/replication112a/dashboard.md (+41 -0, 41 lines)
+- docs/benchmarks/replication112a/recovery.md (+27 -0, 27 lines)
+- docs/benchmarks/replication112a/report.md (+73 -0, 73 lines)
+- docs/benchmarks/replication112a/scorecard.json (+1666 -0, 1666 lines)
+- docs/maintenance-review.md (+9 -0, 9 lines)
+- docs/quick-pilot.md (+21 -50, 30 lines)
+- docs/replication111a.md (+59 -0, 59 lines)
+- docs/testing-procedure.md (+9 -3, 201 lines)
+- follow-up/unification/matched/checkpoints.cjs (+120 -0, 120 lines)
+- follow-up/unification/matched/compare.cjs (+96 -10, 207 lines)
+- follow-up/unification/matched/controls.cjs (+5 -4, 178 lines)
+- follow-up/unification/matched/dashboard.cjs (+104 -0, 104 lines)
+- follow-up/unification/matched/interruption.cjs (+152 -0, 152 lines)
+- follow-up/unification/matched/live.cjs (+185 -71, 454 lines)
+- follow-up/unification/matched/parallel.cjs (+79 -0, 79 lines)
+- follow-up/unification/matched/scorecard.cjs (+13 -5, 283 lines)
+- follow-up/unification/matched/workloads.cjs (+45 -14, 338 lines)
+- follow-up/unification/tests/audit.test.cjs (+45 -0, 45 lines)
+- follow-up/unification/tests/comparison.test.cjs (+8 -1, 277 lines)
+- follow-up/unification/tests/controls.test.cjs (+8 -0, 214 lines)
+- follow-up/unification/tests/maintenance.test.cjs (+43 -0, 43 lines)
+- follow-up/unification/tests/parallel.test.cjs (+156 -0, 156 lines)
+- follow-up/unification/tests/recovery.test.cjs (+108 -0, 108 lines)
+- follow-up/unification/tests/safety.test.cjs (+114 -0, 214 lines)
+- harness/scripts/hooks/lean-stop-gate.js (+1 -1, 41 lines)
+- harness/skills/experiment-queue/SKILL.md (+1 -1, 38 lines)
+- harness/task-system/commit-ledger.js (+10 -5, 100 lines)
+- harness/task-system/lean.js (+4 -0, 431 lines)
+- harness/task-system/queue.js (+10 -2, 798 lines)
+- harness/task-system/tests/test_lean_hooks.js (+4 -1, 189 lines)
+- harness/task-system/tests/test_variant_savings.js (+3 -0, 192 lines)
+- harness/task-system/tests/test_verified_check.js (+1 -0, 134 lines)
+- kept-data/MANIFEST.md (+538 -0, 834 lines)
+- kept-data/benchmark-112.zip (+0 -0, 0 lines)
+- kept-data/coordination112a-runner.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-amendment.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-batch.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-claude.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-cutoff.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-final.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-grader.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-research.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-resolve.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-runner.zip (+0 -0, 0 lines)
+- kept-data/coordination112b-steering.zip (+0 -0, 0 lines)
+- kept-data/matched-coordination112a/checks-1797158966294.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/clock.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/plan.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/preflight-1797158966294.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-claude-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-claude-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-claude-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-claude-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112a/replication-1-1-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/checks-1797160288999.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/clock.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/closed.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/continuation.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-claude-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-1-1-codex-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-claude-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/dag_execution-2-1-codex-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-claude-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/database_migration-1-1-codex-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-claude-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/etl_pipeline-1-1-codex-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-claude-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/file_backup-1-1-codex-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-claude-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-1-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-claude-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/interactive-1-2-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-claude-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/maintenance-1-1-codex-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-claude-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/ordinary75-1-1-codex-ordinary-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/plan.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797160288999.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797161593481.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797163145385.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797165570434.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797166092490.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797173853739.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797179865103.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/preflight-1797182534155.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-claude-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/recovery-1-1-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/regrade.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-claude-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-1-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-claude-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/replication-1-2-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-claude-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/research-1-1-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/matched-coordination112b/revision-1.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/revision-2.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/revision-3.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/revision-4.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/revision-5.json (+1 -0, 1 lines)
+- kept-data/matched-coordination112b/revision-6.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/checks-1797158082898.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/clock.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/plan.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/preflight-1797158082898.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-candidate.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-candidate.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-candidate.start.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-candidate.tar (+0 -0, 0 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-dev.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-dev.outcome.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-dev.start.json (+1 -0, 1 lines)
+- kept-data/matched-replication112a/replication-1-1-codex-queue-dev.tar (+0 -0, 0 lines)
+- kept-data/replication112a-runner.zip (+0 -0, 0 lines)
+- tools/audit-matched.cjs (+309 -0, 309 lines)
+- tools/benchmark-viewer/README.md (+95 -0, 95 lines)
+- tools/benchmark-viewer/catalog.cjs (+73 -0, 73 lines)
+- tools/benchmark-viewer/explain.cjs (+161 -0, 161 lines)
+- tools/benchmark-viewer/public/app.js (+190 -0, 190 lines)
+- tools/benchmark-viewer/public/index.html (+30 -0, 30 lines)
+- tools/benchmark-viewer/public/inspect.js (+179 -0, 179 lines)
+- tools/benchmark-viewer/public/performance.js (+116 -0, 116 lines)
+- tools/benchmark-viewer/public/style.css (+137 -0, 137 lines)
+- tools/benchmark-viewer/public/views.js (+175 -0, 175 lines)
+- tools/benchmark-viewer/query.cjs (+89 -0, 89 lines)
+- tools/benchmark-viewer/screens/performance.png (+0 -0, 0 lines)
+- tools/benchmark-viewer/serve.cjs (+113 -0, 113 lines)
+- tools/benchmark-viewer/snapshot.cjs (+122 -0, 122 lines)
+- tools/benchmark-viewer/tests/browser.cjs (+122 -0, 122 lines)
+- tools/benchmark-viewer/tests/server.test.cjs (+152 -0, 152 lines)
+- tools/regrade-112.cjs (+71 -0, 71 lines)
+
+## Checked
+
+- `node --test --test-concurrency=4 on parallel, recovery, audit, safety, reports, deadline, comparison and viewer tests -> 73 passed. node tools/benchmark-viewer/tests/browser.cjs -> passed. node tools/audit-matched.cjs coordination112b -> 52 receipts, 89 sessions, at least 79980651 tokens. Offline rebuild matched both report hashes.`
+- cost: 605 min from begin to finish; Claude tokens: none found (Codex sessions are not read)
+- tests the diff adds: follow-up/unification/tests/audit.test.cjs::measure active worker overlap independently of case order and skip unfinished rounds, follow-up/unification/tests/audit.test.cjs::independent evidence review recovers both historical handover failures and checks each meter, follow-up/unification/tests/audit.test.cjs::a corrected page can coexist with a failed handover and an interrupted meter, follow-up/unification/tests/audit.test.cjs::independent scoring excludes the invalid setting on all three input variants, follow-up/unification/tests/maintenance.test.cjs::each maintenance fault fails its named requirement and a sound test suite catches it twice, follow-up/unification/tests/parallel.test.cjs::first parallel round stops until the review matches both archives, follow-up/unification/tests/parallel.test.cjs::disable automatic memory without losing within-case restarts, follow-up/unification/tests/parallel.test.cjs::kill two-client campaign during , and 20 more
+- new duplicate blocks: 0
+- complexity share (functions over 10): 0.7 (was 0.65)
+- dead code on added lines: not checked (knip not installed)
+- prose patterns: 14 in 17612 words: same-opening "the", same-opening "the", same-opening "the", same-opening "the", same-opening "the"
+- repo structure, begin → now: code files 486 → 518; lines 64,996 → 68,774; median length 93 → 94; 90th percentile length 270 → 269; over 400 lines 26 → 27; over 800 lines 4; deepest folder level 6; lines in repeated 6-line blocks 3,856 → 3,868; internal imports 770 → 857; import cycles 4 → 6; largest harness/skills/continuous-learning-v2/scripts/instinct-cli.py (1,426 lines); fullest folder harness/task-system/tests (55 code files); most imported follow-up/unification/drivers/materials.cjs (by 44 files)
+- repo repetition counts matching lines across the checkout. The duplicate check needs 6 meaningful added lines in one run.
+
+## Left over
+
+Owner closed FULL after the case 52 spending stop. Keep deployed. 24 cases unattempted. Parallel recovery tested with simulations only. Private archives and manifest stay local.

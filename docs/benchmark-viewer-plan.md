@@ -4,6 +4,8 @@ Implementation plan and design review · 13 December 2026 · Candidate review ch
 
 ## Current viewer
 
+[FULL closed at 52 of 76](benchmark-dashboard.md). The [charts](../tools/benchmark-viewer/screens/performance.png) use 13 valid Codex pairs and 12 valid Claude pairs. Compare retains all 26 pairs for inspection. No new judge calls were made.
+
 Run `node tools/benchmark-viewer/serve.cjs --read-only --open` from the candidate checkout with retained data. [Viewer guide](../tools/benchmark-viewer/README.md) · [Benchmark plan](benchmark-plan.md)
 
 Task 113 delivered the local browser and isolated trial tools. Task 112 adds an explicit read-only session during FULL. The server limits active and upcoming cases to progress. Completed pairs have comparison, search and inspection. The Monitor examples show the first available reader sample with citation checks, comparable code and usage, a research shortfall and a review handoff difference. These examples illustrate the measurements. Use Compare for the full distribution.

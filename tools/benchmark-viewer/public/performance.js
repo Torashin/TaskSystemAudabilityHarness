@@ -1,5 +1,5 @@
 'use strict';
-let client='codex',workload='';
+let client='codex',workload='',phase='';
 function eligible(item){
   return item.values.every(v=>Number.isFinite(v?.value)&&!v.incomplete);
 }
@@ -24,8 +24,11 @@ function performanceView(){
   const model=all.filter(s=>s.r.provider===client);
   const works=new Map(model.map(s=>[s.r.work,work(s.r).replaceAll('_',' ')]));
   if(!works.has(workload))workload='';
-  const selected=model.filter(s=>!workload||s.r.work===workload);
+  const parallel=view.rows.some(r=>r.round);
+  if(!parallel)phase='';
+  const selected=model.filter(s=>(!workload||s.r.work===workload)&&(!phase||phase===(s.r.round?'parallel':'serial')));
   const choices=div('tools',
+    parallel?select('Execution',[['','Both phases'],['serial','Serial'],['parallel','Parallel']],phase,v=>{phase=v;performanceView()}):null,
     select('Performance model',clients.map(c=>[c,c==='codex'?'Codex':'Claude']),client,v=>{client=v;performanceView()}),
     select('Performance workload',[['','All workloads'],...works],workload,v=>{workload=v;performanceView()}));
   const comparable=selected.filter(s=>s.delta!=null);
@@ -34,13 +37,15 @@ function performanceView(){
   const tally=fn=>outcomes.filter(fn).length;
   const count=(n,label)=>div('',el('strong','',n),label);
   main.append(div('heading',div('',title(selected.length+' matched pair'+(selected.length===1?'':'s')),
-    note(model[0].r.model+' · '+model[0].r.effort+' effort · Finished pairs only')),choices),
+    note(model[0].r.model+' · '+model[0].r.effort+' effort · Valid finished pairs only'+(view.closed?' · '+view.progress.finished+' of '+view.progress.scheduled+' cases recorded':''))),choices),
     div('summary',count(tally(s=>diff(s)>0),'Candidate accepted more'),
       count(tally(s=>diff(s)===0),'Same accepted count'),count(tally(s=>diff(s)<0),'Deployed accepted more'),
       count(comparable.length+' / '+selected.length,'Comparable token use')),
     div('key',el('strong','dev','Deployed'),el('strong','candidate','Candidate'),
       note('Each workload has equal weight. Only pairs scored on both sides contribute. Expand a chart to inspect individual cases.')));
-  const pairTitle=s=>works.get(s.r.work)+' · '+s.r.checkpoint+'/'+s.r.repeat;
+  if(parallel)main.append(note('Parallel rounds run one case per model with automatic memory disabled. Filter by phase to compare elapsed times. Earlier cases ran one at a time.'));
+  if(!selected.length){main.append(note('No finished pair for this selection.'));return}
+  const pairTitle=s=>works.get(s.r.work)+' · '+s.r.checkpoint+'/'+s.r.repeat+(s.r.round?' · round '+s.r.round:'');
   const coverage=[];
   const chart=(label,description,tab,values,limit)=>{
     const panel=div('panel metric',title(label),note(description));
@@ -71,7 +76,8 @@ function performanceView(){
     return panel;
   };
   const fraction=(a,b)=>r=>Number.isFinite(r[a])&&r[b]>0?{value:r[a]/r[b],label:ratio(r[a],r[b])}:null;
-  const number=k=>r=>Number.isFinite(r[k])?{value:r[k],incomplete:k==='tokens'&&r.complete!==true,
+  const mixed=new Set(selected.map(s=>!!s.r.round)).size>1;
+  const number=k=>r=>Number.isFinite(r[k])?{value:r[k],incomplete:(k==='tokens'&&r.complete!==true)||(k==='duration'&&mixed),
     label:(r.complete===false&&k==='tokens'?'≥ ':'')+fmt(Math.round(r[k]))}:null;
   const grid=(...panels)=>main.append(div('charts',panels));
   grid(chart('Accepted jobs','Accepted out of requested jobs. A tie can include zero on both sides.','Decision',fraction('accepted','requested'),1),

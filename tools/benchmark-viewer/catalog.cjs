@@ -43,6 +43,7 @@ function catalog(base=root){
       gaps.push(name+' missing frozen plan');continue;
     }
     campaigns.push({name,dir,role:name===index.primary?'primary':name===index.pilot?.name?'pilot':'history',
+      closed:name===index.primary&&index.state==='stopped',
       review:name===index.primary?index.decision:'historical',legacy:published?null:old,
       source:old&&!published?'docs/benchmark-results-'+old+'.json':modern});
   }

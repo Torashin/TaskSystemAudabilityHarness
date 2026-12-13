@@ -20,6 +20,16 @@ async function start(base,readOnly=false){
   return {url,get,close:()=>new Promise(resolve=>server.close(resolve))};
 }
 const route='campaigns/primary/snapshot';
+test('a closed primary retains outstanding cases without forecasting new launches',async t=>{
+  const {base,index,write}=fixture();
+  const {get,close}=await start(base,true);t.after(close);
+  const before=await get(route);
+  assert((await before.json()).remaining>0);
+  write('docs/benchmark-results.json',{...index,state:'stopped'});
+  const v=await (await get(route,{'If-None-Match':before.headers.get('etag')})).json();
+  assert(v.closed&&v.progress.unattempted>0);
+  assert.equal(v.remaining,0);
+});
 const cli=(...args)=>spawnSync(process.execPath,[path.resolve(__dirname,'../query.cjs'),'--json','--examples',...args],{windowsHide:true,encoding:'utf8'});
 test('server requires credential, origin, generation and fixed paths',async t=>{
   const {base,card,source,write}=fixture();
@@ -58,11 +68,16 @@ test('Read-only mode exposes finished comparisons and history while protecting a
   delete card.rows[1].reader;
   card.rows[2].tokens='private value';
   card.rows[3].status='running';
+  card.rows[12].status='running';
+  card.rounds=[[card.rows[3].id,card.rows[12].id]];
   write(source,card);
   write('kept-data/matched-coordination112b/.running','?');
   const {get,close}=await start(base,true);t.after(close);
   const body=await (await get(route)).json();
   assert(!body.restricted&&body.readOnly);
+  assert.equal(body.progress.running,2);
+  assert.equal(body.remaining,13*540);
+  assert.equal(body.rows[12].round,1);
   assert.equal(body.rows[3].tokens,undefined);
   assert.equal(body.rows[3].id,undefined);
   assert.equal(body.rows[11].id,undefined);
