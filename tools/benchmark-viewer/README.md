@@ -18,6 +18,17 @@ The default follows the primary campaign. **Try examples** switches to temporary
 
 Only the live checkpoint screenshot uses retained progress. All other screenshots use fixtures.
 
+## Performance
+
+In read-only mode the primary FULL campaign opens on **Performance**. Choose a model and optionally one workload. The top counts compare accepted jobs in each finished, valid pair. A tie includes pairs where neither build delivered anything. Each row identifies a workload, checkpoint and repeat. Deployed appears first. Select a row to open the underlying case.
+
+- **Handover clarity** is the fresh reader’s 1–5 judgment on the repairs or research handover. A missing rating stays unrated. Word and sentence counts describe the displayed reader answer. They cannot establish the quality of the original writing.
+- **Research traceability** counts results reproduced from final source, committed and cited in the record. Divide by all requested jobs. The writing table also shows the fraction of submitted results with all three checks. A missing result cannot improve the first fraction.
+- **Tokens per accepted job** divides total usage by accepted jobs only where both meters are complete, accepted counts match above zero and the official comparison permits a token difference. Raw case usage includes failures and lower bounds. Expand the breakdown to see uncached input, cache reads, cache writes and output.
+- **Code and delivery** use benchmark checks, seeded defects, SlopCode line counts and recorded control outcomes. Code & tests also reports duplicated lines and the recorded verbosity and erosion values where captured. Review correctness before drawing conclusions from size.
+
+These charts read the saved scorecard. They run no new judges, combine no campaigns and give no overall quality score. A separate blind review can cover gaps after the run.
+
 ## Reading results
 
 - Monitor counts finished observations independently of acceptance. Interruptions include controller cutoffs on otherwise graded cases. Schedule time includes overhead and the entire allowance of a running case. A past allowance warrants investigation. File time and the observer's read time have different meanings.

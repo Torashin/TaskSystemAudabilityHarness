@@ -325,7 +325,7 @@ From a candidate checkout with local benchmark records, run
 
     node tools/benchmark-viewer/serve.cjs --read-only --open
 
-The private browser tab follows the primary campaign. Choose **Monitor** for progress and worked examples, **Compare** for side-by-side checks, writing samples, code structure and token use, or **History** to search earlier campaigns. Only finished cases expose details. The viewer cannot change or restart a run. Keep the tab private.
+The private browser tab follows the primary campaign. **Performance** charts handover ratings, research traceability, correctness and tokens per accepted job by model and workload. Choose **Monitor** for progress and worked examples, **Compare** for detailed evidence, or **History** to search earlier campaigns. Only finished cases expose details. The viewer cannot change or restart a run. Keep the tab private.
 
 [Viewer guide](tools/benchmark-viewer/README.md) · [Viewer plan](docs/benchmark-viewer-plan.md)
 

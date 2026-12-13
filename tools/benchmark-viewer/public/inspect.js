@@ -128,7 +128,9 @@ async function openEvidence(items,pair,initial='Decision'){
       if(tab==='Timeline')col.append(title('Recorded sequence'),...d.events.map(e=>fold((e.actor||e.role)+' · '+(e.key||e.tag),describe(e))),
         note('Board at result commit and final state require separate evidence.'),describe(d.boards));
       if(tab==='Language & audit'){
-        col.append(title('Recorded evidence'),describe(d.audit),note('Recorded clarity fields · scale unavailable unless documented. Derived prose counts use the displayed sample and do not measure clarity.'));
+        col.append(title('Recorded evidence'),facts({'Handover clarity':r.readerClarity,'Reader verified':r.readerVerified,
+          'Citations resolve':r.citations,'Reader source':r.source+'#'+r.pointer+'/'+r.readerPath}),
+          describe(d.audit),note('Derived prose counts use the displayed sample and do not measure clarity.'));
         for(const k of ['reader','worker','task','docs'])col.append(title(k),pre(d.text[k]),fold('Derived prose · hits per 1,000 words',describe(d.prose[k])));
       }
       if(tab==='Code & tests'){

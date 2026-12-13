@@ -8,6 +8,8 @@ Run `node tools/benchmark-viewer/serve.cjs --read-only --open` from the candidat
 
 Task 113 delivered the local browser and isolated trial tools. Task 112 adds an explicit read-only session during FULL. The server limits active and upcoming cases to progress. Completed pairs have comparison, search and inspection. The Monitor examples show the first available reader sample with citation checks, comparable code and usage, a research shortfall and a review handoff difference. These examples illustrate the measurements. Use Compare for the full distribution.
 
+**Performance** uses the original FULL scorecard, one model at a time. It plots the existing 1–5 reader ratings, traced research results per requested job, tokens per equally accepted job, official checks, SlopCode sizes, defect catches, coordination and raw usage. Each row opens evidence. Missing ratings stay missing. The [measurement guide](../tools/benchmark-viewer/README.md#performance) explains denominators and eligibility.
+
 The default viewer and command-line queries keep their original restrictions. Review forms, file imports, synthetic examples and trial preparation stay outside read-only sessions. A saved observation can be incomplete. A completed case counts once even if the scorer accepts no work.
 
 **Follow-up after the current parallel test set finishes**

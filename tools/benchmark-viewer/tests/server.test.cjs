@@ -46,6 +46,9 @@ test('Read-only mode exposes finished comparisons and history while protecting a
   const {base,card,source,write}=fixture();
   card.rows[0].reader.answer='A private sentence. Another sentence.';
   card.rows[0].stats={lines:192,duplicated:0,source:'private text'};
+  card.rows[0].grade={readerClarity:4,evidence:{allThree:2,of:3}};
+  card.rows[1].data={reader:card.rows[1].reader};
+  delete card.rows[1].reader;
   card.rows[2].tokens='private value';
   card.rows[3].status='running';
   write(source,card);
@@ -65,6 +68,18 @@ test('Read-only mode exposes finished comparisons and history while protecting a
   assert.throws(()=>create({base,examples:true,readOnly:true}));
   assert.equal(body.samples[0].dev.lines,192);
   assert.equal(body.samples[0].dev.words,5);
+  assert.equal(body.samples[0].dev.rating,4);
+  assert.equal(body.samples[0].dev.traced,2);
+  assert.equal(body.samples[0].dev.cacheRead,card.rows[0].meter.tokens.cacheRead);
+  assert.equal(body.samples[0].dev.perAccepted,undefined);
+  assert.equal(body.samples[0].candidate.rating,5);
+  const nested=await (await get(detail(1))).json();
+  assert.equal(nested.text.reader,card.rows[1].data.reader.answer);
+  assert.equal(nested.row.readerPath,'data/reader');
+  assert.equal(body.samples[0].candidate.traced,undefined);
+  const comparable=body.samples.find(s=>s.delta!=null);
+  assert.equal(comparable.candidate.perAccepted,comparable.candidate.tokens/3);
+  assert.equal(body.samples.find(s=>s.dev.order===5).candidate.perAccepted,undefined);
   assert(!body.samples.some(s=>s.dev.order===3));
   assert.doesNotMatch(JSON.stringify(body.samples),/private|reply|session|\.json|prompt/i);
 });

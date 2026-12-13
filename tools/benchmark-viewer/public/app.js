@@ -79,6 +79,8 @@ function header(){
 function navigate(name){
   page=name;selection++;
   const pages=['Monitor','Compare','History'];
+  if(view.readOnly&&view.role==='primary'&&view.kind==='full')pages.splice(1,0,'Performance');
+  if(name==='Performance'&&!pages.includes(name))page=name='Monitor';
   if(!view.readOnly)pages.push('Playground');
   $('nav').replaceChildren(...pages.map(p=>{
     const b=button(p,()=>navigate(p),p===name?'active':'');
@@ -90,6 +92,7 @@ function navigate(name){
     main.append(restriction());return;
   }
   if(name==='Monitor')monitor();
+  if(name==='Performance')performanceView();
   if(name==='Compare')matrix();
   if(name==='History')searchView();
   if(name==='Playground'&&!view.readOnly)playground();
@@ -108,7 +111,7 @@ function apply(v){
   $('#message').textContent=v.error||(!old?'':old.campaign!==v.campaign?'Following new primary · '+v.campaign:
     fresh.length?fresh.length+' new attention item'+(fresh.length===1?'':'s'):'');
   if(v.restricted&&dialog.open)dialog.close();
-  if(!old||old.restricted!==v.restricted||old.campaign!==v.campaign||page==='Monitor'||page==='Compare'){
+  if(!old||old.restricted!==v.restricted||old.campaign!==v.campaign||page==='Monitor'||page==='Compare'||page==='Performance'){
     const active=document.activeElement,focus=main.contains(active)?active.textContent:null;
     const y=scrollY;
     navigate(v.restricted?'Monitor':page);
@@ -173,6 +176,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeou
 window.addEventListener('DOMContentLoaded',async()=>{
   try{
     const config=await api('config');
+    if(config.readOnly)page='Performance';
     const target=params.get('campaign')||config.campaign;
     if(!/^[a-z0-9-]{1,40}$/.test(target))throw Error('Invalid campaign');
     which=target;

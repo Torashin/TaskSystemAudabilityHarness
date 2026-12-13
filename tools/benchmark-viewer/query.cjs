@@ -6,7 +6,7 @@ const fields=['provider','model','mode','work','checkpoint','repeat','arm','stat
 const numeric=['accepted','requested','tokens','checks','caught','falseFailures','readerClarity','duration'];
 const presets=['reader-short','citations','partial','wording','restart','unmatched'];
 function metric(row,key){
-  const paths={readerClarity:'reader/clarity',citations:'reader/checks/citationsResolve',auditClarity:'audit/clarity',verified:'audit/verified',
+  const paths={readerClarity:row.readerPath+'/clarity',citations:row.readerPath+'/checks/citationsResolve',auditClarity:'audit/clarity',verified:'audit/verified',
     tokens:row.tokenPath,caught:row.caughtPath,defects:'grade/defectsTotal',duration:row.scope==='worker'?'workerSeconds':row.scope==='reported'?'seconds':'elapsed'};
   const denominator={accepted:row.requested,checks:row.possible,caught:row.defects}[key]??null;
   const value=key==='checks'&&row.possible===0?null:row[key]??null;

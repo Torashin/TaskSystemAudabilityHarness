@@ -8,6 +8,7 @@ const {query}=require('./query.cjs');
 const assets={'/':'index.html','/app.js':'app.js','/views.js':'views.js','/inspect.js':'inspect.js','/lab.js':'lab.js','/style.css':'style.css'};
 const mime={html:'text/html',js:'text/javascript',css:'text/css'};
 assets['/plan.js']='plan.js';
+assets['/performance.js']='performance.js';
 function inventory(base,readOnly){
   const cat=catalog(base);
   const trees=new Map();

@@ -19,20 +19,21 @@ function clean(value){
     .replace(/(?:sk-[\w-]{10,}|gh[pousr]_\w+|(?:password|authorization|bearer|secret|api[_-]?key|access[_-]?token)\s*[:= ]\s*.*)/gi,'[redacted]'):undefined;
 }
 const list=a=>Array.isArray(a)?a.map(clean).filter(Boolean):[];
-const answer=r=>clean(r?.reader?.answer||r?.events?.find(e=>e.key==='reader')?.reply);
+const answer=r=>clean(r?.reader?.answer||r?.data?.reader?.answer||r?.events?.find(e=>e.key==='reader')?.reply);
 function explain(meta,r={},legacy,waiting){
   const status=r.status??(waiting?'unattempted':'missing');
   const finished=!['missing','unattempted','running','interrupted','blocked'].includes(status);
   const tokens=r.usage?.total??r.tokens?.total??(Number.isFinite(r.tokens)?r.tokens:undefined);
   const complete=r.meterComplete??r.complete??r.usage?.complete;
+  const reader=r.reader??r.data?.reader;
   const controls=Object.fromEntries(Object.entries(r.controls||{}).filter(([k,v])=>/^\w+$/.test(k)&&['passed','failed','unexercised'].includes(v)));
   return {...meta,status,finished,controls,tokens,complete,legacy,
     tokenPath:r.usage?.total!=null?'usage/total':r.tokens?.total!=null?'tokens/total':'tokens',
     caughtPath:r.defectsCaught!=null?'defectsCaught':'caught',
     ...pick(r,'valid compliant accepted requested completed reproduced cited checks possible falseFailures core strict regressions recoveries tested reran closed clean committed standaloneTest checkRecord intact roleCoverage independent reviewReady reviewUnclaimed stuck controllerInterrupted regraded finishedAt charged usd worker'),
-    caught:r.caught??r.defectsCaught,defects:r.grade?.defectsTotal,referenceFailures:r.referenceFailures,
-    citations:r.reader?.checks?.citationsResolve,readerClarity:r.reader?.clarity,auditClarity:r.audit?.clarity,
-    verified:r.audit?.verified,readerVerified:r.reader?.verified,
+    caught:r.caught??r.defectsCaught,defects:r.grade?.defectsTotal??r.tests?.mutants?.length,referenceFailures:r.referenceFailures,
+    readerPath:r.reader?'reader':'data/reader',citations:reader?.checks?.citationsResolve,readerClarity:reader?.clarity,auditClarity:r.audit?.clarity,
+    verified:r.audit?.verified,readerVerified:reader?.verified,
     duration:r.workerSeconds??r.elapsed??(legacy===108?r.seconds:undefined),
     scope:r.workerSeconds!=null?'worker':legacy===108?'reported':'case',
     perJob:complete&&r.accepted>0&&Number.isFinite(tokens)?tokens/r.accepted:null,
@@ -115,6 +116,7 @@ function detail(base,c,row,r={},snapshot,card){
     parts.push({roles:list(p.roles),complete:p.complete,...pick(p.tokens,tokenFields)});
   }
   const text={reader:answer(r),worker:clean(r.final),task:clean(r.taskRecord),docs:clean(r.docs)};
+  const reader=r.reader??r.data?.reader;
   const stats=pick(r.stats,'lines growth duplicated verbosity erosion skipped');
   for(const group of ['Core','Functionality','Error']){
     const scores=r.stats?.groups?.[group];
@@ -124,7 +126,8 @@ function detail(base,c,row,r={},snapshot,card){
   for(const k of ['uncompared','added','removed','regressions','recoveries'])if(r.stats?.[k])stats[k]=list(r.stats[k]);
   return {schema:1,snapshot,row,original,amended,events,prompts,text,
     prose:Object.fromEntries(Object.entries(text).map(([k,v])=>[k,prose(v)])),
-    audit:{files:list(r.reader?.citations?.files),unresolved:list(r.reader?.citations?.unresolved),tests:list(r.reader?.unresolvedTests),
+    audit:{files:list(reader?.citations?.files),unresolved:list(reader?.citations?.unresolved),tests:list(reader?.unresolvedTests),
+      trace:pick(r.grade?.evidence,'reproducedFromFinalSource committed citedInCommittedRecord allThree of'),
       ...pick(r.queueUse,'opened claims page'),items:list(r.queueUse?.items),...pick(r,'guideRequests boardOpened queueOpened claims nativeClaims')},
     code:{stats,previous:row.previous,baseline:pick(card?.rows.find(x=>x.id===row.previous)?.stats,'lines duplicated verbosity erosion'),
       tests:r.results?.map(j=>({...pick(j,'name publicPass accepted'),test:clean(j.test),sources:list(j.sources),
@@ -136,17 +139,23 @@ function detail(base,c,row,r={},snapshot,card){
 }
 function samples(rows,pairs,card){
   const done=new Map(rows.filter(r=>r.finished&&r.valid!==false).map(r=>[r.id,r]));
-  const metrics=r=>{
+  const metrics=(r,comparable)=>{
     const raw=card.rows[r.order-1],text=prose(answer(raw));
     const controls=Object.values(r.controls);
-    const values={...pick(r,'order checks requested accepted caught tokens reviewReady reviewUnclaimed citations complete'),
+    const values={...pick(r,'order checks possible requested accepted tokens reviewReady reviewUnclaimed citations complete duration'),
+      ...pick(raw.meter?.tokens,'input cacheRead cacheCreation output'),
+      perAccepted:comparable?r.perJob:null,rating:r.readerClarity??raw.grade?.readerClarity,
+      reader:r.readerVerified??raw.grade?.readerVerified,flags:text?.hits,
+      traced:raw.grade?.evidence?.allThree,submitted:raw.grade?.evidence?.of,
+      caught:r.caught,defects:r.defects,
       lines:raw.stats?.lines,duplicates:raw.stats?.duplicated,words:text?.words,sentence:text?.wordsPerSentence,
       controls:controls.length,passed:controls.filter(v=>v==='passed').length};
     return Object.fromEntries(Object.entries(values).filter(([,v])=>Number.isFinite(v)||typeof v==='boolean'));
   };
-  return pairs.filter(p=>done.has(p.a)&&done.has(p.b)&&p.reference==='dev').map(p=>({
-    dev:metrics(done.get(p.a)),candidate:metrics(done.get(p.b)),
-    delta:Number.isFinite(p.difference?.tokens)?p.difference.tokens:null
-  }));
+  return pairs.filter(p=>done.has(p.a)&&done.has(p.b)&&p.reference==='dev').map(p=>{
+    const a=done.get(p.a),b=done.get(p.b);
+    const comparable=a.complete&&b.complete&&a.accepted>0&&a.accepted===b.accepted&&Number.isFinite(p.difference?.tokens);
+    return {dev:metrics(a,comparable),candidate:metrics(b,comparable),delta:comparable?p.difference.tokens:null};
+  });
 }
 module.exports={explain,compare,attention,detail,clean,prose,difference,samples};
