@@ -182,3 +182,9 @@
 2026-12-06 23:26:04 lane cd7cd916-b509-4ba5-91a7-d7540c6ac6e9
 2026-12-06 23:26:04 begin 75 open/75_put_the_wait_for_go_rule_in_the_always_loaded_code.md session cd7cd916-b509-4ba5-91a7-d7540c6ac6e9 item rq-fix2
 2026-12-06 23:27:45 finish 75 done/75_put_the_wait_for_go_rule_in_the_always_loaded_code.md
+2026-12-13 18:19:48 begin 114 open/114_offer_isolated_or_system_wide_installation.md session 01a26cb7-254c-7bf2-9d44-a554bd89422a
+2026-12-13 18:20:18 files add 114 harness/tools/render.cjs,harness/task-system/tests/test_instruction_load.js
+2026-12-13 18:23:55 finish 114 done/114_offer_isolated_or_system_wide_installation.md
+2026-12-13 18:24:09 begin 115 open/115_complete_isolated_profile_migration.md session 01a26cb7-254c-7bf2-9d44-a554bd89422a
+2026-12-13 18:27:56 finish-unchecked 115
+2026-12-13 18:28:02 finish 115 done/115_complete_isolated_profile_migration.md

@@ -35,6 +35,8 @@ Candidate adds a shared installer, skill selection and queue instructions for Cl
 
 You need Git, Node.js (tested on 22) and Claude Code, Codex or both. On Windows, macOS or Linux, check out the revision containing this guide on the same filesystem as your home folder so the installer can create hard links. Run these commands from the top of the checkout.
 
+For an isolated coding profile on Windows, run `node tools/install.cjs --isolated` from `harness/`. Start Codex or Claude with the PowerShell launchers in `~/.agents/coding-harness/`. The ordinary assistant configuration stays separate. The standard system-wide install below remains available, explicitly as `node tools/install.cjs --system-wide`.
+
 ```sh
 cd harness
 node tools/install.cjs
