@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 80 in done/):
+Finished, newest first (25 of 81 in done/):
+- [116](done/116_skip_harness_ignore_paths_in_finish_checks.md) Skip .harness-ignore paths in finish checks (2026-12-14 23:49)
 - [115](done/115_complete_isolated_profile_migration.md) Complete isolated profile migration (2026-12-13 18:28)
 - [114](done/114_offer_isolated_or_system_wide_installation.md) Offer isolated or system-wide installation (2026-12-13 18:23)
 - [113](done/113_build_a_local_benchmark_viewer_and_isolated_trial_.md) Build a local benchmark viewer and isolated trial playground (2026-12-13)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 80 in done/):
 - [84](done/84_amend_the_unification_plan_after_the_second_review.md) Amend the unification plan after the second review (2026-12-07)
 - [83](done/83_integrate_the_path_guard_review_and_plan_model_uni.md) Integrate the path-guard review and plan model unification (2026-12-07)
 - [82](done/82_release_decision_for_the_repaired_candidate.md) Release decision for the repaired candidate (2026-12-07)
-- [81](done/81_five_more_public_coding_rounds_queue_only_candidat.md) Five more public coding rounds: queue-only candidate against deployed (2026-12-07)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

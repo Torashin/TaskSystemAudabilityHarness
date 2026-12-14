@@ -5,7 +5,7 @@
 - From the second code file you change in a session, at least one open task in that session must list the file under `files:`. Committing does not reset the count. If a write is refused, start a task with `begin` or add the file with `files add` before retrying.
 - No code file may grow past 800 lines. Put new code in a new module.
 - If you end a session with your task still open, you get one reminder to finish it or leave it for a later session.
-- `finish` records copies of 6 or more lines between tests. A copy involving production code or growth over 800 lines blocks closure.
+- `finish` records copies of 6 or more lines between tests. A copy involving production code or growth over 800 lines blocks closure. Archived or vendored paths listed in `.harness-ignore` at the top folder (`.gitignore` patterns) are listed in Files but not judged.
 
 ## Task records
 

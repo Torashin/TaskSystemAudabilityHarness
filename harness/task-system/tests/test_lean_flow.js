@@ -232,6 +232,44 @@ test('finish refuses a new duplicate block and leaves the task open', t => {
   assert.match(fs.readFileSync(path.join(root, 'task_list', '.journal.log'), 'utf8'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d finish-refused 00 1 new duplicate block\(s\), e\.g\. pkg\/core\.py/m, 'journaled for task.js report');
 });
 
+// One 6-line block in each of two new files.
+const copyBlock = name => Array.from({ length: 6 }, (_, i) => '    total = total + values[' + i + ']').join('\n').replace(/^/, 'def ' + name + '(values):\n    total = 0\n') + '\n    return total\n';
+function archiveCopies(root, ignoreFile) {
+  fs.mkdirSync(path.join(root, 'archive'));
+  fs.writeFileSync(path.join(root, 'archive/a.py'), copyBlock('one'));
+  fs.writeFileSync(path.join(root, 'archive/b.py'), copyBlock('two'));
+  if (ignoreFile !== null) fs.writeFileSync(path.join(root, '.harness-ignore'), ignoreFile);
+  return cli(root, 'finish', '--checked', 'x -> y');
+}
+
+test('finish: duplicates inside paths listed in .harness-ignore are listed in Files but not refused', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Import archive', '--files', 'archive/a.py,archive/b.py,.harness-ignore');
+  const r = archiveCopies(root, '# imported history\narchive/\n');
+  assert.equal(r.status, 0, r.stderr);
+  const text = read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]);
+  assert.match(text, /archive\/a\.py/);
+  assert.match(text, /new duplicate blocks: 0/);
+});
+
+test('finish: a duplicate outside the ignored paths is still refused', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Import archive', '--files', 'archive/a.py,archive/b.py,pkg/c.py,.harness-ignore');
+  fs.writeFileSync(path.join(root, 'pkg/c.py'), copyBlock('three') + '\n' + copyBlock('four'));
+  const r = archiveCopies(root, 'archive/\n');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /1 new duplicate block\(s\), e\.g\. pkg\/c\.py/);
+});
+
+test('finish: without a .harness-ignore file the same copies are refused', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Import archive', '--files', 'archive/a.py,archive/b.py');
+  const r = archiveCopies(root, null);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /1 new duplicate block\(s\)/);
+});
+
+
 test('finish refuses a touched code file over 800 lines', t => {
   const root = repo(t);
   cli(root, 'begin', 'Grow', '--files', 'pkg/core.py');
