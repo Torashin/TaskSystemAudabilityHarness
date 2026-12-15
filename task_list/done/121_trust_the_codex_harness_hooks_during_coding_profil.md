@@ -1,5 +1,5 @@
 ---
-id: "74"
+id: "121"
 title: Trust the Codex harness hooks during coding-profile setup
 status: done
 session: f9180f48-aa7e-4cf9-96aa-2d53c5b87b21

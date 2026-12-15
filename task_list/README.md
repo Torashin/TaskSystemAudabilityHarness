@@ -5,17 +5,22 @@
 
 In progress: none.
 
-Finished, newest first (25 of 100 in done/):
+Finished, newest first (25 of 101 in done/):
+- [119](done/119_renumber_duplicated_record_ids_after_the_branch_me.md) Renumber duplicated record ids after the branch merge (2026-12-15 08:43)
 - [118](done/118_fit_finish_output_and_instructions_to_non_coding_w.md) Fit finish output and instructions to non-coding work (2026-12-15 08:12)
-- [116](done/116_skip_harness_ignore_paths_in_finish_checks.md) Skip .harness-ignore paths in finish checks (2026-12-14)
+- [126](done/126_skip_harness_ignore_paths_in_finish_checks.md) Skip .harness-ignore paths in finish checks (2026-12-14)
+- [125](done/125_complete_isolated_profile_migration.md) Complete isolated profile migration (2026-12-13)
+- [124](done/124_offer_isolated_or_system_wide_installation.md) Offer isolated or system-wide installation (2026-12-13)
 - [117](done/117_publish_the_research_and_separate_local_benchmark_.md) Publish the research and separate local benchmark files from project history (2026-12-13)
 - [116](done/116_investigate_the_frozen_harness_comparison_and_desi.md) Investigate the frozen harness comparison and design the next evaluation (2026-12-13)
 - [115](done/115_calibrate_isolated_parallel_median_cases.md) Calibrate isolated parallel median cases (2026-12-13)
-- [115](done/115_complete_isolated_profile_migration.md) Complete isolated profile migration (2026-12-13)
-- [114](done/114_offer_isolated_or_system_wide_installation.md) Offer isolated or system-wide installation (2026-12-13)
 - [114](done/114_plan_parallel_benchmark_calibration_and_handoff.md) Plan parallel benchmark calibration and handoff (2026-12-13)
 - [113](done/113_build_a_local_benchmark_viewer_and_isolated_trial_.md) Build a local benchmark viewer and isolated trial playground (2026-12-13)
 - [112](done/112_verify_candidate_handovers_and_recoverable_matched.md) Verify candidate handovers and recoverable matched benchmarks (2026-12-13)
+- [123](done/123_name_the_real_task_js_path_in_hook_refusals.md) Name the real task.js path in hook refusals (2026-12-12)
+- [122](done/122_gate_code_files_written_by_shell_commands.md) Gate code files written by shell commands (2026-12-12)
+- [121](done/121_trust_the_codex_harness_hooks_during_coding_profil.md) Trust the Codex harness hooks during coding-profile setup (2026-12-12)
+- [120](done/120_register_jetbrains_harness_agents_from_a_stable_ad.md) Register JetBrains harness agents from a stable adapter folder (2026-12-12)
 - [111](done/111_select_and_rehearse_multi_agent_problems_for_full.md) Select and rehearse multi-agent problems for FULL (2026-12-12)
 - [110](done/110_fix_finish_guidance_and_result_links_and_validate_.md) Fix finish guidance and result links and validate the first FULL problem (2026-12-12)
 - [109](done/109_run_quick_against_deployed_and_review_the_candidat.md) Run QUICK against deployed and review the candidate (2026-12-12)
@@ -26,11 +31,6 @@ Finished, newest first (25 of 100 in done/):
 - [104](done/104_repair_and_calibrate_matched_benchmark_comparisons.md) Repair and calibrate matched benchmark comparisons (2026-12-12)
 - [103](done/103_record_the_benchmark_review_and_define_quick_and_f.md) Record the benchmark review and define quick and full comparisons (2026-12-12)
 - [102](done/102_publish_three_harness_branches_and_define_the_rele.md) Publish three harness branches and define the release tests (2026-12-12)
-- [76](done/76_name_the_real_task_js_path_in_hook_refusals.md) Name the real task.js path in hook refusals (2026-12-12)
-- [75](done/75_gate_code_files_written_by_shell_commands.md) Gate code files written by shell commands (2026-12-12)
-- [74](done/74_trust_the_codex_harness_hooks_during_coding_profil.md) Trust the Codex harness hooks during coding-profile setup (2026-12-12)
-- [73](done/73_register_jetbrains_harness_agents_from_a_stable_ad.md) Register JetBrains harness agents from a stable adapter folder (2026-12-12)
-- [101](done/101_pin_the_repaired_candidate_and_the_53_trial_schedu.md) Pin the repaired candidate and the 53 trial schedule (2026-12-08)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

@@ -1,5 +1,5 @@
 ---
-id: "73"
+id: "120"
 title: Register JetBrains harness agents from a stable adapter folder
 status: done
 session: f9180f48-aa7e-4cf9-96aa-2d53c5b87b21
