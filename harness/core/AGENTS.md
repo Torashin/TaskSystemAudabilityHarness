@@ -16,9 +16,11 @@ One record per piece of work, in `task_list/` at the repository's top folder: `o
 
 Group `begin` with independent reads. Wait for the claim before editing.
 
-`begin` writes Goal and Plan. `finish` runs the end-of-task checks and writes Files (what changed), Checked (your command and result, then duplicate blocks, complexity share, dead code and prose patterns) and Left over, then moves the record to `done/`. `--checked` names a check you ran and what it showed; if the change has nothing to test, write `--checked "no test exists: <why>"`. "Not run" is not a check. If the work needs a file you did not list, add it to the open record (do not begin a new one):
+`begin` writes Goal and Plan. `finish` runs the end-of-task checks and writes Files (what changed), Checked (your command and result, then duplicate blocks, complexity share, dead code and prose patterns) and Left over, then moves the record to `done/`. `--checked` names a check you ran and what it showed; if the change has nothing to test, write `--checked "no test exists: <why>"`. "Not run" is not a check. For a document, research or setup change, name the evidence check instead: a comparison with the source, a read-back of the saved file, a hash match or a reviewer pass, for example --checked "compared section 4 with parts list rev C -> 3 part numbers match". If the work needs a file you did not list, add it to the open record (do not begin a new one):
 
     node "$HOME/.claude/task-system/task.js" files add b.py
+
+A listed path may be a glob, such as evals/**.
 
 A separate request the user makes mid-task, such as a chore or a fix to earlier work, is a new piece of work. Finish your record first, with what is left in `--left`, then begin one for the request. Use `begin`, `finish` and `adopt` to keep the record list at the top of `task_list/README.md` current.
 
@@ -57,7 +59,7 @@ When later code needs an output, copy it to the folder named in the project READ
 - Plain words, one idea per sentence, numbers over adjectives.
 - Define any term you made up, the first time you use it.
 - No chat openers, closing summaries or filler phrases (the prose check names them).
-- End every session with four lines:
+- End every session that changed files with four lines:
 
       Changed: <what changed, in plain words>
       Checked: <command> -> <result>

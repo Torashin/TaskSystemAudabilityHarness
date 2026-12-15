@@ -209,6 +209,19 @@ test('finish records the check, the numbers and what is left, then moves the tas
   assert.match(text, /## Left over\n\nDivision \(next session\)\./);
 });
 
+test('finish: a change with no code file replaces the code-only lines with one skip line', t => {
+  const root = repo(t);
+  cli(root, 'begin', 'Write manual', '--files', 'docs/manual.md');
+  fs.mkdirSync(path.join(root, 'docs'));
+  fs.writeFileSync(path.join(root, 'docs/manual.md'), '# Manual\n\nSection 4 lists three part numbers.\n');
+  const r = cli(root, 'finish', '--checked', 'compared section 4 with parts list rev C -> 3 part numbers match', '--left', 'none');
+  assert.equal(r.status, 0, r.stderr);
+  const text = read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]);
+  assert.match(text, /^- code checks: skipped \(no code file changed\)$/m);
+  assert.match(text, /^- prose patterns: /m);
+  assert.doesNotMatch(text, /new duplicate blocks|tests the diff adds|complexity share|dead code on added lines|repo structure/);
+});
+
 test('the next begin shows what the last finished task left over', t => {
   const root = repo(t);
   cli(root, 'begin', 'Part one', '--files', 'pkg/core.py');
@@ -217,7 +230,7 @@ test('the next begin shows what the last finished task left over', t => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Left over from task 00: Part two: timestamps\./);
   assert.match(open(root)[0], /^01_/);
-  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^- tests the diff adds: none$/m);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /^- code checks: skipped \(no code file changed\)$/m);
 });
 
 test('finish refuses a new duplicate block and leaves the task open', t => {

@@ -84,6 +84,7 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   const files = listed.filter(f => !f.archived);
   const code = files.filter(f => CODE.test(f.path) && f.after);
   result.files = listed.map(f => ({ path: f.path, added: f.added, removed: f.removed, lines: lineCount(f.after) }));
+  result.codeChanged = listed.some(f => CODE.test(f.path));
   result.tests = addedTests(files);
   // Same rule as the size gate: a file already over the limit before the task may stay or
   // shrink; only growth past max(limit, its size before) refuses.
