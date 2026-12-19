@@ -35,11 +35,11 @@ async function manage(p, installs, { realHome, dryRun }) {
   installs.forEach(install => p.say('  - ' + E.describe(install)));
   for (;;) {
     const pick = await choose(p, { title: '\nWhat do you want to do?', options: [
-      { label: 'Modify an install', hint: 'Every step starts from its current options; the install runs over it in the same place.' },
-      { label: 'Replace an install', hint: 'Uninstalls it first, then the normal steps from defaults; the install runs only after the uninstall succeeds.' },
-      { label: 'Uninstall an install', hint: 'Undoes it using its record and backup.' },
-      { label: 'New install somewhere else' },
-      { label: 'Quit' },
+      { label: 'Change its settings', hint: 'Go through the steps with its current choices filled in, then update it where it is.' },
+      { label: 'Reinstall from scratch', hint: 'Remove it, then set up a fresh install starting from the default choices.' },
+      { label: 'Uninstall only', hint: 'Remove it and stop. Nothing new is installed.' },
+      { label: 'Install somewhere else', hint: 'Leave it as it is and set up another install.' },
+      { label: 'Quit', hint: 'Change nothing.' },
     ] });
     if (pick === 3) return { action: 'new' };
     if (pick === 4) { p.say('Nothing was changed.'); return { action: 'exit', code: 0 }; }

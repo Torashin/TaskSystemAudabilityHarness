@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 105 in done/):
+Finished, newest first (25 of 106 in done/):
+- [131](done/131_make_the_existing_install_menu_say_plainly_what_ea.md) Make the existing-install menu say plainly what each choice does (2026-12-19 14:30)
 - [130](done/130_uninstall_isolated_coding_profiles_from_the_wizard.md) Uninstall isolated coding profiles from the wizard (2026-12-19 14:15)
 - [129](done/129_let_the_install_wizard_modify_replace_or_uninstall.md) Let the install wizard modify, replace or uninstall an existing install (2026-12-19 14:11)
 - [128](done/128_add_an_interactive_install_wizard.md) Add an interactive install wizard (2026-12-19 13:20)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 105 in done/):
 - [109](done/109_run_quick_against_deployed_and_review_the_candidat.md) Run QUICK against deployed and review the candidate (2026-12-12)
 - [108](done/108_run_the_three_way_quick_pilot_and_publish_the_prim.md) Run the three way QUICK pilot and publish the primary result (2026-12-12)
 - [107](done/107_calibrate_matched_benchmarks_and_verify_offline_re.md) Calibrate matched benchmarks and verify offline readiness (2026-12-12)
-- [106](done/106_write_the_benchmark_overhaul_and_readiness_plan_fo.md) Write the benchmark overhaul and readiness plan for a fresh session (2026-12-12)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->
