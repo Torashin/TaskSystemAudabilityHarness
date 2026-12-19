@@ -2,6 +2,7 @@
 // The wizard's skills step: a menu of skill sources. The harness's own skills open as sections with a list
 // of skills to toggle; the claude.ai skills open as a list that sets which of them Codex also sees.
 const { parseNumbers, shorten } = require('./wizard-ui.cjs');
+const { startFrom, languagePicker } = require('./wizard-skill-sets.cjs');
 
 /** Open one section: numbers toggle skills, a selects all, n none, Enter goes back. */
 async function sectionMenu(p, section, selected, groups) {
@@ -26,11 +27,13 @@ async function sectionMenu(p, section, selected, groups) {
   }
 }
 
-/** Walk the sections until Enter. Sets answers.excluded to the names left out, for --exclude-skills. */
+/** Starting set, then languages, then the sections until Enter. Sets answers.excluded to the names left out, for --exclude-skills. */
 async function harnessSkills(p, answers, groups) {
   const all = groups.sections.flatMap(section => section.skills);
   const selected = new Set(all.filter(name => !answers.excluded.includes(name)));
   groups.locked.forEach(name => selected.add(name));
+  await startFrom(p, selected, all, groups);
+  await languagePicker(p, selected, all, groups);
   for (;;) {
     const kept = all.filter(name => selected.has(name)).length;
     p.say(`\nHarness skills: ${kept} of ${all.length} will be installed.`);

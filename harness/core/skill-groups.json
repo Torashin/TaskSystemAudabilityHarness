@@ -201,5 +201,175 @@
         "postgres-patterns"
       ]
     }
+  ],
+  "sets": [
+    {
+      "name": "Everything",
+      "hint": "All sections, including writing, media, business and logistics.",
+      "sections": [
+        "*"
+      ]
+    },
+    {
+      "name": "Coding",
+      "hint": "Language patterns, testing, security, agent tooling, data and the slash commands. No writing, media, business or logistics skills.",
+      "sections": [
+        "Language and framework patterns",
+        "Testing, review and security",
+        "Agent and workflow tooling",
+        "Data and infrastructure",
+        "Slash commands",
+        "Other"
+      ]
+    },
+    {
+      "name": "Coding plus writing and research",
+      "hint": "Coding, plus the research and the writing and marketing sections.",
+      "sections": [
+        "Language and framework patterns",
+        "Testing, review and security",
+        "Agent and workflow tooling",
+        "Data and infrastructure",
+        "Slash commands",
+        "Other",
+        "Research and knowledge",
+        "Writing, content and marketing"
+      ]
+    },
+    {
+      "name": "Minimal",
+      "hint": "Only what the task commands need (experiment-queue).",
+      "sections": []
+    }
+  ],
+  "languages": [
+    {
+      "name": "Python and Django",
+      "skills": [
+        "python-patterns",
+        "python-testing",
+        "django-patterns",
+        "django-security",
+        "django-tdd",
+        "django-verification",
+        "source-command-python-review"
+      ]
+    },
+    {
+      "name": "Kotlin, Android and Compose",
+      "skills": [
+        "kotlin-patterns",
+        "kotlin-coroutines-flows",
+        "kotlin-exposed-patterns",
+        "kotlin-ktor-patterns",
+        "kotlin-testing",
+        "android-clean-architecture",
+        "compose-multiplatform-patterns",
+        "source-command-kotlin-build",
+        "source-command-kotlin-review",
+        "source-command-kotlin-test",
+        "source-command-gradle-build"
+      ]
+    },
+    {
+      "name": "Java, Spring Boot and JPA",
+      "skills": [
+        "java-coding-standards",
+        "jpa-patterns",
+        "springboot-patterns",
+        "springboot-security",
+        "springboot-tdd",
+        "springboot-verification"
+      ]
+    },
+    {
+      "name": "Go",
+      "skills": [
+        "golang-patterns",
+        "golang-testing",
+        "source-command-go-build",
+        "source-command-go-review",
+        "source-command-go-test"
+      ]
+    },
+    {
+      "name": "Rust",
+      "skills": [
+        "rust-patterns",
+        "rust-testing",
+        "source-command-rust-build",
+        "source-command-rust-review",
+        "source-command-rust-test"
+      ]
+    },
+    {
+      "name": "C++",
+      "skills": [
+        "cpp-coding-standards",
+        "cpp-testing",
+        "source-command-cpp-build",
+        "source-command-cpp-review",
+        "source-command-cpp-test"
+      ]
+    },
+    {
+      "name": "C# and .NET",
+      "skills": [
+        "dotnet-patterns",
+        "csharp-testing"
+      ]
+    },
+    {
+      "name": "Dart and Flutter",
+      "skills": [
+        "dart-flutter-patterns",
+        "source-command-flutter-build",
+        "source-command-flutter-review",
+        "source-command-flutter-test"
+      ]
+    },
+    {
+      "name": "Swift and iOS",
+      "skills": [
+        "swift-actor-persistence",
+        "swift-concurrency-6-2",
+        "swift-protocol-di-testing",
+        "swiftui-patterns",
+        "liquid-glass-design",
+        "foundation-models-on-device"
+      ]
+    },
+    {
+      "name": "PHP and Laravel",
+      "skills": [
+        "laravel-patterns",
+        "laravel-plugin-discovery",
+        "laravel-security",
+        "laravel-tdd",
+        "laravel-verification"
+      ]
+    },
+    {
+      "name": "Perl",
+      "skills": [
+        "perl-patterns",
+        "perl-security",
+        "perl-testing"
+      ]
+    },
+    {
+      "name": "TypeScript and NestJS",
+      "skills": [
+        "nestjs-patterns"
+      ]
+    },
+    {
+      "name": "Solidity, EVM and DeFi",
+      "skills": [
+        "defi-amm-security",
+        "evm-token-decimals",
+        "nodejs-keccak256"
+      ]
+    }
   ]
 }

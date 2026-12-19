@@ -15,6 +15,10 @@ test.after(() => fs.rmSync(DIR, { recursive: true, force: true }));
 const SAFE_HOME = path.join(DIR, 'safe-home');
 fs.mkdirSync(SAFE_HOME);
 const groups = JSON.parse(fs.readFileSync(path.join(HARNESS, 'core', 'skill-groups.json'), 'utf8')).sections;
+const { loadGroups, OTHER } = require('../../tools/skill-groups.cjs');
+const loaded = loadGroups(HARNESS);
+const everything = loaded.sections.flatMap(item => item.skills);
+const data = JSON.parse(fs.readFileSync(path.join(HARNESS, 'core', 'skill-groups.json'), 'utf8'));
 const section = name => groups.find(item => item.name === name).skills;
 
 function wizard(lines, args = [], { harness = HARNESS, home = SAFE_HOME } = {}) {
@@ -32,7 +36,7 @@ test('--help prints the usage and the flags', () => {
 });
 
 test('all defaults make a bare install command and first screens read as steps', () => {
-  const result = wizard(['', '', '1', '', '', '', INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', '', '', '', '', '', INSTALL_NOW], ['--dry-run']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.command, 'node tools/install.cjs');
   assert.match(result.stdout, /Step 1 of 4\. Where should the harness be installed\?/);
@@ -55,7 +59,7 @@ test('a custom home becomes --home', () => {
 test('a section and a single skill can be left out', () => {
   const data = groups.findIndex(item => item.name === 'Data and infrastructure') + 1;
   const language = groups.findIndex(item => item.name === 'Language and framework patterns') + 1;
-  const result = wizard(['', '', '1', String(data), 'n', '', String(language), '1', '', '', '', '', INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', '', '', String(data), 'n', '', String(language), '1', '', '', '', '', INSTALL_NOW], ['--dry-run']);
   const left = [...section('Data and infrastructure'), section('Language and framework patterns')[0]].sort();
   assert.equal(result.command, 'node tools/install.cjs --exclude-skills ' + left.join(','));
   assert.match(result.stdout, new RegExp(`Skills: {5}${239 - left.length} of 239 \\(left out: ${left.length}\\)`));
@@ -63,7 +67,7 @@ test('a section and a single skill can be left out', () => {
 
 test('the slash-command section is one switch', () => {
   const commands = groups.length + 1;
-  const result = wizard(['', '', '1', String(commands), 'n', '', '', '', '', INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', '', '', String(commands), 'n', '', '', '', '', INSTALL_NOW], ['--dry-run']);
   const listed = result.command.split('--exclude-skills ')[1].split(',');
   assert.equal(listed.length, 83);
   assert.ok(listed.every(name => name.startsWith('source-command-')));
@@ -72,7 +76,7 @@ test('the slash-command section is one switch', () => {
 test('experiment-queue stays installed however it is toggled', () => {
   const workflow = groups.findIndex(item => item.name === 'Agent and workflow tooling') + 1;
   const place = section('Agent and workflow tooling').indexOf('experiment-queue') + 1;
-  const result = wizard(['', '', '1', String(workflow), String(place), 'n', '', 'n', '', '', '', INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', '', '', String(workflow), String(place), 'n', '', 'n', '', '', '', INSTALL_NOW], ['--dry-run']);
   assert.match(result.stdout, new RegExp(`${place}\\. \\[locked\\] experiment-queue`));
   assert.match(result.stdout, /experiment-queue is locked/);
   assert.ok(!result.command.includes('experiment-queue'), result.command);
@@ -88,7 +92,7 @@ test('settings change values and switch hooks off with a warning', () => {
 });
 
 test('input that is not on the menu asks again with a hint', () => {
-  const lines = ['9', 'x', '1', '', '1', '7', 'a-b', '', 'zz', '', '', '3', 'abc', '0', '900', 'q', '', INSTALL_NOW];
+  const lines = ['9', 'x', '1', '', '1', '', '', '7', 'a-b', '', 'zz', '', '', '3', 'abc', '0', '900', 'q', '', INSTALL_NOW];
   const result = wizard(lines, ['--dry-run']);
   assert.match(result.stdout, /Type a number from 1-3, or press Enter for 1\./);
   assert.match(result.stdout, /Type numbers from 1 to 13 separated by spaces or commas/);
@@ -131,7 +135,7 @@ test('a real install into a scratch home saves the answers and applies the choic
   fs.cpSync(HARNESS, copy, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json)$/.test(from) });
   const data = groups.findIndex(item => item.name === 'Data and infrastructure') + 1;
   // Custom home, Claude only, drop the data section, strict profile, create the machine-notes file, install.
-  const result = wizard(['3', home, '2', '1', String(data), 'n', '', '', '', '1', '3', '15', '2', '', INSTALL_NOW], [], { harness: copy });
+  const result = wizard(['3', home, '2', '1', '', '', String(data), 'n', '', '', '', '1', '3', '15', '2', '', INSTALL_NOW], [], { harness: copy });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /Install finished \(exit code 0\)/);
   const saved = JSON.parse(fs.readFileSync(path.join(home, '.agents', 'harness-wizard.json'), 'utf8'));
@@ -160,4 +164,58 @@ test('every skill folder is in exactly one section', () => {
   assert.deepEqual(folders.filter(name => !name.startsWith('source-command-') && !placed.includes(name)), [], 'in no section: add it to core/skill-groups.json');
   assert.deepEqual(placed.filter(name => name.startsWith('source-command-')), [], 'slash commands form their own section');
   assert.equal(groups.length, 9);
+});
+
+// The skills step now opens on two shortcut screens: "Start from" (a set) and the language list.
+const withSkills = (start, ...languages) => ['', '', '1', start, ...languages, '', '', '', '', INSTALL_NOW];
+// The real-install test above leaves its install registered in SAFE_HOME, so these runs use a home that has none.
+const CLEAN_HOME = path.join(DIR, 'clean-home');
+fs.mkdirSync(CLEAN_HOME);
+const skillsRun = (lines, args) => wizard(lines, args, { home: CLEAN_HOME });
+const excludedBy = command => (command.split('--exclude-skills ')[1] || '').split(' ')[0].split(',').filter(Boolean).sort();
+const without = kept => everything.filter(name => !kept.has(name)).sort();
+
+test('sets and languages only name skills and sections that exist', () => {
+  const names = [...loaded.sections.map(item => item.name), OTHER];
+  for (const set of data.sets) for (const name of set.sections) assert.ok(name === '*' || names.includes(name), set.name + ': ' + name);
+  const used = loaded.languages.flatMap(item => item.skills);
+  const folders = data.languages.flatMap(item => item.skills);
+  assert.deepEqual(folders.filter(name => !everything.includes(name)), [], 'language skill not in the catalogue');
+  assert.deepEqual(used.filter((name, i) => used.indexOf(name) !== i), [], 'skill in two languages');
+  assert.deepEqual(used.filter(name => loaded.locked.has(name)), [], 'locked skill in a language');
+  assert.deepEqual(loaded.sets.map(set => set.name), ['Everything', 'Coding', 'Coding plus writing and research', 'Minimal']);
+});
+
+test('Minimal keeps only the locked skills', () => {
+  const result = skillsRun(withSkills('4'), ['--dry-run']);
+  assert.deepEqual(excludedBy(result.command), without(loaded.locked));
+  assert.match(result.stdout, /Harness skills: 1 of 239 will be installed\./);
+});
+
+test('the Coding set leaves out writing, media, business, logistics and research', () => {
+  const result = skillsRun(withSkills('2'), ['--dry-run']);
+  const dropped = ['Research and knowledge', 'Writing, content and marketing', 'Video, media and design', 'Business and operations', 'Logistics, supply chain and healthcare'];
+  assert.deepEqual(excludedBy(result.command), dropped.flatMap(section).sort());
+  const plus = skillsRun(withSkills('3'), ['--dry-run']);
+  assert.deepEqual(excludedBy(plus.command), dropped.slice(2).flatMap(section).sort());
+});
+
+test('Enter on "Start from" keeps the answers already given', () => {
+  const file = path.join(DIR, 'keep.json');
+  fs.writeFileSync(file, JSON.stringify({ excluded: ['api-design'] }));
+  const result = skillsRun(withSkills(''), ['--dry-run', '--answers', file]);
+  assert.equal(result.command, 'node tools/install.cjs --exclude-skills api-design');
+  assert.match(result.stdout, /Keep my current choice \(238 of 239\)/);
+});
+
+test('a language toggles off and back on', () => {
+  const go = loaded.languages.findIndex(item => item.name === 'Go') + 1;
+  const off = skillsRun(withSkills('', String(go)), ['--dry-run']);
+  assert.deepEqual(excludedBy(off.command), loaded.languages[go - 1].skills.slice().sort());
+  const again = skillsRun(withSkills('', String(go), String(go)), ['--dry-run']);
+  assert.equal(again.command, 'node tools/install.cjs');
+  assert.match(off.stdout, /\[ \] Go \(0\/5\)/);
+  assert.match(off.stdout, /Languages left off drop their patterns, tests and slash commands/);
+  const none = skillsRun(withSkills('', 'n'), ['--dry-run']);
+  assert.deepEqual(excludedBy(none.command), loaded.languages.flatMap(item => item.skills).sort());
 });

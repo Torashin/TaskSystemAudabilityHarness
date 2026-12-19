@@ -40,7 +40,7 @@ For a coding task, it saves the goal, changes and test results in your repositor
 For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks four things, one numbered menu each:
 
 1. **Where and for whom:** system-wide, an isolated coding profile or a custom home folder; Claude Code, Codex or both.
-2. **Skills, by source:** harness skills (switch sections or single skills off; `experiment-queue` is locked on), your claude.ai synced skills (Claude Code always has them; tick the ones Codex also sees), Codex's built-in skills, and a note of any skills left in an old backup. Only the lines for the chosen assistants appear.
+2. **Skills, by source:** harness skills (first pick a starting set: Everything, Coding, Coding plus writing and research, or Minimal; then tick the languages you use, since a language left off drops its patterns, tests and slash commands; then switch sections or single skills off; `experiment-queue` is locked on), your claude.ai synced skills (Claude Code always has them; tick the ones Codex also sees), Codex's built-in skills, and a note of any skills left in an old backup. Only the lines for the chosen assistants appear.
 3. **Settings:** hook profile, task flow, file-size limit, board context, each hook on or off, output style, a Superpowers folder and an optional machine-notes file.
 4. **Summary:** the choices and the exact command, then install now, save and exit, start again or quit.
 

@@ -3,7 +3,8 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress: none.
+In progress:
+- [134](open/134_add_starting_sets_and_a_language_picker_to_the_wiz.md) Add starting sets and a language picker to the wizard's skills step (session 1d3ec17e, begun 2026-12-19 18:18)
 
 Finished, newest first (25 of 108 in done/):
 - [133](done/133_show_typed_answers_in_the_install_wizard.md) Show typed answers in the install wizard (2026-12-19 16:10)
