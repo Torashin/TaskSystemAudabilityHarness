@@ -51,7 +51,10 @@ function loadAnswers(root, file) {
 function saveAnswers(answers) {
   const file = answersPath(answers);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(answers, null, 2) + '\n');
+  // The list of custom homes lives in this same file; saving answers must not drop it.
+  let customHomes;
+  try { customHomes = JSON.parse(fs.readFileSync(file, 'utf8')).customHomes; } catch { /* no earlier file */ }
+  fs.writeFileSync(file, JSON.stringify(customHomes ? { ...answers, customHomes } : answers, null, 2) + '\n');
   return file;
 }
 
@@ -70,6 +73,6 @@ function flagsFor(answers, root) {
 }
 
 const quote = arg => /^[\w@%+=:,./\\-]+$/.test(arg) ? arg : JSON.stringify(arg);
-const commandLine = flags => ['node tools/install.cjs', ...flags.map(quote)].join(' ');
+const commandLine = (flags, tool = 'install') => ['node tools/' + tool + '.cjs', ...flags.map(quote)].join(' ');
 
 module.exports = { ANSWERS_FILE, defaultEnv, defaultAnswers, mergeAnswers, loadAnswers, saveAnswers, answersPath, targetHome, flagsFor, commandLine };

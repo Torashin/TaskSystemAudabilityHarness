@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 103 in done/):
+Finished, newest first (25 of 104 in done/):
+- [129](done/129_let_the_install_wizard_modify_replace_or_uninstall.md) Let the install wizard modify, replace or uninstall an existing install (2026-12-19 14:11)
 - [128](done/128_add_an_interactive_install_wizard.md) Add an interactive install wizard (2026-12-19 13:20)
 - [127](done/127_add_installer_options_for_an_install_wizard.md) Add installer options for an install wizard (2026-12-19 13:11)
 - [119](done/119_renumber_duplicated_record_ids_after_the_branch_me.md) Renumber duplicated record ids after the branch merge (2026-12-15)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 103 in done/):
 - [107](done/107_calibrate_matched_benchmarks_and_verify_offline_re.md) Calibrate matched benchmarks and verify offline readiness (2026-12-12)
 - [106](done/106_write_the_benchmark_overhaul_and_readiness_plan_fo.md) Write the benchmark overhaul and readiness plan for a fresh session (2026-12-12)
 - [105](done/105_bound_quick_and_full_elapsed_time_while_keeping_ma.md) Bound QUICK and FULL elapsed time while keeping matched coverage (2026-12-12)
-- [104](done/104_repair_and_calibrate_matched_benchmark_comparisons.md) Repair and calibrate matched benchmark comparisons (2026-12-12)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

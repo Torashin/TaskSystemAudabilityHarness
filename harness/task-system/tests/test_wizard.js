@@ -145,9 +145,10 @@ test('a real install into a scratch home saves the answers and applies the choic
   // The next run starts from the saved answers, and an existing notes file is not overwritten.
   fs.writeFileSync(path.join(home, '.agents', 'harness-local.md'), 'mine\n');
   const answers = path.join(home, '.agents', 'harness-wizard.json');
-  const preview = wizard(['', ...DEFAULTS, '2'], ['--dry-run', '--answers', answers], { harness: copy });
+  // The install above is now found and listed first (the real home remembers the custom home); 4 skips to a new install.
+  const preview = wizard(['4', '', ...DEFAULTS, '2'], ['--dry-run', '--answers', answers], { harness: copy });
   assert.match(preview.stdout, /Command: {4}node tools\/install\.cjs --home .* --providers claude --exclude-skills .* --env ECC_HOOK_PROFILE=strict/);
-  assert.match(wizard(['', ...DEFAULTS, INSTALL_NOW], ['--answers', answers], { harness: copy }).stdout, /Kept the existing/);
+  assert.match(wizard(['4', '', ...DEFAULTS, INSTALL_NOW], ['--answers', answers], { harness: copy }).stdout, /Kept the existing/);
   assert.equal(fs.readFileSync(path.join(home, '.agents', 'harness-local.md'), 'utf8'), 'mine\n');
 });
 

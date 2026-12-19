@@ -13,6 +13,8 @@ const { loadGroups } = require('./skill-groups.cjs');
 const { skillsStep } = require('./wizard-skills.cjs');
 const { settingsStep, RULES_OFF } = require('./wizard-settings.cjs');
 const A = require('./wizard-answers.cjs');
+const E = require('./wizard-existing.cjs');
+const { manage, confirm, runUninstall } = require('./wizard-manage.cjs');
 
 const root = path.resolve(__dirname, '..');
 const USAGE = 'usage: node tools/wizard.cjs [--dry-run] [--answers <file>] [--help]';
@@ -63,7 +65,7 @@ async function stepProviders(p, answers) {
 
 const where = answers => ({ system: 'system-wide in ' + os.homedir(), isolated: 'an isolated coding profile in ' + path.join(os.homedir(), '.agents', 'coding-harness'), custom: 'the home folder ' + answers.home }[answers.where]);
 
-function summary(p, answers, groups, flags) {
+function summary(p, answers, groups, flags, replacing) {
   const total = groups.sections.flatMap(section => section.skills).length;
   const changed = Object.entries(answers.env).filter(([key, value]) => value !== A.defaultEnv(root)[key]).map(([key, value]) => key + '=' + value);
   p.say('\nStep 4 of 4. Summary');
@@ -75,7 +77,12 @@ function summary(p, answers, groups, flags) {
   if (answers.superpowers && answers.where !== 'isolated') p.say('  Superpowers: ' + answers.superpowers);
   if (answers.machineNotes) p.say('  Machine notes: create ~/.agents/harness-local.md if missing');
   for (const id of RULES_OFF) if (answers.disabledHooks.includes(id)) p.say(`  Warning: ${id} is off, so the task record rules are no longer enforced.`);
-  p.say('  Command:    ' + A.commandLine(flags));
+  if (replacing) {
+    p.say('  Order:      1. uninstall the old install first, 2. install');
+    p.say('  Command 1:  ' + A.commandLine(replacing.plan.args, 'uninstall'));
+    p.say('  Command 2:  ' + A.commandLine(flags));
+    p.say('\n' + replacing.plan.lines.join('\n'));
+  } else p.say('  Command:    ' + A.commandLine(flags));
 }
 
 function install(flags, answers) {
@@ -101,8 +108,17 @@ async function main(argv) {
   const groups = loadGroups(root), p = createPrompter(process.stdin, process.stdout);
   try {
     p.say('Harness install wizard. Type a number and press Enter; Ctrl+C quits without installing.');
+    const realHome = os.homedir(), installs = E.findInstalls(root, realHome);
+    let kept = null, replacing = null;
+    if (installs.length) {
+      const choice = await manage(p, installs, { realHome, dryRun: args['dry-run'] });
+      if (choice.action === 'exit') return choice.code;
+      if (choice.action === 'modify') { answers = E.answersFor(choice.install, root, realHome); kept = choice.install; }
+      if (choice.action === 'replace') { answers = { ...A.defaultAnswers(root), ...E.locationOf(choice.install, realHome) }; replacing = choice; }
+    }
     for (;;) {
-      await stepWhere(p, answers);
+      if (kept) p.say('\nStep 1 of 4. Location kept: ' + E.describe(kept));
+      else await stepWhere(p, answers);
       await stepProviders(p, answers);
       p.say('\nStep 2 of 4. Skills');
       await skillsStep(p, answers, groups);
@@ -110,15 +126,27 @@ async function main(argv) {
       await settingsStep(p, answers, root);
       const flags = A.flagsFor(answers, root);
       try { parseInstallArgs(flags, root); } catch (error) { p.say('These answers do not make a valid install: ' + error.message); continue; }
-      summary(p, answers, groups, flags);
+      summary(p, answers, groups, flags, replacing);
       const pick = await choose(p, { title: '', options: [{ label: 'Install now' }, { label: 'Save answers and exit' }, { label: 'Start again' }, { label: 'Quit without saving' }] });
       if (pick === 2) continue;
       if (pick === 3) { p.say('Nothing was saved or installed.'); return 0; }
       if (pick === 1) { p.say('Saved answers to ' + A.saveAnswers(answers)); return 0; }
-      if (args['dry-run']) { p.say('Dry run, not run: ' + A.commandLine(flags)); return 0; }
+      if (args['dry-run']) {
+        if (replacing) p.say('Dry run, not run (uninstall first): ' + A.commandLine(replacing.plan.args, 'uninstall'));
+        p.say('Dry run, not run: ' + A.commandLine(flags));
+        return 0;
+      }
+      if (replacing) {
+        if (!await confirm(p, 'uninstall the old install and then install')) return 0;
+        p.say('Running ' + A.commandLine(replacing.plan.args, 'uninstall') + '\n');
+        const code = runUninstall(replacing.plan, realHome, replacing.install);
+        if (code) return code;
+      }
       p.say('Saved answers to ' + A.saveAnswers(answers) + '\nRunning ' + A.commandLine(flags) + '\n');
       p.close();
-      return install(flags, answers);
+      const code = install(flags, answers);
+      if (code === 0 && answers.where === 'custom') E.updateCustomHomes(realHome, A.targetHome(answers), true);
+      return code;
     }
   } catch (error) {
     if (!(error instanceof Quit)) throw error;
