@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 107 in done/):
+Finished, newest first (25 of 108 in done/):
+- [133](done/133_show_typed_answers_in_the_install_wizard.md) Show typed answers in the install wizard (2026-12-19 16:10)
 - [132](done/132_give_each_assistant_its_own_skills_and_group_wizar.md) Give each assistant its own skills and group wizard skills by source (2026-12-19 15:49)
 - [131](done/131_make_the_existing_install_menu_say_plainly_what_ea.md) Make the existing-install menu say plainly what each choice does (2026-12-19 14:30)
 - [130](done/130_uninstall_isolated_coding_profiles_from_the_wizard.md) Uninstall isolated coding profiles from the wizard (2026-12-19 14:15)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 107 in done/):
 - [111](done/111_select_and_rehearse_multi_agent_problems_for_full.md) Select and rehearse multi-agent problems for FULL (2026-12-12)
 - [110](done/110_fix_finish_guidance_and_result_links_and_validate_.md) Fix finish guidance and result links and validate the first FULL problem (2026-12-12)
 - [109](done/109_run_quick_against_deployed_and_review_the_candidat.md) Run QUICK against deployed and review the candidate (2026-12-12)
-- [108](done/108_run_the_three_way_quick_pilot_and_publish_the_prim.md) Run the three way QUICK pilot and publish the primary result (2026-12-12)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

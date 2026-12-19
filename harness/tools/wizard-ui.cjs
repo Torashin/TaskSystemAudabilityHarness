@@ -6,7 +6,9 @@ const readline = require('node:readline');
 class Quit extends Error {}
 
 function createPrompter(input, output) {
-  const rl = readline.createInterface({ input, terminal: Boolean(input.isTTY) });
+  // A terminal readline echoes keystrokes itself, so it needs the output stream; without it typing is invisible.
+  const terminal = Boolean(input.isTTY);
+  const rl = readline.createInterface(terminal ? { input, output, terminal } : { input, terminal });
   const queued = [];
   let waiting = null, closed = false;
   rl.on('line', line => { if (waiting) { const resolve = waiting; waiting = null; resolve(line); } else queued.push(line); });
@@ -14,7 +16,8 @@ function createPrompter(input, output) {
   rl.on('SIGINT', () => rl.close());
   const say = (text = '') => output.write(text + '\n');
   async function ask(question) {
-    output.write(question);
+    // In a terminal readline redraws the line as you type, so the question must be its prompt to stay visible.
+    if (terminal) { rl.setPrompt(question); rl.prompt(); } else output.write(question);
     const line = queued.length ? queued.shift() : closed ? null : await new Promise(resolve => { waiting = resolve; });
     if (line === null) throw new Quit();
     if (!input.isTTY) output.write(line + '\n');
