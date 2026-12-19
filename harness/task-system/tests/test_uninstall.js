@@ -93,7 +93,7 @@ test('install replaces a dangling junction and uninstall restores it', { timeout
   assert.ok(!fs.existsSync(skills));
   const installed = run('install.cjs', home, record);
   assert.equal(installed.status, 0, installed.stderr);
-  assert.equal(fs.realpathSync(skills), fs.realpathSync(path.join(COPY, 'skills')));
+  assert.equal(fs.realpathSync(skills), fs.realpathSync(path.join(home, '.agents/harness-skill-catalog/claude')));
   const removed = run('uninstall.cjs', home, record);
   assert.equal(removed.status, 0, removed.stderr);
   assert.ok(fs.lstatSync(skills).isSymbolicLink());

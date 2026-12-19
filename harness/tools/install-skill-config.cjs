@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
-const { managedSkillLinks } = require('./superpowers.cjs');
+const { managedSkillLinks } = require('./skill-catalogs.cjs');
 
 // Codex also discovers user skills from the operating-system account on Windows, even with a dedicated HOME.
 function sharedFyld(file) {
@@ -87,7 +87,9 @@ async function installerConfig(home, config, listed, previous, sourceSkills = pa
       if (item.name !== 'SKILL.md') continue;
       const file = fs.realpathSync(path.join(item.parentPath, item.name));
       // An excluded skill is not linked, so Codex never finds it and needs no entry.
-      if (dir === skillRoot && exclude.includes(path.relative(dir, file).split(path.sep)[0])) continue;
+      // Synced skills are not the harness's: Claude's folder holds them and Codex's visibility is decided there.
+      const top = path.relative(dir, file).split(path.sep)[0];
+      if (dir === skillRoot && (exclude.includes(top) || top === 'synced')) continue;
       if (!selected.has(file) && !path.relative(dir, file).split(path.sep).some(part => part.startsWith('.'))) files.add(file);
     }
   }

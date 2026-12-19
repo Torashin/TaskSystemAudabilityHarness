@@ -72,7 +72,7 @@ function writeLauncher(file, content) {
   else writeNew(file, content);
 }
 
-// `choices` come from install.cjs: providers (default both), skills (a filtered catalogue to link instead of
+// `choices` come from install.cjs: providers (default both), skills ({ claude, codex } catalogue folders to link instead of
 // harness/skills), envOverrides (written to harness-env.json for dispatch.cjs and into the launcher).
 function prepare(home, profile, harness = root, choices = {}) {
   const { providers = ['claude', 'codex'], skills, envOverrides = {} } = choices;
@@ -88,7 +88,7 @@ function prepare(home, profile, harness = root, choices = {}) {
     linkFile(path.join(harness, 'generated', generated), path.join(isolated, instructions));
     writeLauncher(path.join(profile, provider + '-harness.ps1'), terminalLauncher(provider, variable, envOverrides));
     for (const dir of ['skills', 'commands', 'scripts', 'task-system', 'output-styles']) {
-      junction(dir === 'skills' && skills ? skills : path.join(harness, dir), path.join(isolated, dir), dir === 'skills');
+      junction(dir === 'skills' && skills ? skills[provider] : path.join(harness, dir), path.join(isolated, dir), dir === 'skills');
     }
     if (provider === 'codex') {
       junction(path.join(harness, 'generated', 'codex-agents'), path.join(isolated, 'agents'));
@@ -112,10 +112,10 @@ function writeEnvFile(file, overrides) {
 
 // install.cjs --env and --output-style for the Claude profile's settings.json, and a record of what was
 // chosen so the next install can retire exactly what this one set. Nothing is written for a default install.
-function recordOptions(profile, { providers, envOverrides = {}, outputStyle, excludeSkills = [] }) {
+function recordOptions(profile, { providers, envOverrides = {}, outputStyle, excludeSkills = [], withholdSynced = [] }) {
   const file = path.join(profile, 'harness-options.json');
   const previous = fs.existsSync(file) ? readJson(file) : null;
-  const chosen = providers.length < 2 || excludeSkills.length || Object.keys(envOverrides).length || outputStyle !== undefined;
+  const chosen = providers.length < 2 || excludeSkills.length || withholdSynced.length || Object.keys(envOverrides).length || outputStyle !== undefined;
   if (!previous && !chosen) return;
   let styleSet = Boolean(previous?.outputStyleSet);
   const settingsFile = path.join(profile, '.claude', 'settings.json');
@@ -133,7 +133,7 @@ function recordOptions(profile, { providers, envOverrides = {}, outputStyle, exc
     }
     if (JSON.stringify(settings) !== before) fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
   }
-  fs.writeFileSync(file, JSON.stringify({ providers, excludeSkills, env: Object.keys(envOverrides), envOverrides, outputStyleSet: styleSet }, null, 2) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ providers, excludeSkills, codexWithholdSynced: withholdSynced, env: Object.keys(envOverrides), envOverrides, outputStyleSet: styleSet }, null, 2) + '\n');
 }
 
 function upgrade(home, profile, harness = root, choices = {}) {

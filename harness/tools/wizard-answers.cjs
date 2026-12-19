@@ -16,7 +16,7 @@ function defaultEnv(root) {
 }
 
 function defaultAnswers(root) {
-  return { where: 'system', home: '', providers: [...PROVIDERS], excluded: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false };
+  return { where: 'system', home: '', providers: [...PROVIDERS], excluded: [], withholdSynced: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false };
 }
 
 /** Where the install goes: the user's home, or the folder named for a custom install. */
@@ -32,6 +32,7 @@ function mergeAnswers(root, saved) {
   if (answers.where === 'custom' && !answers.home) answers.where = 'system';
   if (Array.isArray(saved.providers) && saved.providers.length && saved.providers.every(name => PROVIDERS.includes(name))) answers.providers = PROVIDERS.filter(name => saved.providers.includes(name));
   if (Array.isArray(saved.excluded)) answers.excluded = saved.excluded.filter(name => known.has(name));
+  if (Array.isArray(saved.withholdSynced)) answers.withholdSynced = saved.withholdSynced.filter(name => typeof name === 'string');
   for (const key of ENV_KEYS) {
     try { if (saved.env && key in saved.env) answers.env[key] = validateEnv([key + '=' + saved.env[key]])[key]; } catch { /* keeps the default */ }
   }
@@ -58,13 +59,14 @@ function saveAnswers(answers) {
   return file;
 }
 
-/** The install.cjs arguments for these answers. */
-function flagsFor(answers, root) {
+/** The install.cjs arguments for these answers. `synced` is the names of every synced skill found; withholding all of them is written as `all`. */
+function flagsFor(answers, root, synced = []) {
   const flags = [], defaults = defaultEnv(root), claude = answers.providers.includes('claude');
   if (answers.where === 'isolated') flags.push('--isolated');
   if (answers.where === 'custom' || (answers.where === 'isolated' && answers.home)) flags.push('--home', targetHome(answers));
   if (answers.providers.length < PROVIDERS.length) flags.push('--providers', answers.providers.join(','));
   if (answers.excluded.length) flags.push('--exclude-skills', [...answers.excluded].sort().join(','));
+  if (answers.withholdSynced.length && answers.providers.includes('codex')) flags.push('--codex-withhold-synced', synced.length && answers.withholdSynced.length === synced.length ? 'all' : [...answers.withholdSynced].sort().join(','));
   for (const key of ENV_KEYS) if (answers.env[key] !== defaults[key]) flags.push('--env', key + '=' + answers.env[key]);
   if (answers.disabledHooks.length) flags.push('--disable-hooks', answers.disabledHooks.join(','));
   if (claude && answers.outputStyle === 'none') flags.push('--output-style', 'none');

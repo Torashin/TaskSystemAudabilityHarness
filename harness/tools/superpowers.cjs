@@ -22,48 +22,4 @@ function verifiedSkills(plugin) {
     .map(name => [name, fs.realpathSync(path.join(dir, name))]);
 }
 
-const catalogName = '.combined-skills';
-const managedFile = '.combined-skill-links.json';
-
-function managedSkillLinks(catalog) {
-  const receipt = path.join(path.dirname(catalog), managedFile);
-  if (path.basename(catalog) !== catalogName || !fs.existsSync(receipt)) return [];
-  const links = new Map(JSON.parse(fs.readFileSync(receipt, 'utf8')));
-  return fs.readdirSync(catalog).filter(name => {
-    const dir = path.join(catalog, name);
-    return links.has(name) && fs.lstatSync(dir).isSymbolicLink() && fs.readlinkSync(dir) === links.get(name);
-  }).map(name => [name, links.get(name)]);
-}
-
-function userSkills(backup) {
-  if (!backup || !fs.existsSync(path.join(backup, managedFile))) return [];
-  const catalog = path.join(backup, catalogName);
-  const managed = new Map(managedSkillLinks(catalog));
-  const keep = [];
-  for (const name of fs.readdirSync(catalog)) {
-    const dir = path.join(catalog, name);
-    if (managed.has(name)) continue;
-    if (fs.statSync(dir).isDirectory()) keep.push([name, fs.realpathSync(dir)]);
-  }
-  return keep;
-}
-
-// Write new bindings before switching the three profile links. The previous catalog stays available for rollback.
-// `exclude` names harness skills to leave out. Folders that are not skills (synced, .trash) always pass through.
-function skillCatalog(base, backup, extras, previousBackup, exclude = []) {
-  const user = userSkills(previousBackup);
-  if (!extras.length && !user.length && !exclude.length) return base;
-  const managed = fs.readdirSync(base).filter(name => !exclude.includes(name)).map(name => [name, path.join(base, name)])
-    .filter(([, file]) => fs.statSync(file).isDirectory()).concat(extras);
-  const catalog = path.join(backup, catalogName);
-  fs.mkdirSync(catalog, { recursive: true });
-  for (const [name, source] of [...managed, ...user]) {
-    const target = path.join(catalog, name);
-    if (fs.lstatSync(target, { throwIfNoEntry: false })) throw new Error('Conflicting skill in profile: ' + name);
-    fs.symlinkSync(source, target, 'junction');
-  }
-  fs.writeFileSync(path.join(backup, managedFile), JSON.stringify(managed));
-  return catalog;
-}
-
-module.exports = { verifiedSkills, skillCatalog, managedSkillLinks };
+module.exports = { verifiedSkills };

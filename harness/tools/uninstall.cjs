@@ -51,5 +51,19 @@ for (const relative of original ? touched : []) {
   const copy = path.join(original, relative);
   if (fs.lstatSync(copy, { throwIfNoEntry: false }) && !fs.lstatSync(path.join(home, relative), { throwIfNoEntry: false })) fs.renameSync(copy, path.join(home, relative));
 }
+// Claude's synced skills (claude.ai) lived in the catalogue that was just moved into `saved`. Copy them to where Claude
+// looks now, unless a synced folder is already there; the moved catalogue keeps the originals either way.
+const syncedSaved = path.join(saved, '.agents', 'harness-skill-catalog', 'claude', 'synced');
+let syncedTo = null;
+if (providers.includes('claude') && fs.existsSync(syncedSaved) && fs.readdirSync(syncedSaved).length) {
+  const claudeSkills = path.join(home, '.claude', 'skills');
+  try {
+    if (!fs.existsSync(path.join(claudeSkills, 'synced'))) {
+      fs.mkdirSync(claudeSkills, { recursive: true });
+      fs.cpSync(syncedSaved, path.join(claudeSkills, 'synced'), { recursive: true });
+      syncedTo = path.join(claudeSkills, 'synced');
+    }
+  } catch (error) { console.error('Synced skills stay in ' + syncedSaved + ' (' + error.message + ')'); }
+}
 fs.rmSync(installationFile);
-console.log(JSON.stringify({ uninstalled: home, restoredFrom: original || null, saved }));
+console.log(JSON.stringify({ uninstalled: home, restoredFrom: original || null, saved, ...(syncedTo && { syncedSkillsCopiedTo: syncedTo }) }));

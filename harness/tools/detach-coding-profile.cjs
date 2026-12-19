@@ -80,14 +80,17 @@ function detach(home, root) {
 
   for (const [relative, source] of Object.entries(links)) {
     const target = path.join(home, relative);
-    if (!matches(target, path.join(root, source))) continue;
+    const catalogs = path.join(home, '.agents', 'harness-skill-catalog');
+    // A skills link reaches the harness through its per-assistant catalogue, which holds .system and synced.
+    const viaCatalog = relative.endsWith('/skills') && fs.existsSync(target) && fs.existsSync(catalogs) && fs.realpathSync(target).toLowerCase().startsWith(fs.realpathSync.native(catalogs).toLowerCase());
+    if (!viaCatalog && !matches(target, path.join(root, source))) continue;
     const replacement = stage(relative, target, path.join(original, relative));
-    const carry = relative === '.codex/skills' ? ['.system', 'synced'] : relative === '.codex/rules' ? ['default.rules'] : [];
+    const carry = relative === '.codex/skills' ? ['.system', 'synced'] : relative === '.claude/skills' ? ['synced'] : relative === '.codex/rules' ? ['default.rules'] : [];
     for (const name of carry) {
       const from = path.join(target, name);
       if (!fs.existsSync(from)) continue;
       fs.mkdirSync(replacement, { recursive: true });
-      fs.cpSync(from, path.join(replacement, name), { recursive: true, verbatimSymlinks: true });
+      fs.cpSync(from, path.join(replacement, name), { recursive: true, dereference: true });
     }
   }
   fs.writeFileSync(stage(config, path.join(home, config)), JSON.stringify(restored, null, 2) + '\n');

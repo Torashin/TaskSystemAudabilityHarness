@@ -25,7 +25,8 @@ test('isolated install leaves the ordinary assistant homes intact', () => {
   assert.equal(fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8'), 'model = "example"\n');
   assert.equal(fs.existsSync(path.join(home, '.codex', 'AGENTS.md')), false);
   assert.equal(fs.existsSync(path.join(home, '.agents', 'skills')), false);
-  assert.equal(fs.realpathSync(path.join(coding, '.codex', 'skills')), fs.realpathSync(path.join(COPY, 'skills')));
+  assert.equal(fs.realpathSync(path.join(coding, '.codex', 'skills')), fs.realpathSync(path.join(coding, 'harness-skill-catalog', 'codex')));
+  assert.ok(fs.lstatSync(path.join(coding, 'harness-skill-catalog', 'claude', 'synced')).isDirectory(), 'Claude\'s synced folder is real and inside the profile');
   assert.ok(fs.existsSync(path.join(coding, '.codex', 'hooks.json')));
 });
 

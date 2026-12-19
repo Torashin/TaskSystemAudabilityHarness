@@ -103,20 +103,25 @@ test('--providers codex skips Claude settings, links and instructions', () => {
   assert.equal(fs.existsSync(path.join(home, '.codex/hooks.json')), false);
 });
 
-test('--exclude-skills links a filtered catalogue that keeps synced and .trash, and a plain reinstall restores the full folder', () => {
+const catalogOf = (home, provider) => path.join(home, '.agents/harness-skill-catalog', provider);
+
+test('--exclude-skills filters each assistant\'s catalogue; synced is a real folder in the install; a plain reinstall puts the skills back', () => {
   const { home, record } = fresh();
   ok(install(home, record, '--exclude-skills', EXCLUDED));
-  const skills = ['.claude', '.codex', '.agents'].map(folder => path.join(home, folder, 'skills'));
-  const catalog = path.join(home, '.agents/harness-skill-catalog/.combined-skills');
-  for (const dir of skills) {
-    assert.equal(real(dir), real(catalog));
+  const skills = { '.claude': 'claude', '.codex': 'codex', '.agents': 'codex' };
+  for (const [folder, provider] of Object.entries(skills)) {
+    const dir = path.join(home, folder, 'skills');
+    assert.equal(real(dir), real(catalogOf(home, provider)));
     assert.equal(fs.existsSync(path.join(dir, EXCLUDED)), false);
     assert.ok(fs.existsSync(path.join(dir, OTHER, 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(dir, 'experiment-queue/SKILL.md')));
-    assert.ok(fs.existsSync(path.join(dir, '.trash/old')));
+    assert.equal(fs.existsSync(path.join(dir, '.trash')), false, 'harness folders that are not skills are not linked');
   }
-  fs.writeFileSync(path.join(skills[0], 'synced/mine/SKILL.md'), '# synced\n');
-  assert.equal(fs.readFileSync(path.join(COPY, 'skills/synced/mine/SKILL.md'), 'utf8'), '# synced\n', 'synced writes reach the harness folder');
+  const claude = path.join(home, '.claude/skills');
+  assert.equal(fs.lstatSync(path.join(claude, 'synced')).isDirectory(), true);
+  fs.mkdirSync(path.join(claude, 'synced/mine'), { recursive: true });
+  fs.writeFileSync(path.join(claude, 'synced/mine/SKILL.md'), '# synced\n');
+  assert.equal(fs.existsSync(path.join(COPY, 'skills/synced/mine/SKILL.md')), false, 'synced writes stay out of the harness folder');
   assert.deepEqual(json(record).excludeSkills, [EXCLUDED]);
   const settings = json(path.join(home, '.claude/settings.json'));
   assert.ok(!(EXCLUDED in settings.skillOverrides) && OTHER in settings.skillOverrides);
@@ -124,14 +129,16 @@ test('--exclude-skills links a filtered catalogue that keeps synced and .trash, 
   assert.ok(!toml.includes(JSON.stringify(real(path.join(COPY, 'skills', EXCLUDED, 'SKILL.md')))));
   assert.ok(toml.includes(JSON.stringify(real(path.join(COPY, 'skills', OTHER, 'SKILL.md')))));
   ok(install(home, record, '--exclude-skills', EXCLUDED + ',' + OTHER));
-  assert.equal(fs.existsSync(path.join(skills[0], OTHER)), false);
+  assert.equal(fs.existsSync(path.join(claude, OTHER)), false);
   ok(install(home, record));
-  for (const dir of skills) assert.equal(real(dir), real(path.join(COPY, 'skills')));
-  assert.ok(fs.existsSync(path.join(skills[0], EXCLUDED, 'SKILL.md')));
+  assert.ok(fs.existsSync(path.join(claude, EXCLUDED, 'SKILL.md')));
+  assert.equal(fs.readFileSync(path.join(claude, 'synced/mine/SKILL.md'), 'utf8'), '# synced\n', 'a reinstall keeps the synced skills');
   assert.ok(OTHER in json(path.join(home, '.claude/settings.json')).skillOverrides);
   assert.ok(fs.existsSync(path.join(COPY, 'skills', EXCLUDED, 'SKILL.md')), 'the harness folder is untouched');
-  ok(run('uninstall.cjs', [home, record]));
+  const removed = ok(run('uninstall.cjs', [home, record]));
   assert.equal(fs.existsSync(path.join(home, '.agents/harness-skill-catalog')), false);
+  assert.equal(fs.readFileSync(path.join(home, '.claude/skills/synced/mine/SKILL.md'), 'utf8'), '# synced\n', 'uninstall copies the synced skills back for Claude');
+  assert.ok(fs.existsSync(path.join(JSON.parse(removed.stdout).saved, '.agents/harness-skill-catalog/claude/synced/mine/SKILL.md')), 'and the originals stay in the uninstall backup');
 });
 
 test('--exclude-skills combines with --superpowers and keeps a skill the owner added', () => {
@@ -146,7 +153,7 @@ test('--exclude-skills combines with --superpowers and keeps a skill the owner a
   ok(install(home, record, '--superpowers', source, '--exclude-skills', EXCLUDED));
   assert.ok(fs.existsSync(path.join(dir, 'later/SKILL.md')) && fs.existsSync(path.join(dir, 'using-superpowers/SKILL.md')));
   ok(install(home, record, '--without-superpowers'));
-  assert.equal(real(dir), real(path.join(home, '.agents/harness-backups', fs.readdirSync(path.join(home, '.agents/harness-backups')).sort().at(-1), '.combined-skills')));
+  assert.equal(real(dir), real(catalogOf(home, 'claude')));
   assert.equal(fs.existsSync(path.join(dir, 'using-superpowers')), false);
   assert.ok(fs.existsSync(path.join(dir, 'later/SKILL.md')) && fs.existsSync(path.join(dir, EXCLUDED)));
 });
@@ -252,10 +259,9 @@ test('isolated install: defaults keep the launchers, options change profile, cat
   assert.equal(fs.existsSync(path.join(profile, 'harness-options.json')), false);
   const result = ok(run('install.cjs', ['--isolated', '--home', home, '--exclude-skills', EXCLUDED, '--env', 'ECC_TASK_FLOW=standard', '--env', 'ECC_FILE_SIZE_LIMIT=900', '--disable-hooks', 'task-gate', '--output-style', 'plain-language']));
   assert.deepEqual(JSON.parse(result.stdout).env, { ECC_TASK_FLOW: 'standard', ECC_FILE_SIZE_LIMIT: '900', ECC_DISABLED_HOOKS: 'task-gate' });
-  const catalog = path.join(profile, 'harness-skill-catalog/.combined-skills');
-  for (const provider of ['.claude', '.codex']) {
-    assert.equal(real(path.join(profile, provider, 'skills')), real(catalog));
-    assert.deepEqual(json(path.join(profile, provider, 'harness-env.json')), { ECC_TASK_FLOW: 'standard', ECC_FILE_SIZE_LIMIT: '900', ECC_DISABLED_HOOKS: 'task-gate' });
+  for (const provider of ['claude', 'codex']) {
+    assert.equal(real(path.join(profile, '.' + provider, 'skills')), real(path.join(profile, 'harness-skill-catalog', provider)));
+    assert.deepEqual(json(path.join(profile, '.' + provider, 'harness-env.json')), { ECC_TASK_FLOW: 'standard', ECC_FILE_SIZE_LIMIT: '900', ECC_DISABLED_HOOKS: 'task-gate' });
   }
   assert.equal(fs.existsSync(path.join(profile, '.claude/skills', EXCLUDED)), false);
   const launcher = fs.readFileSync(path.join(profile, 'claude-harness.ps1'), 'utf8');
@@ -267,7 +273,7 @@ test('isolated install: defaults keep the launchers, options change profile, cat
   assert.equal(settings.outputStyle, 'plain-language');
   ok(run('install.cjs', ['--isolated', '--home', home]));
   for (const provider of ['.claude', '.codex']) {
-    assert.equal(real(path.join(profile, provider, 'skills')), real(path.join(COPY, 'skills')));
+    assert.equal(real(path.join(profile, provider, 'skills', EXCLUDED)), real(path.join(COPY, 'skills', EXCLUDED)));
     assert.equal(fs.existsSync(path.join(profile, provider, 'harness-env.json')), false);
   }
   assert.equal(fs.readFileSync(path.join(profile, 'codex-harness.ps1'), 'utf8'), DEFAULT_LAUNCHER('codex'));

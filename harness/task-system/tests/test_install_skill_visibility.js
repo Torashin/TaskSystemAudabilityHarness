@@ -90,8 +90,8 @@ test('a dedicated home hides a second harness discovered in the operating-system
   fs.mkdirSync(system, { recursive: true });
   fs.writeFileSync(path.join(system, 'SKILL.md'), '');
   function enablePlugin(profile, source) {
-    const catalog = require('../../tools/superpowers.cjs').skillCatalog(path.join(source, 'skills'),
-      path.join(profile, 'backup'), [['using-superpowers', plugin]]);
+    const catalog = path.join(profile, 'harness-skill-catalog/codex');
+    require('../../tools/skill-catalogs.cjs').skillCatalog(path.join(source, 'skills'), catalog, [['using-superpowers', plugin]]);
     const link = path.join(profile, '.agents/skills');
     fs.unlinkSync(link);
     fs.symlinkSync(catalog, link, 'junction');

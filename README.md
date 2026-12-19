@@ -40,9 +40,11 @@ For a coding task, it saves the goal, changes and test results in your repositor
 For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks four things, one numbered menu each:
 
 1. **Where and for whom:** system-wide, an isolated coding profile or a custom home folder; Claude Code, Codex or both.
-2. **Skills:** switch whole sections or single skills off. `experiment-queue` is locked on.
+2. **Skills, by source:** harness skills (switch sections or single skills off; `experiment-queue` is locked on), your claude.ai synced skills (Claude Code always has them; tick the ones Codex also sees), Codex's built-in skills, and a note of any skills left in an old backup. Only the lines for the chosen assistants appear.
 3. **Settings:** hook profile, task flow, file-size limit, board context, each hook on or off, output style, a Superpowers folder and an optional machine-notes file.
 4. **Summary:** the choices and the exact command, then install now, save and exit, start again or quit.
+
+Claude Code and Codex each get their own skills folder, `<home>/.agents/harness-skill-catalog/claude` and `.../codex` (inside the profile for an isolated install). Claude's holds a real `synced` folder, so the Claude app writes claude.ai skills into the install and not into the harness checkout; an install moves synced skills it finds at the old location in, after copying them into the install backup. Codex links that folder (or, with `--codex-withhold-synced <names|all>`, only the skills you kept) and keeps its own built-in `.system` skills. Uninstall copies the synced skills back for Claude and keeps the originals in its backup folder; an isolated profile's go with the profile folder.
 
 Answers are saved to `<home>/.agents/harness-wizard.json` and pre-fill the next run; `--answers <file>` loads another file, `--dry-run` prints the command without running it, and `--help` prints usage. Every `install.cjs` flag stays available for scripts.
 

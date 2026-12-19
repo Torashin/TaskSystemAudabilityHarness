@@ -2,8 +2,10 @@
 // The options of tools/install.cjs: parsing, validation and the lists of allowed values. The install
 // wizard imports this module, so it checks input with the same rules the installer applies.
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
+const { findSynced } = require('./synced-skills.cjs');
 
 const PROVIDERS = ['claude', 'codex'];
 const OUTPUT_STYLES = ['plain-language', 'none'];
@@ -16,7 +18,7 @@ const ENV_SPECS = {
 };
 const ENV_KEYS = Object.keys(ENV_SPECS);
 
-const USAGE = 'usage: node tools/install.cjs [--isolated | --system-wide] [--version <tag>] [--superpowers <release> | --without-superpowers] [--providers <list>] [--exclude-skills <list>] [--env KEY=VALUE]... [--disable-hooks <list>] [--output-style <style>] [--home <home> | home] [installation.json]   (--help lists every flag)';
+const USAGE = 'usage: node tools/install.cjs [--isolated | --system-wide] [--version <tag>] [--superpowers <release> | --without-superpowers] [--providers <list>] [--exclude-skills <list>] [--codex-withhold-synced <list>] [--env KEY=VALUE]... [--disable-hooks <list>] [--output-style <style>] [--home <home> | home] [installation.json]   (--help lists every flag)';
 const HELP = USAGE + `
 
   --home <home>            install into this home instead of the current user's (also accepted as a positional)
@@ -27,6 +29,7 @@ const HELP = USAGE + `
   --without-superpowers    drop Superpowers skills from an earlier install (system-wide only)
   --providers <list>       install only these assistants: claude, codex (default: claude,codex)
   --exclude-skills <list>  install every skill except these; experiment-queue cannot be excluded
+  --codex-withhold-synced <list>  keep these claude.ai synced skills from Codex (a list of skill names, or all); Claude Code always has them
   --env KEY=VALUE          override a policy value, repeatable: ${ENV_KEYS.map(key => key + '=' + ENV_SPECS[key].hint).join('; ')}
   --disable-hooks <list>   turn off these policy hooks by id (stored as ECC_DISABLED_HOOKS)
   --output-style <style>   Claude only: plain-language (default; kept if you chose a style) or none (leave unset)
@@ -64,6 +67,14 @@ function validateExcludeSkills(text, root) {
   if (bad.length) throw unknown('--exclude-skills', bad, all);
   return names.sort();
 }
+/** Names of the synced skills Codex should not see. 'all' withholds every one found for this home. */
+function validateWithholdSynced(text, root, home, isolated) {
+  const names = list('--codex-withhold-synced', text), found = findSynced(root, home, isolated).skills.map(skill => skill.name);
+  if (names.includes('all')) return [...new Set(found)].sort();
+  const bad = names.filter(name => !found.includes(name));
+  if (bad.length) throw found.length ? unknown('--codex-withhold-synced', bad, [...new Set(found)].sort().concat('all')) : new Error('--codex-withhold-synced names ' + bad.join(', ') + ' but no synced skills were found for this home.');
+  return names.sort();
+}
 function validateHooks(text, root) {
   const names = list('--disable-hooks', text), all = hookIds(root), bad = names.filter(name => !all.includes(name));
   if (bad.length) throw unknown('--disable-hooks', bad, all);
@@ -84,7 +95,7 @@ function validateEnv(pairs) {
 
 /**
  * Parse and validate install.cjs arguments. Returns the raw parseArgs values and positionals plus the
- * checked options: providers (array), excludeSkills (array), envOverrides (object, including
+ * checked options: providers (array), excludeSkills (array), withholdSynced (array of names), envOverrides (object, including
  * ECC_DISABLED_HOOKS when hooks are disabled), disabledHooks (array), outputStyle (undefined if unset).
  * Throws an Error whose message says what to change.
  */
@@ -95,7 +106,7 @@ function parseInstallArgs(argv, root) {
       home: { type: 'string' }, version: { type: 'string' }, superpowers: { type: 'string' }, 'without-superpowers': { type: 'boolean' },
       isolated: { type: 'boolean' }, 'system-wide': { type: 'boolean' }, help: { type: 'boolean' },
       providers: { type: 'string' }, 'exclude-skills': { type: 'string' }, env: { type: 'string', multiple: true },
-      'disable-hooks': { type: 'string' }, 'output-style': { type: 'string' },
+      'disable-hooks': { type: 'string' }, 'output-style': { type: 'string' }, 'codex-withhold-synced': { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -107,19 +118,22 @@ function parseInstallArgs(argv, root) {
   }
   const providers = options.providers === undefined ? [...PROVIDERS] : validateProviders(options.providers);
   const excludeSkills = options['exclude-skills'] === undefined ? [] : validateExcludeSkills(options['exclude-skills'], root);
+  const withholdText = options['codex-withhold-synced'];
+  if (withholdText !== undefined && !providers.includes('codex')) throw new Error('--codex-withhold-synced applies to Codex only; add codex to --providers.');
+  const withholdSynced = withholdText === undefined ? [] : validateWithholdSynced(withholdText, root, path.resolve(options.home || positional[0] || os.homedir()), Boolean(options.isolated));
   const disabledHooks = options['disable-hooks'] === undefined ? [] : validateHooks(options['disable-hooks'], root);
   const envOverrides = validateEnv(options.env || []);
   if (disabledHooks.length) envOverrides.ECC_DISABLED_HOOKS = disabledHooks.join(',');
   const outputStyle = options['output-style'];
   if (outputStyle !== undefined && !OUTPUT_STYLES.includes(outputStyle)) throw new Error('--output-style must be ' + OUTPUT_STYLES.join(' or ') + ', not "' + outputStyle + '".');
   if (outputStyle !== undefined && !providers.includes('claude')) throw new Error('--output-style applies to Claude only; add claude to --providers.');
-  if (options.version && (excludeSkills.length || Object.keys(envOverrides).length || outputStyle !== undefined || options.providers !== undefined)) {
+  if (options.version && (excludeSkills.length || Object.keys(envOverrides).length || outputStyle !== undefined || options.providers !== undefined || withholdText !== undefined)) {
     throw new Error('--version cannot be combined with the option flags; install the version first, then run again without --version.');
   }
-  return { options, positional, providers, excludeSkills, envOverrides, disabledHooks, outputStyle };
+  return { options, positional, providers, excludeSkills, withholdSynced, envOverrides, disabledHooks, outputStyle };
 }
 
 module.exports = {
   PROVIDERS, OUTPUT_STYLES, ENV_SPECS, ENV_KEYS, USAGE, HELP,
-  hookIds, skillNames, parseInstallArgs, validateProviders, validateExcludeSkills, validateHooks, validateEnv,
+  hookIds, skillNames, parseInstallArgs, validateProviders, validateExcludeSkills, validateWithholdSynced, validateHooks, validateEnv,
 };

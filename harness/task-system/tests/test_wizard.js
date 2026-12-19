@@ -32,7 +32,7 @@ test('--help prints the usage and the flags', () => {
 });
 
 test('all defaults make a bare install command and first screens read as steps', () => {
-  const result = wizard([...DEFAULTS, INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', '', '', '', INSTALL_NOW], ['--dry-run']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.command, 'node tools/install.cjs');
   assert.match(result.stdout, /Step 1 of 4\. Where should the harness be installed\?/);
@@ -55,7 +55,7 @@ test('a custom home becomes --home', () => {
 test('a section and a single skill can be left out', () => {
   const data = groups.findIndex(item => item.name === 'Data and infrastructure') + 1;
   const language = groups.findIndex(item => item.name === 'Language and framework patterns') + 1;
-  const result = wizard(['', '', String(data), 'n', '', String(language), '1', '', '', '', INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', String(data), 'n', '', String(language), '1', '', '', '', '', INSTALL_NOW], ['--dry-run']);
   const left = [...section('Data and infrastructure'), section('Language and framework patterns')[0]].sort();
   assert.equal(result.command, 'node tools/install.cjs --exclude-skills ' + left.join(','));
   assert.match(result.stdout, new RegExp(`Skills: {5}${239 - left.length} of 239 \\(left out: ${left.length}\\)`));
@@ -63,7 +63,7 @@ test('a section and a single skill can be left out', () => {
 
 test('the slash-command section is one switch', () => {
   const commands = groups.length + 1;
-  const result = wizard(['', '', String(commands), 'n', '', '', '', INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', String(commands), 'n', '', '', '', '', INSTALL_NOW], ['--dry-run']);
   const listed = result.command.split('--exclude-skills ')[1].split(',');
   assert.equal(listed.length, 83);
   assert.ok(listed.every(name => name.startsWith('source-command-')));
@@ -72,7 +72,7 @@ test('the slash-command section is one switch', () => {
 test('experiment-queue stays installed however it is toggled', () => {
   const workflow = groups.findIndex(item => item.name === 'Agent and workflow tooling') + 1;
   const place = section('Agent and workflow tooling').indexOf('experiment-queue') + 1;
-  const result = wizard(['', '', String(workflow), String(place), 'n', '', 'n', '', '', INSTALL_NOW], ['--dry-run']);
+  const result = wizard(['', '', '1', String(workflow), String(place), 'n', '', 'n', '', '', '', INSTALL_NOW], ['--dry-run']);
   assert.match(result.stdout, new RegExp(`${place}\\. \\[locked\\] experiment-queue`));
   assert.match(result.stdout, /experiment-queue is locked/);
   assert.ok(!result.command.includes('experiment-queue'), result.command);
@@ -88,7 +88,7 @@ test('settings change values and switch hooks off with a warning', () => {
 });
 
 test('input that is not on the menu asks again with a hint', () => {
-  const lines = ['9', 'x', '1', '', '7', 'a-b', '', 'zz', '', '3', 'abc', '0', '900', 'q', '', INSTALL_NOW];
+  const lines = ['9', 'x', '1', '', '1', '7', 'a-b', '', 'zz', '', '', '3', 'abc', '0', '900', 'q', '', INSTALL_NOW];
   const result = wizard(lines, ['--dry-run']);
   assert.match(result.stdout, /Type a number from 1-3, or press Enter for 1\./);
   assert.match(result.stdout, /Type numbers from 1 to 13 separated by spaces or commas/);
@@ -131,7 +131,7 @@ test('a real install into a scratch home saves the answers and applies the choic
   fs.cpSync(HARNESS, copy, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json)$/.test(from) });
   const data = groups.findIndex(item => item.name === 'Data and infrastructure') + 1;
   // Custom home, Claude only, drop the data section, strict profile, create the machine-notes file, install.
-  const result = wizard(['3', home, '2', String(data), 'n', '', '', '1', '3', '15', '2', '', INSTALL_NOW], [], { harness: copy });
+  const result = wizard(['3', home, '2', '1', String(data), 'n', '', '', '', '1', '3', '15', '2', '', INSTALL_NOW], [], { harness: copy });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /Install finished \(exit code 0\)/);
   const saved = JSON.parse(fs.readFileSync(path.join(home, '.agents', 'harness-wizard.json'), 'utf8'));

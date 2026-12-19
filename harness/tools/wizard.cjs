@@ -11,6 +11,7 @@ const { parseInstallArgs } = require('./install-options.cjs');
 const { Quit, createPrompter, choose } = require('./wizard-ui.cjs');
 const { loadGroups } = require('./skill-groups.cjs');
 const { skillsStep } = require('./wizard-skills.cjs');
+const { findSynced, findBuiltins, backupSkills } = require('./synced-skills.cjs');
 const { settingsStep, RULES_OFF } = require('./wizard-settings.cjs');
 const A = require('./wizard-answers.cjs');
 const E = require('./wizard-existing.cjs');
@@ -68,13 +69,26 @@ async function stepProviders(p, answers) {
 
 const where = answers => ({ system: 'system-wide in ' + os.homedir(), isolated: 'an isolated coding profile in ' + path.join(A.targetHome(answers), '.agents', 'coding-harness'), custom: 'the home folder ' + answers.home }[answers.where]);
 
-function summary(p, answers, groups, flags, replacing) {
+/** Skills that are not the harness's own, found for the install's home: claude.ai synced, Codex built-ins, backed-up. */
+function sourcesFor(answers) {
+  const home = A.targetHome(answers), isolated = answers.where === 'isolated';
+  return { synced: findSynced(root, home, isolated), builtins: findBuiltins(root, home, isolated), backup: backupSkills(home) };
+}
+
+function summary(p, answers, groups, flags, replacing, sources) {
   const total = groups.sections.flatMap(section => section.skills).length;
   const changed = Object.entries(answers.env).filter(([key, value]) => value !== A.defaultEnv(root)[key]).map(([key, value]) => key + '=' + value);
   p.say('\nStep 4 of 4. Summary');
   p.say('  Install:    ' + where(answers));
   p.say('  Assistants: ' + answers.providers.map(name => name === 'claude' ? 'Claude Code' : 'Codex').join(' and '));
   p.say(`  Skills:     ${total - answers.excluded.length} of ${total}` + (answers.excluded.length ? ` (left out: ${answers.excluded.length})` : ''));
+  const harness = total - answers.excluded.length, synced = new Set(sources.synced.skills.map(skill => skill.name)).size;
+  const forClaude = answers.providers.includes('claude'), forCodex = answers.providers.includes('codex');
+  const shared = synced - answers.withholdSynced.length, builtins = sources.builtins.names.length;
+  if (forClaude && synced) p.say(`              claude.ai synced: ${synced}` + (forCodex ? ` (Codex shares ${shared}${answers.withholdSynced.length ? ', withholds ' + answers.withholdSynced.length : ''})` : ''));
+  if (forCodex && builtins) p.say(`              Codex built-in: ${builtins}`);
+  if (forClaude) p.say(`              Claude Code gets ${harness} harness + ${synced} claude.ai = ${harness + synced}`);
+  if (forCodex) p.say(`              Codex gets ${harness} harness + ${forClaude ? shared : 0} claude.ai + ${builtins} built-in = ${harness + (forClaude ? shared : 0) + builtins}`);
   p.say('  Settings:   ' + ([...changed, ...answers.disabledHooks.map(id => id + ' off')].join(', ') || 'all at their defaults'));
   if (answers.providers.includes('claude') && answers.outputStyle === 'none') p.say('  Output style: none');
   if (answers.superpowers && answers.where !== 'isolated') p.say('  Superpowers: ' + answers.superpowers);
@@ -124,12 +138,13 @@ async function main(argv) {
       else await stepWhere(p, answers);
       await stepProviders(p, answers);
       p.say('\nStep 2 of 4. Skills');
-      await skillsStep(p, answers, groups);
+      const sources = sourcesFor(answers);
+      await skillsStep(p, answers, groups, sources);
       p.say('\nStep 3 of 4. Settings');
       await settingsStep(p, answers, root);
-      const flags = A.flagsFor(answers, root);
+      const flags = A.flagsFor(answers, root, [...new Set(sources.synced.skills.map(skill => skill.name))]);
       try { parseInstallArgs(flags, root); } catch (error) { p.say('These answers do not make a valid install: ' + error.message); continue; }
-      summary(p, answers, groups, flags, replacing);
+      summary(p, answers, groups, flags, replacing, sources);
       const pick = await choose(p, { title: '', options: [{ label: 'Install now' }, { label: 'Save answers and exit' }, { label: 'Start again' }, { label: 'Quit without saving' }] });
       if (pick === 2) continue;
       if (pick === 3) { p.say('Nothing was saved or installed.'); return 0; }
