@@ -36,45 +36,59 @@ function linkFile(source, target) {
   try { fs.renameSync(next, target); } finally { if (fs.existsSync(next)) fs.unlinkSync(next); }
 }
 
-function junction(source, target) {
+// A skills link may be switched between the full folder and a filtered catalogue (`replaceable`); any other
+// link, and any real folder, that differs is the owner's and stops the install.
+function junction(source, target, replaceable = false) {
   const existing = fs.lstatSync(target, { throwIfNoEntry: false });
   if (existing) {
-    if (!existing.isSymbolicLink() || fs.realpathSync(target) !== fs.realpathSync(source)) {
-      throw new Error('Existing directory differs: ' + target);
-    }
-    return;
+    const same = () => { try { return fs.realpathSync(target) === fs.realpathSync(source); } catch { return false; } };
+    if (!existing.isSymbolicLink() || (!same() && !replaceable)) throw new Error('Existing directory differs: ' + target);
+    if (same()) return;
+    try { fs.unlinkSync(target); } catch { fs.rmdirSync(target); }
   }
   fs.symlinkSync(source, target, 'junction');
 }
 
-function terminalLauncher(provider, variable) {
+// `overrides` are install.cjs --env values; ECC_TASK_FLOW replaces the launcher's 'lean', the others are added.
+function terminalLauncher(provider, variable, overrides = {}) {
+  const extra = Object.entries(overrides).filter(([key]) => key !== 'ECC_TASK_FLOW');
+  const quote = value => "'" + String(value).replace(/'/g, "''") + "'";
   return `$previousHome = $env:${variable}
 $previousFlow = $env:ECC_TASK_FLOW
-try {
+${extra.map(([key]) => `$previous_${key} = $env:${key}\n`).join('')}try {
   $env:${variable} = Join-Path $PSScriptRoot '.${provider}'
-  $env:ECC_TASK_FLOW = 'lean'
-  & ${provider} @args
+  $env:ECC_TASK_FLOW = ${quote(overrides.ECC_TASK_FLOW || 'lean')}
+${extra.map(([key, value]) => `  $env:${key} = ${quote(value)}\n`).join('')}  & ${provider} @args
 } finally {
   $env:${variable} = $previousHome
   $env:ECC_TASK_FLOW = $previousFlow
-}
+${extra.map(([key]) => `  $env:${key} = $previous_${key}\n`).join('')}}
 `;
 }
 
-function prepare(home, profile, harness = root) {
+// A launcher this installer wrote may be rewritten when the overrides change; any other file is the owner's.
+function writeLauncher(file, content) {
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').startsWith('$previousHome = $env:')) fs.writeFileSync(file, content);
+  else writeNew(file, content);
+}
+
+// `choices` come from install.cjs: providers (default both), skills (a filtered catalogue to link instead of
+// harness/skills), envOverrides (written to harness-env.json for dispatch.cjs and into the launcher).
+function prepare(home, profile, harness = root, choices = {}) {
+  const { providers = ['claude', 'codex'], skills, envOverrides = {} } = choices;
   // Both clients receive their home through the launcher, never through a user-wide environment variable.
   for (const [provider, variable, configFiles, instructions, generated] of [
     ['codex', 'CODEX_HOME', ['config.toml', 'auth.json'], 'AGENTS.md', 'INSTRUCTIONS.md'],
     ['claude', 'CLAUDE_CONFIG_DIR', ['.credentials.json'], 'CLAUDE.md', 'CLAUDE.md'],
-  ]) {
+  ].filter(([provider]) => providers.includes(provider))) {
     const original = path.join(home, '.' + provider);
     const isolated = path.join(profile, '.' + provider);
     fs.mkdirSync(isolated, { recursive: true });
     for (const file of configFiles) seed(path.join(original, file), path.join(isolated, file));
     linkFile(path.join(harness, 'generated', generated), path.join(isolated, instructions));
-    writeNew(path.join(profile, provider + '-harness.ps1'), terminalLauncher(provider, variable));
+    writeLauncher(path.join(profile, provider + '-harness.ps1'), terminalLauncher(provider, variable, envOverrides));
     for (const dir of ['skills', 'commands', 'scripts', 'task-system', 'output-styles']) {
-      junction(path.join(harness, dir), path.join(isolated, dir));
+      junction(dir === 'skills' && skills ? skills : path.join(harness, dir), path.join(isolated, dir), dir === 'skills');
     }
     if (provider === 'codex') {
       junction(path.join(harness, 'generated', 'codex-agents'), path.join(isolated, 'agents'));
@@ -86,38 +100,77 @@ function prepare(home, profile, harness = root) {
       settings.hooks = readJson(path.join(harness, 'generated', 'claude-hooks.json')).hooks;
       writeNew(path.join(isolated, 'settings.json'), JSON.stringify(settings, null, 2) + '\n');
     }
+    if (choices.providers) writeEnvFile(path.join(isolated, 'harness-env.json'), envOverrides);
   }
+  if (choices.providers) recordOptions(profile, choices);
 }
 
-function upgrade(home, profile, harness = root) {
-  const taskSystem = path.join(profile, '.codex', 'task-system');
-  if (!fs.existsSync(taskSystem) || fs.realpathSync(taskSystem) === fs.realpathSync(path.join(harness, 'task-system'))) {
-    prepare(home, profile, harness);
+function writeEnvFile(file, overrides) {
+  if (Object.keys(overrides).length) fs.writeFileSync(file, JSON.stringify(overrides, null, 2) + '\n');
+  else fs.rmSync(file, { force: true });
+}
+
+// install.cjs --env and --output-style for the Claude profile's settings.json, and a record of what was
+// chosen so the next install can retire exactly what this one set. Nothing is written for a default install.
+function recordOptions(profile, { providers, envOverrides = {}, outputStyle, excludeSkills = [] }) {
+  const file = path.join(profile, 'harness-options.json');
+  const previous = fs.existsSync(file) ? readJson(file) : null;
+  const chosen = providers.length < 2 || excludeSkills.length || Object.keys(envOverrides).length || outputStyle !== undefined;
+  if (!previous && !chosen) return;
+  let styleSet = Boolean(previous?.outputStyleSet);
+  const settingsFile = path.join(profile, '.claude', 'settings.json');
+  if (providers.includes('claude') && fs.existsSync(settingsFile)) {
+    const settings = readJson(settingsFile), before = JSON.stringify(settings);
+    const env = Object.fromEntries(Object.entries(settings.env || {}).filter(([key]) => !(previous?.env || []).includes(key)));
+    Object.assign(env, envOverrides);
+    if (Object.keys(env).length) settings.env = env; else delete settings.env;
+    if (outputStyle === 'none') {
+      if (styleSet && settings.outputStyle === 'plain-language') delete settings.outputStyle;
+      styleSet = false;
+    } else if (outputStyle === 'plain-language' && !Object.hasOwn(settings, 'outputStyle')) {
+      settings.outputStyle = 'plain-language';
+      styleSet = true;
+    }
+    if (JSON.stringify(settings) !== before) fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
+  }
+  fs.writeFileSync(file, JSON.stringify({ providers, excludeSkills, env: Object.keys(envOverrides), envOverrides, outputStyleSet: styleSet }, null, 2) + '\n');
+}
+
+function upgrade(home, profile, harness = root, choices = {}) {
+  const { providers = ['claude', 'codex'] } = choices;
+  const taskSystem = ['codex', 'claude'].map(provider => path.join(profile, '.' + provider, 'task-system')).find(file => fs.existsSync(file));
+  if (!taskSystem || fs.realpathSync(taskSystem) === fs.realpathSync(path.join(harness, 'task-system'))) {
+    prepare(home, profile, harness, choices);
     return null;
   }
   const previous = path.dirname(fs.realpathSync(taskSystem));
-  const bindings = [];
-  for (const provider of ['codex', 'claude']) {
+  let bindings = [];
+  for (const provider of ['codex', 'claude'].filter(name => providers.includes(name))) {
     for (const dir of ['skills', 'commands', 'scripts', 'task-system', 'output-styles']) {
       bindings.push([path.join(profile, '.' + provider, dir), path.join(previous, dir)]);
     }
   }
-  bindings.push([path.join(profile, '.codex', 'agents'), path.join(previous, 'generated', 'codex-agents')]);
-  bindings.push([path.join(profile, '.codex', 'rules'), path.join(previous, 'rules')]);
+  if (providers.includes('codex')) {
+    bindings.push([path.join(profile, '.codex', 'agents'), path.join(previous, 'generated', 'codex-agents')]);
+    bindings.push([path.join(profile, '.codex', 'rules'), path.join(previous, 'rules')]);
+  }
   for (const [provider, target, source] of [
     ['codex', 'AGENTS.md', 'INSTRUCTIONS.md'], ['codex', 'hooks.json', 'codex-hooks.json'], ['claude', 'CLAUDE.md', 'CLAUDE.md'],
-  ]) bindings.push([path.join(profile, '.' + provider, target), path.join(previous, 'generated', source)]);
+  ].filter(([provider]) => providers.includes(provider))) bindings.push([path.join(profile, '.' + provider, target), path.join(previous, 'generated', source)]);
+  const inCatalog = target => { try { return fs.realpathSync(target).toLowerCase().startsWith(path.join(profile, 'harness-skill-catalog').toLowerCase()); } catch { return false; } };
+  bindings = bindings.filter(([target]) => fs.lstatSync(target, { throwIfNoEntry: false }) && !inCatalog(target));
   for (const [target, source] of bindings) {
     const current = fs.lstatSync(target), expected = fs.statSync(source);
     const linked = current.isSymbolicLink() ? fs.realpathSync(target) === fs.realpathSync(source) : current.dev === expected.dev && current.ino === expected.ino;
     if (!linked) throw new Error('Profile binding differs: ' + target);
   }
   const settingsPath = path.join(profile, '.claude', 'settings.json');
-  const settings = readJson(settingsPath);
-  const oldHooks = readJson(path.join(previous, 'generated', 'claude-hooks.json')).hooks;
-  if (JSON.stringify(settings.hooks) !== JSON.stringify(oldHooks)) throw new Error('Claude profile hooks differ: ' + settingsPath);
+  const claude = providers.includes('claude');
+  const settings = claude ? readJson(settingsPath) : {};
+  const oldHooks = claude ? readJson(path.join(previous, 'generated', 'claude-hooks.json')).hooks : null;
+  if (claude && JSON.stringify(settings.hooks) !== JSON.stringify(oldHooks)) throw new Error('Claude profile hooks differ: ' + settingsPath);
   const backup = fs.mkdtempSync(path.join(profile, 'upgrade-backup-'));
-  const oldSettings = fs.readFileSync(settingsPath);
+  const oldSettings = claude ? fs.readFileSync(settingsPath) : null;
   const moved = [];
   try {
     for (const [target] of bindings) {
@@ -126,18 +179,20 @@ function upgrade(home, profile, harness = root) {
       fs.renameSync(target, saved);
       moved.push([target, saved]);
     }
-    settings.hooks = readJson(path.join(harness, 'generated', 'claude-hooks.json')).hooks;
-    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n');
-    prepare(home, profile, harness);
+    if (claude) {
+      settings.hooks = readJson(path.join(harness, 'generated', 'claude-hooks.json')).hooks;
+      fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n');
+    }
+    prepare(home, profile, harness, choices);
   } catch (error) {
-    fs.writeFileSync(settingsPath, oldSettings);
+    if (claude) fs.writeFileSync(settingsPath, oldSettings);
     for (const [target, saved] of moved.reverse()) {
       if (fs.lstatSync(target, { throwIfNoEntry: false })) fs.unlinkSync(target);
       fs.renameSync(saved, target);
     }
     throw error;
   }
-  fs.writeFileSync(path.join(backup, 'claude-settings.json'), oldSettings);
+  if (claude) fs.writeFileSync(path.join(backup, 'claude-settings.json'), oldSettings);
   return backup;
 }
 

@@ -10,18 +10,21 @@ const dedicatedRecord = args[0] && path.resolve(args[0], '.agents/harness-instal
 const installationFile = args[1] || (dedicatedRecord && fs.existsSync(dedicatedRecord) ? dedicatedRecord : path.resolve(__dirname, '..', 'installation.json'));
 // Without a record a second run would move the files the first run put back.
 if (!fs.existsSync(installationFile)) { console.error('No install record at ' + installationFile + ': nothing to undo.'); process.exit(1); }
-const { home: recordedHome, restore } = JSON.parse(fs.readFileSync(installationFile, 'utf8'));
+const { home: recordedHome, restore, providers = ['claude', 'codex'] } = JSON.parse(fs.readFileSync(installationFile, 'utf8'));
 if (typeof recordedHome !== 'string' || !recordedHome) { console.error('No home in install record at ' + installationFile + '.'); process.exit(1); }
 const home = path.resolve(recordedHome);
 if (args[0] && path.relative(home, path.resolve(args[0]))) {
   console.error('The supplied home does not match the recorded home: ' + home);
   process.exit(1);
 }
-// Every path install.cjs links, writes or moves away, relative to home.
+// Every path install.cjs links, writes or moves away, relative to home. A record that names providers
+// covers only those: the other assistant's folder holds the owner's own files, which stay where they are.
 const touched = [
-  ...['scripts', 'skills', 'commands', 'task-system', 'output-styles', 'agents'].flatMap(dir => ['.claude/' + dir, '.codex/' + dir]),
-  '.claude/rules', '.codex/rules', '.agents/skills', '.claude/CLAUDE.md', '.claude/AGENTS.md', '.codex/AGENTS.md',
-  '.claude/settings.json', '.codex/hooks.json', '.codex/config.toml',
+  ...['scripts', 'skills', 'commands', 'task-system', 'output-styles', 'agents'].flatMap(dir => providers.map(provider => '.' + provider + '/' + dir)),
+  ...providers.flatMap(provider => ['.' + provider + '/harness-env.json']),
+  ...(providers.includes('claude') ? ['.claude/rules', '.claude/CLAUDE.md', '.claude/AGENTS.md', '.claude/settings.json'] : []),
+  ...(providers.includes('codex') ? ['.codex/rules', '.agents/skills', '.codex/AGENTS.md', '.codex/hooks.json', '.codex/config.toml'] : []),
+  '.agents/harness-skill-catalog',
 ];
 const backups = path.join(home, '.agents', 'harness-backups');
 // The record names the backup that holds the home as it was before the harness. An older record does

@@ -52,7 +52,7 @@ test('new HIGH --worktree cannot skip the PASS review and forced creation is jou
 function installFixture(t, style) {
   const dir = temp(t), source = path.join(dir, 'source'), home = path.join(dir, 'home');
   fs.mkdirSync(path.join(source, 'tools'), { recursive: true });
-  for (const name of ['install.cjs', 'install-version.cjs', 'install-skill-config.cjs', 'superpowers.cjs']) fs.copyFileSync(path.join(root, 'tools', name), path.join(source, 'tools', name));
+  for (const name of ['install.cjs', 'install-version.cjs', 'install-skill-config.cjs', 'install-options.cjs', 'superpowers.cjs']) fs.copyFileSync(path.join(root, 'tools', name), path.join(source, 'tools', name));
   for (const name of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles', 'agents', 'generated/codex-agents']) fs.mkdirSync(path.join(source, name), { recursive: true });
   fs.writeFileSync(path.join(source, 'output-styles/plain-language.md'), '---\nname: plain-language\n---\nPlain prose.');
   for (const provider of ['claude', 'codex']) fs.mkdirSync(path.join(home, '.' + provider), { recursive: true });

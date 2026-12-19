@@ -49,10 +49,11 @@ function userSkills(backup) {
 }
 
 // Write new bindings before switching the three profile links. The previous catalog stays available for rollback.
-function skillCatalog(base, backup, extras, previousBackup) {
+// `exclude` names harness skills to leave out. Folders that are not skills (synced, .trash) always pass through.
+function skillCatalog(base, backup, extras, previousBackup, exclude = []) {
   const user = userSkills(previousBackup);
-  if (!extras.length && !user.length) return base;
-  const managed = fs.readdirSync(base).map(name => [name, path.join(base, name)])
+  if (!extras.length && !user.length && !exclude.length) return base;
+  const managed = fs.readdirSync(base).filter(name => !exclude.includes(name)).map(name => [name, path.join(base, name)])
     .filter(([, file]) => fs.statSync(file).isDirectory()).concat(extras);
   const catalog = path.join(backup, catalogName);
   fs.mkdirSync(catalog, { recursive: true });

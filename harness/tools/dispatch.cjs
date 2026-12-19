@@ -210,6 +210,15 @@ function setStopRefusal(file, count, reason = '') {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify({ count, reason, updatedAt: new Date().toISOString() }));
 }
+// install.cjs --env and --disable-hooks write harness-env.json into the assistant's config folder. It wins
+// over the policy env because a launcher's or settings.json's value would lose to policy.env below.
+function installOverrides(provider) {
+  const config = (provider === 'claude' ? process.env.CLAUDE_CONFIG_DIR : process.env.CODEX_HOME) || path.join(require('node:os').homedir(), '.' + provider);
+  try { return JSON.parse(fs.readFileSync(path.join(config, 'harness-env.json'), 'utf8')); } catch (error) {
+    if (error.code !== 'ENOENT') process.stderr.write('[Shared harness] Ignoring unreadable harness-env.json: ' + error.message + '\n');
+    return {};
+  }
+}
 function dispatch(provider, event, input) {
   if (!['claude', 'codex'].includes(provider)) throw new Error('Unknown provider');
   require('./propagation-state.cjs').recover(root);
@@ -217,7 +226,7 @@ function dispatch(provider, event, input) {
   input = { ...input, cwd: input.cwd || process.cwd(), hook_event_name: event };
   // The folder lets `task.js report` count each repository's hook runs; one log serves every repository.
   const log = record => audit({ cwd: input.cwd, ...record });
-  const env = { ...process.env, ...policy.env, CLAUDE_PLUGIN_ROOT: root, CODEX_PLUGIN_ROOT: root, ECC_HARNESS_ROOT: root, CLAUDE_PROJECT_DIR: input.cwd };
+  const env = { ...process.env, ...policy.env, ...installOverrides(provider), CLAUDE_PLUGIN_ROOT: root, CODEX_PLUGIN_ROOT: root, ECC_HARNESS_ROOT: root, CLAUDE_PROJECT_DIR: input.cwd };
   if (event === 'SessionStart' || event === 'PreToolUse') require('../task-system/session-identity.js').bindSession(provider, input.session_id);
   const records = [], messages = [];
   let revision;
@@ -232,8 +241,9 @@ function dispatch(provider, event, input) {
   if (event === 'PreToolUse' && (input.tool_name === 'apply_patch' || pending.length)) {
     env.ECC_PENDING_FILES = JSON.stringify(pending.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
   }
+  const off = String(env.ECC_DISABLED_HOOKS || '').split(',').map(id => id.trim());
   for (const item of inputs) {
-    for (const hook of policy.hooks.filter(h => !h.disabled && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
+    for (const hook of policy.hooks.filter(h => !h.disabled && !off.includes(h.id) && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
       const result = runHook(hook, item, env);
       const failed = result.error || result.signal || result.status === null;
       const status = failed ? 2 : result.status;

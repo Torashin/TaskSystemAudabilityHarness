@@ -64,7 +64,7 @@ function entry(file) {
   return '\n[[skills.config]]\npath = ' + JSON.stringify(file) + '\nenabled = false\n';
 }
 
-async function installerConfig(home, config, listed, previous, sourceSkills = path.join(home, '.agents', 'skills')) {
+async function installerConfig(home, config, listed, previous, sourceSkills = path.join(home, '.agents', 'skills'), exclude = []) {
   const skillRoot = fs.realpathSync(sourceSkills);
   const selected = new Set(listed.map(name => path.join(skillRoot, name, 'SKILL.md')));
   const roots = new Set([skillRoot]);
@@ -86,6 +86,8 @@ async function installerConfig(home, config, listed, previous, sourceSkills = pa
     for (const item of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
       if (item.name !== 'SKILL.md') continue;
       const file = fs.realpathSync(path.join(item.parentPath, item.name));
+      // An excluded skill is not linked, so Codex never finds it and needs no entry.
+      if (dir === skillRoot && exclude.includes(path.relative(dir, file).split(path.sep)[0])) continue;
       if (!selected.has(file) && !path.relative(dir, file).split(path.sep).some(part => part.startsWith('.'))) files.add(file);
     }
   }

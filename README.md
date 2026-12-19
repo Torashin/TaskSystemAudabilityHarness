@@ -56,6 +56,12 @@ The installer connects the shared instructions, tools and skills to the assistan
 
 - **Python projects.** Installing Python 3 lets `finish` measure Python code complexity from its syntax. Without Python, the harness estimates it.
 - **Update.** Update your checkout to the revision you want, then run `node tools/install.cjs` and `node tools/validate.cjs` from `harness/`.
+- **Install options.** Add these to `node tools/install.cjs` (system-wide or `--isolated`) to install less or change settings. Without them the install is the same as before. Run `node tools/install.cjs --help` for the list.
+  - `--providers claude,codex` installs only the named assistant (default both).
+  - `--exclude-skills a,b` installs every skill except those. It links a filtered copy of the skills folder, keeps `synced`, and refuses `experiment-queue`. Reinstall without the flag to link the full folder again.
+  - `--env KEY=VALUE` (repeatable) overrides `ECC_HOOK_PROFILE` (minimal, standard, strict), `ECC_TASK_FLOW` (lean, standard), `ECC_FILE_SIZE_LIMIT` (a positive integer) or `HARNESS_BOARD_CONTEXT` (on, off).
+  - `--disable-hooks task-gate,file-size-gate` turns off policy hooks by id. The ids are in `harness/core/policy.json`.
+  - `--output-style none` leaves Claude's output style unset (the default sets `plain-language` unless you chose a style).
 - **Machine-specific instructions.** Put them in `~/.agents/harness-local.md` and run `node tools/render.cjs` from `harness/`.
 - **Uninstall.** Run `node tools/uninstall.cjs` from `harness/` and restart your assistant. It restores the previous setup and saves the settings that were in use at uninstall. Codex command approvals made during the install are in `harness/rules/default.rules`.
 

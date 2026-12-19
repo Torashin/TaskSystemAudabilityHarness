@@ -2,6 +2,10 @@
 
 *Updated 13 October 2026: "The lean harness as built (v2)" records what was built, with before and after examples, and what to improve and test next. Earlier the same day the resized Study 2 ran; lean meets the decision rule set before it ran (see "Resized Study 2: result"). Before that, 12 October 2026, after the Study 2 pilot: all 9 sessions run, graded and blind-reviewed. **Read "The isolation leak" below before using any harness-setup number:** four of the six pilot runs could see this study's own task board, and two of them were seriously affected. This file is the source of truth for findings and the proposed harness, and an owner-approved exception to the README-only documentation rule.*
 
+## Install options and wizard (19 December 2026)
+
+- **Installer options (stage 1).** `install.cjs` takes `--providers`, `--exclude-skills`, `--env KEY=VALUE`, `--disable-hooks` and `--output-style`, plus `--help`; without them an install is unchanged. `tools/install-options.cjs` validates them and lists the allowed env keys, hook ids and skill names for the wizard. Env overrides and disabled hooks are written to `harness-env.json` in each assistant's folder, which `dispatch.cjs` reads ahead of the policy env, because it builds hook env as process env, then policy env. A hook id in `ECC_DISABLED_HOOKS` is now skipped by `dispatch.cjs`. Tests: `test_install_options.js`. Stage 2 (the wizard) will extend this section.
+
 ## Non-coding work on the noncoding-improvements branch (15 December 2026)
 
 This change was made on Torashin's `noncoding-improvements` branch and has not been measured. That branch is `origin/candidate`, plus the isolated-install profile, plus the T3 Code and Codex fixes. The change is for documents (service manuals, work instructions), research, model benchmarking and machine setup, and it leaves coding output unchanged.
