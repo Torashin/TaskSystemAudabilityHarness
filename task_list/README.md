@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 102 in done/):
+Finished, newest first (25 of 103 in done/):
+- [128](done/128_add_an_interactive_install_wizard.md) Add an interactive install wizard (2026-12-19 13:20)
 - [127](done/127_add_installer_options_for_an_install_wizard.md) Add installer options for an install wizard (2026-12-19 13:11)
 - [119](done/119_renumber_duplicated_record_ids_after_the_branch_me.md) Renumber duplicated record ids after the branch merge (2026-12-15)
 - [118](done/118_fit_finish_output_and_instructions_to_non_coding_w.md) Fit finish output and instructions to non-coding work (2026-12-15)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 102 in done/):
 - [106](done/106_write_the_benchmark_overhaul_and_readiness_plan_fo.md) Write the benchmark overhaul and readiness plan for a fresh session (2026-12-12)
 - [105](done/105_bound_quick_and_full_elapsed_time_while_keeping_ma.md) Bound QUICK and FULL elapsed time while keeping matched coverage (2026-12-12)
 - [104](done/104_repair_and_calibrate_matched_benchmark_comparisons.md) Repair and calibrate matched benchmark comparisons (2026-12-12)
-- [103](done/103_record_the_benchmark_review_and_define_quick_and_f.md) Record the benchmark review and define quick and full comparisons (2026-12-12)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

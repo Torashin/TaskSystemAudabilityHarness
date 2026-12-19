@@ -35,6 +35,17 @@ For a coding task, it saves the goal, changes and test results in your repositor
 
 ## Install
 
+### Install wizard
+
+For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks four things, one numbered menu each:
+
+1. **Where and for whom:** system-wide, an isolated coding profile or a custom home folder; Claude Code, Codex or both.
+2. **Skills:** switch whole sections or single skills off. `experiment-queue` is locked on.
+3. **Settings:** hook profile, task flow, file-size limit, board context, each hook on or off, output style, a Superpowers folder and an optional machine-notes file.
+4. **Summary:** the choices and the exact command, then install now, save and exit, start again or quit.
+
+Answers are saved to `<home>/.agents/harness-wizard.json` and pre-fill the next run; `--answers <file>` loads another file, `--dry-run` prints the command without running it, and `--help` prints usage. Every `install.cjs` flag stays available for scripts.
+
 You need Git, Node.js (tested on 22) and Claude Code, Codex or both. On Windows, macOS or Linux, check out the revision containing this guide on the same filesystem as your home folder so the installer can create hard links. Run these commands from the top of the checkout.
 
 For an isolated coding profile on Windows, run `node tools/install.cjs --isolated` from `harness/`. Start Codex or Claude with the PowerShell launchers in `~/.agents/coding-harness/`. The ordinary assistant configuration stays separate. The standard system-wide install below remains available, explicitly as `node tools/install.cjs --system-wide`.

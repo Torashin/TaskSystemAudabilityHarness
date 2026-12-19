@@ -1,0 +1,205 @@
+{
+  "sections": [
+    {
+      "name": "Language and framework patterns",
+      "skills": [
+        "android-clean-architecture",
+        "api-design",
+        "backend-patterns",
+        "claude-api",
+        "coding-standards",
+        "compose-multiplatform-patterns",
+        "content-hash-cache-pattern",
+        "cpp-coding-standards",
+        "dart-flutter-patterns",
+        "django-patterns",
+        "dotnet-patterns",
+        "evm-token-decimals",
+        "foundation-models-on-device",
+        "frontend-design",
+        "frontend-patterns",
+        "golang-patterns",
+        "java-coding-standards",
+        "jpa-patterns",
+        "kotlin-coroutines-flows",
+        "kotlin-exposed-patterns",
+        "kotlin-ktor-patterns",
+        "kotlin-patterns",
+        "laravel-patterns",
+        "laravel-plugin-discovery",
+        "liquid-glass-design",
+        "mcp-server-patterns",
+        "nestjs-patterns",
+        "nodejs-keccak256",
+        "perl-patterns",
+        "python-patterns",
+        "regex-vs-llm-structured-text",
+        "rust-patterns",
+        "springboot-patterns",
+        "swift-actor-persistence",
+        "swift-concurrency-6-2",
+        "swift-protocol-di-testing",
+        "swiftui-patterns"
+      ]
+    },
+    {
+      "name": "Testing, review and security",
+      "skills": [
+        "ai-regression-testing",
+        "cpp-testing",
+        "csharp-testing",
+        "defi-amm-security",
+        "django-security",
+        "django-tdd",
+        "django-verification",
+        "e2e-testing",
+        "eval-harness",
+        "golang-testing",
+        "kotlin-testing",
+        "laravel-security",
+        "laravel-tdd",
+        "laravel-verification",
+        "llm-trading-agent-security",
+        "perl-security",
+        "perl-testing",
+        "plankton-code-quality",
+        "python-testing",
+        "readability",
+        "rust-testing",
+        "security-bounty-hunter",
+        "security-review",
+        "security-scan",
+        "springboot-security",
+        "springboot-tdd",
+        "springboot-verification",
+        "tdd-workflow",
+        "verification-loop"
+      ]
+    },
+    {
+      "name": "Agent and workflow tooling",
+      "skills": [
+        "agent-harness-construction",
+        "agent-introspection-debugging",
+        "agent-sort",
+        "agentic-engineering",
+        "ai-first-engineering",
+        "api-connector-builder",
+        "autonomous-loops",
+        "blueprint",
+        "claude-devfleet",
+        "code-tour",
+        "configure-ecc",
+        "continuous-agent-loop",
+        "continuous-learning",
+        "continuous-learning-v2",
+        "cost-aware-llm-pipeline",
+        "council",
+        "dmux-workflows",
+        "enterprise-agent-ops",
+        "experiment-queue",
+        "github-ops",
+        "graphify",
+        "hookify-rules",
+        "iterative-retrieval",
+        "jira-integration",
+        "language-pass",
+        "nanoclaw-repl",
+        "night-shift",
+        "project-flow-ops",
+        "project-guidelines-example",
+        "prompt-optimizer",
+        "ralphinho-rfc-pipeline",
+        "search-first",
+        "skill-stocktake",
+        "strategic-compact",
+        "team-builder",
+        "terminal-ops",
+        "token-budget-advisor",
+        "workspace-surface-audit"
+      ]
+    },
+    {
+      "name": "Research and knowledge",
+      "skills": [
+        "data-scraper-agent",
+        "deep-research",
+        "exa-search",
+        "knowledge-ops",
+        "market-research",
+        "research-ops"
+      ]
+    },
+    {
+      "name": "Writing, content and marketing",
+      "skills": [
+        "article-writing",
+        "brand-voice",
+        "connections-optimizer",
+        "content-engine",
+        "crosspost",
+        "investor-outreach",
+        "seo",
+        "social-graph-ranker",
+        "x-api"
+      ]
+    },
+    {
+      "name": "Video, media and design",
+      "skills": [
+        "fal-ai-media",
+        "frontend-slides",
+        "manim-video",
+        "remotion-video-creation",
+        "ui-demo",
+        "video-editing",
+        "videodb"
+      ]
+    },
+    {
+      "name": "Business and operations",
+      "skills": [
+        "automation-audit-ops",
+        "customer-billing-ops",
+        "ecc-tools-cost-audit",
+        "email-ops",
+        "finance-billing-ops",
+        "google-workspace-ops",
+        "investor-materials",
+        "lead-intelligence",
+        "messages-ops",
+        "nutrient-document-processing",
+        "product-capability",
+        "unified-notifications-ops",
+        "visa-doc-translate"
+      ]
+    },
+    {
+      "name": "Logistics, supply chain and healthcare",
+      "skills": [
+        "carrier-relationship-management",
+        "customs-trade-compliance",
+        "energy-procurement",
+        "healthcare-phi-compliance",
+        "hipaa-compliance",
+        "inventory-demand-planning",
+        "logistics-exception-management",
+        "production-scheduling",
+        "quality-nonconformance",
+        "returns-reverse-logistics"
+      ]
+    },
+    {
+      "name": "Data and infrastructure",
+      "skills": [
+        "clickhouse-io",
+        "dashboard-builder",
+        "database-migrations",
+        "deployment-patterns",
+        "docker-patterns",
+        "hf-cli",
+        "postgres-patterns"
+      ]
+    }
+  ]
+}
