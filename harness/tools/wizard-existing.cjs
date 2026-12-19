@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const A = require('./wizard-answers.cjs');
 const { PROVIDERS } = require('./install-options.cjs');
+const { planProfile } = require('./uninstall-profile.cjs');
 
 const PROFILE = path.join('.agents', 'coding-harness');
 const NAMES = { claude: 'Claude Code', codex: 'Codex' };
@@ -67,7 +68,7 @@ function updateCustomHomes(realHome, home, add) {
 /** Every install the wizard can see: the isolated profile and system-wide install of the real home, then saved custom homes. */
 function findInstalls(root, realHome) {
   const found = [isolatedInstall(root, realHome), systemInstall(root, realHome)];
-  for (const home of customHomes(realHome)) if (!same(home, realHome)) found.push(systemInstall(root, path.resolve(home)));
+  for (const home of customHomes(realHome).map(item => path.resolve(item))) if (!same(home, realHome)) found.push(isolatedInstall(root, home), systemInstall(root, home));
   return found.filter(Boolean);
 }
 
@@ -80,7 +81,7 @@ function describe(install) {
 }
 
 function locationOf(install, realHome) {
-  if (install.kind === 'isolated') return { where: 'isolated', home: '' };
+  if (install.kind === 'isolated') return { where: 'isolated', home: same(install.home, realHome) ? '' : install.home };
   return same(install.home, realHome) ? { where: 'system', home: '' } : { where: 'custom', home: install.home };
 }
 
@@ -98,7 +99,19 @@ function answersFor(install, root, realHome) {
 /** Can tools/uninstall.cjs undo this install? ok with the arguments and a plain summary, or ok false with the reason. */
 function uninstallPlan(install) {
   if (install.kind === 'isolated') {
-    return { ok: false, reason: `Cannot uninstall ${install.location}: no tool removes an isolated profile. tools/uninstall.cjs reads system-wide install records, and tools/detach-coding-profile.cjs only unlinks a system-wide install that sits beside a profile; neither deletes the profile folder. To remove it, close assistants started with its launchers and delete the folder yourself. Modify still works.` };
+    let plan;
+    try { plan = planProfile(install.home); } catch (error) { return { ok: false, reason: 'Cannot uninstall ' + install.location + ': ' + error.message }; }
+    const backups = path.join(install.home, '.agents', 'harness-backups');
+    return {
+      ok: true, tool: 'uninstall-profile', args: [install.home],
+      lines: [
+        `Uninstall the isolated coding profile ${install.location}.`,
+        `  Moves:    the whole profile folder (sessions, memory, projects, credential copies) to a new folder ending in -coding-harness under ${backups}`,
+        `  Removes:  ${plan.entries.length} IDE/assistant entries that point at it` + (plan.entries.length ? ` from ${plan.acp} (a copy is saved beside the moved folder)` : ''),
+        '  Deletes:  nothing. To restore, move the folder back' + (plan.entries.length ? ' and copy the saved acp.json over the current one.' : '.'),
+        '  Warning:  close running sessions that use the profile first; a locked file stops the move and nothing is changed.',
+      ],
+    };
   }
   const { record, recordFile, home } = install;
   if (record.restore && !fs.existsSync(record.restore)) {
@@ -107,7 +120,7 @@ function uninstallPlan(install) {
   const names = install.options.providers.map(name => '.' + name).join(' and ');
   const backups = path.join(home, '.agents', 'harness-backups');
   return {
-    ok: true, args: [home, recordFile],
+    ok: true, tool: 'uninstall', args: [home, recordFile],
     lines: [
       `Uninstall the system-wide install in ${home} (record ${recordFile}).`,
       `  Removes:  the harness links and files in ${names}; a settings file or folder in use is moved aside, not deleted.`,

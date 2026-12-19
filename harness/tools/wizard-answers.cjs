@@ -20,7 +20,7 @@ function defaultAnswers(root) {
 }
 
 /** Where the install goes: the user's home, or the folder named for a custom install. */
-const targetHome = answers => answers.where === 'custom' && answers.home ? path.resolve(answers.home) : os.homedir();
+const targetHome = answers => answers.where !== 'system' && answers.home ? path.resolve(answers.home) : os.homedir();
 const answersPath = answers => path.join(targetHome(answers), ANSWERS_FILE);
 
 /** Saved answers laid over the defaults; a value that no longer validates falls back to its default. */
@@ -62,7 +62,7 @@ function saveAnswers(answers) {
 function flagsFor(answers, root) {
   const flags = [], defaults = defaultEnv(root), claude = answers.providers.includes('claude');
   if (answers.where === 'isolated') flags.push('--isolated');
-  if (answers.where === 'custom') flags.push('--home', targetHome(answers));
+  if (answers.where === 'custom' || (answers.where === 'isolated' && answers.home)) flags.push('--home', targetHome(answers));
   if (answers.providers.length < PROVIDERS.length) flags.push('--providers', answers.providers.join(','));
   if (answers.excluded.length) flags.push('--exclude-skills', [...answers.excluded].sort().join(','));
   for (const key of ENV_KEYS) if (answers.env[key] !== defaults[key]) flags.push('--env', key + '=' + answers.env[key]);

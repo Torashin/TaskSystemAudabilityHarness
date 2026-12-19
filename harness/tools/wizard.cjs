@@ -40,7 +40,10 @@ async function stepWhere(p, answers) {
     ],
     def: kinds.indexOf(answers.where),
   });
+  const before = answers.where;
   answers.where = kinds[pick];
+  // A home folder belongs to a custom install or to the isolated profile that already used it.
+  if (answers.where === 'system' || (answers.where === 'isolated' && before !== 'isolated')) answers.home = '';
   if (answers.where !== 'custom') return;
   for (;;) {
     const reply = await p.ask(`Folder to use as the home${answers.home ? ` [${answers.home}]` : ''}: `);
@@ -63,7 +66,7 @@ async function stepProviders(p, answers) {
   answers.providers = sets[pick];
 }
 
-const where = answers => ({ system: 'system-wide in ' + os.homedir(), isolated: 'an isolated coding profile in ' + path.join(os.homedir(), '.agents', 'coding-harness'), custom: 'the home folder ' + answers.home }[answers.where]);
+const where = answers => ({ system: 'system-wide in ' + os.homedir(), isolated: 'an isolated coding profile in ' + path.join(A.targetHome(answers), '.agents', 'coding-harness'), custom: 'the home folder ' + answers.home }[answers.where]);
 
 function summary(p, answers, groups, flags, replacing) {
   const total = groups.sections.flatMap(section => section.skills).length;
@@ -79,7 +82,7 @@ function summary(p, answers, groups, flags, replacing) {
   for (const id of RULES_OFF) if (answers.disabledHooks.includes(id)) p.say(`  Warning: ${id} is off, so the task record rules are no longer enforced.`);
   if (replacing) {
     p.say('  Order:      1. uninstall the old install first, 2. install');
-    p.say('  Command 1:  ' + A.commandLine(replacing.plan.args, 'uninstall'));
+    p.say('  Command 1:  ' + A.commandLine(replacing.plan.args, replacing.plan.tool));
     p.say('  Command 2:  ' + A.commandLine(flags));
     p.say('\n' + replacing.plan.lines.join('\n'));
   } else p.say('  Command:    ' + A.commandLine(flags));
@@ -132,20 +135,20 @@ async function main(argv) {
       if (pick === 3) { p.say('Nothing was saved or installed.'); return 0; }
       if (pick === 1) { p.say('Saved answers to ' + A.saveAnswers(answers)); return 0; }
       if (args['dry-run']) {
-        if (replacing) p.say('Dry run, not run (uninstall first): ' + A.commandLine(replacing.plan.args, 'uninstall'));
+        if (replacing) p.say('Dry run, not run (uninstall first): ' + A.commandLine(replacing.plan.args, replacing.plan.tool));
         p.say('Dry run, not run: ' + A.commandLine(flags));
         return 0;
       }
       if (replacing) {
         if (!await confirm(p, 'uninstall the old install and then install')) return 0;
-        p.say('Running ' + A.commandLine(replacing.plan.args, 'uninstall') + '\n');
+        p.say('Running ' + A.commandLine(replacing.plan.args, replacing.plan.tool) + '\n');
         const code = runUninstall(replacing.plan, realHome, replacing.install);
         if (code) return code;
       }
       p.say('Saved answers to ' + A.saveAnswers(answers) + '\nRunning ' + A.commandLine(flags) + '\n');
       p.close();
       const code = install(flags, answers);
-      if (code === 0 && answers.where === 'custom') E.updateCustomHomes(realHome, A.targetHome(answers), true);
+      if (code === 0 && !E.same(A.targetHome(answers), realHome)) E.updateCustomHomes(realHome, A.targetHome(answers), true);
       return code;
     }
   } catch (error) {

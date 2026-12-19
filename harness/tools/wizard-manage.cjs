@@ -12,7 +12,7 @@ async function which(p, installs, verb) {
 }
 
 function runUninstall(plan, realHome, install) {
-  const result = spawnSync(process.execPath, [path.join(__dirname, 'uninstall.cjs'), ...plan.args], { stdio: ['ignore', 'inherit', 'inherit'] });
+  const result = spawnSync(process.execPath, [path.join(__dirname, plan.tool + '.cjs'), ...plan.args], { stdio: ['ignore', 'inherit', 'inherit'] });
   if (result.status !== 0) { console.log(`\nUninstall failed (exit code ${result.status ?? result.signal}). Nothing more was run.`); return result.status || 1; }
   console.log('\nUninstall finished (exit code 0).');
   if (!E.same(install.home, realHome)) E.updateCustomHomes(realHome, install.home, false);
@@ -49,9 +49,9 @@ async function manage(p, installs, { realHome, dryRun }) {
     if (!plan.ok) { p.say('\n' + plan.reason); continue; }
     if (pick === 1) return { action: 'replace', install, plan };
     p.say('\n' + plan.lines.join('\n'));
-    if (dryRun) { p.say('Dry run, not run: ' + A.commandLine(plan.args, 'uninstall')); return { action: 'exit', code: 0 }; }
+    if (dryRun) { p.say('Dry run, not run: ' + A.commandLine(plan.args, plan.tool)); return { action: 'exit', code: 0 }; }
     if (!await confirm(p, 'uninstall')) return { action: 'exit', code: 0 };
-    p.say('Running ' + A.commandLine(plan.args, 'uninstall') + '\n');
+    p.say('Running ' + A.commandLine(plan.args, plan.tool) + '\n');
     return { action: 'exit', code: runUninstall(plan, realHome, install) };
   }
 }

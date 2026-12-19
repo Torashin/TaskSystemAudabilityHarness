@@ -103,18 +103,97 @@ test('a system-wide install of the real home is found, and another copy of the h
   assert.match(wizard(other, home, ['5']).stdout, /\(Codex; another harness copy, .*harness-\d+\)/);
 });
 
-test('an isolated profile is found, Modify keeps its options and Uninstall is refused', () => {
+/** A profile install in a scratch home, with the IDE registrations coding-profile.cjs makes and one entry that is not ours. */
+function isolatedInstall(copy, home, args = ['--providers', 'claude']) {
+  fs.mkdirSync(home, { recursive: true });
+  install(copy, home, ['--isolated', ...args, ...(path.basename(home).startsWith('custom') ? ['--home', home] : [])]);
+  const profile = path.join(home, '.agents', 'coding-harness'), acp = path.join(home, '.jetbrains', 'acp.json');
+  const entry = (variable, sub) => ({ command: 'node', args: [path.join(profile, 'acp', sub)], env: { [variable]: path.join(profile, sub === 'c' ? '.codex' : '.claude') } });
+  const config = { agent_servers: { 'Codex (Harness)': entry('CODEX_HOME', 'c'), 'Claude Code (Harness)': entry('CLAUDE_CONFIG_DIR', 'k'), Other: { command: 'other', env: { CODEX_HOME: path.join(home, '.codex') } } }, other_setting: true };
+  fs.mkdirSync(path.dirname(acp), { recursive: true });
+  fs.writeFileSync(acp, JSON.stringify(config, null, 4));
+  fs.mkdirSync(path.join(profile, '.claude', 'projects'), { recursive: true });
+  fs.writeFileSync(path.join(profile, '.claude', 'projects', 'session.jsonl'), 'mine');
+  return { profile, acp, original: fs.readFileSync(acp, 'utf8') };
+}
+
+test('an isolated profile is found and Modify keeps its options', () => {
   const copy = copyHarness(), home = folder('isolated-home');
-  fs.mkdirSync(home);
-  install(copy, home, ['--isolated', '--providers', 'claude']);
+  isolatedInstall(copy, home);
   const modify = wizard(copy, home, ['1', '', '', '', '1']);
   assert.match(modify.stdout, /Isolated profile .*coding-harness \(Claude Code; this harness copy\)/);
   assert.equal(commandOf(modify), 'node tools/install.cjs --isolated --providers claude');
-  const uninstall = wizard(copy, home, ['3', '2', '5'], []);
-  assert.match(uninstall.stdout, /no tool removes an isolated profile/);
-  assert.doesNotMatch(uninstall.stdout, /Type yes/);
-  assert.ok(fs.existsSync(path.join(home, '.agents', 'coding-harness', '.claude')));
-  assert.match(wizard(copy, home, ['2', '5']).stdout, /no tool removes an isolated profile/);
+});
+
+test('uninstall-profile moves the whole profile aside and removes only its own registrations', () => {
+  const copy = copyHarness(), home = folder('tool-home'), { profile, acp, original } = isolatedInstall(copy, home);
+  const result = run(path.join(copy, 'tools', 'uninstall-profile.cjs'), [home], { home });
+  assert.equal(result.status, 0, result.stderr);
+  const summary = JSON.parse(result.stdout);
+  assert.deepEqual(summary.removedEntries.map(item => item.name).sort(), ['Claude Code (Harness)', 'Codex (Harness)']);
+  assert.equal(fs.existsSync(profile), false);
+  assert.equal(fs.readFileSync(path.join(summary.movedTo, '.claude', 'projects', 'session.jsonl'), 'utf8'), 'mine');
+  assert.equal(fs.readFileSync(path.join(summary.backup, 'acp.json'), 'utf8'), original);
+  const left = JSON.parse(fs.readFileSync(acp, 'utf8'));
+  assert.deepEqual(Object.keys(left.agent_servers), ['Other']);
+  assert.equal(left.other_setting, true);
+  assert.match(path.basename(summary.backup), /-coding-harness$/);
+  const again = run(path.join(copy, 'tools', 'uninstall-profile.cjs'), [home], { home });
+  assert.equal(again.status, 1);
+  assert.match(again.stderr, /No isolated profile at .*nothing to undo/);
+});
+
+test('uninstall-profile puts the registration file back when the folder cannot move', () => {
+  const copy = copyHarness(), home = folder('locked-home'), { profile, acp, original } = isolatedInstall(copy, home);
+  const { uninstallProfile } = require(path.join(copy, 'tools', 'uninstall-profile.cjs'));
+  const rename = fs.renameSync;
+  fs.renameSync = () => { throw new Error('EBUSY: resource busy or locked'); };
+  try { assert.throws(() => uninstallProfile(home), /could not be moved \(EBUSY.*nothing was changed/); } finally { fs.renameSync = rename; }
+  assert.equal(fs.readFileSync(acp, 'utf8'), original);
+  assert.ok(fs.existsSync(path.join(profile, '.claude')));
+  assert.deepEqual(fs.readdirSync(path.join(home, '.agents', 'harness-backups')), []);
+});
+
+test('the wizard uninstalls an isolated profile after yes and shows what it does first', () => {
+  const copy = copyHarness(), home = folder('wizard-isolated'), { profile, acp } = isolatedInstall(copy, home);
+  const summary = wizard(copy, home, ['3']);
+  assert.match(summary.stdout, /Moves: .*whole profile folder.*-coding-harness/);
+  assert.match(summary.stdout, /Removes: {2}2 IDE\/assistant entries that point at it/);
+  assert.match(summary.stdout, /Deletes: {2}nothing\. To restore, move the folder back/);
+  assert.match(summary.stdout, /Warning: {2}close running sessions/);
+  assert.match(commandOf(summary), /^node tools\/uninstall-profile\.cjs /);
+  assert.ok(fs.existsSync(profile));
+  assert.match(wizard(copy, home, ['3', 'no'], []).stdout, /Cancelled/);
+  assert.ok(fs.existsSync(profile));
+  const done = wizard(copy, home, ['3', 'yes'], []);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.match(done.stdout, /Uninstall finished \(exit code 0\)/);
+  assert.equal(fs.existsSync(profile), false);
+  assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(acp, 'utf8')).agent_servers), ['Other']);
+});
+
+test('Replace of an isolated profile uninstalls it, then installs a fresh one', () => {
+  const copy = copyHarness(), home = folder('replace-isolated'), { profile } = isolatedInstall(copy, home);
+  const dry = wizard(copy, home, ['2', '', '', '', '', '1']);
+  assert.ok(dry.stdout.indexOf('Command 1:  node tools/uninstall-profile.cjs') < dry.stdout.indexOf('Command 2:  node tools/install.cjs --isolated'));
+  assert.equal(commandOf(dry), 'node tools/install.cjs --isolated');
+  assert.ok(fs.existsSync(profile));
+  const result = wizard(copy, home, ['2', '', '', '', '', '1', 'yes'], []);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.ok(result.stdout.indexOf('Uninstall finished') < result.stdout.indexOf('Install finished'));
+  assert.ok(fs.readdirSync(path.join(home, '.agents', 'harness-backups')).some(name => name.endsWith('-coding-harness')));
+  assert.equal(fs.existsSync(path.join(profile, '.claude', 'projects')), false, 'the new profile starts clean');
+  assert.ok(fs.existsSync(path.join(profile, '.codex', 'task-system')), 'defaults install both assistants');
+});
+
+test('an isolated profile in a saved custom home is found and kept by Modify', () => {
+  const copy = copyHarness(), home = folder('real-home'), custom = folder('custom-isolated');
+  isolatedInstall(copy, custom);
+  fs.mkdirSync(path.join(home, '.agents'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.agents', 'harness-wizard.json'), JSON.stringify({ customHomes: [custom] }));
+  const result = wizard(copy, home, ['1', '', '', '', '1']);
+  assert.match(result.stdout, /Isolated profile .*custom-isolated-\d+.*coding-harness/);
+  assert.equal(commandOf(result), `node tools/install.cjs --isolated --home ${custom} --providers claude`);
 });
 
 test('Replace shows the uninstall before the install in a dry run', () => {

@@ -46,7 +46,7 @@ For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks four 
 
 Answers are saved to `<home>/.agents/harness-wizard.json` and pre-fill the next run; `--answers <file>` loads another file, `--dry-run` prints the command without running it, and `--help` prints usage. Every `install.cjs` flag stays available for scripts.
 
-When the wizard finds an install (your system-wide one, an isolated profile, or a custom home it installed into before), its first screen lists them and offers Modify (the steps start from that install's options), Replace (uninstall, then install from defaults) or Uninstall (after you type `yes`; it runs `uninstall.cjs` and refuses when the record or its backup is missing). No tool removes an isolated profile, so the wizard refuses to uninstall or replace one.
+When the wizard finds an install (your system-wide one, an isolated profile, or a custom home it installed into before), its first screen lists them and offers Modify (the steps start from that install's options), Replace (uninstall, then install from defaults) or Uninstall (after you type `yes`; it runs `uninstall.cjs` and refuses when the record or its backup is missing). Uninstalling an isolated profile runs `tools/uninstall-profile.cjs`, which moves the whole profile folder into `<home>/.agents/harness-backups/<time>-coding-harness` and removes the IDE agent entries that point at it; nothing is deleted.
 
 You need Git, Node.js (tested on 22) and Claude Code, Codex or both. On Windows, macOS or Linux, check out the revision containing this guide on the same filesystem as your home folder so the installer can create hard links. Run these commands from the top of the checkout.
 
