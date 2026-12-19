@@ -3,10 +3,10 @@
 <!-- task.js board: start. begin, finish and adopt rewrite this section from the record folders; edits inside it are lost. -->
 ## Records (kept current by task.js)
 
-In progress:
-- [134](open/134_add_starting_sets_and_a_language_picker_to_the_wiz.md) Add starting sets and a language picker to the wizard's skills step (session 1d3ec17e, begun 2026-12-19 18:18)
+In progress: none.
 
-Finished, newest first (25 of 108 in done/):
+Finished, newest first (25 of 109 in done/):
+- [134](done/134_add_starting_sets_and_a_language_picker_to_the_wiz.md) Add starting sets and a language picker to the wizard's skills step (2026-12-19 18:22)
 - [133](done/133_show_typed_answers_in_the_install_wizard.md) Show typed answers in the install wizard (2026-12-19 16:10)
 - [132](done/132_give_each_assistant_its_own_skills_and_group_wizar.md) Give each assistant its own skills and group wizard skills by source (2026-12-19 15:49)
 - [131](done/131_make_the_existing_install_menu_say_plainly_what_ea.md) Make the existing-install menu say plainly what each choice does (2026-12-19 14:30)
@@ -31,7 +31,6 @@ Finished, newest first (25 of 108 in done/):
 - [120](done/120_register_jetbrains_harness_agents_from_a_stable_ad.md) Register JetBrains harness agents from a stable adapter folder (2026-12-12)
 - [111](done/111_select_and_rehearse_multi_agent_problems_for_full.md) Select and rehearse multi-agent problems for FULL (2026-12-12)
 - [110](done/110_fix_finish_guidance_and_result_links_and_validate_.md) Fix finish guidance and result links and validate the first FULL problem (2026-12-12)
-- [109](done/109_run_quick_against_deployed_and_review_the_candidat.md) Run QUICK against deployed and review the candidate (2026-12-12)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->
