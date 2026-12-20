@@ -1,7 +1,7 @@
 'use strict';
 // The two shortcuts before the section list in the harness-skills step: a starting set and a language picker.
 // Both edit the same `selected` set that the section screens use, so fine-tuning afterwards just works.
-const { choose, parseNumbers } = require('./wizard-ui.cjs');
+const { choose, parseNumbers, tickHelp } = require('./wizard-ui.cjs');
 
 const total = (p, selected, all) => p.say(`\nHarness skills: ${all.filter(name => selected.has(name)).length} of ${all.length} will be installed.`);
 
@@ -27,7 +27,9 @@ async function languagePicker(p, selected, all, groups) {
       const count = language.skills.filter(name => selected.has(name)).length;
       p.say(`${String(i + 1).padStart(3)}. [${count === language.skills.length ? 'x' : count ? '~' : ' '}] ${language.name} (${count}/${language.skills.length})`);
     });
-    const reply = (await p.ask('Numbers to toggle (3, 4 5, 3-7), a = all, n = none, Enter = next: ')).toLowerCase();
+    p.say('[x] all installed, [~] some, [ ] none.');
+    tickHelp(p);
+    const reply = (await p.ask('Your choice: ')).toLowerCase();
     if (reply === '') return;
     if (reply === 'a') { languages.forEach(language => language.skills.forEach(name => selected.add(name))); continue; }
     if (reply === 'n') { languages.forEach(language => language.skills.forEach(name => selected.delete(name))); continue; }

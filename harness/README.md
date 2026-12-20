@@ -45,6 +45,33 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (19 December 2026, task 137): 59 skills and commands removed; install only what you pick.**
+- Deleted 30 skills, 29 commands and their 29 Codex copies. The skill review of 19 December 2026 marked
+  them for removal: the 28 retired in task 135, 7 commands that only redirected to a skill, 4 that manage
+  the ECC bundle itself, `dmux-workflows` (needs tmux) and 19 not about coding (logistics, investor,
+  social media, billing). `core/skills.json` loses its `nameOnly`, `retired` and `retiredWhy` fields.
+- An installed skill is now listed with its description for both assistants, so the model can tell when
+  to use it. A skill left out is not linked. An installed command runs by `/<name>` only; a command left out
+  is `off`. Before, every installed skill was hidden and ran only when typed.
+- New `install.cjs --skills a,b`: install only those skills, plus `experiment-queue`. The wizard's first
+  install selects only `experiment-queue` and writes `--skills experiment-queue`; its "Minimal" set is now
+  "Only what the harness needs". A plain `install.cjs` still installs every skill.
+- Tests: `test_install_options.js`, `test_install_profile.js`, `test_install_skill_visibility.js`,
+  `test_wizard.js`, `test_wizard_existing.js`.
+
+**Not yet tagged (19 December 2026, task 135): skill tiers, also in the isolated profile.**
+- `core/skills.json` has four tiers, applied by `tools/skill-visibility.cjs`: `listed` (shown in full),
+  `nameOnly` (Claude shows the name alone; Codex lists it), `retired` (not installed; Claude's override
+  for a retired command is `off`) and everything else (hidden from the model, still run by `/<name>`).
+- `install.cjs --isolated` now writes the same Claude `skillOverrides` and Codex `skills.config` entries
+  as a system-wide install. It records them in `<profile>/harness-skill-visibility.json`, so a reinstall
+  retires only its own. Before this, the isolated profile listed all 240 harness skills.
+- Claude's catalogue no longer links the 83 `source-command-*` folders, the Codex copies of `commands/`.
+- 28 folders are retired: 6 skills and the Codex copies of 22 commands. Each needs a script, hook,
+  binary or skill this harness does not ship (`retiredWhy`). The wizard no longer offers them.
+- Live check in the profile: a Claude session listed 51 skills, `experiment-queue` the only harness
+  one, against about 340 before. Tests: `test_install_skill_visibility.js`, `test_install_profile.js`, `test_wizard.js`.
+
 **Not yet tagged (27 November 2026, task 55 of the study repository): board text only when it is news.**
 - A reader is a session in `queue/LANE` or holding an item record. At session start, compaction,
   resume, `queue lane` and a reader's first tool call it gets the queue's state in at most 1,024 bytes

@@ -165,22 +165,13 @@ Status: READY FOR REVIEW
 ## Integration Patterns
 
 ### Pre-Implementation
-```
-/eval define feature-name
-```
-Creates eval definition file at `.claude/evals/feature-name.md`
+Define the evals for the feature. Create the eval definition file at `.claude/evals/feature-name.md`
 
 ### During Implementation
-```
-/eval check feature-name
-```
-Runs current evals and reports status
+Run the current evals for the feature and report status
 
 ### Post-Implementation
-```
-/eval report feature-name
-```
-Generates full eval report
+Generate the full eval report for the feature
 
 ## Eval Storage
 
@@ -225,7 +216,7 @@ Regression Evals:
 [Write code]
 
 ### Phase 3: Evaluate
-Run: /eval check add-authentication
+Run the current evals for add-authentication
 
 ### Phase 4: Report
 EVAL REPORT: add-authentication

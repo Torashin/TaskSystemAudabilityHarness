@@ -48,7 +48,7 @@ test('with no install the first screen is the usual Step 1', () => {
   const result = wizard(HARNESS, home, ['', '', '', '', '1']);
   assert.doesNotMatch(result.stdout, /Existing installs/);
   assert.match(result.stdout, /Step 1 of 4\. Where should the harness be installed\?/);
-  assert.equal(commandOf(result), 'node tools/install.cjs');
+  assert.equal(commandOf(result), 'node tools/install.cjs --skills experiment-queue');
 });
 
 test('a saved custom home with an install is listed, and Modify keeps its options', () => {
@@ -176,7 +176,7 @@ test('Replace of an isolated profile uninstalls it, then installs a fresh one', 
   const copy = copyHarness(), home = folder('replace-isolated'), { profile } = isolatedInstall(copy, home);
   const dry = wizard(copy, home, ['2', '', '', '', '', '1']);
   assert.ok(dry.stdout.indexOf('Command 1:  node tools/uninstall-profile.cjs') < dry.stdout.indexOf('Command 2:  node tools/install.cjs --isolated'));
-  assert.equal(commandOf(dry), 'node tools/install.cjs --isolated');
+  assert.equal(commandOf(dry), 'node tools/install.cjs --isolated --skills experiment-queue');
   assert.ok(fs.existsSync(profile));
   const result = wizard(copy, home, ['2', '', '', '', '', '1', 'yes'], []);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -201,7 +201,7 @@ test('Replace shows the uninstall before the install in a dry run', () => {
   const result = wizard(copy, home, ['2', '', '', '', '', '', '1']);
   assert.ok(result.stdout.indexOf('Command 1:') < result.stdout.indexOf('Command 2:'));
   assert.ok(result.stdout.indexOf('Dry run, not run (uninstall first): node tools/uninstall.cjs') < result.stdout.indexOf('Dry run, not run: node tools/install.cjs'));
-  assert.equal(commandOf(result), `node tools/install.cjs --home ${custom}`, 'defaults, not the old options');
+  assert.equal(commandOf(result), `node tools/install.cjs --home ${custom} --skills experiment-queue`, 'defaults, not the old options');
 });
 
 test('Replace uninstalls first, then installs from defaults', () => {
@@ -211,7 +211,7 @@ test('Replace uninstalls first, then installs from defaults', () => {
   assert.ok(result.stdout.indexOf('Uninstall finished') < result.stdout.indexOf('Install finished'));
   assert.ok(fs.readdirSync(path.join(custom, '.agents', 'harness-backups')).some(name => name.endsWith('-uninstall')));
   assert.ok(fs.existsSync(path.join(custom, '.codex', 'task-system')), 'defaults install both assistants');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(custom, '.agents', 'harness-installation.json'), 'utf8')).excludeSkills.length, 0);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(custom, '.agents', 'harness-installation.json'), 'utf8')).excludeSkills.includes('tdd-workflow'), true, 'the default installs only experiment-queue');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.agents', 'harness-wizard.json'), 'utf8')).customHomes, [custom]);
   const declined = wizard(copy, home, ['2', '', '', '', '', '', '1', 'no'], []);
   assert.match(declined.stdout, /Cancelled/);

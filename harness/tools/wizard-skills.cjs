@@ -1,8 +1,14 @@
 'use strict';
-// The wizard's skills step: a menu of skill sources. The harness's own skills open as sections with a list
-// of skills to toggle; the claude.ai skills open as a list that sets which of them Codex also sees.
-const { parseNumbers, shorten } = require('./wizard-ui.cjs');
+const { choose, parseNumbers, tickHelp, shorten } = require('./wizard-ui.cjs');
 const { startFrom, languagePicker } = require('./wizard-skill-sets.cjs');
+const { COMMAND_PREFIX } = require('./skill-visibility.cjs');
+
+function harnessSelection(all, excluded) {
+  const selected = all.filter(name => !excluded.includes(name));
+  const commands = selected.filter(name => name.startsWith(COMMAND_PREFIX)).length;
+  const skills = selected.length - commands;
+  return `${skills} skill${skills === 1 ? '' : 's'} and ${commands} slash command${commands === 1 ? '' : 's'}`;
+}
 
 /** Open one section: numbers toggle skills, a selects all, n none, Enter goes back. */
 async function sectionMenu(p, section, selected, groups) {
@@ -12,7 +18,9 @@ async function sectionMenu(p, section, selected, groups) {
       const mark = groups.locked.has(name) ? '[locked]' : selected.has(name) ? '[x]' : '[ ]';
       p.say(`${String(i + 1).padStart(3)}. ${mark} ${name} — ${shorten(groups.describe(name), 60)}`);
     });
-    const reply = (await p.ask('Numbers to toggle (3, 4 5, 3-7), a = all, n = none, Enter = back: ')).toLowerCase();
+    p.say('[x] will be installed, [ ] will not.');
+    tickHelp(p);
+    const reply = (await p.ask('Your choice: ')).toLowerCase();
     if (reply === '') return;
     if (reply === 'a') { section.skills.forEach(name => selected.add(name)); continue; }
     if (reply === 'n') { section.skills.forEach(name => { if (!groups.locked.has(name)) selected.delete(name); }); continue; }
@@ -41,7 +49,8 @@ async function harnessSkills(p, answers, groups) {
       const count = section.skills.filter(name => selected.has(name)).length;
       p.say(`${String(i + 1).padStart(3)}. [${count === section.skills.length ? 'x' : count ? '~' : ' '}] ${section.name} (${count}/${section.skills.length})`);
     });
-    const reply = (await p.ask('Section number to open, a = select all, n = select none, Enter = back: ')).toLowerCase();
+    p.say('Type a section number to open it. a = all, n = none, Enter = done.');
+    const reply = (await p.ask('Your choice: ')).toLowerCase();
     if (reply === '') break;
     if (reply === 'a') { all.forEach(name => selected.add(name)); continue; }
     if (reply === 'n') { all.forEach(name => { if (!groups.locked.has(name)) selected.delete(name); }); continue; }
@@ -58,7 +67,9 @@ async function syncedMenu(p, answers, names) {
     p.say('\nYour claude.ai skills');
     p.say('These come from the Claude app. Claude Code always has them; tick the ones Codex should also see. New skills reach Codex automatically only while all are shared.');
     names.forEach((skill, i) => p.say(`${String(i + 1).padStart(3)}. [${withheld.has(skill.name) ? ' ' : 'x'}] ${skill.name} — ${shorten(skill.description, 60)}`));
-    const reply = (await p.ask('Numbers to toggle (3, 4 5, 3-7), a = share all, n = share none, Enter = back: ')).toLowerCase();
+    p.say('[x] Codex can use it, [ ] only Claude Code can.');
+    tickHelp(p);
+    const reply = (await p.ask('Your choice: ')).toLowerCase();
     if (reply === '') break;
     if (reply === 'a') { withheld.clear(); continue; }
     if (reply === 'n') { names.forEach(skill => withheld.add(skill.name)); continue; }
@@ -72,36 +83,27 @@ async function syncedMenu(p, answers, names) {
   answers.withholdSynced = [...withheld].sort();
 }
 
-const NAMES = { claude: 'Claude Code', codex: 'Codex' };
-/** "Claude Code and Codex", or "Claude Code only" when the install covers one assistant. */
-const who = providers => providers.length > 1 ? 'Claude Code and Codex' : NAMES[providers[0]] + ' only';
-
-/** The skills step: one line per source that matters for the chosen assistants. Sources come from synced-skills.cjs. */
 async function skillsStep(p, answers, groups, sources) {
   const all = groups.sections.flatMap(section => section.skills);
   const claude = answers.providers.includes('claude'), codex = answers.providers.includes('codex');
   const synced = claude ? sources.synced.skills.filter((skill, i, list) => list.findIndex(other => other.name === skill.name) === i) : [];
   answers.withholdSynced = answers.withholdSynced.filter(name => synced.some(skill => skill.name === name));
   for (;;) {
-    const kept = all.length - answers.excluded.length;
-    const open = [];
-    p.say('\nSkills by source. A line with a number opens that source.');
-    open.push(() => harnessSkills(p, answers, groups));
-    p.say(`${String(open.length).padStart(3)}. Harness skills — ${who(answers.providers)} — ${kept} of ${all.length}`);
-    if (claude && !synced.length) p.say('     Your claude.ai skills — none synced yet');
-    else if (claude && !codex) p.say(`     Your claude.ai skills — Claude Code only — ${synced.length}, always on`);
-    else if (claude) {
-      open.push(() => syncedMenu(p, answers, synced));
-      p.say(`${String(open.length).padStart(3)}. Your claude.ai skills — Claude Code always; Codex: ${synced.length - answers.withholdSynced.length} of ${synced.length} shared`);
-    }
-    if (codex) p.say(`     Codex built-in skills — Codex only — ${sources.builtins.names.length ? sources.builtins.names.length + ', always on' : 'Codex adds its own'}`);
-    if (answers.where !== 'isolated') p.say(`     Superpowers — ${who(answers.providers)} — set in Settings`);
-    if (sources.backup.names.length) p.say(`     Skills from before the harness — in the backup at ${sources.backup.dir}, not installed: ${sources.backup.names.join(', ')}`);
-    const reply = await p.ask('Number to open, Enter = continue: ');
-    if (reply === '') return;
-    if (!/^\d+$/.test(reply) || reply < 1 || reply > open.length) { p.say(`Type ${open.length === 1 ? '1' : 'a number from 1 to ' + open.length}, or press Enter.`); continue; }
-    await open[reply - 1]();
+    const options = [{
+      label: 'Choose harness skills and slash commands',
+      hint: `Selected: ${harnessSelection(all, answers.excluded)}. Includes the required experiment-queue skill.`,
+    }];
+    if (codex && synced.length) options.push({
+      label: 'Choose which of your Claude skills Codex can use',
+      hint: `Codex will get ${synced.length - answers.withholdSynced.length} of ${synced.length}. Claude Code keeps all ${synced.length}.`,
+    });
+    options.push({ label: 'Continue with these choices' });
+    const next = options.length - 1;
+    const pick = await choose(p, { title: '\nStep 2 of 4. Choose skills', options, def: next });
+    if (pick === next) return;
+    if (pick === 0) await harnessSkills(p, answers, groups);
+    else await syncedMenu(p, answers, synced);
   }
 }
 
-module.exports = { skillsStep, who };
+module.exports = { harnessSelection, skillsStep };

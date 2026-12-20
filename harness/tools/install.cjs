@@ -11,6 +11,7 @@ if (parsed.help) { console.log(HELP); process.exit(0); }
 const { options, positional, providers, excludeSkills, withholdSynced, envOverrides, outputStyle } = parsed;
 const wants = name => providers.includes(name);
 const { installCatalogs } = require('./install-skills.cjs');
+const visibility = require('./skill-visibility.cjs');
 const version = options.version;
 const home = path.resolve(options.home || positional.shift() || require('node:os').homedir());
 if (options.isolated) {
@@ -26,8 +27,36 @@ if (options.isolated) {
   let backup;
   try { backup = require('./coding-profile.cjs').upgrade(home, profile, root, choices); } catch (error) { catalogs.undo(); throw error; }
   const chosen = providers.length < 2 || excludeSkills.length || withholdSynced.length || Object.keys(envOverrides).length || outputStyle;
-  console.log(JSON.stringify({ installed: root, profile, mode: 'isolated', backup, ...(chosen && { providers, excludeSkills, withholdSynced, env: envOverrides }) }));
-  process.exit(0);
+  profileVisibility(profile).then(() => {
+    console.log(JSON.stringify({ installed: root, profile, mode: 'isolated', backup, ...(chosen && { providers, excludeSkills, withholdSynced, env: envOverrides }) }));
+  }, error => { console.error(error.message); process.exitCode = 1; });
+  return;
+}
+// The profile gets the system-wide listing rule. Its record names the entries this install set, so the next one retires only those.
+async function profileVisibility(profile) {
+  const record = path.join(profile, 'harness-skill-visibility.json');
+  const previous = fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')) : {};
+  // An assistant left out of this install keeps its entry; each part is recorded as soon as its file is written.
+  const next = { ...previous };
+  const save = () => fs.writeFileSync(record, JSON.stringify(next, null, 2) + '\n');
+  if (wants('claude')) {
+    const file = path.join(profile, '.claude', 'settings.json');
+    const settings = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const wanted = visibility.wantedOverrides(root, excludeSkills);
+    settings.skillOverrides = visibility.mergeOverrides(settings.skillOverrides, previous.claude || [], wanted);
+    fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
+    next.claude = Object.keys(wanted);
+    save();
+  }
+  if (wants('codex')) {
+    const file = path.join(profile, '.codex', 'config.toml');
+    const config = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const result = await require('./install-skill-config.cjs').installerConfig(home, config, visibility.codexListed(root, excludeSkills), previous.codex || [],
+      path.join(root, 'skills'), excludeSkills, path.join(profile, '.codex', 'skills'));
+    fs.writeFileSync(file, result.text);
+    next.codex = result.owned;
+    save();
+  }
 }
 const primaryRecord = path.join(root, 'installation.json');
 const primaryHome = fs.existsSync(primaryRecord) && JSON.parse(fs.readFileSync(primaryRecord, 'utf8')).home;
@@ -94,21 +123,10 @@ function saveConfig(file, content) {
   } else undo.push(() => removeBinding(file));
   fs.writeFileSync(file, content);
 }
-// core/skills.json says which skills and commands stay listed in every chat; the rest run by /<name>.
-const HIDDEN = 'user-invocable-only';
-const profile = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
-function hiddenNames() {
-  const keep = new Set([...profile.listed, ...profile.stockSkills]);
-  const skills = fs.readdirSync(path.join(root, 'skills')).filter(name => !excludeSkills.includes(name) && fs.existsSync(path.join(root, 'skills', name, 'SKILL.md')));
-  const commands = fs.readdirSync(path.join(root, 'commands')).filter(name => name.endsWith('.md')).map(name => name.slice(0, -3));
-  return [...new Set([...skills, ...commands])].filter(name => !keep.has(name)).sort();
-}
-/** The owner's overrides kept, a previous install's unchanged ones retired, then this install's added. */
+const hiddenNames = () => Object.keys(visibility.wantedOverrides(root, excludeSkills));
 function skillOverrides(current = {}) {
   const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')).skillOverrides || [] : [];
-  const next = Object.fromEntries(Object.entries(current).filter(([name, value]) => !(previous.includes(name) && value === HIDDEN)));
-  for (const name of hiddenNames()) next[name] ??= HIDDEN;
-  return next;
+  return visibility.mergeOverrides(current, previous, visibility.wantedOverrides(root, excludeSkills));
 }
 async function install() {
   const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
@@ -183,7 +201,7 @@ async function install() {
     const header = firstTable < 0 ? config : config.slice(0, firstTable);
     config = header.replace(/^[ \t]*(?:project_doc_max_bytes|"project_doc_max_bytes"|'project_doc_max_bytes')\s*=[^\r\n]*(?:\r?\n|$)/gm, '') + (firstTable < 0 ? '' : config.slice(firstTable));
     config = 'project_doc_max_bytes = 131072\n' + config;
-    codexSkills = await require('./install-skill-config.cjs').installerConfig(home, config, profile.listed, sameHome ? previous.codexSkills || [] : [], sourceSkills, excludeSkills);
+    codexSkills = await require('./install-skill-config.cjs').installerConfig(home, config, visibility.codexListed(root, excludeSkills), sameHome ? previous.codexSkills || [] : [], sourceSkills, excludeSkills);
     saveConfig(configFile, codexSkills.text);
   }
   fs.mkdirSync(backup, { recursive: true });

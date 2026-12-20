@@ -1,6 +1,6 @@
 'use strict';
-// Skills by source: each assistant has its own catalogue, the claude.ai synced skills live in Claude's
-// catalogue and Codex shares them, and the wizard groups skills by source. Every install goes into a scratch
+// Claude and Codex have separate catalogues. The wizard lets you choose which claude.ai skills Codex
+// gets from Claude's catalogue. Every install goes into a scratch
 // home from a scratch copy of the harness that holds fake synced skills (bucket1/alpha, beta, gamma) and a
 // fake Codex .system; HOME and USERPROFILE point at scratch, so the real home and harness are never touched.
 // Run: node --test task-system/tests/test_skill_sources.js
@@ -20,7 +20,7 @@ const skill = (dir, name) => { fs.mkdirSync(path.join(dir, name), { recursive: t
 /** A copy of the harness that holds synced skills and a Codex .system, as the owner's installed folder does. */
 function harnessCopy() {
   const copy = folder('harness');
-  fs.cpSync(path.resolve(__dirname, '..', '..'), copy, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json)$/.test(from) });
+  fs.cpSync(path.resolve(__dirname, '..', '..'), copy, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json|synced|\.system)$/.test(from) });
   for (const name of ['alpha', 'beta', 'gamma']) skill(path.join(copy, 'skills/synced/bucket1'), name);
   fs.writeFileSync(path.join(copy, 'skills/synced/bucket1/manifest.json'), '{}');
   skill(path.join(copy, 'skills/.system'), 'builtin-a');
@@ -152,16 +152,20 @@ fs.writeFileSync(path.join(WIZARD_HOME, '.agents/harness-backups/2026-01-01T00-0
 const wizardWith = lines => spawnSync(process.execPath, [path.join(HARNESS, 'tools/wizard.cjs'), '--dry-run'], { input: lines.join('\n') + '\n', env: { ...process.env, HOME: WIZARD_HOME, USERPROFILE: WIZARD_HOME }, encoding: 'utf8', windowsHide: true, timeout: 300000 });
 const command = result => (/^Dry run, not run: (.*)$/m.exec(result.stdout) || [])[1];
 
-test('wizard: the skills step lists each source and which assistant gets it', () => {
+test('wizard: the skills step shows actions and the summary shows what each assistant gets', () => {
   const result = wizardWith(['', '', '', '', '1']);
-  assert.match(result.stdout, / {2}1\. Harness skills — Claude Code and Codex — \d+ of \d+/);
-  assert.match(result.stdout, / {2}2\. Your claude\.ai skills — Claude Code always; Codex: 3 of 3 shared/);
-  assert.match(result.stdout, /Codex built-in skills — Codex only — 1, always on/);
-  assert.match(result.stdout, /Superpowers — Claude Code and Codex — set in Settings/);
-  assert.match(result.stdout, /Skills from before the harness — in the backup at .*2026-01-01T00-00-00-000Z, not installed: old-skill/);
-  assert.match(result.stdout, /Claude Code gets \d+ harness \+ 3 claude\.ai = \d+/);
-  assert.match(result.stdout, /Codex gets \d+ harness \+ 3 claude\.ai \+ 1 built-in = \d+/);
-  assert.equal(command(result), 'node tools/install.cjs');
+  const step = result.stdout.split('Step 2 of 4. Choose skills')[1].split('Step 3 of 4. Settings')[0];
+  assert.match(step, /1\. Choose harness skills and slash commands/);
+  assert.match(step, /Selected: 1 skill and 0 slash commands\. Includes the required experiment-queue skill\./);
+  assert.match(step, /2\. Choose which of your Claude skills Codex can use/);
+  assert.match(step, /Codex will get 3 of 3\. Claude Code keeps all 3\./);
+  assert.match(step, /3\. Continue with these choices\r?\nChoose 1-3 \[3\]/);
+  assert.doesNotMatch(step, /built-in|Superpowers|backup/);
+  assert.match(result.stdout, /Claude Code keeps your 3 claude\.ai skills\./);
+  assert.match(result.stdout, /Codex gets 3 of your 3 claude\.ai skills\./);
+  assert.match(result.stdout, /Codex keeps its built-in skills\./);
+  assert.match(result.stdout, /Earlier skills are still backed up in .*2026-01-01T00-00-00-000Z/);
+  assert.equal(command(result), 'node tools/install.cjs --skills experiment-queue');
 });
 
 test('wizard: untick a synced skill and the command withholds it; a, n and all', () => {
@@ -169,33 +173,36 @@ test('wizard: untick a synced skill and the command withholds it; a, n and all',
   const one = wizardWith(['', '', '2', '2', '', '', '', '1']);
   assert.match(one.stdout, header);
   assert.match(one.stdout, / {2}2\. \[ \] beta — The beta skill\./);
-  assert.match(one.stdout, /Codex: 2 of 3 shared/);
-  assert.equal(command(one), 'node tools/install.cjs --codex-withhold-synced beta');
+  assert.match(one.stdout, /Codex will get 2 of 3\./);
+  assert.equal(command(one), 'node tools/install.cjs --skills experiment-queue --codex-withhold-synced beta');
   const some = wizardWith(['', '', '2', '1 3', '', '', '', '1']);
-  assert.equal(command(some), 'node tools/install.cjs --codex-withhold-synced alpha,gamma');
+  assert.equal(command(some), 'node tools/install.cjs --skills experiment-queue --codex-withhold-synced alpha,gamma');
   const none = wizardWith(['', '', '2', 'n', '', '', '', '1']);
-  assert.equal(command(none), 'node tools/install.cjs --codex-withhold-synced all');
+  assert.equal(command(none), 'node tools/install.cjs --skills experiment-queue --codex-withhold-synced all');
   const back = wizardWith(['', '', '2', 'n', 'a', '', '', '', '1']);
-  assert.equal(command(back), 'node tools/install.cjs');
+  assert.equal(command(back), 'node tools/install.cjs --skills experiment-queue');
 });
 
 test('wizard: a Claude-only install hides the Codex lines, and a Codex-only install hides the claude.ai skills', () => {
   const claude = wizardWith(['', '2', '', '', '1']);
-  assert.match(claude.stdout, /Harness skills — Claude Code only/);
-  assert.match(claude.stdout, /Your claude\.ai skills — Claude Code only — 3, always on/);
-  assert.doesNotMatch(claude.stdout, /Codex built-in|Codex gets|Codex: \d/);
-  assert.equal(command(claude), 'node tools/install.cjs --providers claude');
+  assert.match(claude.stdout, /1\. Choose harness skills and slash commands/);
+  assert.match(claude.stdout, /Claude Code keeps your 3 claude\.ai skills\./);
+  assert.doesNotMatch(claude.stdout, /Codex keeps|Codex gets|Codex can use/);
+  assert.equal(command(claude), 'node tools/install.cjs --providers claude --skills experiment-queue');
   const codex = wizardWith(['', '3', '', '', '1']);
-  assert.match(codex.stdout, /Codex built-in skills — Codex only/);
+  assert.match(codex.stdout, /Codex keeps its built-in skills\./);
   assert.doesNotMatch(codex.stdout, /claude\.ai skills|Claude Code gets/);
-  assert.equal(command(codex), 'node tools/install.cjs --providers codex');
+  assert.equal(command(codex), 'node tools/install.cjs --providers codex --skills experiment-queue');
 });
 
-test('wizard: with no synced skills it says none synced yet', () => {
+test('wizard: without synced skills, continue is the second choice', () => {
   const empty = folder('wizard-empty');
   fs.mkdirSync(empty);
   const copy = path.join(DIR, 'harness-nosync');
   fs.cpSync(path.resolve(__dirname, '..', '..'), copy, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json|synced)$/.test(from) });
-  const result = spawnSync(process.execPath, [path.join(copy, 'tools/wizard.cjs'), '--dry-run'], { input: '\n\n\n\n1\n', env: { ...process.env, HOME: empty, USERPROFILE: empty }, encoding: 'utf8', windowsHide: true });
-  assert.match(result.stdout, /Your claude\.ai skills — none synced yet/);
+  const result = spawnSync(process.execPath, [path.join(copy, 'tools/wizard.cjs'), '--dry-run'], { input: '\n\n3\n2\n\n1\n', env: { ...process.env, HOME: empty, USERPROFILE: empty }, encoding: 'utf8', windowsHide: true });
+  assert.match(result.stdout, /2\. Continue with these choices\r?\nChoose 1-2 \[2\]: 3/);
+  assert.match(result.stdout, /Type a number from 1-2, or press Enter for 2\./);
+  assert.doesNotMatch(result.stdout, /Codex can use/);
+  assert.equal(command(result), 'node tools/install.cjs --skills experiment-queue');
 });

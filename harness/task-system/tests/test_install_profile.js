@@ -28,6 +28,24 @@ test('isolated install leaves the ordinary assistant homes intact', () => {
   assert.equal(fs.realpathSync(path.join(coding, '.codex', 'skills')), fs.realpathSync(path.join(coding, 'harness-skill-catalog', 'codex')));
   assert.ok(fs.lstatSync(path.join(coding, 'harness-skill-catalog', 'claude', 'synced')).isDirectory(), 'Claude\'s synced folder is real and inside the profile');
   assert.ok(fs.existsSync(path.join(coding, '.codex', 'hooks.json')));
+  // The profile follows core/skills.json like a system-wide install, and Claude gets no Codex-only command copies.
+  const overrides = settings(coding).skillOverrides;
+  assert.deepEqual([overrides['tdd-workflow'], overrides.plan, overrides['experiment-queue']], [undefined, 'user-invocable-only', undefined]);
+  assert.deepEqual(fs.readdirSync(path.join(coding, 'harness-skill-catalog', 'claude')).filter(name => name.startsWith('source-command-')), []);
+  assert.ok(fs.existsSync(path.join(coding, 'harness-skill-catalog', 'codex', 'source-command-plan')));
+  const codexConfig = fs.readFileSync(path.join(coding, '.codex', 'config.toml'), 'utf8');
+  const disabled = name => codexConfig.includes('path = ' + JSON.stringify(fs.realpathSync(path.join(COPY, 'skills', name, 'SKILL.md'))) + '\nenabled = false');
+  assert.deepEqual([disabled('tdd-workflow'), disabled('experiment-queue')], [false, false], 'every installed skill is enabled');
+  ok(run('install.cjs', '--isolated', '--home', home));
+  assert.deepEqual(settings(coding).skillOverrides, overrides, 'a reinstall leaves the same overrides');
+  // --skills installs only the named skills; everything else is unlinked for both assistants.
+  ok(run('install.cjs', '--isolated', '--home', home, '--skills', 'tdd-workflow'));
+  const only = settings(coding).skillOverrides;
+  assert.deepEqual([only['tdd-workflow'], only.plan, only['python-patterns']], [undefined, 'off', undefined]);
+  for (const provider of ['claude', 'codex']) assert.deepEqual(['tdd-workflow', 'experiment-queue', 'python-patterns', 'source-command-plan'].map(name => fs.existsSync(path.join(coding, 'harness-skill-catalog', provider, name))), [true, true, false, false], provider);
+  ok(run('install.cjs', '--isolated', '--home', home, '--providers', 'claude'));
+  const record = JSON.parse(fs.readFileSync(path.join(coding, 'harness-skill-visibility.json'), 'utf8'));
+  assert.ok(Array.isArray(record.codex) && record.claude.length, 'a Claude-only reinstall keeps the Codex entry on record');
 });
 
 for (const provider of ['claude', 'codex']) {
@@ -137,7 +155,7 @@ test('a fresh shared install loads identical working rules and the queue guide i
   assert.deepEqual(event('Stop'), {});
 });
 
-test('install hides specialist skills and commands, keeps the queue skill, stock names and the owner\'s overrides', { timeout: 600000 }, () => {
+test('install lists installed skills in full, hides commands, keeps the queue skill, stock names and the owner\'s overrides', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home'), record = path.join(DIR, 'installation.json');
   fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
   fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: { tdd: 'on', 'own-skill': 'name-only' } }));
@@ -147,7 +165,8 @@ test('install hides specialist skills and commands, keeps the queue skill, stock
   let s = settings(home).skillOverrides;
   for (const name of [...profile.listed, ...profile.stockSkills]) assert.equal(s[name], undefined, name + ' stays listed');
   assert.equal(s.plan, 'user-invocable-only', 'a harness command');
-  assert.equal(s['source-command-plan'], 'user-invocable-only', 'a generated command skill');
+  assert.equal(s['source-command-plan'], undefined, 'Codex\'s copy of a command is not linked for Claude');
+  assert.equal(fs.existsSync(path.join(home, '.claude/skills/source-command-plan')), false);
   assert.equal(s.tdd, 'on', 'the owner\'s value is kept');
   assert.equal(s['own-skill'], 'name-only');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
@@ -162,7 +181,7 @@ test('install hides specialist skills and commands, keeps the queue skill, stock
   s = settings(home).skillOverrides;
   assert.equal(s.plan, undefined);
   assert.equal(s.tdd, 'on');
-  assert.equal(s['source-command-plan'], 'user-invocable-only');
+  assert.equal(s['tdd-workflow'], undefined, 'an installed skill is listed in full');
   fs.writeFileSync(profileFile, JSON.stringify(profile));
 });
 

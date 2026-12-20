@@ -68,6 +68,12 @@ function parseNumbers(text, max) {
   return out;
 }
 
+/** How to change items in a numbered list, then the keys that act on the whole list. */
+function tickHelp(p) {
+  p.say('To change one, type its number and press Enter. Several at once: "2 4", or a range: "3-7".');
+  p.say('a = all, n = none, Enter = done.');
+}
+
 const shorten = (text, length) => text.length > length ? text.slice(0, length).trimEnd() + '…' : text;
 
-module.exports = { Quit, createPrompter, choose, askValue, parseNumbers, shorten };
+module.exports = { Quit, createPrompter, choose, askValue, parseNumbers, tickHelp, shorten };

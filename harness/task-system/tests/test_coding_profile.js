@@ -76,10 +76,10 @@ test('coding profiles use separate homes and keep the ordinary home intact', t =
   fs.writeFileSync(path.join(original, '.claude/settings.json'), '{}');
   fs.writeFileSync(path.join(harness, 'core/policy.json'), '{"env":{"ECC_TASK_FLOW":"lean"}}');
   fs.writeFileSync(path.join(harness, 'installation.json'), JSON.stringify({
-    home, restore: original, env: ['ECC_TASK_FLOW'], skillOverrides: ['plan'],
+    home, restore: original, env: ['ECC_TASK_FLOW'], skillOverrides: ['plan', 'multi-plan'],
   }));
   fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({
-    hooks: {}, env: { ECC_TASK_FLOW: 'lean', OWNER_SETTING: 'kept' }, skillOverrides: { plan: 'user-invocable-only' },
+    hooks: {}, env: { ECC_TASK_FLOW: 'lean', OWNER_SETTING: 'kept' }, skillOverrides: { plan: 'user-invocable-only', 'multi-plan': 'off' },
   }));
   fs.copyFileSync(path.join(home, '.claude/settings.json'), path.join(profile, '.claude/settings.json'));
   fs.linkSync(path.join(harness, 'generated/INSTRUCTIONS.md'), path.join(home, '.codex/AGENTS.md'));

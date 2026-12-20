@@ -64,11 +64,13 @@ function entry(file) {
   return '\n[[skills.config]]\npath = ' + JSON.stringify(file) + '\nenabled = false\n';
 }
 
-async function installerConfig(home, config, listed, previous, sourceSkills = path.join(home, '.agents', 'skills'), exclude = []) {
+// `catalogLink` is the skills folder Codex reads: ~/.agents/skills system-wide, the profile's .codex/skills when isolated.
+async function installerConfig(home, config, listed, previous, sourceSkills = path.join(home, '.agents', 'skills'), exclude = [],
+  catalogLink = path.join(home, '.agents', 'skills')) {
   const skillRoot = fs.realpathSync(sourceSkills);
   const selected = new Set(listed.map(name => path.join(skillRoot, name, 'SKILL.md')));
   const roots = new Set([skillRoot]);
-  const catalog = fs.realpathSync(path.join(home, '.agents', 'skills'));
+  const catalog = fs.realpathSync(catalogLink);
   const local = new Map(managedSkillLinks(catalog));
   // Windows also discovers skills in the account's real home during a scratch install.
   for (const folder of ['.codex', '.agents']) {

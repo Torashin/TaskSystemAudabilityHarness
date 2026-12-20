@@ -86,7 +86,8 @@ function checkFresh(source, scratch, enabled) {
   const root = path.join(dir, 'harness'), home = path.join(dir, 'home');
   fs.cpSync(source, root, { recursive: true, filter: file => !['.git', 'state', 'generated', 'installation.json', 'validation.json'].includes(path.basename(file)) });
   const plugin = enabled && pinnedFixture(root, path.join(dir, 'plugin'));
-  const args = [path.join(root, 'tools/install.cjs'), '--home', home];
+  // The wizard's default: only the skill the task commands need, so both assistants should show exactly it.
+  const args = [path.join(root, 'tools/install.cjs'), '--home', home, '--skills', 'experiment-queue'];
   if (enabled) args.push('--superpowers', plugin);
   execFileSync(process.execPath, args, { cwd: dir, env: { ...process.env, HOME: home, USERPROFILE: home }, windowsHide: true });
   checkInstalled(root, home, home, plugin);

@@ -1,6 +1,6 @@
 ---
 name: conversation-analyzer
-description: Use this agent when analyzing conversation transcripts to find behaviors worth preventing with hooks. Triggered by /hookify without arguments.
+description: Use this agent when analyzing conversation transcripts to find behaviors worth preventing with hooks. Run it when asked to analyze a conversation for such behaviors.
 model: sonnet
 tools: [Read, Grep]
 ---

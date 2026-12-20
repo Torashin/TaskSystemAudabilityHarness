@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { CATALOG_FOLDER, catalogDir, skillCatalog, legacyUserSkills, exists } = require('./skill-catalogs.cjs');
 const S = require('./synced-skills.cjs');
+const { codexOnly } = require('./skill-visibility.cjs');
 
 /**
  * options: base (where harness-skill-catalog lives), source (the harness skills folder), providers,
@@ -26,7 +27,7 @@ function installCatalogs({ base, source, providers, extras = [], exclude = [], w
   try {
     const claude = catalogDir(base, 'claude'), claudeSynced = path.join(claude, S.SYNCED);
     if (providers.includes('claude')) {
-      undo.push(skillCatalog(source, claude, extras, exclude, user));
+      undo.push(skillCatalog(source, claude, extras, exclude.concat(fs.readdirSync(source).filter(codexOnly)), user));
       undo.push(S.adoptSynced(claudeSynced, previous.claudeSkills.map(dir => S.previousFolder([dir], S.SYNCED)).filter(Boolean), backupDir));
       out.claude = claude;
     }

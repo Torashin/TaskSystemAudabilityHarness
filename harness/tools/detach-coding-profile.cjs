@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
+const { SET_BY_US } = require('./skill-visibility.cjs');
 
 function json(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -28,7 +29,7 @@ function restoredClaude(settings, original, install, policy, expectedHooks) {
   else throw new Error('Claude hooks differ from the installed harness; inspect before detaching.');
   for (const [group, entries] of [
     ['env', install.env.map(name => [name, policy.env[name]])],
-    ['skillOverrides', install.skillOverrides.map(name => [name, 'user-invocable-only'])],
+    ['skillOverrides', install.skillOverrides.filter(name => SET_BY_US.includes(settings.skillOverrides?.[name])).map(name => [name, settings.skillOverrides[name]])],
     ['enabledPlugins', Object.keys(settings.enabledPlugins || {}).filter(name => /^(everything-claude-code|ecc)@/.test(name)).map(name => [name, false])],
   ]) {
     if (!settings[group]) continue;

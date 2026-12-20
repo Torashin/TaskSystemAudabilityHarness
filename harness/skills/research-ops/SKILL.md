@@ -17,7 +17,6 @@ Pull these ECC-native skills into the workflow when relevant:
 - `exa-search` for fast current-web discovery
 - `deep-research` for multi-source synthesis with citations
 - `market-research` when the end result should be a recommendation or ranked decision
-- `lead-intelligence` when the task is people/company targeting instead of generic research
 - `knowledge-ops` when the result should be stored in durable context afterward
 
 ## When to Use
@@ -63,7 +62,6 @@ Choose the right lane before searching:
 - use `exa-search` for fast discovery
 - escalate to `deep-research` when synthesis or multiple sources matter
 - use `market-research` when the outcome should end in a recommendation
-- hand off to `lead-intelligence` when the real ask is target ranking or warm-path discovery
 
 ### 4. Report with explicit evidence boundaries
 

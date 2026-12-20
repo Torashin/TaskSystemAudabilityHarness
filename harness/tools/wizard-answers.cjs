@@ -15,8 +15,11 @@ function defaultEnv(root) {
   return { ECC_FILE_SIZE_LIMIT: '800', HARNESS_BOARD_CONTEXT: 'on', ...policy };
 }
 
+/** A first install leaves out every skill but the ones the task commands need (core/skills.json's listed). */
 function defaultAnswers(root) {
-  return { where: 'system', home: '', providers: [...PROVIDERS], excluded: [], withholdSynced: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false };
+  const { listed } = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
+  const excluded = skillNames(root).filter(name => !listed.includes(name));
+  return { where: 'system', home: '', providers: [...PROVIDERS], excluded, withholdSynced: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false };
 }
 
 /** Where the install goes: the user's home, or the folder named for a custom install. */
@@ -65,7 +68,10 @@ function flagsFor(answers, root, synced = []) {
   if (answers.where === 'isolated') flags.push('--isolated');
   if (answers.where === 'custom' || (answers.where === 'isolated' && answers.home)) flags.push('--home', targetHome(answers));
   if (answers.providers.length < PROVIDERS.length) flags.push('--providers', answers.providers.join(','));
-  if (answers.excluded.length) flags.push('--exclude-skills', [...answers.excluded].sort().join(','));
+  // Whichever list is shorter: the skills installed, or the ones left out (none left out is install.cjs's default).
+  const installed = skillNames(root).filter(name => !answers.excluded.includes(name));
+  if (answers.excluded.length && installed.length <= answers.excluded.length) flags.push('--skills', installed.join(','));
+  else if (answers.excluded.length) flags.push('--exclude-skills', [...answers.excluded].sort().join(','));
   if (answers.withholdSynced.length && answers.providers.includes('codex')) flags.push('--codex-withhold-synced', synced.length && answers.withholdSynced.length === synced.length ? 'all' : [...answers.withholdSynced].sort().join(','));
   for (const key of ENV_KEYS) if (answers.env[key] !== defaults[key]) flags.push('--env', key + '=' + answers.env[key]);
   if (answers.disabledHooks.length) flags.push('--disable-hooks', answers.disabledHooks.join(','));

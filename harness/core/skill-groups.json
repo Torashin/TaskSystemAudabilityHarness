@@ -62,7 +62,6 @@
         "llm-trading-agent-security",
         "perl-security",
         "perl-testing",
-        "plankton-code-quality",
         "python-testing",
         "readability",
         "rust-testing",
@@ -81,7 +80,6 @@
       "skills": [
         "agent-harness-construction",
         "agent-introspection-debugging",
-        "agent-sort",
         "agentic-engineering",
         "ai-first-engineering",
         "api-connector-builder",
@@ -89,25 +87,18 @@
         "blueprint",
         "claude-devfleet",
         "code-tour",
-        "configure-ecc",
         "continuous-agent-loop",
-        "continuous-learning",
-        "continuous-learning-v2",
         "cost-aware-llm-pipeline",
         "council",
-        "dmux-workflows",
         "enterprise-agent-ops",
         "experiment-queue",
         "github-ops",
         "graphify",
-        "hookify-rules",
         "iterative-retrieval",
         "jira-integration",
         "language-pass",
-        "nanoclaw-repl",
         "night-shift",
         "project-flow-ops",
-        "project-guidelines-example",
         "prompt-optimizer",
         "ralphinho-rfc-pipeline",
         "search-first",
@@ -135,13 +126,7 @@
       "skills": [
         "article-writing",
         "brand-voice",
-        "connections-optimizer",
-        "content-engine",
-        "crosspost",
-        "investor-outreach",
-        "seo",
-        "social-graph-ranker",
-        "x-api"
+        "seo"
       ]
     },
     {
@@ -159,34 +144,19 @@
     {
       "name": "Business and operations",
       "skills": [
-        "automation-audit-ops",
-        "customer-billing-ops",
-        "ecc-tools-cost-audit",
         "email-ops",
-        "finance-billing-ops",
         "google-workspace-ops",
-        "investor-materials",
-        "lead-intelligence",
         "messages-ops",
         "nutrient-document-processing",
         "product-capability",
-        "unified-notifications-ops",
-        "visa-doc-translate"
+        "unified-notifications-ops"
       ]
     },
     {
-      "name": "Logistics, supply chain and healthcare",
+      "name": "Healthcare compliance",
       "skills": [
-        "carrier-relationship-management",
-        "customs-trade-compliance",
-        "energy-procurement",
         "healthcare-phi-compliance",
-        "hipaa-compliance",
-        "inventory-demand-planning",
-        "logistics-exception-management",
-        "production-scheduling",
-        "quality-nonconformance",
-        "returns-reverse-logistics"
+        "hipaa-compliance"
       ]
     },
     {
@@ -205,14 +175,14 @@
   "sets": [
     {
       "name": "Everything",
-      "hint": "All sections, including writing, media, business and logistics.",
+      "hint": "All sections, including writing, media, business and healthcare.",
       "sections": [
         "*"
       ]
     },
     {
       "name": "Coding",
-      "hint": "Language patterns, testing, security, agent tooling, data and the slash commands. No writing, media, business or logistics skills.",
+      "hint": "Language patterns, testing, security, agent tooling, data and the slash commands. No writing, media, business or healthcare skills.",
       "sections": [
         "Language and framework patterns",
         "Testing, review and security",
@@ -237,8 +207,8 @@
       ]
     },
     {
-      "name": "Minimal",
-      "hint": "Only what the task commands need (experiment-queue).",
+      "name": "Only what the harness needs",
+      "hint": "experiment-queue, which the task commands use. Pick the rest yourself.",
       "sections": []
     }
   ],

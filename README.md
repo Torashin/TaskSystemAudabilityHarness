@@ -40,7 +40,7 @@ For a coding task, it saves the goal, changes and test results in your repositor
 For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks four things, one numbered menu each:
 
 1. **Where and for whom:** system-wide, an isolated coding profile or a custom home folder; Claude Code, Codex or both.
-2. **Skills, by source:** harness skills (first pick a starting set: Everything, Coding, Coding plus writing and research, or Minimal; then tick the languages you use, since a language left off drops its patterns, tests and slash commands; then switch sections or single skills off; `experiment-queue` is locked on), your claude.ai synced skills (Claude Code always has them; tick the ones Codex also sees), Codex's built-in skills, and a note of any skills left in an old backup. Only the lines for the chosen assistants appear.
+2. **Skills:** Press Enter to accept the current selection. A first install selects only the required `experiment-queue` skill. To add harness skills or slash commands, open the chooser and pick a starting set, languages or individual items. If you set up both assistants and have synced claude.ai skills, you can also choose which of them Codex can use.
 3. **Settings:** hook profile, task flow, file-size limit, board context, each hook on or off, output style, a Superpowers folder and an optional machine-notes file.
 4. **Summary:** the choices and the exact command, then install now, save and exit, start again or quit.
 
@@ -73,6 +73,7 @@ The installer connects the shared instructions, tools and skills to the assistan
 - **Update.** Update your checkout to the revision you want, then run `node tools/install.cjs` and `node tools/validate.cjs` from `harness/`.
 - **Install options.** Add these to `node tools/install.cjs` (system-wide or `--isolated`) to install less or change settings. Without them the install is the same as before. Run `node tools/install.cjs --help` for the list.
   - `--providers claude,codex` installs only the named assistant (default both).
+  - `--skills a,b` installs only those skills, plus `experiment-queue`. The install wizard writes this flag, or `--exclude-skills` when that list is shorter.
   - `--exclude-skills a,b` installs every skill except those. It links a filtered copy of the skills folder, keeps `synced`, and refuses `experiment-queue`. Reinstall without the flag to link the full folder again.
   - `--env KEY=VALUE` (repeatable) overrides `ECC_HOOK_PROFILE` (minimal, standard, strict), `ECC_TASK_FLOW` (lean, standard), `ECC_FILE_SIZE_LIMIT` (a positive integer) or `HARNESS_BOARD_CONTEXT` (on, off).
   - `--disable-hooks task-gate,file-size-gate` turns off policy hooks by id. The ids are in `harness/core/policy.json`.

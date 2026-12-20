@@ -18,7 +18,7 @@ const ENV_SPECS = {
 };
 const ENV_KEYS = Object.keys(ENV_SPECS);
 
-const USAGE = 'usage: node tools/install.cjs [--isolated | --system-wide] [--version <tag>] [--superpowers <release> | --without-superpowers] [--providers <list>] [--exclude-skills <list>] [--codex-withhold-synced <list>] [--env KEY=VALUE]... [--disable-hooks <list>] [--output-style <style>] [--home <home> | home] [installation.json]   (--help lists every flag)';
+const USAGE = 'usage: node tools/install.cjs [--isolated | --system-wide] [--version <tag>] [--superpowers <release> | --without-superpowers] [--providers <list>] [--skills <list> | --exclude-skills <list>] [--codex-withhold-synced <list>] [--env KEY=VALUE]... [--disable-hooks <list>] [--output-style <style>] [--home <home> | home] [installation.json]   (--help lists every flag)';
 const HELP = USAGE + `
 
   --home <home>            install into this home instead of the current user's (also accepted as a positional)
@@ -28,6 +28,7 @@ const HELP = USAGE + `
   --superpowers <release>  add the pinned Superpowers skills from this release folder (system-wide only)
   --without-superpowers    drop Superpowers skills from an earlier install (system-wide only)
   --providers <list>       install only these assistants: claude, codex (default: claude,codex)
+  --skills <list>          install only these skills; experiment-queue is always installed
   --exclude-skills <list>  install every skill except these; experiment-queue cannot be excluded
   --codex-withhold-synced <list>  keep these claude.ai synced skills from Codex (a list of skill names, or all); Claude Code always has them
   --env KEY=VALUE          override a policy value, repeatable: ${ENV_KEYS.map(key => key + '=' + ENV_SPECS[key].hint).join('; ')}
@@ -67,6 +68,13 @@ function validateExcludeSkills(text, root) {
   if (bad.length) throw unknown('--exclude-skills', bad, all);
   return names.sort();
 }
+/** --skills as the --exclude-skills list it stands for: every skill not named and not listed. */
+function validateOnlySkills(text, root) {
+  const names = list('--skills', text), listed = readJson(path.join(root, 'core', 'skills.json')).listed;
+  const all = skillNames(root), bad = names.filter(name => !all.includes(name));
+  if (bad.length) throw unknown('--skills', bad, all);
+  return all.filter(name => !names.includes(name) && !listed.includes(name));
+}
 /** Names of the synced skills Codex should not see. 'all' withholds every one found for this home. */
 function validateWithholdSynced(text, root, home, isolated) {
   const names = list('--codex-withhold-synced', text), found = findSynced(root, home, isolated).skills.map(skill => skill.name);
@@ -105,7 +113,7 @@ function parseInstallArgs(argv, root) {
     options: {
       home: { type: 'string' }, version: { type: 'string' }, superpowers: { type: 'string' }, 'without-superpowers': { type: 'boolean' },
       isolated: { type: 'boolean' }, 'system-wide': { type: 'boolean' }, help: { type: 'boolean' },
-      providers: { type: 'string' }, 'exclude-skills': { type: 'string' }, env: { type: 'string', multiple: true },
+      providers: { type: 'string' }, skills: { type: 'string' }, 'exclude-skills': { type: 'string' }, env: { type: 'string', multiple: true },
       'disable-hooks': { type: 'string' }, 'output-style': { type: 'string' }, 'codex-withhold-synced': { type: 'string' },
     },
     allowPositionals: true,
@@ -117,7 +125,9 @@ function parseInstallArgs(argv, root) {
     throw new Error('Incompatible install arguments');
   }
   const providers = options.providers === undefined ? [...PROVIDERS] : validateProviders(options.providers);
-  const excludeSkills = options['exclude-skills'] === undefined ? [] : validateExcludeSkills(options['exclude-skills'], root);
+  if (options.skills !== undefined && options['exclude-skills'] !== undefined) throw new Error('Use --skills or --exclude-skills, not both.');
+  const excludeSkills = options.skills !== undefined ? validateOnlySkills(options.skills, root)
+    : options['exclude-skills'] === undefined ? [] : validateExcludeSkills(options['exclude-skills'], root);
   const withholdText = options['codex-withhold-synced'];
   if (withholdText !== undefined && !providers.includes('codex')) throw new Error('--codex-withhold-synced applies to Codex only; add codex to --providers.');
   const withholdSynced = withholdText === undefined ? [] : validateWithholdSynced(withholdText, root, path.resolve(options.home || positional[0] || os.homedir()), Boolean(options.isolated));

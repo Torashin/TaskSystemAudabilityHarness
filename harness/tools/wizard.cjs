@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 const { parseInstallArgs } = require('./install-options.cjs');
 const { Quit, createPrompter, choose } = require('./wizard-ui.cjs');
 const { loadGroups } = require('./skill-groups.cjs');
-const { skillsStep } = require('./wizard-skills.cjs');
+const { harnessSelection, skillsStep } = require('./wizard-skills.cjs');
 const { findSynced, findBuiltins, backupSkills } = require('./synced-skills.cjs');
 const { settingsStep, RULES_OFF } = require('./wizard-settings.cjs');
 const A = require('./wizard-answers.cjs');
@@ -76,19 +76,18 @@ function sourcesFor(answers) {
 }
 
 function summary(p, answers, groups, flags, replacing, sources) {
-  const total = groups.sections.flatMap(section => section.skills).length;
+  const all = groups.sections.flatMap(section => section.skills);
   const changed = Object.entries(answers.env).filter(([key, value]) => value !== A.defaultEnv(root)[key]).map(([key, value]) => key + '=' + value);
   p.say('\nStep 4 of 4. Summary');
   p.say('  Install:    ' + where(answers));
   p.say('  Assistants: ' + answers.providers.map(name => name === 'claude' ? 'Claude Code' : 'Codex').join(' and '));
-  p.say(`  Skills:     ${total - answers.excluded.length} of ${total}` + (answers.excluded.length ? ` (left out: ${answers.excluded.length})` : ''));
-  const harness = total - answers.excluded.length, synced = new Set(sources.synced.skills.map(skill => skill.name)).size;
+  p.say(`  Harness:    ${harnessSelection(all, answers.excluded)}`);
   const forClaude = answers.providers.includes('claude'), forCodex = answers.providers.includes('codex');
-  const shared = synced - answers.withholdSynced.length, builtins = sources.builtins.names.length;
-  if (forClaude && synced) p.say(`              claude.ai synced: ${synced}` + (forCodex ? ` (Codex shares ${shared}${answers.withholdSynced.length ? ', withholds ' + answers.withholdSynced.length : ''})` : ''));
-  if (forCodex && builtins) p.say(`              Codex built-in: ${builtins}`);
-  if (forClaude) p.say(`              Claude Code gets ${harness} harness + ${synced} claude.ai = ${harness + synced}`);
-  if (forCodex) p.say(`              Codex gets ${harness} harness + ${forClaude ? shared : 0} claude.ai + ${builtins} built-in = ${harness + (forClaude ? shared : 0) + builtins}`);
+  const synced = new Set(sources.synced.skills.map(skill => skill.name)).size;
+  if (forClaude && synced) p.say(`  Claude Code keeps your ${synced} claude.ai skills.`);
+  if (forCodex && forClaude && synced) p.say(`  Codex gets ${synced - answers.withholdSynced.length} of your ${synced} claude.ai skills.`);
+  if (forCodex) p.say('  Codex keeps its built-in skills.');
+  if (sources.backup.names.length) p.say('  Earlier skills are still backed up in ' + sources.backup.dir);
   p.say('  Settings:   ' + ([...changed, ...answers.disabledHooks.map(id => id + ' off')].join(', ') || 'all at their defaults'));
   if (answers.providers.includes('claude') && answers.outputStyle === 'none') p.say('  Output style: none');
   if (answers.superpowers && answers.where !== 'isolated') p.say('  Superpowers: ' + answers.superpowers);
@@ -137,7 +136,6 @@ async function main(argv) {
       if (kept) p.say('\nStep 1 of 4. Location kept: ' + E.describe(kept));
       else await stepWhere(p, answers);
       await stepProviders(p, answers);
-      p.say('\nStep 2 of 4. Skills');
       const sources = sourcesFor(answers);
       await skillsStep(p, answers, groups, sources);
       p.say('\nStep 3 of 4. Settings');

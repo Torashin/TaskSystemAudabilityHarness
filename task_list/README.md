@@ -5,15 +5,23 @@
 
 In progress: none.
 
-Finished, newest first (25 of 109 in done/):
-- [134](done/134_add_starting_sets_and_a_language_picker_to_the_wiz.md) Add starting sets and a language picker to the wizard's skills step (2026-12-19 18:22)
-- [133](done/133_show_typed_answers_in_the_install_wizard.md) Show typed answers in the install wizard (2026-12-19 16:10)
-- [132](done/132_give_each_assistant_its_own_skills_and_group_wizar.md) Give each assistant its own skills and group wizard skills by source (2026-12-19 15:49)
-- [131](done/131_make_the_existing_install_menu_say_plainly_what_ea.md) Make the existing-install menu say plainly what each choice does (2026-12-19 14:30)
-- [130](done/130_uninstall_isolated_coding_profiles_from_the_wizard.md) Uninstall isolated coding profiles from the wizard (2026-12-19 14:15)
-- [129](done/129_let_the_install_wizard_modify_replace_or_uninstall.md) Let the install wizard modify, replace or uninstall an existing install (2026-12-19 14:11)
-- [128](done/128_add_an_interactive_install_wizard.md) Add an interactive install wizard (2026-12-19 13:20)
-- [127](done/127_add_installer_options_for_an_install_wizard.md) Add installer options for an install wizard (2026-12-19 13:11)
+Finished, newest first (25 of 117 in done/):
+- [142](done/142_shorten_the_wizard_tick_list_help.md) Shorten the wizard tick-list help (2026-12-19 22:55)
+- [141](done/141_plain_help_lines_under_the_wizard_s_tick_lists.md) Plain help lines under the wizard's tick lists (2026-12-19 22:52)
+- [140](done/140_put_install_choices_first_in_the_wizard_skills_ste.md) Put install choices first in the wizard skills step (2026-12-19 22:43)
+- [139](done/139_make_the_wizard_s_skills_by_source_screen_readable.md) Make the wizard's skills-by-source screen readable (2026-12-19 22:13)
+- [138](done/138_list_installed_skills_with_their_descriptions.md) List installed skills with their descriptions (2026-12-19 21:26)
+- [137](done/137_remove_59_broken_or_off_topic_skills_and_make_the_.md) Remove 59 broken or off-topic skills and make the wizard install only what the harness needs (2026-12-19 21:20)
+- [136](done/136_skill_assessment_spreadsheet_on_google_drive.md) Skill assessment spreadsheet on Google Drive (2026-12-19 19:46)
+- [135](done/135_hide_and_trim_harness_skills_in_the_isolated_profi.md) Hide and trim harness skills in the isolated profile (2026-12-19 19:01)
+- [134](done/134_add_starting_sets_and_a_language_picker_to_the_wiz.md) Add starting sets and a language picker to the wizard's skills step (2026-12-19)
+- [133](done/133_show_typed_answers_in_the_install_wizard.md) Show typed answers in the install wizard (2026-12-19)
+- [132](done/132_give_each_assistant_its_own_skills_and_group_wizar.md) Give each assistant its own skills and group wizard skills by source (2026-12-19)
+- [131](done/131_make_the_existing_install_menu_say_plainly_what_ea.md) Make the existing-install menu say plainly what each choice does (2026-12-19)
+- [130](done/130_uninstall_isolated_coding_profiles_from_the_wizard.md) Uninstall isolated coding profiles from the wizard (2026-12-19)
+- [129](done/129_let_the_install_wizard_modify_replace_or_uninstall.md) Let the install wizard modify, replace or uninstall an existing install (2026-12-19)
+- [128](done/128_add_an_interactive_install_wizard.md) Add an interactive install wizard (2026-12-19)
+- [127](done/127_add_installer_options_for_an_install_wizard.md) Add installer options for an install wizard (2026-12-19)
 - [119](done/119_renumber_duplicated_record_ids_after_the_branch_me.md) Renumber duplicated record ids after the branch merge (2026-12-15)
 - [118](done/118_fit_finish_output_and_instructions_to_non_coding_w.md) Fit finish output and instructions to non-coding work (2026-12-15)
 - [126](done/126_skip_harness_ignore_paths_in_finish_checks.md) Skip .harness-ignore paths in finish checks (2026-12-14)
@@ -23,16 +31,8 @@ Finished, newest first (25 of 109 in done/):
 - [116](done/116_investigate_the_frozen_harness_comparison_and_desi.md) Investigate the frozen harness comparison and design the next evaluation (2026-12-13)
 - [115](done/115_calibrate_isolated_parallel_median_cases.md) Calibrate isolated parallel median cases (2026-12-13)
 - [114](done/114_plan_parallel_benchmark_calibration_and_handoff.md) Plan parallel benchmark calibration and handoff (2026-12-13)
-- [113](done/113_build_a_local_benchmark_viewer_and_isolated_trial_.md) Build a local benchmark viewer and isolated trial playground (2026-12-13)
-- [112](done/112_verify_candidate_handovers_and_recoverable_matched.md) Verify candidate handovers and recoverable matched benchmarks (2026-12-13)
-- [123](done/123_name_the_real_task_js_path_in_hook_refusals.md) Name the real task.js path in hook refusals (2026-12-12)
-- [122](done/122_gate_code_files_written_by_shell_commands.md) Gate code files written by shell commands (2026-12-12)
-- [121](done/121_trust_the_codex_harness_hooks_during_coding_profil.md) Trust the Codex harness hooks during coding-profile setup (2026-12-12)
-- [120](done/120_register_jetbrains_harness_agents_from_a_stable_ad.md) Register JetBrains harness agents from a stable adapter folder (2026-12-12)
-- [111](done/111_select_and_rehearse_multi_agent_problems_for_full.md) Select and rehearse multi-agent problems for FULL (2026-12-12)
-- [110](done/110_fix_finish_guidance_and_result_links_and_validate_.md) Fix finish guidance and result links and validate the first FULL problem (2026-12-12)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 5 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

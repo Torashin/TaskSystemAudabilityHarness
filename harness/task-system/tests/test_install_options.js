@@ -25,7 +25,7 @@ const install = (home, record, ...args) => run('install.cjs', [home, record, ...
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const real = file => fs.realpathSync(file);
 // api-design has no command of the same name, so excluding it drops it from skillOverrides too.
-const [EXCLUDED, OTHER] = ['api-design', 'agent-sort'];
+const [EXCLUDED, OTHER] = ['api-design', 'tdd-workflow'];
 
 test('--help names every flag', () => {
   const out = ok(run('install.cjs', ['--help'])).stdout;
@@ -124,16 +124,22 @@ test('--exclude-skills filters each assistant\'s catalogue; synced is a real fol
   assert.equal(fs.existsSync(path.join(COPY, 'skills/synced/mine/SKILL.md')), false, 'synced writes stay out of the harness folder');
   assert.deepEqual(json(record).excludeSkills, [EXCLUDED]);
   const settings = json(path.join(home, '.claude/settings.json'));
-  assert.ok(!(EXCLUDED in settings.skillOverrides) && OTHER in settings.skillOverrides);
+  // Installed or left out, a skill needs no override: an installed one is listed in full, a left-out one is not linked.
+  assert.deepEqual([EXCLUDED in settings.skillOverrides, OTHER in settings.skillOverrides, settings.skillOverrides.plan], [false, false, 'user-invocable-only']);
   const toml = fs.readFileSync(path.join(home, '.codex/config.toml'), 'utf8');
   assert.ok(!toml.includes(JSON.stringify(real(path.join(COPY, 'skills', EXCLUDED, 'SKILL.md')))));
-  assert.ok(toml.includes(JSON.stringify(real(path.join(COPY, 'skills', OTHER, 'SKILL.md')))));
+  assert.ok(!toml.includes(JSON.stringify(real(path.join(COPY, 'skills', OTHER, 'SKILL.md')))), 'an installed skill stays enabled in Codex');
   ok(install(home, record, '--exclude-skills', EXCLUDED + ',' + OTHER));
   assert.equal(fs.existsSync(path.join(claude, OTHER)), false);
+  // --skills names what to install; experiment-queue always comes too, and a command left out is off for Claude.
+  ok(install(home, record, '--skills', OTHER));
+  assert.deepEqual([EXCLUDED, OTHER, 'experiment-queue'].map(name => fs.existsSync(path.join(claude, name))), [false, true, true]);
+  assert.equal(json(path.join(home, '.claude/settings.json')).skillOverrides.plan, 'off');
+  assert.throws(() => options.parseInstallArgs(['--skills', OTHER, '--exclude-skills', EXCLUDED], COPY), /not both/);
   ok(install(home, record));
   assert.ok(fs.existsSync(path.join(claude, EXCLUDED, 'SKILL.md')));
   assert.equal(fs.readFileSync(path.join(claude, 'synced/mine/SKILL.md'), 'utf8'), '# synced\n', 'a reinstall keeps the synced skills');
-  assert.ok(OTHER in json(path.join(home, '.claude/settings.json')).skillOverrides);
+  assert.ok(fs.existsSync(path.join(claude, OTHER, 'SKILL.md')));
   assert.ok(fs.existsSync(path.join(COPY, 'skills', EXCLUDED, 'SKILL.md')), 'the harness folder is untouched');
   const removed = ok(run('uninstall.cjs', [home, record]));
   assert.equal(fs.existsSync(path.join(home, '.agents/harness-skill-catalog')), false);

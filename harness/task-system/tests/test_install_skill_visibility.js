@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-test('fresh install hides each unlisted harness skill in the native Codex config and keeps custom settings', t => {
+test('fresh install enables every installed harness skill in the native Codex config and keeps custom settings', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-skill-visibility-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const source = path.join(dir, 'harness'), home = path.join(dir, 'home');
@@ -33,7 +33,7 @@ test('fresh install hides each unlisted harness skill in the native Codex config
   const skillRoot = path.join(source, 'skills');
   for (const name of fs.readdirSync(skillRoot)) {
     const file = path.join(skillRoot, name, 'SKILL.md');
-    if (fs.existsSync(file)) assert.equal(installed.includes('path = ' + JSON.stringify(fs.realpathSync(file)) + '\nenabled = false'), name !== 'experiment-queue', name);
+    if (fs.existsSync(file)) assert.equal(installed.includes('path = ' + JSON.stringify(fs.realpathSync(file)) + '\nenabled = false'), false, name);
   }
   assert.ok(installed.includes(initial));
   run('install.cjs');
@@ -61,6 +61,26 @@ test('a reinstall retires its old exclusions and preserves explicit owner choice
   const current = [...keep, { path: 'now-listed', enabled: false }];
   const merged = mergeSkills(current, ['mine', 'reenabled', 'new'], ['reenabled', 'now-listed']);
   assert.deepEqual(merged, { value: [...keep, { path: 'new', enabled: false }], owned: ['new'] });
+});
+
+test('installed and left-out skills and commands map to Claude overrides and the Codex listing', t => {
+  const visibility = require('../../tools/skill-visibility.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-tiers-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const name of ['queue', 'brief', 'niche', 'source-command-gone', 'source-command-kept', 'stock']) {
+    fs.mkdirSync(path.join(root, 'skills', name), { recursive: true });
+    fs.writeFileSync(path.join(root, 'skills', name, 'SKILL.md'), '');
+  }
+  fs.mkdirSync(path.join(root, 'commands'), { recursive: true });
+  for (const name of ['gone', 'kept']) fs.writeFileSync(path.join(root, 'commands', name + '.md'), '');
+  fs.mkdirSync(path.join(root, 'core'));
+  fs.writeFileSync(path.join(root, 'core', 'skills.json'), JSON.stringify({ listed: ['queue'], stockSkills: ['stock'] }));
+  const exclude = ['niche', 'source-command-gone'];
+  assert.deepEqual(visibility.wantedOverrides(root, exclude), { gone: 'off', kept: 'user-invocable-only' });
+  assert.deepEqual(visibility.codexListed(root, exclude).sort(), ['brief', 'queue', 'source-command-kept', 'stock']);
+  // An owner's own choice survives; a value the last install set for a name it no longer wants goes.
+  const merged = visibility.mergeOverrides({ mine: 'off', niche: 'on', old: 'user-invocable-only' }, ['old', 'niche'], { niche: 'user-invocable-only' });
+  assert.deepEqual(merged, { mine: 'off', niche: 'on' });
 });
 
 test('a dedicated home hides a second harness discovered in the operating-system account', async t => {
