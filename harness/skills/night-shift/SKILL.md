@@ -72,7 +72,7 @@ task is already in_progress. By hand:
 
 ```
 SP=<your scratchpad>; rm -f "$SP/<id>.done"
-(nohup sh -c "claude -p \"\$(cat '$SP/brief-<id>.txt')\" --model claude-opus-5 \
+(nohup sh -c "claude -p \"\$(cat '$SP/brief-<id>.txt')\" --model opus \
   --permission-mode auto --output-format json > '$SP/<id>.json' 2> '$SP/<id>.stderr'; \
   echo \$? > '$SP/<id>.done'" > /dev/null 2>&1 &)
 ```
@@ -162,7 +162,7 @@ brief.
 
 | | lean (S: a bug, a wording, a UI fix; M: a feature without a schema or port change) | full (L: an extraction, a port, a schema or transaction change, a startup or lifecycle rule) |
 |---|---|---|
-| model | Sonnet 5 for S; Opus 5 for M | Opus 5 |
+| model | Sonnet for S; Opus for M | Opus |
 | before code | `task-plan-lint` only; refresh anchors while reading; `start` | one plan round (two if the first FAILs), advisories fixed in place |
 | tests | red-first, the named tests only; full suite twice (before the first commit, before close) | the same, plus mutants and a differential against `git archive <launch HEAD>` |
 | browser | rendered tests; the e2e harness once it exists; no interactive drive | the same |

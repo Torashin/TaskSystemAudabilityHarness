@@ -9,6 +9,18 @@
 - **Managing an install (stage 3).** The wizard lists installs it finds (real-home system-wide and isolated, plus custom homes saved in `customHomes`) and offers modify, replace or uninstall; uninstall runs `uninstall.cjs` with the record. `detach-coding-profile.cjs` unlinks a system-wide install that sits beside a profile and does not remove a profile, so the new `uninstall-profile.cjs` moves a profile folder into a backup and removes its `(Harness)` entries from `<home>/.jetbrains/acp.json`, all or nothing. Tests: `test_wizard_existing.js`, 13 tests with real installs and uninstalls in scratch homes.
 - **Skills by source (stage 4).** Each assistant now has its own catalogue (`harness-skill-catalog/claude` and `/codex`) instead of one shared folder, because the Claude app's synced claude.ai skills were landing in the harness checkout (`harness/skills/synced`) and Codex then saw all of them. Claude's catalogue holds the real `synced` folder; Codex links it whole, or links single skills when `--codex-withhold-synced` names some, which nested links Codex discovers (checked against `codex app-server`). The wizard's skills step lists harness, claude.ai, Codex built-in, Superpowers and backed-up skills by source. Tests: `test_skill_sources.js`.
 
+## Non-coding work, second round (22 December 2026, branch noncoding-v2)
+
+Three Sonnet 5.6 readers went through one user's document, analysis and skill-upkeep sessions from 10-22 December 2026. No benchmark was run on the changes that followed, so their effect on quality is not known. Code-only `finish` output was compared with main in six cases (feature with test, code with README, duplicate block, over 800 lines, README only, unlisted file) and was identical. The always-loaded instructions grew from 1,061 to 1,263 words, which coding sessions also pay for.
+
+- **What went wrong in those sessions.** The largest groups of corrections were style and layout, then wrong facts or numbers, then decisions the user had to repeat. The harness checked none of the documents. In the largest analysis session every record's Files section said "not listed", because the work was outside Git.
+- **What the record's check proved.** `--checked` was specific, but mostly showed that an edit was applied as intended, not that the content was right. One record left out that 693 numbers had not been covered. The rules now ask for what a check did not cover, and `finish` lists numbers new to the text.
+- **What the hooks broke.** Two faults refused ordinary saves: a copy into a folder, and any shell write of a large document. Both are reproduced in `test_shell_writes.js`, which fails on the old code.
+- **What did not change.** No session showed the 800-line or duplicate-block checks affecting document work. Style corrections are left to the user's own writing skills; a rule here would compete with them.
+- **Models.** The short names `sonnet` and `opus` started version 5.5 because Claude Code 2.1.341 was too old for 5.6. Pinning a version would have hidden the cause and gone stale, so the harness reports the old client instead.
+
+Records: tasks 145-147. Details: harness/README.md.
+
 ## Non-coding work on the noncoding-improvements branch (15 December 2026)
 
 This change was made on Torashin's `noncoding-improvements` branch and has not been measured. That branch is `origin/candidate`, plus the isolated-install profile, plus the T3 Code and Codex fixes. The change is for documents (service manuals, work instructions), research, model benchmarking and machine setup, and it leaves coding output unchanged.

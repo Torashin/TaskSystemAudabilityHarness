@@ -330,7 +330,7 @@ test('begin and finish work in a folder that is not a Git repository', t => {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const began = cli(root, 'begin', 'Notes', '--files', 'a.py');
   assert.equal(began.status, 0, began.stderr);
-  assert.match(began.stdout, /not a Git repository, so finish cannot list or check/);
+  assert.match(began.stdout, /not a Git repository, so finish checks only the files this task lists/);
   const r = cli(root, 'finish', '--checked', 'x -> y');
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Task 00 done/);

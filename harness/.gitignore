@@ -8,3 +8,5 @@ rules/default.rules
 skills/synced/**/.last-complete-round
 
 skills/synced/
+# The Claude app leaves old copies of private synced skills here, and the remotes are public.
+skills/.trash/

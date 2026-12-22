@@ -184,18 +184,25 @@ const without = kept => everything.filter(name => !kept.has(name)).sort();
 test('sets and languages only name skills and sections that exist', () => {
   const names = [...loaded.sections.map(item => item.name), OTHER];
   for (const set of data.sets) for (const name of set.sections) assert.ok(name === '*' || names.includes(name), set.name + ': ' + name);
+  for (const set of data.sets) assert.deepEqual((set.skills || []).filter(name => !everything.includes(name)), [], set.name);
   const used = loaded.languages.flatMap(item => item.skills);
   const folders = data.languages.flatMap(item => item.skills);
   assert.deepEqual(folders.filter(name => !everything.includes(name)), [], 'language skill not in the catalogue');
   assert.deepEqual(used.filter((name, i) => used.indexOf(name) !== i), [], 'skill in two languages');
   assert.deepEqual(used.filter(name => loaded.locked.has(name)), [], 'locked skill in a language');
-  assert.deepEqual(loaded.sets.map(set => set.name), ['Everything', 'Coding', 'Coding plus writing and research', 'Only what the harness needs']);
+  assert.deepEqual(loaded.sets.map(set => set.name), ['Everything', 'Coding', 'Coding plus writing and research', 'Documents, analysis and Python', 'Only what the harness needs']);
 });
 
 test('Only what the harness needs keeps only the locked skills', () => {
-  const result = skillsRun(withSkills('4'), ['--dry-run']);
+  const result = skillsRun(withSkills('5'), ['--dry-run']);
   assert.deepEqual(excludedBy(result.command), without(loaded.locked));
   assert.match(result.stdout, new RegExp(`Harness skills: 1 of ${everything.length} will be installed\\.`));
+});
+
+test('the Documents set installs its skills and the locked one', () => {
+  const set = data.sets.find(item => item.name === 'Documents, analysis and Python');
+  const result = skillsRun(withSkills('4'), ['--dry-run']);
+  assert.deepEqual(listAfter(result.command, '--skills').sort(), [...new Set([...set.skills, ...loaded.locked])].sort());
 });
 
 test('the Coding set leaves out writing, media, business, healthcare and research', () => {

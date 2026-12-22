@@ -5,12 +5,16 @@ const { spawnSync } = require('node:child_process');
 const { root, hookRevision, hash } = require('./render.cjs');
 const { editsFromPatch } = require('./patch.cjs');
 const { shellWrites } = require('./shell-writes.cjs');
+const { isCode } = require('../task-system/file-size.js');
 function matches(matcher, name) {
   return !matcher || matcher === '*' || new RegExp('^(?:' + matcher + ')$').test(name);
 }
 // The file as it is now: the gates judge the path, and an unchanged size never trips the size gate.
+// Only code is read, the one kind whose size is judged. A 39 MB Word file sent whole overran the
+// hooks' output limit and refused the save (16 December 2026).
 function asWrite(input, file) {
-  return { ...input, tool_name: 'Write', tool_input: { file_path: file, content: fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '' } };
+  const read = isCode(file) && fs.statSync(file, { throwIfNoEntry: false })?.isFile();
+  return { ...input, tool_name: 'Write', tool_input: { file_path: file, content: read ? fs.readFileSync(file, 'utf8') : '' } };
 }
 function inputsFor(input) {
   // Codex shell tools and Claude's Windows PowerShell tool get the same shell policy as Bash.
@@ -18,7 +22,7 @@ function inputsFor(input) {
     const command = input.tool_input?.command || input.tool_input?.cmd || '';
     const shell = { ...input, tool_name: 'Bash', tool_input: { ...input.tool_input, command } };
     if (input.hook_event_name !== 'PreToolUse') return [shell];
-    return [shell, ...shellWrites(command).map(file => asWrite(input, path.resolve(input.cwd, file)))];
+    return [shell, ...shellWrites(command, input.cwd).map(file => asWrite(input, path.resolve(input.cwd, file)))];
   }
   if (input.tool_name === 'apply_patch') {
     if (input.hook_event_name === 'PostToolUse') {
@@ -283,6 +287,7 @@ function dispatch(provider, event, input) {
       }
     }
   }
+  if (event === 'SessionStart' && provider === 'claude') { const note = require('../task-system/model-note.js').modelNote(); if (note) messages.push(note); }
   // A Stop that passes ends the run of consecutive refusals.
   if (event === 'Stop') setStopRefusal(stopRefusalFile(provider, input), 0);
   // Once per session start, and again on a prompt only when the instructions changed: the line was

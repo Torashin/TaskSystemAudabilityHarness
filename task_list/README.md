@@ -5,17 +5,20 @@
 
 In progress: none.
 
-Finished, newest first (25 of 119 in done/):
-- [144](done/144_fix_finish_crashing_in_a_folder_that_is_not_a_git_.md) Fix finish crashing in a folder that is not a Git repository (2026-12-22 14:30)
-- [143](done/143_let_files_inherited_from_upstream_grow_past_the_si.md) Let files inherited from upstream grow past the size limit (2026-12-21 10:07)
-- [142](done/142_shorten_the_wizard_tick_list_help.md) Shorten the wizard tick-list help (2026-12-19 22:55)
-- [141](done/141_plain_help_lines_under_the_wizard_s_tick_lists.md) Plain help lines under the wizard's tick lists (2026-12-19 22:52)
-- [140](done/140_put_install_choices_first_in_the_wizard_skills_ste.md) Put install choices first in the wizard skills step (2026-12-19 22:43)
-- [139](done/139_make_the_wizard_s_skills_by_source_screen_readable.md) Make the wizard's skills-by-source screen readable (2026-12-19 22:13)
-- [138](done/138_list_installed_skills_with_their_descriptions.md) List installed skills with their descriptions (2026-12-19 21:26)
-- [137](done/137_remove_59_broken_or_off_topic_skills_and_make_the_.md) Remove 59 broken or off-topic skills and make the wizard install only what the harness needs (2026-12-19 21:20)
-- [136](done/136_skill_assessment_spreadsheet_on_google_drive.md) Skill assessment spreadsheet on Google Drive (2026-12-19 19:46)
-- [135](done/135_hide_and_trim_harness_skills_in_the_isolated_profi.md) Hide and trim harness skills in the isolated profile (2026-12-19 19:01)
+Finished, newest first (25 of 122 in done/):
+- [145](done/145_document_checks_hook_fixes_and_rules_for_non_codin.md) Document checks, hook fixes and rules for non-coding work (2026-12-22 17:50)
+- [146](done/146_read_office_files_for_finish_checks.md) Read Office files for finish checks (2026-12-22 17:37)
+- [147](done/147_add_documents_starting_set_old_version_model_notic.md) Add documents starting set, old-version model notice, unpin stale model names (2026-12-22 17:35)
+- [144](done/144_fix_finish_crashing_in_a_folder_that_is_not_a_git_.md) Fix finish crashing in a folder that is not a Git repository (2026-12-22)
+- [143](done/143_let_files_inherited_from_upstream_grow_past_the_si.md) Let files inherited from upstream grow past the size limit (2026-12-21)
+- [142](done/142_shorten_the_wizard_tick_list_help.md) Shorten the wizard tick-list help (2026-12-19)
+- [141](done/141_plain_help_lines_under_the_wizard_s_tick_lists.md) Plain help lines under the wizard's tick lists (2026-12-19)
+- [140](done/140_put_install_choices_first_in_the_wizard_skills_ste.md) Put install choices first in the wizard skills step (2026-12-19)
+- [139](done/139_make_the_wizard_s_skills_by_source_screen_readable.md) Make the wizard's skills-by-source screen readable (2026-12-19)
+- [138](done/138_list_installed_skills_with_their_descriptions.md) List installed skills with their descriptions (2026-12-19)
+- [137](done/137_remove_59_broken_or_off_topic_skills_and_make_the_.md) Remove 59 broken or off-topic skills and make the wizard install only what the harness needs (2026-12-19)
+- [136](done/136_skill_assessment_spreadsheet_on_google_drive.md) Skill assessment spreadsheet on Google Drive (2026-12-19)
+- [135](done/135_hide_and_trim_harness_skills_in_the_isolated_profi.md) Hide and trim harness skills in the isolated profile (2026-12-19)
 - [134](done/134_add_starting_sets_and_a_language_picker_to_the_wiz.md) Add starting sets and a language picker to the wizard's skills step (2026-12-19)
 - [133](done/133_show_typed_answers_in_the_install_wizard.md) Show typed answers in the install wizard (2026-12-19)
 - [132](done/132_give_each_assistant_its_own_skills_and_group_wizar.md) Give each assistant its own skills and group wizard skills by source (2026-12-19)
@@ -28,11 +31,8 @@ Finished, newest first (25 of 119 in done/):
 - [118](done/118_fit_finish_output_and_instructions_to_non_coding_w.md) Fit finish output and instructions to non-coding work (2026-12-15)
 - [126](done/126_skip_harness_ignore_paths_in_finish_checks.md) Skip .harness-ignore paths in finish checks (2026-12-14)
 - [125](done/125_complete_isolated_profile_migration.md) Complete isolated profile migration (2026-12-13)
-- [124](done/124_offer_isolated_or_system_wide_installation.md) Offer isolated or system-wide installation (2026-12-13)
-- [117](done/117_publish_the_research_and_separate_local_benchmark_.md) Publish the research and separate local benchmark files from project history (2026-12-13)
-- [116](done/116_investigate_the_frozen_harness_comparison_and_desi.md) Investigate the frozen harness comparison and design the next evaluation (2026-12-13)
 
-Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 5 in queue/.
+Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->
 
 This board tracks preparation, running and analysis of the harness study. Each record names its code scope, verification and receipts. State is recorded in frontmatter and in the containing folder: `open`, `pending_review`, `closed` or `archive`.

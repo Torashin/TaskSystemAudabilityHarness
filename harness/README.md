@@ -45,6 +45,31 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (22 December 2026, tasks 145-147): documents, analysis and research work.**
+- **Documents are compared from `begin` to `finish`** (`task-system/doc-tracking.js`, `checks/office.cjs`). This
+  covers Office and PDF files a task lists, and any listed file outside the repository (all listed files where there
+  is no Git). `begin` and `files add` copy each Office or text file (up to 40 files of 100 MB) next to the task's
+  baseline; the copies go when the task closes. `finish` lists each changed file with paragraphs or cells added and
+  removed. It reports tracked changes by author, comments, broken references, a change in the number of lists, bold
+  that changes mid-word, a file open in Office, numbers new to the text, and prose patterns in the added text.
+- `finish` refuses once when a document gained broken references, lost a third or more of its separate lists, cannot be
+  read, or has a same-named PDF older than itself. Run it again to accept. Numbering inherited from a style is not
+  counted as a list, and page layout is not checked.
+- A task that lists no such file gets the same output as before.
+- **Hook faults fixed.** `cp file .` crashed the dispatcher (`EISDIR`) and refused the command. Writing a document of
+  about 5 MB or more from the shell overran the hook output limit (`ENOBUFS`) and refused the save. Relative paths
+  after a `cd` were judged from the session folder; they now follow the `cd`, and `~` and Git Bash's `/c/` paths are
+  understood. After a `cd` into a variable or a missing folder, paths are judged from the folder before it, so a `cd`
+  cannot hide a code write. A `cd` into `$TMP`, `$TEMP` or `$TMPDIR` is taken as scratch work.
+- `begin` prints the last 12 entries of a `## Decisions` section in the project README.
+- **Newest models.** At session start Claude is told when Claude Code is too old for the newest models
+  (`task-system/model-note.js`), because the names `opus` and `sonnet` then start older ones. Skills, commands and
+  scripts no longer pin old model versions.
+- **Wizard:** a starting set, "Documents, analysis and Python", for use beside your own claude.ai skills.
+- `skills/.trash/`, where the Claude app leaves old copies of synced skills, is ignored by Git.
+- Run `node --test task-system/tests/test_doc_tracking.js task-system/tests/test_office.js
+  task-system/tests/test_shell_writes.js task-system/tests/test_model_note.js`.
+
 **Not yet tagged (22 December 2026, task 144): `finish` works outside a Git repository.**
 - `finish` crashed with `ENOENT ... .git` after closing the record, while deleting the snapshot that
   `begin` keeps inside `.git`. It now ends normally. The record says the files were not listed or

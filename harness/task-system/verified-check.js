@@ -8,6 +8,7 @@ const { BOARD } = require('../checks/baseline.cjs');
 const { filesOf, globMatch, field, readText } = require('./lean-board.js');
 const { safePath, safeRelative } = require('./result-shapes.js');
 const { writeAtomic } = require('./session-page.js');
+const { outsideRepository } = require('./doc-tracking.js');
 
 const portable = name => name.replace(/\\/g, '/');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -18,8 +19,8 @@ function display(args) {
   return (windows && words[0].startsWith("'") ? '& ' : '') + words.join(' ');
 }
 
-function scopeOf(text) {
-  const declared = filesOf(text).map(name => safeRelative(portable(name).replace(/^\.\//, '')));
+function scopeOf(text, listed = filesOf(text)) {
+  const declared = listed.map(name => safeRelative(portable(name).replace(/^\.\//, '')));
   if (declared.some(name => !name)) throw new Error('Verified checks need repository-relative file paths.');
   return declared;
 }
@@ -156,7 +157,7 @@ function runCheck(root, task, argv, cwd = process.cwd(), prior) {
   return save;
 }
 
-/** The existing files a task claims, globs expanded, board files left out. */
-const claimedFiles = (root, text) => fileNames(scopeOf(text), () => workingFiles(root));
+/** The existing repository files a task claims, globs expanded, board files left out. */
+const claimedFiles = (root, text) => fileNames(scopeOf(text, filesOf(text).filter(name => !outsideRepository(root, name))), () => workingFiles(root));
 
 module.exports = { describe, runCheck, committed, claimedFiles };

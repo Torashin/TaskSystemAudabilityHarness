@@ -207,6 +207,12 @@
       ]
     },
     {
+      "name": "Documents, analysis and Python",
+      "hint": "Python patterns, testing and review. For use with your own claude.ai skills, which cover writing and documents.",
+      "sections": [],
+      "skills": ["python-patterns", "python-testing", "source-command-python-review", "source-command-grill", "source-command-clarify-task", "source-command-mistake"]
+    },
+    {
       "name": "Only what the harness needs",
       "hint": "experiment-queue, which the task commands use. Pick the rest yourself.",
       "sections": []

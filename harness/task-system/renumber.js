@@ -24,6 +24,7 @@ function renumber(a, { root, taskRoot }) {
   const moved = spawnSync("git", ["mv", t.path, dest], { cwd: root });
   if (moved.status !== 0) fs.renameSync(t.path, dest);
   fs.writeFileSync(dest, text);
+  if (t.folder === "open") require("./doc-tracking.js").rename({ root, taskRoot }, t.id, newId);
   journal(taskRoot, "renumber " + t.id + "->" + newId + " " + t.folder + "/" + path.basename(dest));
   try { require("./board-page.js").update(taskRoot); } catch (e) { process.stdout.write("Board page not rewritten: " + e.message + "\n"); }
   process.stdout.write("Renumbered " + t.id + " -> " + newId + " (" + t.folder + "/" + path.basename(dest) + ")\n");

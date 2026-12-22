@@ -34,6 +34,8 @@ const context = require("./board-context.js");
 const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const commits = require("./finish-commit.js");
+const documents = require("./doc-tracking.js");
+const { prosePatterns } = require(path.join(HARNESS, "checks", "prose.cjs"));
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], renumber: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
@@ -94,10 +96,14 @@ function begin(a, { root, taskRoot }) {
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   if (item) say(require("./job-brief.js").claimBrief(taskRoot, item, files, queue));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
-  if (!fs.existsSync(path.join(root, ".git"))) say("Note: this folder is not a Git repository, so finish cannot list or check the changed files.");
+  if (!fs.existsSync(path.join(root, ".git"))) say("Note: this folder is not a Git repository, so finish checks only the files this task lists.");
   else try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
+  documents.drop({ root, taskRoot }, id);  // copies left by a deleted board whose ids start again
+  documents.capture({ root, taskRoot }, id, files).forEach(say);
   warnShared(taskRoot, id, session, files);
+  const decided = documents.settledDecisions(root);
+  if (decided.length) say("Settled decisions (README.md), not to be reopened unless the user does:\n" + decided.join("\n"));
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;
   const left = previous && ownerOf(previous) === session && section(previous, "Left over");
@@ -160,13 +166,17 @@ function otherTaskFiles(taskRoot, id) {
   return [...open, ...done].filter(t => t.id !== id).flatMap(t => filesOf(t.text));
 }
 
+function proseLine({ hits, words }) {
+  const shown = hits.slice(0, 5).map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
+  return "- prose patterns: " + hits.length + " in " + words + " words" + (shown.length ? ": " + shown.join(", ") : "");
+}
 const share = value => (value === null || value === undefined ? "n/a (no functions)" : String(Math.round(value * 100) / 100));
-function checkedLines(checked, c) {
-  if (!c.git) return ["- " + checked, "- other checks not run: " + c.reason];
+function checkedLines(checked, c, docs) {
+  if (!c.git && docs && !docs.code) return ["- " + checked, ...docs.lines, proseLine(c.prose)];
+  if (!c.git) return ["- " + checked, ...(docs ? docs.lines : []), "- other checks not run: " + c.reason];
   const dead = c.deadCode.count === null ? "not checked (" + c.deadCode.note + ")" : c.deadCode.count + (c.deadCode.examples?.length ? " (" + c.deadCode.examples.join("; ") + ")" : "");
-  const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
-  const prose = "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : "");
+  const prose = proseLine(c.prose);
   const own = c.overLimit.filter(f => !f.inherited), inherited = c.overLimit.filter(f => f.inherited);
   const signed = n => (n < 0 ? "" : "+") + n;
   const limits = [
@@ -174,9 +184,10 @@ function checkedLines(checked, c) {
     ...(own.length ? ["- over 800 lines, not grown: " + own.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
     ...(inherited.length ? ["- over 800 lines, inherited from upstream: " + inherited.map(f => f.path + " (" + f.lines + ", upstream " + f.upstream + ", " + signed(f.lines - f.upstream) + ")").join(", ")] : []),
   ];
-  if (!c.codeChanged) return ["- " + checked, "- code checks: skipped (no code file changed)", prose, ...limits];
+  const shown = ["- " + checked, ...(docs ? docs.lines : [])];
+  if (!c.codeChanged) return [...shown, "- code checks: skipped (no code file changed)", prose, ...limits];
   return [
-    "- " + checked,
+    ...shown,
     "- tests the diff adds: " + (tests.join(", ") || "none"),
     "- new duplicate blocks: " + c.duplicates.count,
     ...(c.duplicates.testOnly ? ["- test-only duplicate blocks: " + c.duplicates.testOnly + " (" + c.duplicates.testExamples.map(describeBlock).join("; ") + ")"] : []),
@@ -226,8 +237,20 @@ function finish(a, { root, taskRoot }) {
   // Journaled so `task.js report` can count what finish caught before the work was accepted.
   if (c.refusals.length) journal(taskRoot, "finish-refused " + t.id + " " + c.refusals.join(" | ").replace(/\s+/g, " "));
   if (c.refusals.length) die("Task " + t.id + " not finished:\n  " + c.refusals.join("\n  ") + "\nFix these, then run finish again.");
-  const files = c.git ? c.files.map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)").join("\n") || "- none changed" : "- not listed: " + c.reason;
-  const checkedBody = checkedLines(shown, c);
+  const docs = documents.report({ root, taskRoot }, t.id, scope);
+  if (docs) {
+    // Damage a script can see is named once, while the task is open to fix it; it may be intended.
+    const warned = "finish-document " + t.id;
+    if (docs.damage.length && !journaled(taskRoot, warned)) {
+      journal(taskRoot, warned);
+      die("Task " + t.id + " not finished. Check these before closing:\n  " + docs.damage.join("\n  ") + "\nFix them, or run finish again if they are intended and say so in --checked.");
+    }
+    const prose = prosePatterns(docs.added);
+    c.prose = { words: c.prose.words + prose.words, hits: [...c.prose.hits, ...prose.hits] };
+  }
+  const repoFiles = c.git ? c.files.filter(f => !docs?.paths.has(f.path)).map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)") : [];
+  const files = [...repoFiles, ...(docs ? docs.files : [])].join("\n") || (c.git ? "- none changed" : "- none of the listed files changed");
+  const checkedBody = checkedLines(shown, c, docs);
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);
   return withBoardLock(taskRoot, "finish-" + t.id, () => publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, checkedBody, saveCheck, earlier));
@@ -265,6 +288,7 @@ function closeRecord(root, taskRoot, task, commit, pending = commit) {
   if (!journaled(taskRoot, entry)) journal(taskRoot, entry);
   if (!pending) fs.unlinkSync(task.path);
   baseline.drop(root, task.id);
+  documents.drop({ root, taskRoot }, task.id);
   if (pending) fs.rmSync(commits.pendingFile(taskRoot, task.id), { force: true });
   if (commit) {
     try { queue.afterCommit(taskRoot); }
@@ -353,7 +377,7 @@ const journaled = (taskRoot, line) => {
   catch (e) { if (e.code === "ENOENT") return false; throw e; }
 };
 
-function filesAdd(a, { taskRoot }) {
+function filesAdd(a, { root, taskRoot }) {
   const [action, ...words] = a._;
   if (action !== "add") die('usage:  task.js files add <path>[,<path>...]');
   const paths = words.flatMap(w => w.split(",")).map(s => s.trim()).filter(Boolean);
@@ -369,6 +393,7 @@ function filesAdd(a, { taskRoot }) {
   fs.writeFileSync(t.path, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
   journal(taskRoot, "files add " + t.id + " " + (added.join(",") || "(none new)"));
   say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
+  documents.capture({ root, taskRoot }, t.id, added).forEach(say);
   warnShared(taskRoot, t.id, session, added);
 }
 

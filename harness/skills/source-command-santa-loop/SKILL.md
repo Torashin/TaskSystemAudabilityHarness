@@ -92,13 +92,13 @@ Use the first available CLI:
 
 **Codex CLI** (if installed)
 ```bash
-codex exec --sandbox read-only -m gpt-5.4 -C "$(pwd)" - < "$PROMPT_FILE"
+codex exec --sandbox read-only -C "$(pwd)" - < "$PROMPT_FILE"
 rm -f "$PROMPT_FILE"
 ```
 
 **Gemini CLI** (if installed and codex is not)
 ```bash
-gemini -p "$(cat "$PROMPT_FILE")" -m gemini-2.5-pro
+gemini -p "$(cat "$PROMPT_FILE")"
 rm -f "$PROMPT_FILE"
 ```
 
@@ -168,8 +168,8 @@ Result:     [PUSHED / ESCALATED TO USER]
 ## Notes
 
 - Reviewer A (Claude Opus) always runs — guarantees at least one strong reviewer regardless of tooling.
-- Model diversity is the goal for Reviewer B. GPT-5.4 or Gemini 2.5 Pro gives true independence — different training data, different biases, different blind spots. The Claude-only fallback still provides value via context isolation but loses model diversity.
-- Strongest available models are used: Opus for Reviewer A, GPT-5.4 or Gemini 2.5 Pro for Reviewer B.
+- Model diversity is the goal for Reviewer B. A Codex or Gemini model gives true independence — different training data, different biases, different blind spots. The Claude-only fallback still provides value via context isolation but loses model diversity.
+- Strongest available models are used: Opus for Reviewer A, the Codex or Gemini CLI default model for Reviewer B.
 - External reviewers run with `--sandbox read-only` (Codex) to prevent repo mutation during review.
 - Fresh reviewers each round prevents anchoring bias from prior findings.
 - The rubric is the most important input. Tighten it if reviewers rubber-stamp or flag subjective style issues.

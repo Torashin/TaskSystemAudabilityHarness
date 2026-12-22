@@ -20,10 +20,11 @@ function loadGroups(root) {
   if (other.length) sections.push({ name: OTHER, skills: other });
   const locked = new Set(JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8')).listed);
   const kept = sections.filter(section => section.skills.length);
-  // A set names sections ("*" = all). Locked skills ride along so a set's count matches what installs.
+  // A set names sections ("*" = all) and may name single skills. Locked skills ride along so a set's count matches what installs.
   const sets = data.sets.map(set => {
     const skills = new Set(locked);
     for (const section of kept) if (set.sections.includes('*') || set.sections.includes(section.name)) section.skills.forEach(name => skills.add(name));
+    for (const name of set.skills || []) if (catalogue.includes(name)) skills.add(name);
     return { name: set.name, hint: set.hint, skills: [...skills] };
   });
   const languages = data.languages.map(language => ({ name: language.name, skills: language.skills.filter(name => catalogue.includes(name)) }));

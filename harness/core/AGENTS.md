@@ -9,7 +9,7 @@
 
 ## Task records
 
-One record per piece of work, in `task_list/` at the repository's top folder: `open/` while in progress, `done/` after. A one-file change needs no record. Write the record twice, one command each:
+One record per piece of work, in `task_list/` at the repository's top folder: `open/` while in progress, `done/` after. A one-file change needs no record, unless it edits an existing Office or PDF document. Write the record twice, one command each:
 
     node "$HOME/.claude/task-system/task.js" begin "<title>" --files a.py,tests/test_a.py --goal "<one line>" --plan "1. ... 2. ..."
     node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>"
@@ -20,7 +20,7 @@ Group `begin` with independent reads. Wait for the claim before editing.
 
     node "$HOME/.claude/task-system/task.js" files add b.py
 
-A listed path may be a glob, such as evals/**.
+A listed path may be a glob, such as evals/**, or a file outside the repository.
 
 A separate request the user makes mid-task, such as a chore or a fix to earlier work, is a new piece of work. Finish your record first, with what is left in `--left`, then begin one for the request. Use `begin`, `finish` and `adopt` to keep the record list at the top of `task_list/README.md` current.
 
@@ -35,6 +35,18 @@ Do not edit the record by hand. These four commands are all you need: the other 
 Use the `experiment-queue` skill or `task.js queue --help` for ordered jobs, handoffs and owner holds. When the owner asks to see the order and wait, save the plan with `queue goal`, run `queue pause "<owner's words>"` and show `queue` before replying. Wait for the go-ahead before claiming or starting a job. Record a new item with `queue add` and a direction with `queue steer "<owner's words>" --change "<what changed>"`. A worker joins with `begin --from <id> --files <paths>`.
 
 Use the board's `SESSION.md` as the working document for a queue. Record a change once with the queue command. For status run `task.js queue status`. It shows changes since this session's last check. Use `--full` for a fresh summary after a restart. Read the named stage or result if more detail is needed. Read chat logs only when the owner asks about the conversation itself.
+
+## Documents, analysis and research
+
+- List the documents you will change under `--files`. `begin` keeps a copy of each. `finish` compares them and reports tracked changes and their authors, broken references, merged lists, an out-of-date PDF and numbers new to the text. Trace each new number to its source.
+- In `--checked`, also name what the check did not cover.
+- When the user settles a question, add one dated line under `## Decisions` in the project README. `begin` prints that section. Do not reopen those decisions.
+- Leave company and personal files where they belong. In a repository with a public remote, records, kept data and commits may name such a file and its hash, never its content.
+- If a skill for the document type is available, its rules on writing and layout win over the ones here.
+
+## Helpers
+
+Give a sub-agent the newest version of a model family. To save usage choose a smaller family or a lower effort, never an older version.
 
 ## Code
 
@@ -59,7 +71,7 @@ When later code needs an output, copy it to the folder named in the project READ
 - Plain words, one idea per sentence, numbers over adjectives.
 - Define any term you made up, the first time you use it.
 - No chat openers, closing summaries or filler phrases (the prose check names them).
-- End every session that changed files with four lines:
+- After document work, say in two or three lines what changed, what you checked and what is left. End every other session that changed files with four lines:
 
       Changed: <what changed, in plain words>
       Checked: <command> -> <result>
