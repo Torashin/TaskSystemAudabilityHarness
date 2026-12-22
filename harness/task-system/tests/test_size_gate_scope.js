@@ -65,3 +65,24 @@ test('the splitter hint names the file\'s own repository task, not the session\'
   assert.match(r.stderr, /task 03/);
   assert.doesNotMatch(r.stderr, /task 65/);
 });
+
+test('a file already over the limit on the upstream branch may grow', () => {
+  const dir = repo('07'), file = path.join(dir, 'big.js');
+  const grow = () => edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\n');
+  const refused = grow();
+  assert.strictEqual(refused.status, 2, 'no upstream set yet');
+  assert.match(refused.stderr, /git config harness\.upstream/);
+  git(dir, ['update-ref', 'refs/remotes/upstream/main', 'HEAD']);
+  git(dir, ['config', 'remote.upstream.url', 'https://example.invalid/upstream.git']);
+  assert.strictEqual(grow().status, 0, 'big.js is 900 lines on upstream/main');
+});
+
+test('harness.upstream names the upstream branch; a file under the limit there may not grow past it', () => {
+  const dir = repo('07'), file = path.join(dir, 'big.js');
+  fs.writeFileSync(file, lines(700));
+  git(dir, ['commit', '-qam', 'shrink']);
+  git(dir, ['branch', 'theirs']);
+  git(dir, ['config', 'harness.upstream', 'theirs']);
+  fs.writeFileSync(file, lines(850));
+  assert.strictEqual(edit(dir, file, 'const v0 = 0;\n', 'const v0 = 0;\nconst a = 1;\n').status, 2);
+});

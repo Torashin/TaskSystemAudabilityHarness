@@ -313,6 +313,31 @@ test('a file already over 800 lines may be touched without growing; finish repor
   assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /over 800 lines, not grown: pkg\/big\.py \(840, was 850\)/);
 });
 
+test('finish lets a file inherited from upstream grow and records its size there', t => {
+  const root = repo(t);
+  fs.writeFileSync(path.join(root, 'pkg/big.py'), Array.from({ length: 850 }, (_, i) => 'v' + i + ' = ' + i).join('\n') + '\n');
+  git(root, 'add', '.'); git(root, 'commit', '-qm', 'upstream');
+  git(root, 'branch', 'theirs'); git(root, 'config', 'harness.upstream', 'theirs');
+  cli(root, 'begin', 'Call site', '--files', 'pkg/big.py');
+  fs.appendFileSync(path.join(root, 'pkg/big.py'), 'extra = 1\n');
+  const r = cli(root, 'finish', '--checked', 'x -> y');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(read(root, 'done', fs.readdirSync(path.join(root, 'task_list/done'))[0]), /over 800 lines, inherited from upstream: pkg\/big\.py \(851, upstream 850, \+1\)/);
+});
+
+test('begin and finish work in a folder that is not a Git repository', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-no-git-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const began = cli(root, 'begin', 'Notes', '--files', 'a.py');
+  assert.equal(began.status, 0, began.stderr);
+  assert.match(began.stdout, /not a Git repository, so finish cannot list or check/);
+  const r = cli(root, 'finish', '--checked', 'x -> y');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Task 00 done/);
+  assert.equal(open(root).length, 0);
+  assert.match(read(root, 'done', '00_notes.md'), /other checks not run: this folder is not a Git repository/);
+});
+
 test('help shows the lean syntax itself, so nobody has to read lean.js', t => {
   const help = cli(repo(t), 'help').stdout;
   assert.match(help, /begin "<title>" --files a,b --goal "<line>" --plan "<steps>"/);

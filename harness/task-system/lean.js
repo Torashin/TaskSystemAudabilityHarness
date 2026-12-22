@@ -94,7 +94,8 @@ function begin(a, { root, taskRoot }) {
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
   if (item) say(require("./job-brief.js").claimBrief(taskRoot, item, files, queue));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
-  try { baseline.capture(root, id); }
+  if (!fs.existsSync(path.join(root, ".git"))) say("Note: this folder is not a Git repository, so finish cannot list or check the changed files.");
+  else try { baseline.capture(root, id); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
   warnShared(taskRoot, id, session, files);
   const last = !item && lastDoneIn(taskRoot);
@@ -166,9 +167,12 @@ function checkedLines(checked, c) {
   const hits = c.prose.hits.map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   const tests = c.tests.length > 8 ? [...c.tests.slice(0, 8), "and " + (c.tests.length - 8) + " more"] : c.tests;
   const prose = "- prose patterns: " + c.prose.hits.length + " in " + c.prose.words + " words" + (hits.length ? ": " + hits.slice(0, 5).join(", ") : "");
+  const own = c.overLimit.filter(f => !f.inherited), inherited = c.overLimit.filter(f => f.inherited);
+  const signed = n => (n < 0 ? "" : "+") + n;
   const limits = [
     ...(c.unreadable.length ? ["- folders that could not be read, skipped: " + c.unreadable.join(", ")] : []),
-    ...(c.overLimit.length ? ["- over 800 lines, not grown: " + c.overLimit.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+    ...(own.length ? ["- over 800 lines, not grown: " + own.map(f => f.path + " (" + f.lines + ", was " + f.was + ")").join(", ")] : []),
+    ...(inherited.length ? ["- over 800 lines, inherited from upstream: " + inherited.map(f => f.path + " (" + f.lines + ", upstream " + f.upstream + ", " + signed(f.lines - f.upstream) + ")").join(", ")] : []),
   ];
   if (!c.codeChanged) return ["- " + checked, "- code checks: skipped (no code file changed)", prose, ...limits];
   return [

@@ -5,7 +5,9 @@
 
 In progress: none.
 
-Finished, newest first (25 of 117 in done/):
+Finished, newest first (25 of 119 in done/):
+- [144](done/144_fix_finish_crashing_in_a_folder_that_is_not_a_git_.md) Fix finish crashing in a folder that is not a Git repository (2026-12-22 14:30)
+- [143](done/143_let_files_inherited_from_upstream_grow_past_the_si.md) Let files inherited from upstream grow past the size limit (2026-12-21 10:07)
 - [142](done/142_shorten_the_wizard_tick_list_help.md) Shorten the wizard tick-list help (2026-12-19 22:55)
 - [141](done/141_plain_help_lines_under_the_wizard_s_tick_lists.md) Plain help lines under the wizard's tick lists (2026-12-19 22:52)
 - [140](done/140_put_install_choices_first_in_the_wizard_skills_ste.md) Put install choices first in the wizard skills step (2026-12-19 22:43)
@@ -29,8 +31,6 @@ Finished, newest first (25 of 117 in done/):
 - [124](done/124_offer_isolated_or_system_wide_installation.md) Offer isolated or system-wide installation (2026-12-13)
 - [117](done/117_publish_the_research_and_separate_local_benchmark_.md) Publish the research and separate local benchmark files from project history (2026-12-13)
 - [116](done/116_investigate_the_frozen_harness_comparison_and_desi.md) Investigate the frozen harness comparison and design the next evaluation (2026-12-13)
-- [115](done/115_calibrate_isolated_parallel_median_cases.md) Calibrate isolated parallel median cases (2026-12-13)
-- [114](done/114_plan_parallel_benchmark_calibration_and_handoff.md) Plan parallel benchmark calibration and handoff (2026-12-13)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 5 in queue/.
 <!-- task.js board: end -->

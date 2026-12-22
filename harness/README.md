@@ -45,6 +45,23 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (22 December 2026, task 144): `finish` works outside a Git repository.**
+- `finish` crashed with `ENOENT ... .git` after closing the record, while deleting the snapshot that
+  `begin` keeps inside `.git`. It now ends normally. The record says the files were not listed or
+  checked because the folder is not a Git repository, and `begin` says so at the start.
+
+**Not yet tagged (21 December 2026, task 143): files inherited from upstream may grow past the size limit.**
+- In a fork, a file already over 800 lines on the upstream branch may grow. Both the write gate and
+  `finish` allow it. The record then shows it as `over 800 lines, inherited from upstream: server.py
+  (10820, upstream 10814, +6)`.
+- The upstream branch is set with `git config harness.upstream <remote>/<branch>`. If that is not
+  set, the harness uses a remote named `upstream`. This is local git config, so nothing is added to
+  the fork's files. When a refusal involves a file that was already over the limit, it names this
+  command.
+- The upstream copy is read from `.git` directly (`checks/upstream.cjs`), so it works where Node
+  cannot start git. Your own files over the limit still may not grow. Run
+  `node --test task-system/tests/test_size_gate_scope.js task-system/tests/test_lean_flow.js`.
+
 **Not yet tagged (19 December 2026, task 137): 59 skills and commands removed; install only what you pick.**
 - Deleted 30 skills, 29 commands and their 29 Codex copies. The skill review of 19 December 2026 marked
   them for removal: the 28 retired in task 135, 7 commands that only redirected to a skill, 4 that manage

@@ -42,7 +42,10 @@ function load(root, id) {
   catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 
-function drop(root, id) { fs.rmSync(fileOf(root, id), { force: true }); }
+function drop(root, id) {
+  try { fs.rmSync(fileOf(root, id), { force: true }); }
+  catch (e) { if (e.code !== 'ENOENT') throw e; }  // no .git folder, so begin saved nothing
+}
 
 /** The text a file had at begin, given its text now and in the baseline commit ('' when absent). */
 function textAtBegin(baseline, name, now, inCommit) {

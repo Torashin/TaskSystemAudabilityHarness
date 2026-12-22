@@ -18,6 +18,7 @@ const { headFiles, workingFiles } = require('./gitread.cjs');
 const { textAtBegin, BOARD } = require('./baseline.cjs');
 const { lineDiff } = require('./linediff.cjs');
 const { archivedPaths } = require('./archive.cjs');
+const { upstreamLines } = require('./upstream.cjs');
 const { addedTests } = require('./tests.cjs');
 const { snapshot } = require('./structure.cjs');
 const { CODE, LIMIT: LONG_FILE, countLines: lineCount } = require('../task-system/file-size.js');
@@ -33,6 +34,7 @@ function git(root, args) {
 
 /** A commit's file names and a reader (HEAD's, or commit `at`): from .git directly, else from the git program. */
 function lastCommit(root, at) {
+  if (!fs.existsSync(path.join(root, '.git'))) return { ok: false, reason: 'this folder is not a Git repository' };
   try {
     const head = headFiles(root, at);
     return { ok: true, names: [...head.files.keys()], read: head.read };
@@ -87,8 +89,11 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   result.codeChanged = listed.some(f => CODE.test(f.path));
   result.tests = addedTests(files);
   // Same rule as the size gate: a file already over the limit before the task may stay or
-  // shrink; only growth past max(limit, its size before) refuses.
-  result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before) })).filter(f => f.lines > LONG_FILE);
+  // shrink; only growth past max(limit, its size before) refuses. A file already over the limit on
+  // the upstream branch (upstream.cjs) may grow; the record shows its size there.
+  const upstream = upstreamLines(root);
+  result.overLimit = code.map(f => ({ path: f.path, lines: lineCount(f.after), was: lineCount(f.before), upstream: upstream(f.path) }))
+    .filter(f => f.lines > LONG_FILE).map(f => ({ ...f, inherited: f.upstream > LONG_FILE }));
   // Deleted code files count too: a block moved out of one is not a new copy.
   const changedCode = files.filter(f => CODE.test(f.path));
   result.duplicates = newDuplicateBlocks(changedCode, collected.code.before);
@@ -112,7 +117,7 @@ function runChecks({ root, taskText = '', pythonExe = findPython(), skip = () =>
   if (blocking) {
     result.refusals.push(blocking + ' new duplicate block(s), e.g. ' + result.duplicates.examples.map(describeBlock).join('; '));
   }
-  for (const f of result.overLimit.filter(f => f.lines > f.was)) result.refusals.push(f.path + ' is ' + f.lines + ' lines (limit ' + LONG_FILE + (f.was > LONG_FILE ? ', was ' + f.was : '') + ')');
+  for (const f of result.overLimit.filter(f => f.lines > f.was && !f.inherited)) result.refusals.push(f.path + ' is ' + f.lines + ' lines (limit ' + LONG_FILE + (f.was > LONG_FILE ? ', was ' + f.was + '; if it came from an upstream project, run git config harness.upstream <remote>/<branch>' : '') + ')');
   return result;
 }
 

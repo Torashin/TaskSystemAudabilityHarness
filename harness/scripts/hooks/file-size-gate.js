@@ -9,6 +9,7 @@
 //   pass  - over the limit and growing, but this session's in_progress task lists the file under
 //           `shrinks:` — a named splitter may grow a file between two edits (add the import,
 //           then delete the block); task.js verify demands the net shrink at close
+//   pass  - over the limit on the upstream branch too (inherited code; checks/upstream.cjs)
 //   block - a NEW file over the limit
 //   block - an existing oversized file grows and no in_progress task shrinks it
 //
@@ -18,6 +19,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const SIZE = require(path.join(__dirname, '..', '..', 'task-system', 'file-size.js'));
 const { frontOf, ownerOf, owns } = require(path.join(__dirname, '..', '..', 'task-system', 'lean-board.js'));
+const { upstreamLines } = require(path.join(__dirname, '..', '..', 'checks', 'upstream.cjs'));
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -41,6 +43,8 @@ process.stdin.on('end', () => {
     const root = repoRootOf(path.dirname(absTarget));
     const rel = root ? path.relative(root, absTarget).replace(/\\/g, '/') : target;
     if (root && after <= committedLines(root, rel)) { console.log(d); process.exit(0); }
+    // Inherited code: already over the limit on the upstream branch (checks/upstream.cjs).
+    if (root && upstreamLines(root)(rel) > SIZE.LIMIT) { console.log(d); process.exit(0); }
     const active = root ? activeTasks(root, inp.session_id || '') : [];
     const splitter = active.length === 1 && SIZE.shrinks(active[0].text, rel);
     if (before > 0 && splitter) { console.log(d); process.exit(0); }
@@ -56,6 +60,7 @@ process.stdin.on('end', () => {
         console.error('[Hook] if task ' + active[0].id + ' is splitting ' + rel + ', list it under `shrinks:` in ' + active[0].path + ' — task.js verify then requires ' + rel + ' smaller at close than at the launch HEAD.');
       else
         console.error('[Hook] if the active task is splitting ' + rel + ', list it under `shrinks:` in that task file — task.js verify then requires ' + rel + ' smaller at close than at the launch HEAD.');
+      console.error('[Hook] If ' + rel + ' came from an upstream project you do not own, run: git config harness.upstream <remote>/<branch>');
     }
     if (process.env.ECC_TASK_FLOW !== 'lean') console.error('[Hook] See ~/.claude/rules/task-management.md §0 (file size).');
     process.exit(2);
