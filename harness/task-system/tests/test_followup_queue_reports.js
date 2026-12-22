@@ -29,7 +29,8 @@ function copy(t, oldText, newText) {
   ok(git(root, 'commit', '-qm', 'source fixture'));
   task(root, 'worker', 'begin', 'Add a module', '--files', 'added.py');
   write(root, 'added.py', newText);
-  return as(root, 'worker', 'finish', ...checked);
+  const result = as(root, 'worker', 'finish', ...checked);
+  return { ...result, record: result.status === 0 ? read(root, 'task_list/done/00_add_a_module.md') : '' };
 }
 
 test('duplicate refusal names matching ranges in both files', t => {
@@ -42,7 +43,8 @@ test('duplicate refusal names matching ranges in both files', t => {
 test('a docstring delimiter and five Python imports pass the duplication gate', t => {
   const common = '"""\nimport os\nimport sys\nimport re\nfrom math import pi\nfrom pathlib import Path\n';
   const result = copy(t, '"""Original module\n' + common + 'x = 1\n', '"""Added module\n' + common + 'y = 2\n');
-  assert.match(ok(result), /new duplicate blocks: 0/);
+  ok(result);
+  assert.match(result.record, /new duplicate blocks: 0/);
 });
 
 test('owner-written notes inside the SESSION.md plan survive a goal edit and page refresh', t => {

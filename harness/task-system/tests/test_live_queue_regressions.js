@@ -90,7 +90,8 @@ test('finish accounts for 12 newly repeated lines when only one line was added t
   commitFiles(root, 'a.py', 'b.py');
   ok(as(root, 'worker', 'begin', 'Complete the window', '--files', 'b.py'));
   fs.appendFileSync(path.join(root, 'b.py'), matching.at(-1) + '\n');
-  const finished = ok(as(root, 'worker', 'finish', ...checked));
+  ok(as(root, 'worker', 'finish', ...checked));
+  const finished = fs.readFileSync(boardFile(root, 'done/00_complete_the_window.md'), 'utf8');
   assert.match(finished, /new duplicate blocks: 0/);
   assert.match(finished, /lines in repeated 6-line blocks 0 → 12/);
   assert.match(finished, /repetition counts matching lines.*duplicate check needs 6 meaningful added lines/);

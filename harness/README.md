@@ -45,6 +45,19 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (22 December 2026, task 148): rules arrive when the work needs them; `finish` prints less.**
+- `core/AGENTS.md`, loaded in every session, is 722 words (was 1,263). The rest is in `core/rules/`: `records.md`,
+  `code.md` and `documents.md`. `task-system/rules.js` delivers them, with no extra step for the assistant.
+- `begin`, `files add` and `adopt` print the parts that fit the listed files, once per session. A first code edit
+  without a record brings the code part through the write hook, once for each agent. After compaction the open
+  task's parts are given again. `task.js rules <records|code|documents>` prints one on request.
+- The write hook sees edits made with the edit tools and shell commands. It does not see files written from inside a
+  script, such as a Python heredoc. The core keeps three sentences on code for that case.
+- `finish` prints only what may need action: no test added, a test-only duplicate, a complexity share up by 0.05 or
+  more, dead code, prose patterns, files over 800 lines, and every document line. The record keeps every figure. The
+  last line asks for the sign-off. `task.js report` reads the record, so it is unchanged.
+- Run `node --test task-system/tests/test_rules.js`.
+
 **Not yet tagged (22 December 2026, tasks 145-147): documents, analysis and research work.**
 - **Documents are compared from `begin` to `finish`** (`task-system/doc-tracking.js`, `checks/office.cjs`). This
   covers Office and PDF files a task lists, and any listed file outside the repository (all listed files where there

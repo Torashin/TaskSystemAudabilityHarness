@@ -129,7 +129,7 @@ test('a fresh shared install loads identical working rules and the queue guide i
   assert.equal(result.status, 0, result.stderr);
   const rules = fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8');
   assert.equal(fs.readFileSync(path.join(home, '.codex/AGENTS.md'), 'utf8'), rules);
-  assert.match(rules, /Preserve input combinations the request allows\. When it provides a worked example, run it through the public entry point and compare the result with the expected output\./);
+  assert.match(fs.readFileSync(path.join(COPY, 'core/rules/code.md'), 'utf8'), /Preserve input combinations the request allows\. When it provides a worked example, run it through the public entry point and compare the result with the expected output\./);
   assert.match(rules, /Wait for the go-ahead before claiming or starting a job/);
   for (const folder of ['.codex', '.agents', '.claude']) {
     const guide = path.join(home, folder, 'skills/experiment-queue/SKILL.md');

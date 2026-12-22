@@ -63,5 +63,7 @@ test('smoke queue: hold, release, claim and finish one measured stage', t => {
   const rows = fs.readFileSync(path.join(root, 'task_list', 'results.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.deepEqual(rows.map(row => [row.item, row.verdict, row.result.data.reading]), [['MEASURE', 'measured', 5]]);
   assert.match(task(root, 'worker', 'next'), /No item is ready: the queue is finished/);
-  contextBudget(t, started, { fresh, brief, compact }, 2154);
+  // The working rules follow the state after compaction. They were always loaded before, outside this budget.
+  const state = compact.replace(/\n\n# Rules for the open record[\s\S]*$/, '');
+  contextBudget(t, started, { fresh, brief, compact: state }, 2154);
 });

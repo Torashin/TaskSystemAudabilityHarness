@@ -9,6 +9,24 @@
 - **Managing an install (stage 3).** The wizard lists installs it finds (real-home system-wide and isolated, plus custom homes saved in `customHomes`) and offers modify, replace or uninstall; uninstall runs `uninstall.cjs` with the record. `detach-coding-profile.cjs` unlinks a system-wide install that sits beside a profile and does not remove a profile, so the new `uninstall-profile.cjs` moves a profile folder into a backup and removes its `(Harness)` entries from `<home>/.jetbrains/acp.json`, all or nothing. Tests: `test_wizard_existing.js`, 13 tests with real installs and uninstalls in scratch homes.
 - **Skills by source (stage 4).** Each assistant now has its own catalogue (`harness-skill-catalog/claude` and `/codex`) instead of one shared folder, because the Claude app's synced claude.ai skills were landing in the harness checkout (`harness/skills/synced`) and Codex then saw all of them. Claude's catalogue holds the real `synced` folder; Codex links it whole, or links single skills when `--codex-withhold-synced` names some, which nested links Codex discovers (checked against `codex app-server`). The wizard's skills step lists harness, claude.ai, Codex built-in, Superpowers and backed-up skills by source. Tests: `test_skill_sources.js`.
 
+## Rules on demand and a shorter finish report (22 December 2026, task 148)
+
+Study 2 found that the harness's cost comes from extra steps, not from the length of its rules. So the rules that fit only some work moved out of the always-loaded text, and they arrive with a step the assistant takes anyway. The always-loaded text fell from 1,263 to 722 words. A code task with a record still reads about 1,310 words in all, so the saving is in questions, one-file changes and document work.
+
+Real Claude sessions (Sonnet 5.6, medium effort) then did three small jobs with the old rules and the new ones. Each result was checked by a script.
+
+| Job | Old: correct | New: correct | Old: mean cost | New: mean cost |
+|---|---|---|---|---|
+| Three-file feature with tests, record written | 3 of 3 | 7 of 7 | $0.128 | $0.120 |
+| The same feature, no record written | 3 of 3 | 5 of 5 | $0.079 | $0.076 |
+| One-file fix | 1 of 1 | 1 of 1 | $0.063 | $0.061 |
+| Memo checked against data | 3 of 3 | 3 of 3 | $0.089 | $0.077 |
+
+- **Too small to prove a gain.** The jobs were easy and every run passed, so this shows no harm on small work and nothing about hard work. The cost differences are within what chance could give.
+- **Records were written about as often:** 3 of 6 old, 7 of 12 new. In the others the model wrote every file from one Python script, which the write hook does not see. That gap is older than this change.
+- **The sign-off needed a reminder.** With a record, the first version gave the four-line ending in 0 of 3 runs, against 2 of 3 before. `finish` now asks for it in its last line, and 4 of 4 runs gave it.
+- **Queue rules stayed in the always-loaded text.** Moving them would have grown the notes a queue worker reads, which the tests cap.
+
 ## Non-coding work, second round (22 December 2026, branch noncoding-v2)
 
 Three Sonnet 5.6 readers went through one user's document, analysis and skill-upkeep sessions from 10-22 December 2026. No benchmark was run on the changes that followed, so their effect on quality is not known. Code-only `finish` output was compared with main in six cases (feature with test, code with README, duplicate block, over 800 lines, README only, unlisted file) and was identical. The always-loaded instructions grew from 1,061 to 1,263 words, which coding sessions also pay for.

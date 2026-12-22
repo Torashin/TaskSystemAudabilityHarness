@@ -2,6 +2,7 @@
 const { title, openHere, openElsewhere, boardOf } = require('../../task-system/lean-board.js');
 const { startup, stateLine } = require('../../task-system/queue.js');
 const context = require('../../task-system/board-context.js');
+const rules = require('../../task-system/rules.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -12,6 +13,7 @@ process.stdin.on('end', () => {
     const board = boardOf(cwd);
     if (inp.source === 'startup' || inp.source === 'clear') {
       if (board) startup(board, session);
+      rules.forget(session);
       const text = board && context.enabled && stateLine(board);
       if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
       return;
@@ -26,7 +28,11 @@ process.stdin.on('end', () => {
     const queue = board && context.enabled && !state.text ? stateLine(board) : '';
     if (queue) notes.push(queue);
     if (inp.source === 'compact' && open.length) notes.push('The conversation was just compacted. Read the record for the task you are working on.');
-    const text = notes.join(' ') + (state.text ? (notes.length ? '\n\n' : '') + state.text : '');
+    // Compaction can summarise the rules away. With no task open, the next begin or code edit gives them again.
+    const given = inp.source === 'compact' ? rules.shown(session) : [];
+    if (given.length) rules.forget(session);
+    const again = open.length ? rules.take(session, given) : '';
+    const text = notes.join(' ') + (state.text ? (notes.length ? '\n\n' : '') + state.text : '') + (again ? '\n\n' + again : '');
     if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }), error => { if (!error) state.commit(); });
   } catch { /* no note */ }
   process.exitCode = 0;

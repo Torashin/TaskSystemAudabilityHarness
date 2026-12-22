@@ -365,12 +365,13 @@ test('files add needs an open task and a path', t => {
   assert.notEqual(cli(root, 'files', 'remove', 'pkg/core.py').status, 0);
 });
 
-test('core/AGENTS.md names one way to widen a task, and only commands task.js has', () => {
-  const text = fs.readFileSync(path.resolve(__dirname, '..', '..', 'core', 'AGENTS.md'), 'utf8');
+test('the working rules name one way to widen a task, and only commands task.js has', () => {
+  const text = ['AGENTS.md', 'rules/records.md', 'rules/code.md', 'rules/documents.md']
+    .map(file => fs.readFileSync(path.resolve(__dirname, '..', '..', 'core', file), 'utf8')).join('\n');
   assert.match(text, /task\.js" files add /);
   assert.doesNotMatch(text, /add the file to `files:`/);
   const named = [...text.matchAll(/task\.js"? (\w+)/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'queue']);
+  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'queue', 'rules']);
 });
 
 test('help names files add', t => {

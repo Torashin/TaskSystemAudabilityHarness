@@ -35,6 +35,7 @@ const { withBoardLock } = require("./queue-claim.js");
 const { whileRunning } = require("./queue-hold.js");
 const commits = require("./finish-commit.js");
 const documents = require("./doc-tracking.js");
+const rules = require("./rules.js");
 const { prosePatterns } = require(path.join(HARNESS, "checks", "prose.cjs"));
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], renumber: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
@@ -94,6 +95,7 @@ function begin(a, { root, taskRoot }) {
   }
   journal(taskRoot, "begin " + id + " open/" + path.basename(dest) + (session ? " session " + session : "") + (item ? " item " + item.id : ""));
   say("Task " + id + " begun: " + path.relative(process.cwd(), dest).replace(/\\/g, "/") + " (files: " + files.join(", ") + ")" + (item ? "; queue item " + item.id + " taken" : ""));
+  sayRules(session, rules.kindsFor(files));
   if (item) say(require("./job-brief.js").claimBrief(taskRoot, item, files, queue));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   if (!fs.existsSync(path.join(root, ".git"))) say("Note: this folder is not a Git repository, so finish checks only the files this task lists.");
@@ -109,6 +111,11 @@ function begin(a, { root, taskRoot }) {
   const left = previous && ownerOf(previous) === session && section(previous, "Left over");
   if (left && !/^none\.?$/i.test(left)) say("Left over from task " + last.id + ": " + left);
   return Boolean(item);
+}
+
+function sayRules(session, kinds) {
+  const text = rules.take(session, kinds);
+  say(text ? "\n" + text + "\n" : "The rules for this work were printed earlier in this session. To see them again: task.js rules " + kinds.join(", "));
 }
 
 // Two sessions can begin at the same moment and both see the same highest id. Creating a folder
@@ -169,6 +176,20 @@ function otherTaskFiles(taskRoot, id) {
 function proseLine({ hits, words }) {
   const shown = hits.slice(0, 5).map(h => h.pattern + ' "' + h.text.slice(0, 40) + '"');
   return "- prose patterns: " + hits.length + " in " + words + " words" + (shown.length ? ": " + shown.join(", ") : "");
+}
+// Printed text is re-read on every later step, so finish prints what may need action and the record keeps the rest.
+const QUIET = [/^- cost: /, /^- new duplicate blocks: 0$/, /^- tests the diff adds: (?!none$)/, /^- prose patterns: 0 /,
+  /^- dead code on added lines: (?:0$|not checked)/, /^- code checks: skipped/, /^- repo structure, /, /^- repo repetition /];
+const COMPLEXITY = /^- complexity share \(functions over 10\): ([\d.]+) \(was ([\d.]+)\)/;
+function needsAttention(lines, text) {
+  const kept = lines.filter(line => {
+    const m = line.match(COMPLEXITY);
+    return m ? m[1] - m[2] >= 0.05 : !/^- complexity share /.test(line) && !QUIET.some(q => q.test(line));
+  });
+  const signOff = field(text, "item") ? "" : rules.kindsFor(filesOf(text)).includes("code")
+    ? " End your reply with the four lines Changed, Checked, Left over and Record."
+    : " Say in two or three lines what changed, what you checked and what is left.";
+  return [...(kept.length ? kept : ["- checks: nothing to report"]), "Every figure is in the record." + signOff];
 }
 const share = value => (value === null || value === undefined ? "n/a (no functions)" : String(Math.round(value * 100) / 100));
 function checkedLines(checked, c, docs) {
@@ -277,7 +298,7 @@ function publishFinish(a, { root, taskRoot }, t, text, itemId, c, spent, files, 
   } else if (meterFiles.length) say("Token receipt: " + rel(meterFiles[0]));
   if (a.commit) closeRecord(root, taskRoot, t, true);
   if (saveCheck) say("Check passed: " + a.checked + (saveCheck.reused ? " (kept pass, inputs unchanged)" : "") + ". Proof: " + rel(a.result));
-  else say(checkedBody.slice(1).join("\n"));
+  else say(needsAttention(checkedBody.slice(1), text).join("\n"));
   return Boolean(itemId);
 }
 function closeRecord(root, taskRoot, task, commit, pending = commit) {
@@ -395,6 +416,8 @@ function filesAdd(a, { root, taskRoot }) {
   say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
   documents.capture({ root, taskRoot }, t.id, added).forEach(say);
   warnShared(taskRoot, t.id, session, added);
+  const more = added.length && rules.take(session, rules.kindsFor(added));
+  if (more) say("\n" + more);
 }
 
 // One task, one session at a time: a task may pass to a later session (the first one ended, or its
@@ -420,6 +443,7 @@ function adopt(a, { taskRoot }) {
   journal(taskRoot, "adopt " + t.id + " session " + session + " (was " + (was || "none") + ")");
   say("Task " + t.id + " now belongs to this session" + (was ? " (was " + was + ")" : "") + ". Its files: " + filesOf(stamped).join(", ")
     + (item ? ". The queue's lanes are unchanged; if the owner says this session runs the queue, run task.js queue lane" : ""));
+  sayRules(session, rules.kindsFor(filesOf(stamped)));
   return Boolean(item);
 }
 
@@ -432,6 +456,11 @@ function elsewhereNote(taskRoot, session) {
 /** Entry from task.js: cmd is "begin", "finish", "files", "adopt" or "report", argv the words after it, board from locate(). */
 function run(cmd, argv, board) {
   if (cmd === "report") return require("./report.js").run(argv, board);
+  if (cmd === "rules") {
+    const kinds = argv.flatMap(a => a.split(",")).filter(Boolean);
+    if (!kinds.length || kinds.some(k => !rules.KINDS.includes(k))) die("usage: task.js rules <" + rules.KINDS.join("|") + "> [...]");
+    return say(kinds.map(rules.text).join("\n\n"));
+  }
   if (cmd === "queue" && argv[0] === "flow") {
     if (argv.length !== 1) die("usage: task.js queue flow");
     return say(require("./queue-flow.js").write(board));

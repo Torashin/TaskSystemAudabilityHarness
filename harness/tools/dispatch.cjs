@@ -34,6 +34,12 @@ function inputsFor(input) {
   }
   return [input];
 }
+function inRepository(file) {
+  for (let dir = path.dirname(file); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.git'))) return true;
+    if (path.dirname(dir) === dir) return false;
+  }
+}
 const DOC_FILE = /\.(?:md|txt|ipynb)$/i;
 // A documentation file may be written when it is outside any repository (scratch, temp), is a
 // README/agent file, lives in a task board, archive, scripts or harness folder, or is declared
@@ -286,6 +292,11 @@ function dispatch(provider, event, input) {
         } catch { if (event === 'SessionStart' || event === 'UserPromptSubmit') messages.push(result.stdout.trim()); }
       }
     }
+  }
+  // A one-file change needs no record, so its code rules come with the first code edit.
+  if (event === 'PreToolUse' && inputs.some(i => isCode(i.tool_input?.file_path) && inRepository(path.resolve(input.cwd, i.tool_input.file_path)))) {
+    const rules = require('../task-system/rules.js').take(input.session_id, ['code'], input.agent_id);
+    if (rules) messages.push('Check this edit against these rules, given once at the first code edit.\n\n' + rules);
   }
   if (event === 'SessionStart' && provider === 'claude') { const note = require('../task-system/model-note.js').modelNote(); if (note) messages.push(note); }
   // A Stop that passes ends the run of consecutive refusals.
