@@ -13,6 +13,7 @@ const { loadGroups } = require('./skill-groups.cjs');
 const { harnessSelection, skillsStep } = require('./wizard-skills.cjs');
 const { findSynced, findBuiltins, backupSkills } = require('./synced-skills.cjs');
 const { settingsStep, RULES_OFF } = require('./wizard-settings.cjs');
+const { writeAbout } = require('./wizard-about.cjs');
 const A = require('./wizard-answers.cjs');
 const E = require('./wizard-existing.cjs');
 const { manage, confirm, runUninstall } = require('./wizard-manage.cjs');
@@ -92,6 +93,7 @@ function summary(p, answers, groups, flags, replacing, sources) {
   if (answers.providers.includes('claude') && answers.outputStyle === 'none') p.say('  Output style: none');
   if (answers.superpowers && answers.where !== 'isolated') p.say('  Superpowers: ' + answers.superpowers);
   if (answers.machineNotes) p.say('  Machine notes: create ~/.agents/harness-local.md if missing');
+  if (answers.about) p.say('  About you: create ~/.agents/about-me.md if missing');
   for (const id of RULES_OFF) if (answers.disabledHooks.includes(id)) p.say(`  Warning: ${id} is off, so the task record rules are no longer enforced.`);
   if (replacing) {
     p.say('  Order:      1. uninstall the old install first, 2. install');
@@ -102,6 +104,9 @@ function summary(p, answers, groups, flags, replacing, sources) {
 }
 
 function install(flags, answers) {
+  // Before the install, because the install builds the instructions that include it.
+  const about = writeAbout(answers.about, A.targetHome(answers));
+  if (about) console.log('Created ' + about);
   const result = spawnSync(process.execPath, [path.join(__dirname, 'install.cjs'), ...flags], { stdio: ['ignore', 'inherit', 'inherit'] });
   if (result.status !== 0) { console.log(`\nInstall failed (exit code ${result.status ?? result.signal}). Fix the problem above and run the wizard again; your answers are saved.`); return result.status || 1; }
   console.log('\nInstall finished (exit code 0).');

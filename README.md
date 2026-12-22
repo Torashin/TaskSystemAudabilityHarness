@@ -78,6 +78,7 @@ The installer connects the shared instructions, tools and skills to the assistan
   - `--env KEY=VALUE` (repeatable) overrides `ECC_HOOK_PROFILE` (minimal, standard, strict), `ECC_TASK_FLOW` (lean, standard), `ECC_FILE_SIZE_LIMIT` (a positive integer) or `HARNESS_BOARD_CONTEXT` (on, off).
   - `--disable-hooks task-gate,file-size-gate` turns off policy hooks by id. The ids are in `harness/core/policy.json`.
   - `--output-style none` leaves Claude's output style unset (the default sets `plain-language` unless you chose a style).
+- **About you.** Say who you are, what you do and how you like to work in `~/.agents/about-me.md`, then run `node tools/render.cjs` from `harness/`. The install wizard can write the file for you: choose **About you** in its settings. Both assistants read it at the start of every chat. It stays in your home folder, so it is never part of the repository.
 - **Machine-specific instructions.** Put them in `~/.agents/harness-local.md` and run `node tools/render.cjs` from `harness/`.
 - **Uninstall.** Run `node tools/uninstall.cjs` from `harness/` and restart your assistant. It restores the previous setup and saves the settings that were in use at uninstall. Codex command approvals made during the install are in `harness/rules/default.rules`.
 
@@ -598,3 +599,7 @@ From this repository's root, `node --test harness/task-system/tests/test_fast_sc
 Before the 27 November 2026 deployment, 325 harness tests passed and two install-history tests skipped. All 15 focused queue checks passed on the installed copy. To watch an issue log for new or revised numbered entries, use `node tools/watch-harness-bugs.cjs "<path-to-HARNESS_BUGS.md>"`. [Deployment record](task_list/done/58_help_fresh_queue_workers_join_and_take_over.md) · [Issue watcher](tools/watch-harness-bugs.cjs)
 
 Use the [maintenance guide](docs/maintenance.md) for installations and recovery. For a change or release review, start with the [testing procedure](docs/testing-procedure.md). The [November comparison](docs/current-harness-comparison.md) and [frozen December plan](PLAN.md) preserve earlier studies.
+
+## Decisions
+
+- 2026-12-22: Chats hand bulky reading to one fork. Interpretation never goes to a smaller model, because Sonnet misread 3 to 5 of 42 reports in every test run. The rule is in `harness/core/AGENTS.md` under Helpers.

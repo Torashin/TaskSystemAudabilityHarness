@@ -19,7 +19,7 @@ Start each assistant with its home set to the trial folder. Point Codex's `CODEX
 
 A dedicated home keeps its installation record in `.agents/harness-installation.json` and its own copy of the working rules. Rerun `install.cjs --home` with the trial path and selected options to refresh it. Run `node tools/uninstall.cjs <trial-home>` to restore that home.
 
-Both assistants load the working rules in `core/AGENTS.md` and the hook policy in `core/policy.json`. Machine-specific instructions go in `.agents/harness-local.md` inside the selected home. The queue guide lives in `skills/experiment-queue/SKILL.md`.
+Both assistants load the working rules in `core/AGENTS.md` and the hook policy in `core/policy.json`. Who you are and how you like to work goes in `.agents/about-me.md` inside the selected home, and machine-specific instructions go in `.agents/harness-local.md` there. The queue guide lives in `skills/experiment-queue/SKILL.md`.
 
 ## Versions and change log
 

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { PROVIDERS, ENV_KEYS, hookIds, skillNames, validateEnv } = require('./install-options.cjs');
+const { QUESTIONS } = require('./wizard-about.cjs');
 
 const ANSWERS_FILE = path.join('.agents', 'harness-wizard.json');
 const WHERE = ['system', 'isolated', 'custom'];
@@ -19,7 +20,7 @@ function defaultEnv(root) {
 function defaultAnswers(root) {
   const { listed } = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
   const excluded = skillNames(root).filter(name => !listed.includes(name));
-  return { where: 'system', home: '', providers: [...PROVIDERS], excluded, withholdSynced: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false };
+  return { where: 'system', home: '', providers: [...PROVIDERS], excluded, withholdSynced: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false, about: null };
 }
 
 /** Where the install goes: the user's home, or the folder named for a custom install. */
@@ -44,6 +45,7 @@ function mergeAnswers(root, saved) {
   if (saved.outputStyle === 'none') answers.outputStyle = 'none';
   if (typeof saved.superpowers === 'string' && fs.existsSync(saved.superpowers)) answers.superpowers = saved.superpowers;
   answers.machineNotes = saved.machineNotes === true;
+  if (saved.about && QUESTIONS.every(([key]) => typeof saved.about[key] === 'string')) answers.about = saved.about;
   return answers;
 }
 

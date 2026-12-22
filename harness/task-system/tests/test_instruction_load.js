@@ -27,6 +27,15 @@ test('this machine\'s notes come from the home\'s .agents/harness-local.md, and 
   for (const text of Object.values(texts())) assert.match(text, /# Notes for this machine\n\nFrom .*harness-local\.md, which is not part of the harness\.\n\nUse the D: drive for datasets\./);
 });
 
+test('both texts carry the person\'s own about-me.md, and only when it exists', t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-about-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  assert.ok(!render.instructionTexts(home).claude.includes('# About the person you work for'));
+  fs.mkdirSync(path.join(home, '.agents'));
+  fs.writeFileSync(path.join(home, '.agents', 'about-me.md'), 'I design pumps.\r\n');
+  for (const text of Object.values(render.instructionTexts(home))) assert.match(text, /# About the person you work for\n\nFrom .*about-me\.md, which is not part of the harness\.\n\nI design pumps\./);
+});
+
 test('both texts carry core/AGENTS.md, and nothing from the v1 instructions or rules', () => {
   const texts = render.instructionTexts();
   for (const [name, text] of Object.entries(texts)) {

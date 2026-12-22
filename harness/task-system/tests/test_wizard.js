@@ -136,8 +136,8 @@ test('a real install into a scratch home saves the answers and applies the choic
   const copy = path.join(DIR, 'harness'), home = path.join(DIR, 'real-home');
   fs.cpSync(HARNESS, copy, { recursive: true, filter: from => !/[\\/](\.git|state|generated|installation\.json|validation\.json)$/.test(from) });
   const data = groups.findIndex(item => item.name === 'Data and infrastructure') + 1;
-  // Custom home, Claude only, drop the data section, strict profile, create the machine-notes file, install.
-  const result = wizard(['3', home, '2', '1', EVERYTHING, '', String(data), 'n', '', '', '', '1', '3', '15', '2', '', INSTALL_NOW], [], { harness: copy });
+  // Custom home, Claude only, drop the data section, strict profile, create the machine-notes file, fill in About you, install.
+  const result = wizard(['3', home, '2', '1', EVERYTHING, '', String(data), 'n', '', '', '', '1', '3', '15', '2', '16', 'Sam, an engineer', 'Pumps and controls', '', '', INSTALL_NOW], [], { harness: copy });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /Install finished \(exit code 0\)/);
   const saved = JSON.parse(fs.readFileSync(path.join(home, '.agents', 'harness-wizard.json'), 'utf8'));
@@ -148,6 +148,10 @@ test('a real install into a scratch home saves the answers and applies the choic
   assert.equal(fs.existsSync(path.join(home, '.claude', 'skills', 'clickhouse-io')), false);
   assert.equal(fs.existsSync(path.join(home, '.codex')), false);
   assert.match(fs.readFileSync(path.join(home, '.agents', 'harness-local.md'), 'utf8'), /^<!--/);
+  const about = path.join(home, '.agents', 'about-me.md');
+  assert.equal(fs.readFileSync(about, 'utf8'), '## Who I am\n\nSam, an engineer\n\n## What I do\n\nPumps and controls\n');
+  assert.match(fs.readFileSync(path.join(home, '.claude', 'CLAUDE.md'), 'utf8'), /# About the person you work for[\s\S]*Pumps and controls/);
+  fs.writeFileSync(about, 'my own words\n');
   // The next run starts from the saved answers, and an existing notes file is not overwritten.
   fs.writeFileSync(path.join(home, '.agents', 'harness-local.md'), 'mine\n');
   const answers = path.join(home, '.agents', 'harness-wizard.json');
@@ -156,6 +160,7 @@ test('a real install into a scratch home saves the answers and applies the choic
   assert.match(preview.stdout, /Command: {4}node tools\/install\.cjs --home .* --providers claude --exclude-skills .* --env ECC_HOOK_PROFILE=strict/);
   assert.match(wizard(['4', '', ...DEFAULTS, INSTALL_NOW], ['--answers', answers], { harness: copy }).stdout, /Kept the existing/);
   assert.equal(fs.readFileSync(path.join(home, '.agents', 'harness-local.md'), 'utf8'), 'mine\n');
+  assert.equal(fs.readFileSync(about, 'utf8'), 'my own words\n');
 });
 
 test('every skill folder is in exactly one section', () => {

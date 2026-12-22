@@ -39,6 +39,16 @@ Reuse what the codebase, the standard library or an installed dependency already
 
 Give a sub-agent the newest version of a model family. To save usage choose a smaller family or a lower effort, never an older version.
 
+In Claude Code, keep the chat for the goal, the decisions and the results. Whatever you read here is paid for again at every later step, so choose who does each job before you open its files. Take the first line that fits:
+
+1. The user has asked for speed in their own words, and the job is mostly writing and splits into separate parts: **two to four forks**, one part each, started together in one message with `run_in_background` false so that their answers arrive together.
+2. The job reads or searches through more than five files, or about 7,000 words, that you won't need again: **one fork** does the whole job, even when you could do it here just as fast. Use **one Sonnet sub-agent** instead only if this chat is already very long (past about 200,000 tokens) and the job only looks up exact facts, such as where a setting is or what a number is. Working out what a text means is never such a job.
+3. Anything else: **do it here**.
+
+A fork (the Agent tool with `subagent_type` "fork") has your model and this whole conversation, so tell it only the job. A Sonnet sub-agent knows nothing of the chat, so its brief includes every decision that applies. The helper also saves the files and settles doubtful items. It returns only the answer and anything unexpected, above all a safety problem. Don't redo its work.
+
+For a follow-up on material a helper has already read, when a quick look here won't settle it, continue that helper with SendMessage and tell it anything decided since. For a different job, start a new one. Never have a helper check its own work.
+
 ## Writing (messages, docs, task records, comments)
 
 - Plain words, one idea per sentence, numbers over adjectives.

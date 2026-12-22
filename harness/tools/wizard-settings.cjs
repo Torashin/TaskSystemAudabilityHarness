@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ENV_KEYS, ENV_SPECS, OUTPUT_STYLES, hookIds, validateEnv } = require('./install-options.cjs');
 const { choose, askValue } = require('./wizard-ui.cjs');
-const { defaultEnv } = require('./wizard-answers.cjs');
+const { defaultEnv, targetHome } = require('./wizard-answers.cjs');
+const { aboutFile, askAbout } = require('./wizard-about.cjs');
 
 const ENV_LABELS = {
   ECC_HOOK_PROFILE: ['Hook profile', 'How many hooks run: minimal, standard or strict.'],
@@ -35,6 +36,7 @@ function settingsList(answers, root, defaults) {
   if (answers.providers.includes('claude')) items.push({ label: 'Output style', hint: 'plain-language makes Claude Code write in plain words; none leaves the style unset.', value: answers.outputStyle, changed: answers.outputStyle !== 'plain-language', style: true });
   if (answers.where !== 'isolated') items.push({ label: 'Superpowers release folder', hint: 'A folder holding a pinned Superpowers release to add; blank means none.', value: answers.superpowers || '(none)', changed: Boolean(answers.superpowers), superpowers: true });
   items.push({ label: 'Create machine-notes file', hint: 'Write ~/.agents/harness-local.md after install if it is missing; an existing file is never changed.', value: answers.machineNotes ? 'yes' : 'no', changed: answers.machineNotes, notes: true });
+  items.push({ label: 'About you', hint: 'Who you are, what you do and how you like to work. Both assistants read it from ~/.agents/about-me.md, which stays on this computer.', value: fs.existsSync(aboutFile(targetHome(answers))) ? 'in your file' : answers.about ? 'filled in' : 'empty', changed: Boolean(answers.about), about: true });
   return items;
 }
 
@@ -58,6 +60,8 @@ async function edit(p, answers, item) {
     });
   } else if (item.notes) {
     answers.machineNotes = await choose(p, { title: item.label + ': ' + item.hint, options: [{ label: 'No' }, { label: 'Yes' }], def: answers.machineNotes ? 1 : 0 }) === 1;
+  } else if (item.about) {
+    answers.about = await askAbout(p, targetHome(answers));
   }
 }
 

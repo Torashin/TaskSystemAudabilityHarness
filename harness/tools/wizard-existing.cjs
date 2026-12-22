@@ -126,7 +126,7 @@ function uninstallPlan(install) {
       `  Removes:  the harness links and files in ${names}; a settings file or folder in use is moved aside, not deleted.`,
       `  Moves to: a new folder ending in -uninstall under ${backups}`,
       record.restore ? `  Restores: what the install replaced, from ${record.restore}` : '  Restores: from the first backup folder after the last uninstall (the record names none)',
-      '  Deletes:  only the install record. The harness folder, harness-local.md and the other assistant\'s folder stay.',
+      '  Deletes:  only the install record. The harness folder, about-me.md, harness-local.md and the other assistant\'s folder stay.',
     ],
   };
 }
