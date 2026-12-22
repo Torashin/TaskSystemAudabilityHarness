@@ -5,7 +5,8 @@
 
 In progress: none.
 
-Finished, newest first (25 of 123 in done/):
+Finished, newest first (25 of 124 in done/):
+- [149](done/149_see_code_files_that_a_script_writes.md) See code files that a script writes (2026-12-22 18:35)
 - [148](done/148_load_rules_when_the_work_needs_them_shorten_the_fi.md) Load rules when the work needs them; shorten the finish report (2026-12-22 18:17)
 - [145](done/145_document_checks_hook_fixes_and_rules_for_non_codin.md) Document checks, hook fixes and rules for non-coding work (2026-12-22 17:50)
 - [146](done/146_read_office_files_for_finish_checks.md) Read Office files for finish checks (2026-12-22 17:37)
@@ -30,7 +31,6 @@ Finished, newest first (25 of 123 in done/):
 - [127](done/127_add_installer_options_for_an_install_wizard.md) Add installer options for an install wizard (2026-12-19)
 - [119](done/119_renumber_duplicated_record_ids_after_the_branch_me.md) Renumber duplicated record ids after the branch merge (2026-12-15)
 - [118](done/118_fit_finish_output_and_instructions_to_non_coding_w.md) Fit finish output and instructions to non-coding work (2026-12-15)
-- [126](done/126_skip_harness_ignore_paths_in_finish_checks.md) Skip .harness-ignore paths in finish checks (2026-12-14)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

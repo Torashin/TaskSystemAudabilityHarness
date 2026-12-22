@@ -36,6 +36,14 @@ function capture(root, id) {
   return head.sha;
 }
 
+/** Puts back the text files had before edits made ahead of `begin`: { path: text, or null when absent }. */
+function amend(root, id, earlier) {
+  const saved = load(root, id);
+  if (!saved) return;
+  Object.assign(saved.changed, earlier);
+  fs.writeFileSync(fileOf(root, id), JSON.stringify(saved));
+}
+
 /** { commit, changed: { path: text | { sha1 } | null (absent) } }, or null when begin saved none. */
 function load(root, id) {
   try { return JSON.parse(fs.readFileSync(fileOf(root, id), 'utf8')); }
@@ -56,4 +64,4 @@ function textAtBegin(baseline, name, now, inCommit) {
   return sha1(now) === kept.sha1 ? now : inCommit;
 }
 
-module.exports = { capture, load, drop, textAtBegin, BOARD };
+module.exports = { capture, amend, load, drop, textAtBegin, BOARD };

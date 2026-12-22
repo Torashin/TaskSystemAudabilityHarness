@@ -23,9 +23,11 @@ Real Claude sessions (Sonnet 5.6, medium effort) then did three small jobs with 
 | Memo checked against data | 3 of 3 | 3 of 3 | $0.089 | $0.077 |
 
 - **Too small to prove a gain.** The jobs were easy and every run passed, so this shows no harm on small work and nothing about hard work. The cost differences are within what chance could give.
-- **Records were written about as often:** 3 of 6 old, 7 of 12 new. In the others the model wrote every file from one Python script, which the write hook does not see. That gap is older than this change.
+- **Records were written about as often:** 3 of 6 old, 7 of 12 new. In the others the model wrote every file from one Python script, which the write hook does not see. That gap is older than this change; task 149 closed it (below).
 - **The sign-off needed a reminder.** With a record, the first version gave the four-line ending in 0 of 3 runs, against 2 of 3 before. `finish` now asks for it in its last line, and 4 of 4 runs gave it.
 - **Queue rules stayed in the always-loaded text.** Moving them would have grown the notes a queue worker reads, which the tests cap.
+
+**Script edits (task 149).** The same feature job, with the request to make every edit from one Python script, gave a record in 0 of 3 runs before the change and 6 of 6 after it. All nine results were correct. Each of the six records listed every changed file, although each was begun after the edits. The record costs two or three more steps: $0.111 a run against $0.081. On this small job that is 37% more, and the share falls as jobs grow. Refusing the script beforehand was rejected because the model would have to send the whole script twice. In 1,669 past shell commands from one user, 861 would have been watched, at about 0.1 s each.
 
 ## Non-coding work, second round (22 December 2026, branch noncoding-v2)
 

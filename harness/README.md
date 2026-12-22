@@ -45,14 +45,27 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (22 December 2026, task 149): code files written from inside a script are seen.**
+- Before a shell command that starts an interpreter, applies a patch or writes to a computed path, the write hook saves
+  the code files that differ from the last commit (`task-system/script-writes.js`). At the session's next hook event it
+  finds what the command changed. From the second code file on, the session is told once which files no open task lists,
+  and Stop reminds it once. Nothing is refused before it runs.
+- A record begun after such edits counts them: `begin` and `files add` use the text from before the script.
+- Files another session's open task lists are left out. Files already changed before the command are not reported.
+- Not seen: edits a script commits in the same command, edits by a job still running in the background, and deleted
+  files. An edit someone else makes in the same checkout while the script runs is taken for the script's. The Stop
+  reminder covers the session's own repository; the note at the next step covers up to three that the command names.
+- The check adds about 0.1 s to a command it watches (0.18 s when two follow each other). Disabling the `task-gate`
+  hook turns it off.
+- `begin` cut short by `| head` now finishes; before, it stopped without saving its starting point.
+- Run `node --test task-system/tests/test_script_writes.js`.
+
 **Not yet tagged (22 December 2026, task 148): rules arrive when the work needs them; `finish` prints less.**
 - `core/AGENTS.md`, loaded in every session, is 722 words (was 1,263). The rest is in `core/rules/`: `records.md`,
   `code.md` and `documents.md`. `task-system/rules.js` delivers them, with no extra step for the assistant.
 - `begin`, `files add` and `adopt` print the parts that fit the listed files, once per session. A first code edit
   without a record brings the code part through the write hook, once for each agent. After compaction the open
   task's parts are given again. `task.js rules <records|code|documents>` prints one on request.
-- The write hook sees edits made with the edit tools and shell commands. It does not see files written from inside a
-  script, such as a Python heredoc. The core keeps three sentences on code for that case.
 - `finish` prints only what may need action: no test added, a test-only duplicate, a complexity share up by 0.05 or
   more, dead code, prose patterns, files over 800 lines, and every document line. The record keeps every figure. The
   last line asks for the sign-off. `task.js report` reads the record, so it is unchanged.

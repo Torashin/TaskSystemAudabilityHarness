@@ -36,12 +36,15 @@ const { whileRunning } = require("./queue-hold.js");
 const commits = require("./finish-commit.js");
 const documents = require("./doc-tracking.js");
 const rules = require("./rules.js");
+const scripts = require("./script-writes.js");
 const { prosePatterns } = require(path.join(HARNESS, "checks", "prose.cjs"));
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], renumber: [], next: ["--brief", "--compact", "--model"],
   queue: ["--id", "--waits-on", "--remove-wait", "--adopt-if", "--goal", "--plan", "--rank", "--proposed", "--change", "--full", "--target", "--done", "--replace", "--steer", "--archive", "--mode", "--model", "--lane"] };
 const SWITCHES = ["--brief", "--compact", "--proposed", "--full", "--archive"];  // flags that take no value
 
 function die(msg) { process.stderr.write(String(msg).replace(/\n?$/, "\n")); process.exit(1); }
+// "begin | head -2" closes the pipe early; the rest of the command must still run.
+process.stdout.on("error", e => { if (e.code !== "EPIPE") throw e; });
 function say(msg) { process.stdout.write(String(msg).replace(/\n?$/, "\n")); }
 
 function parse(cmd, argv) {
@@ -99,7 +102,7 @@ function begin(a, { root, taskRoot }) {
   if (item) say(require("./job-brief.js").claimBrief(taskRoot, item, files, queue));
   // finish compares the checkout with this, so earlier changes are not the task's and commits made during it are.
   if (!fs.existsSync(path.join(root, ".git"))) say("Note: this folder is not a Git repository, so finish checks only the files this task lists.");
-  else try { baseline.capture(root, id); }
+  else try { baseline.capture(root, id); countScriptEdits(root, id, session, files); }
   catch (e) { say("Note: the checkout at begin was not saved (" + e.message + "), so finish will compare with the last commit."); }
   documents.drop({ root, taskRoot }, id);  // copies left by a deleted board whose ids start again
   documents.capture({ root, taskRoot }, id, files).forEach(say);
@@ -113,6 +116,13 @@ function begin(a, { root, taskRoot }) {
   return Boolean(item);
 }
 
+/** Edits a script made before this task listed the file are the task's too. */
+function countScriptEdits(root, id, session, files) {
+  const earlier = scripts.claim(root, session, files), names = Object.keys(earlier);
+  if (!names.length) return;
+  baseline.amend(root, id, earlier);
+  say("Counted in this record: the script's earlier edits to " + names.join(", ") + ".");
+}
 function sayRules(session, kinds) {
   const text = rules.take(session, kinds);
   say(text ? "\n" + text + "\n" : "The rules for this work were printed earlier in this session. To see them again: task.js rules " + kinds.join(", "));
@@ -414,6 +424,7 @@ function filesAdd(a, { root, taskRoot }) {
   fs.writeFileSync(t.path, text.replace(block[0], () => block[0] + added.map(p => "  - " + p + "\n").join("")));
   journal(taskRoot, "files add " + t.id + " " + (added.join(",") || "(none new)"));
   say("Task " + t.id + " files: " + [...listed, ...added].join(", "));
+  countScriptEdits(root, t.id, session, added);
   documents.capture({ root, taskRoot }, t.id, added).forEach(say);
   warnShared(taskRoot, t.id, session, added);
   const more = added.length && rules.take(session, rules.kindsFor(added));

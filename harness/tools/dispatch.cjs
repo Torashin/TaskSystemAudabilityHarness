@@ -229,6 +229,10 @@ function installOverrides(provider) {
     return {};
   }
 }
+/** Code files the session's last script command changed; none when that cannot be told. */
+function scriptEdits(input) {
+  try { return require('../task-system/script-writes.js').settle(input.session_id); } catch { return []; }
+}
 function dispatch(provider, event, input) {
   if (!['claude', 'codex'].includes(provider)) throw new Error('Unknown provider');
   require('./propagation-state.cjs').recover(root);
@@ -239,6 +243,9 @@ function dispatch(provider, event, input) {
   const env = { ...process.env, ...policy.env, ...installOverrides(provider), CLAUDE_PLUGIN_ROOT: root, CODEX_PLUGIN_ROOT: root, ECC_HARNESS_ROOT: root, CLAUDE_PROJECT_DIR: input.cwd };
   if (event === 'SessionStart' || event === 'PreToolUse') require('../task-system/session-identity.js').bindSession(provider, input.session_id);
   const records = [], messages = [];
+  const off = String(env.ECC_DISABLED_HOOKS || '').split(',').map(id => id.trim());
+  const gated = !off.includes('task-gate');
+  const scripted = gated && ['PreToolUse', 'Stop'].includes(event) ? scriptEdits(input) : [];
   let revision;
   if (event === 'SessionStart' || event === 'UserPromptSubmit') {
     revision = hookRevision(provider);
@@ -251,7 +258,6 @@ function dispatch(provider, event, input) {
   if (event === 'PreToolUse' && (input.tool_name === 'apply_patch' || pending.length)) {
     env.ECC_PENDING_FILES = JSON.stringify(pending.map(i => path.relative(input.cwd, i.tool_input.file_path).replace(/\\/g, '/')));
   }
-  const off = String(env.ECC_DISABLED_HOOKS || '').split(',').map(id => id.trim());
   for (const item of inputs) {
     for (const hook of policy.hooks.filter(h => !h.disabled && !off.includes(h.id) && h.event === event && matches(h.matcher, item.tool_name || '*'))) {
       const result = runHook(hook, item, env);
@@ -294,9 +300,20 @@ function dispatch(provider, event, input) {
     }
   }
   // A one-file change needs no record, so its code rules come with the first code edit.
-  if (event === 'PreToolUse' && inputs.some(i => isCode(i.tool_input?.file_path) && inRepository(path.resolve(input.cwd, i.tool_input.file_path)))) {
+  if (event === 'PreToolUse' && (scripted.length || inputs.some(i => isCode(i.tool_input?.file_path) && inRepository(path.resolve(input.cwd, i.tool_input.file_path))))) {
     const rules = require('../task-system/rules.js').take(input.session_id, ['code'], input.agent_id);
     if (rules) messages.push('Check this edit against these rules, given once at the first code edit.\n\n' + rules);
+  }
+  if (event === 'PreToolUse' && gated) {
+    const { advice, watch } = require('../task-system/script-writes.js');
+    const { CLI } = require('../task-system/job-brief.js');
+    const command = inputs[0].tool_name === 'Bash' ? inputs[0].tool_input.command : '';
+    for (const repository of new Set(scripted.map(f => f.root))) {
+      const note = advice(repository, input.session_id, CLI);
+      if (note && !/task\.js"? (?:begin|files add)\b/.test(command)) messages.push(note);
+    }
+    // Only a command that got past the gates runs.
+    if (command) try { watch(input.session_id, command, input.cwd); } catch { /* not seen, as before */ }
   }
   if (event === 'SessionStart' && provider === 'claude') { const note = require('../task-system/model-note.js').modelNote(); if (note) messages.push(note); }
   // A Stop that passes ends the run of consecutive refusals.

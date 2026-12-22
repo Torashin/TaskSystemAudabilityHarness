@@ -5,12 +5,14 @@
 // queue: the refusal says so, and with no task open it refuses once while an item is ready. The
 // reason names the item, so the dispatcher refuses once per item. An owner's cancellation of the
 // open task's item leads the refusal.
+// With no task open it also refuses once for code files a script changed that no record covers.
 // Quiet with no open task and outside a git repository. Fails open on an internal error.
 const { openHere, boardOf } = require('../../task-system/lean-board.js');
 const { items, blocker, inQueue, cancelNote, AWAY } = require('../../task-system/queue.js');
 const { laneMode, laneId } = require('../../task-system/queue-claim.js');
 const { mismatch } = require('../../task-system/queue-routing.js');
 const { CLI } = require('../../task-system/job-brief.js');
+const scripts = require('../../task-system/script-writes.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -32,6 +34,8 @@ process.stdin.on('end', () => {
       console.error('[Hook] ' + (cancel ? cancel + ' ' : '') + 'Task ' + task.id + ' is still open. Run: ' + CLI + ' finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt ' + task.id + '.' + (away ? ' ' + AWAY : ''));
       process.exit(2);
     }
+    const missed = scripts.advice(scripts.repositoryOf(cwd), session, CLI);
+    if (missed) { console.error('[Hook] ' + missed + ' Then finish it.'); process.exit(2); }
     const all = queued ? items(board) : [];
     const ready = all.find(i => !blocker(i, all) && !mismatch(i, undefined, laneId(session)));
     if (!ready) { console.log(d); process.exit(0); }
