@@ -3,6 +3,7 @@ const { title, openHere, openElsewhere, boardOf } = require('../../task-system/l
 const { startup, stateLine } = require('../../task-system/queue.js');
 const context = require('../../task-system/board-context.js');
 const rules = require('../../task-system/rules.js');
+const modes = require('../../task-system/modes.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -14,7 +15,7 @@ process.stdin.on('end', () => {
     if (inp.source === 'startup' || inp.source === 'clear') {
       if (board) startup(board, session);
       rules.forget(session);
-      const text = board && context.enabled && stateLine(board);
+      const text = [board && context.enabled && stateLine(board), modes.text(modes.read(session))].filter(Boolean).join('\n\n');
       if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
       return;
     }
@@ -32,7 +33,8 @@ process.stdin.on('end', () => {
     const given = inp.source === 'compact' ? rules.shown(session) : [];
     if (given.length) rules.forget(session);
     const again = open.length ? rules.take(session, given) : '';
-    const text = notes.join(' ') + (state.text ? (notes.length ? '\n\n' : '') + state.text : '') + (again ? '\n\n' + again : '');
+    const kept = inp.source === 'compact' ? modes.text(modes.read(session)) : '';
+    const text = (kept ? kept + '\n\n' : '') + notes.join(' ') + (state.text ? (notes.length ? '\n\n' : '') + state.text : '') + (again ? '\n\n' + again : '');
     if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }), error => { if (!error) state.commit(); });
   } catch { /* no note */ }
   process.exitCode = 0;

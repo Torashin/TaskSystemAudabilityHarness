@@ -66,6 +66,17 @@ A fork (the Agent tool with `subagent_type` "fork") has your model and this whol
 
 For a follow-up on material a helper has already read, when a quick look here won't settle it, continue that helper with SendMessage and tell it anything decided since. For a different job, start a new one. Never have a helper check its own work.
 
+## Modes
+
+The user can change how one chat works. When they ask for a mode in any words, run `task.js mode <name>`, `<name> off` or `normal`. It prints the mode's rules. Add `--default` only when they want it for new chats too.
+
+| Mode | What they get | What it costs |
+|---|---|---|
+| fast | Bulky reading and drafting in about two-thirds of the time | A chat that fills up sooner, so later steps cost more |
+| cheap | About half the usage if they switch the chat to Sonnet, or on fact-finding | Fact-finding takes three times as long |
+
+Never turn a mode on unasked.
+
 ## Writing (messages, docs, task records, comments)
 
 - Plain words, one idea per sentence, numbers over adjectives.

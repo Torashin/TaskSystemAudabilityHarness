@@ -36,6 +36,7 @@ const { whileRunning } = require("./queue-hold.js");
 const commits = require("./finish-commit.js");
 const documents = require("./doc-tracking.js");
 const rules = require("./rules.js");
+const modes = require("./modes.js");
 const scripts = require("./script-writes.js");
 const { prosePatterns } = require(path.join(HARNESS, "checks", "prose.cjs"));
 const FLAGS = { begin: ["--files", "--goal", "--plan", "--from", "--model"], finish: ["--checked", "--left", "--verdict", "--result", "--summary", "--item", "--task", "--commit"], files: ["--task"], adopt: [], renumber: [], next: ["--brief", "--compact", "--model"],
@@ -431,6 +432,17 @@ function filesAdd(a, { root, taskRoot }) {
   if (more) say("\n" + more);
 }
 
+/** Shows or changes the modes of this chat, or with --default those a new chat starts with. */
+function mode(words) {
+  const forNew = words.includes("--default"), session = forNew ? "" : sessionId(), asked = words.flatMap(w => w.split(",")).filter(w => w && w !== "--default");
+  if (!forNew && !session) die("no session to set a mode for. To set the start mode of new chats, add --default.");
+  const before = modes.read(session), on = asked.length ? modes.change(session, asked) : before;
+  if (!on) die("usage: task.js mode [" + modes.NAMES.join("|") + "] [off] | normal  [--default]");
+  say((forNew ? "New chats start in: " : "This chat's mode: ") + (on.join(", ") || "normal") + ".");
+  const fresh = forNew ? [] : on.filter(m => !before.includes(m));
+  if (fresh.length) say("\n" + modes.text(fresh));
+}
+
 // One task, one session at a time: a task may pass to a later session (the first one ended, or its
 // context filled up), but adopting it takes it from the old session, which can no longer write under it.
 function adopt(a, { taskRoot }) {
@@ -472,6 +484,7 @@ function run(cmd, argv, board) {
     if (!kinds.length || kinds.some(k => !rules.KINDS.includes(k))) die("usage: task.js rules <" + rules.KINDS.join("|") + "> [...]");
     return say(kinds.map(rules.text).join("\n\n"));
   }
+  if (cmd === "mode") return mode(argv);
   if (cmd === "queue" && argv[0] === "flow") {
     if (argv.length !== 1) die("usage: task.js queue flow");
     return say(require("./queue-flow.js").write(board));

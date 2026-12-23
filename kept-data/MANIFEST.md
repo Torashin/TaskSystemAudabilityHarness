@@ -4,6 +4,7 @@ The unified qualification pin records the skills that each fresh home exposed. F
 
 | File | SHA-256 | Producing commands | Reader |
 | --- | --- | --- | --- |
+| 2026-12-23 `benchmark-modes-2026-12-23.zip` (local only) | `0fd9ec78611f83db5e0d42b2b2eae36fb889101cb23429f77fde94bea0df1aa8` | The `modes_*.py` scripts, `scen.py` and `talk.py`, all inside the archive. | [Mode tests](../docs/mode-tests.md). |
 | 2026-12-23 `benchmark-helpers-2026-12-23.zip` (local only) | `86958b80a18d75455472d4374560b29892f836e215a12af8cb97334c96eb703d` | `scen.py`, `cross.py`, `cross2.py`, `cross3.py`, `inchat.py`, `hard.py`, `rev.py`, `rev2.py`, `talk.py` and `four.py`, all inside the archive. | [Helper choice tests](../docs/helper-choice-tests.md). |
 | [2026-12-08-repaired-qualification-pin-v2.json](2026-12-08-repaired-qualification-pin-v2.json) | `972bd843e8b92862a6784480cfc8af4ef804864f0db1cd5ed3e2d93e9a934831` | `node follow-up/unification/measure-startup.cjs` at `ae0a674` measured six fresh installs and hashed 181 inputs. | All 53 repaired comparison starts and their scorers verify this pin. |
 | [2026-12-08-repaired-qualification-pin.json](2026-12-08-repaired-qualification-pin.json) | `af39dc78cac46f1db53fc6be12f5580ba103cfb0b69a3b499a57dfc6922bdb4c` | `node follow-up/unification/measure-startup.cjs` at `64d2926` measured six fresh installs and 181 inputs before the resume check was added. | Offline startup comparison. Zero model trials used this pin. |
