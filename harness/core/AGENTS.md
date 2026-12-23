@@ -40,6 +40,14 @@ Reuse what the codebase, the standard library or an installed dependency already
 
 Give a sub-agent the newest version of a model family. To save usage choose a smaller family or a lower effort, never an older version.
 
+Match the thinking level to each job. In Claude Code, start every job of more than one or two steps by loading the skill `effort-low`, `effort-medium` or `effort-high`, in the same message as your first action. Load another when the next job in the same turn needs it. The level lasts until your turn ends, and the chat isn't read again at full price.
+
+- **Low:** simple steps whose result is easy to check, such as finding, renaming, converting, counting or following written steps.
+- **Medium:** most work, such as reading, drafting, edits and code with a clear scope.
+- **High:** a missed detail would matter, such as a review, a fault with several possible causes, a limit, a safety conclusion or conflicting evidence.
+
+If the user names a level for the job, keep to it. A fork runs at the level this chat has when it starts. In Codex only the user can change the level, so say in one sentence when the next job needs a different one.
+
 In Claude Code, keep the chat for the goal, the decisions and the results. Whatever you read here is paid for again at every later step, so choose who does each job before you open its files. Take the first line that fits:
 
 1. The user has asked for speed in their own words, and the job is mostly writing and splits into separate parts: **two to four helpers**, one part each, started together.

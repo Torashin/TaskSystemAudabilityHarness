@@ -28,7 +28,7 @@ async function sectionMenu(p, section, selected, groups) {
     try { numbers = parseNumbers(reply, section.skills.length); } catch (error) { p.say(error.message); continue; }
     for (const number of numbers) {
       const name = section.skills[number - 1];
-      if (groups.locked.has(name)) p.say(`${name} is locked: the task commands depend on it, so it stays installed.`);
+      if (groups.locked.has(name)) p.say(`${name} is locked: the harness depends on it, so it stays installed.`);
       else if (selected.has(name)) selected.delete(name);
       else selected.add(name);
     }
@@ -91,7 +91,7 @@ async function skillsStep(p, answers, groups, sources) {
   for (;;) {
     const options = [{
       label: 'Choose harness skills and slash commands',
-      hint: `Selected: ${harnessSelection(all, answers.excluded)}. Includes the required experiment-queue skill.`,
+      hint: `Selected: ${harnessSelection(all, answers.excluded)}. Includes the required ones.`,
     }];
     if (codex && synced.length) options.push({
       label: 'Choose which of your Claude skills Codex can use',

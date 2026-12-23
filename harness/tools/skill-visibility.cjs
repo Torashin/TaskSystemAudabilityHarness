@@ -16,6 +16,8 @@ const COMMAND_PREFIX = 'source-command-';
 const readProfile = root => JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
 // Claude reads commands/ itself; source-command-* are their Codex copies.
 const codexOnly = name => name.startsWith(COMMAND_PREFIX);
+// Codex has no way for a skill to set the thinking level.
+const claudeOnly = name => name.startsWith('effort-');
 const skillFolders = root => fs.readdirSync(path.join(root, 'skills')).filter(name => fs.existsSync(path.join(root, 'skills', name, 'SKILL.md')));
 
 /** Claude's wanted skillOverrides, { name: value }. Stock names keep Claude's own setting: an override would hide the built-in too. */
@@ -40,4 +42,4 @@ function mergeOverrides(current = {}, previous = [], wanted = {}) {
 /** Skills Codex keeps enabled: every installed one. */
 const codexListed = (root, exclude = []) => skillFolders(root).filter(name => !exclude.includes(name));
 
-module.exports = { HIDDEN, NAME_ONLY, OFF, SET_BY_US, COMMAND_PREFIX, readProfile, codexOnly, wantedOverrides, mergeOverrides, codexListed };
+module.exports = { HIDDEN, NAME_ONLY, OFF, SET_BY_US, COMMAND_PREFIX, readProfile, codexOnly, claudeOnly, wantedOverrides, mergeOverrides, codexListed };

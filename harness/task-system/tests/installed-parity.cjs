@@ -71,7 +71,8 @@ function checkInstalled(root, claudeHome, codexHome, plugin) {
   for (const [home, dir] of [[claudeHome, '.claude'], [codexHome, '.codex'], [codexHome, '.agents']]) {
     assert.equal(fs.realpathSync(path.join(home, dir, 'skills/experiment-queue/SKILL.md')), guide, dir + ' queue guide');
   }
-  assert.deepEqual(visibleClaude(claudeHome, settings), expected.sort(), 'Claude model-visible skill sources');
+  const levels = ['low', 'medium', 'high'].map(level => fs.realpathSync(path.join(root, 'skills/effort-' + level + '/SKILL.md')));
+  assert.deepEqual(visibleClaude(claudeHome, settings), [...expected.sort(), ...levels].sort(), 'Claude model-visible skill sources');
   assert.deepEqual(visibleCodex(codexHome), expected, 'Codex enabled skill sources');
   const native = json(path.join(codexHome, '.codex/hooks.json')).hooks;
   hooks(root, 'claude', settings.hooks);

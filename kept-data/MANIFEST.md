@@ -4,6 +4,7 @@ The unified qualification pin records the skills that each fresh home exposed. F
 
 | File | SHA-256 | Producing commands | Reader |
 | --- | --- | --- | --- |
+| 2026-12-23 `benchmark-own-level-2026-12-23.zip` (local only) | `b844c251ec6433a2091b3214c39957e6498f23578a04f38ae42cf28f4409eeab` | `run.py`, `cx.py`, `hard_e.py`, `talk_e.py` and `talk_s.py`, all inside the archive. | [Helper choice tests](../docs/helper-choice-tests.md#choosing-the-thinking-level-for-each-job). |
 | 2026-12-23 `benchmark-effort-2026-12-23.zip` (local only) | `1ca3dcf8bb06f58c3e0853197a8230f769517aa16d3c2e3ff8f55bba74fbf795` | `effort.py`, `pick.py` and `pick2.py`, inside the archive. | [Helper choice tests](../docs/helper-choice-tests.md). |
 | 2026-12-23 `benchmark-logbook-2026-12-23.zip` (local only) | `265831204a6d8f4942dc7acc4e1f894d80bb8ac1fe523a0e1970959224397a93` | `modes_log.py` and `log_live.py`, inside the archive. | [Mode tests](../docs/mode-tests.md). |
 | 2026-12-23 `benchmark-modes-2026-12-23.zip` (local only) | `0fd9ec78611f83db5e0d42b2b2eae36fb889101cb23429f77fde94bea0df1aa8` | The `modes_*.py` scripts, `scen.py` and `talk.py`, all inside the archive. | [Mode tests](../docs/mode-tests.md). |

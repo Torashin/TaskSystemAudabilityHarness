@@ -201,13 +201,13 @@ test('sets and languages only name skills and sections that exist', () => {
 test('Only what the harness needs keeps only the locked skills', () => {
   const result = skillsRun(withSkills('5'), ['--dry-run']);
   assert.deepEqual(excludedBy(result.command), without(loaded.locked));
-  assert.match(result.stdout, new RegExp(`Harness skills: 1 of ${everything.length} will be installed\\.`));
+  assert.match(result.stdout, new RegExp(`Harness skills: ${loaded.locked.size} of ${everything.length} will be installed\\.`));
 });
 
 test('the Documents set installs its skills and the locked one', () => {
   const set = data.sets.find(item => item.name === 'Documents, analysis and Python');
   const result = skillsRun(withSkills('4'), ['--dry-run']);
-  assert.deepEqual(listAfter(result.command, '--skills').sort(), [...new Set([...set.skills, ...loaded.locked])].sort());
+  assert.deepEqual(listAfter(result.command, '--skills').sort(), [...new Set([...set.skills, 'experiment-queue'])].sort());
 });
 
 test('the Coding set leaves out writing, media, business, healthcare and research', () => {

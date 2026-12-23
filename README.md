@@ -40,7 +40,7 @@ For a coding task, it saves the goal, changes and test results in your repositor
 For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks four things, one numbered menu each:
 
 1. **Where and for whom:** system-wide, an isolated coding profile or a custom home folder; Claude Code, Codex or both.
-2. **Skills:** Press Enter to accept the current selection. A first install selects only the required `experiment-queue` skill. To add harness skills or slash commands, open the chooser and pick a starting set, languages or individual items. If you set up both assistants and have synced claude.ai skills, you can also choose which of them Codex can use.
+2. **Skills:** Press Enter to accept the current selection. A first install selects only the required skills: `experiment-queue`, and for Claude Code `effort-low`, `effort-medium` and `effort-high`. To add harness skills or slash commands, open the chooser and pick a starting set, languages or individual items. If you set up both assistants and have synced claude.ai skills, you can also choose which of them Codex can use.
 3. **Settings:** hook profile, task flow, file-size limit, board context, each hook on or off, output style, a Superpowers folder and an optional machine-notes file.
 4. **Summary:** the choices and the exact command, then install now, save and exit, start again or quit.
 
@@ -73,8 +73,8 @@ The installer connects the shared instructions, tools and skills to the assistan
 - **Update.** Update your checkout to the revision you want, then run `node tools/install.cjs` and `node tools/validate.cjs` from `harness/`.
 - **Install options.** Add these to `node tools/install.cjs` (system-wide or `--isolated`) to install less or change settings. Without them the install is the same as before. Run `node tools/install.cjs --help` for the list.
   - `--providers claude,codex` installs only the named assistant (default both).
-  - `--skills a,b` installs only those skills, plus `experiment-queue`. The install wizard writes this flag, or `--exclude-skills` when that list is shorter.
-  - `--exclude-skills a,b` installs every skill except those. It links a filtered copy of the skills folder, keeps `synced`, and refuses `experiment-queue`. Reinstall without the flag to link the full folder again.
+  - `--skills a,b` installs only those skills, plus `experiment-queue` and the three `effort-*` skills. The install wizard writes this flag, or `--exclude-skills` when that list is shorter.
+  - `--exclude-skills a,b` installs every skill except those. It links a filtered copy of the skills folder, keeps `synced`, and refuses `experiment-queue` and the three `effort-*` skills. Reinstall without the flag to link the full folder again.
   - `--env KEY=VALUE` (repeatable) overrides `ECC_HOOK_PROFILE` (minimal, standard, strict), `ECC_TASK_FLOW` (lean, standard), `ECC_FILE_SIZE_LIMIT` (a positive integer) or `HARNESS_BOARD_CONTEXT` (on, off).
   - `--disable-hooks task-gate,file-size-gate` turns off policy hooks by id. The ids are in `harness/core/policy.json`.
   - `--output-style none` leaves Claude's output style unset (the default sets `plain-language` unless you chose a style).
@@ -610,4 +610,5 @@ Use the [maintenance guide](docs/maintenance.md) for installations and recovery.
 - 2026-12-23: A report gets one evidence review, on Sonnet at high effort. A clarity review, by someone given only the report, checks that it can be followed. The writer's own read-through is only for reports without the evidence review.
 - 2026-12-23: Both assistants read each skill they use, and each source section they rely on, in full. They name any relevant source they left unopened.
 - 2026-12-23: Every deliverable longer than about a page gets an evidence review, not only reports. The writer's own read-through no longer replaces it.
+- 2026-12-23: In Claude Code a chat sets its own thinking level for each job, up or down, with the `effort-*` skills. In Codex it suggests a level and the user sets it. [Tests](docs/helper-choice-tests.md#choosing-the-thinking-level-for-each-job)
 - 2026-12-23: The global instructions say when to consider a helper. The `model-routing` skill says which kind, model and effort to use, and how to brief it.

@@ -28,8 +28,8 @@ const HELP = USAGE + `
   --superpowers <release>  add the pinned Superpowers skills from this release folder (system-wide only)
   --without-superpowers    drop Superpowers skills from an earlier install (system-wide only)
   --providers <list>       install only these assistants: claude, codex (default: claude,codex)
-  --skills <list>          install only these skills; experiment-queue is always installed
-  --exclude-skills <list>  install every skill except these; experiment-queue cannot be excluded
+  --skills <list>          install only these skills; experiment-queue and effort-* are always installed
+  --exclude-skills <list>  install every skill except these; experiment-queue and effort-* cannot be excluded
   --codex-withhold-synced <list>  keep these claude.ai synced skills from Codex (a list of skill names, or all); Claude Code always has them
   --env KEY=VALUE          override a policy value, repeatable: ${ENV_KEYS.map(key => key + '=' + ENV_SPECS[key].hint).join('; ')}
   --disable-hooks <list>   turn off these policy hooks by id (stored as ECC_DISABLED_HOOKS)
@@ -63,7 +63,7 @@ function validateProviders(text) {
 function validateExcludeSkills(text, root) {
   const names = list('--exclude-skills', text), listed = readJson(path.join(root, 'core', 'skills.json')).listed;
   const kept = names.filter(name => listed.includes(name));
-  if (kept.length) throw new Error('Cannot exclude ' + kept.join(', ') + ': the harness lists it in every chat and its task commands depend on it.');
+  if (kept.length) throw new Error('Cannot exclude ' + kept.join(', ') + ': the harness lists it in every chat and its instructions depend on it.');
   const all = skillNames(root), bad = names.filter(name => !all.includes(name));
   if (bad.length) throw unknown('--exclude-skills', bad, all);
   return names.sort();

@@ -90,6 +90,9 @@
         "continuous-agent-loop",
         "cost-aware-llm-pipeline",
         "council",
+        "effort-high",
+        "effort-low",
+        "effort-medium",
         "enterprise-agent-ops",
         "experiment-queue",
         "github-ops",
@@ -214,7 +217,7 @@
     },
     {
       "name": "Only what the harness needs",
-      "hint": "experiment-queue, which the task commands use. Pick the rest yourself.",
+      "hint": "experiment-queue for the task commands, and effort-* for Claude's thinking level. Pick the rest yourself.",
       "sections": []
     }
   ],

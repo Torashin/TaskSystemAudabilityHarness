@@ -30,6 +30,10 @@ test('fresh install enables every installed harness skill in the native Codex co
     }
   }
   assert.equal(fs.realpathSync(path.join(home, '.claude/skills/experiment-queue')), fs.realpathSync(path.join(source, 'skills/experiment-queue')));
+  for (const level of ['low', 'medium', 'high']) {
+    assert.match(fs.readFileSync(path.join(home, '.claude/skills/effort-' + level + '/SKILL.md'), 'utf8'), new RegExp('^effort: ' + level + '$', 'm'));
+    assert.equal(fs.existsSync(path.join(home, '.codex/skills/effort-' + level)), false, 'Codex cannot use effort-' + level);
+  }
   const skillRoot = path.join(source, 'skills');
   for (const name of fs.readdirSync(skillRoot)) {
     const file = path.join(skillRoot, name, 'SKILL.md');

@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { PROVIDERS, ENV_KEYS, hookIds, skillNames, validateEnv } = require('./install-options.cjs');
 const { QUESTIONS } = require('./wizard-about.cjs');
+const { claudeOnly } = require('./skill-visibility.cjs');
 
 const ANSWERS_FILE = path.join('.agents', 'harness-wizard.json');
 const WHERE = ['system', 'isolated', 'custom'];
@@ -72,7 +73,7 @@ function flagsFor(answers, root, synced = []) {
   if (answers.providers.length < PROVIDERS.length) flags.push('--providers', answers.providers.join(','));
   // Whichever list is shorter: the skills installed, or the ones left out (none left out is install.cjs's default).
   const installed = skillNames(root).filter(name => !answers.excluded.includes(name));
-  if (answers.excluded.length && installed.length <= answers.excluded.length) flags.push('--skills', installed.join(','));
+  if (answers.excluded.length && installed.length <= answers.excluded.length) flags.push('--skills', installed.filter(name => !claudeOnly(name)).join(',')); // install.cjs always adds those
   else if (answers.excluded.length) flags.push('--exclude-skills', [...answers.excluded].sort().join(','));
   if (answers.withholdSynced.length && answers.providers.includes('codex')) flags.push('--codex-withhold-synced', synced.length && answers.withholdSynced.length === synced.length ? 'all' : [...answers.withholdSynced].sort().join(','));
   for (const key of ENV_KEYS) if (answers.env[key] !== defaults[key]) flags.push('--env', key + '=' + answers.env[key]);

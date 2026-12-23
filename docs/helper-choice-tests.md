@@ -12,6 +12,7 @@ All chats ran on Opus 5.6 at medium effort in Claude Code unless a table says ot
 | Use a fork in a shorter chat and a new sub-agent past 200,000 tokens | [Chat length](#chat-length) |
 | The harness tells the chat its length | [Following the rule](#following-the-rule) |
 | Give Haiku only exact facts and a second look at code | [Small models](#small-models) |
+| Let a chat set its own thinking level for each job | [Choosing the thinking level](#choosing-the-thinking-level-for-each-job) |
 | Set the model and effort by the job | [Model and effort by job](#model-and-effort-by-job) |
 | Give a report one evidence review, on Sonnet at high effort | [Report reviews](#report-reviews) |
 
@@ -104,6 +105,43 @@ Each job went to a new sub-agent with the brief a chat would write. Two runs of 
 - Effort made no difference to the answers on the first four jobs, so they go to Sonnet at medium. The causes missing from Sonnet's drafts came from reports that never settled the cause. Drafting still stays on the chat's own model.
 - Haiku found the 8 facts with none wrong at medium, high and xhigh effort, three runs each, for $0.01–0.03. Higher effort only took longer: 24–39 s, 30–47 s and 56–62 s.
 
+## Changing the thinking level part-way
+
+One saved chat was continued at different levels on 23 December 2026. The question was whether the stored conversation was still reused, because reading it again costs far more.
+
+| Where | Change | Tokens reused |
+|---|---|---|
+| Claude Code 2.1.357, Opus and Sonnet 5.6 | medium to low, medium or high | about 80,300 to 80,700, the same at every level |
+| T3, one real Opus 5.6 chat | five changes between medium and high, at 63,000 to 311,000 tokens | all of it each time |
+| Codex, Sol 6.2 | medium to high | 39,546 of 39,568 |
+
+- **A copy of the chat keeps the chat's level.** A Claude Code fork started with `effort` set to high ran at medium. Codex says a full copy can't be given a `reasoning_effort`.
+- **A skill can change the level until the turn ends.** A line such as `effort: high` in its header does it in Claude Code. The new level starts at the next step, can change again in the same turn, and goes back at the next message. Loading one adds about 200 to 320 tokens. A fork started in that turn runs at the new level.
+
+## Choosing the thinking level for each job
+
+In Claude Code a chat now picks its own level with the skills `effort-low`, `effort-medium` and `effort-high`. Opus 5.6 reviewed code with 10 planted faults, three runs at each level:
+
+| Level | Code set 1 missed | Code set 2 missed | Cost of a run | Time |
+|---|---|---|---|---|
+| Low | 1, 1, 1 | 2, 3, 2 | $0.26–0.28 | 15–30 s |
+| Medium | 1, 1, 1 | 1, 1, 3 | $0.27–0.29 | 17–30 s |
+| High | 1, 1, 1 | 1, 1, 1 | $0.30–0.34 | 25–45 s |
+| Extra high | 1, 1, 0 | 1, 1, 1 | $0.38–0.46 | 47–75 s |
+
+High found more on the harder set for about 15% more cost. Extra high found one more fault in six runs, so there is no skill for it.
+
+A conversation of eight messages was started at high, three runs each way:
+
+| Chat | Mean cost | Mean time | Wrong answers |
+|---|---|---|---|
+| Stays at high | $1.87 | 255 s | none |
+| Sets its own level | $1.71 | 232 s | none |
+
+- Every one of its 21 jobs started with a fitting level: low for finding facts, following a trail, renaming files and adding up hours, and high for comparing requirements, unsettled causes and a design review.
+- Much of the difference came from when a chat happened to use a helper. On the four jobs done without one in every run, the saving was 17%. Three runs are too few to be sure of either figure.
+- An earlier wording asked the chat to change level only when needed. Over 13 messages it went to high when it should and never went to low, and cost about the same as staying at medium ($4.41 against $4.51, three runs each, all answers right).
+
 ## Report reviews
 
 A real engineering report with 29 confirmed faults, 10 of them serious, was reviewed against its data and code. Two runs of each.
@@ -153,3 +191,5 @@ Anthropic recommends Haiku 5.5 for high-volume work with outputs you can check, 
 `kept-data/benchmark-helpers-2026-12-23.zip` holds every script, input, answer key, result line and model log, 28,529 files. It stays on the owner's computer because the logs name local folders. Its hash is in `kept-data/MANIFEST.md`. Task records 158 to 167 say what was run when.
 
 `kept-data/benchmark-effort-2026-12-23.zip` holds the same for the tests of model and effort by job and of what chats choose. The report review used private material, so its results are kept outside this repository.
+
+`kept-data/benchmark-own-level-2026-12-23.zip` holds the same for the tests of changing and choosing the thinking level.

@@ -156,7 +156,7 @@ test('wizard: the skills step shows actions and the summary shows what each assi
   const result = wizardWith(['', '', '', '', '1']);
   const step = result.stdout.split('Step 2 of 4. Choose skills')[1].split('Step 3 of 4. Settings')[0];
   assert.match(step, /1\. Choose harness skills and slash commands/);
-  assert.match(step, /Selected: 1 skill and 0 slash commands\. Includes the required experiment-queue skill\./);
+  assert.match(step, /Selected: 4 skills and 0 slash commands\. Includes the required ones\./);
   assert.match(step, /2\. Choose which of your Claude skills Codex can use/);
   assert.match(step, /Codex will get 3 of 3\. Claude Code keeps all 3\./);
   assert.match(step, /3\. Continue with these choices\r?\nChoose 1-3 \[3\]/);
