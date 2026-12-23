@@ -12,7 +12,8 @@ All chats ran on Opus 5.6 at medium effort in Claude Code unless a table says ot
 | Use a fork in a shorter chat and a new sub-agent past 200,000 tokens | [Chat length](#chat-length) |
 | The harness tells the chat its length | [Following the rule](#following-the-rule) |
 | Give Haiku only exact facts and a second look at code | [Small models](#small-models) |
-| Keep interpretation on the chat's own model | [Corrections](#corrections) and the published figures below |
+| Set the model and effort by the job | [Model and effort by job](#model-and-effort-by-job) |
+| Give a report one independent review, on Sonnet at high effort | [Report reviews](#report-reviews) |
 
 ## Whole conversations
 
@@ -63,7 +64,7 @@ Claude Code compacts this model's chats near 400,000 tokens by default. Four aut
 
 At 355,000 tokens the note cut the mean cost from $0.69 to $0.51 on the reports, $0.59 to $0.40 on the facts and $0.82 to $0.60 on the trail. A chat asked for its own length answered 190,000 to 205,000 for 236,000, and about 27,000 for 32,000. It did not think to work it out unasked. `harness/task-system/chat-length.js` now supplies it.
 
-These runs added the note to the prompt by hand. The harness's own note was then seen arriving in a live chat at 193,000 and 202,000 tokens.
+These runs added the note to the prompt by hand. The harness's own note was then seen arriving in a live chat at 193,000 and 202,000 tokens. After a compaction, the message that points the chat back to its record also says the chat is short again.
 
 ## Small models
 
@@ -88,9 +89,52 @@ On code set 1 a run cost $0.26–0.27 on Opus, $0.15–0.18 on Sonnet, $0.01–0
 - **Haiku at medium effort missed three hazards in one run of three** and gave no sign of it. That is why it gets nothing that can't be checked.
 - **Luna** was wrong too often at high effort and took nine to eleven times as long as Opus at max.
 
+## Model and effort by job
+
+Each job went to a new sub-agent with the brief a chat would write. Two runs of each, at low, medium and high effort. The ranges cover all three efforts.
+
+| Job | Opus | Sonnet | Wrong |
+|---|---|---|---|
+| Judge the cause in 15 reports | $0.35–0.52, 16–18 s | $0.18–0.31, 16–27 s | none |
+| Find 8 facts | $0.31–0.55, 20–27 s | $0.14–0.19, 17–24 s | none |
+| Follow a trail of steps | $0.17–0.31, 13–25 s | $0.11–0.18, 21–25 s | none |
+| Check a design for 6 faults | $0.13–0.19, 15–20 s | $0.07–0.10, 15–22 s | none |
+| Draft a report | $0.53–0.62, 51–68 s | $0.23–0.34, 34–77 s | Sonnet left out one or two agreed cause names in 5 of 6 drafts |
+
+- Effort made no difference to the answers on the first four jobs, so they go to Sonnet at medium. The causes missing from Sonnet's drafts came from reports that never settled the cause. Drafting still stays on the chat's own model.
+- Haiku found the 8 facts with none wrong at medium, high and xhigh effort, three runs each, for $0.01–0.03. Higher effort only took longer: 24–39 s, 30–47 s and 56–62 s.
+
+## Report reviews
+
+A real engineering report with 29 confirmed faults, 10 of them serious, was reviewed against its data and code. Two runs of each.
+
+| Reviewer | Serious faults found, of 10 | Cost | Time |
+|---|---|---|---|
+| Opus low | 6, 7 | $4.01–4.08 | 7–8 min |
+| Opus medium | 8, 7 | $5.41–5.45 | 8–9 min |
+| Opus high | 8, 8 | $5.69–6.19 | 11 min |
+| Sonnet medium | 4, 6 | $1.37–1.65 | 5 min |
+| Sonnet high | 8, 7 | $3.87–4.12 | 12–13 min |
+
+- Sonnet at high found as many as Opus at medium for about $1.40 less, and took about 4 minutes longer. The owner chose it.
+- A self-read by the writer cost $2.21–2.81 and added no serious fault that the independent review had missed. A cold read, by someone given only the report, finds wording faults and no serious ones.
+- One report is a small sample. The faults were ones already confirmed, so faults nobody has found are not counted.
+- One self-read's search printed a line of the answer key by accident. It said so and left the point out.
+
+## What chats choose with the list
+
+| Request | Runs | Choice |
+|---|---|---|
+| Independent review | 2 | New sub-agent, Sonnet high |
+| Cold read | 2 | New sub-agent, Sonnet medium |
+| Read 12 reports, told the chat is 230,000 tokens long | 2 | New sub-agent, Sonnet medium |
+| Read 12 reports in a short chat | 2 | Fork |
+| Review a 9-line file | 2 | The chat alone |
+| Review three real files | 3 | Haiku in the background, twice at high and once at medium |
+
 ## Corrections
 
-- **An unfair answer key.** Six reports described two real faults or never settled the cause (6, 7, 9, 28, 39 and 47). Every "mistake" counted against Haiku, Luna and Sonnet in report reading was on one of these. The earlier claim that Sonnet misread 3 to 5 of 42 reports is withdrawn. Interpretation stays on the chat's own model as a precaution, not because these tests proved smaller models worse.
+- **An unfair answer key.** Six reports described two real faults or never settled the cause (6, 7, 9, 28, 39 and 47). Every "mistake" counted against Haiku, Luna and Sonnet in report reading was on one of these. The earlier claim that Sonnet misread 3 to 5 of 42 reports is withdrawn. These tests did not prove smaller models worse at interpretation. [Later tests](#model-and-effort-by-job) let Sonnet do it.
 - **Runs without the rule loaded.** Three single-job runs on 23 December left the rule out by mistake. They are in the archive and not used here.
 - **A stopped batch.** The final batch on 22 December stalled when the computer slept. All of it was run again.
 
@@ -107,3 +151,5 @@ Anthropic recommends Haiku 5.5 for high-volume work with outputs you can check, 
 ## Raw material
 
 `kept-data/benchmark-helpers-2026-12-23.zip` holds every script, input, answer key, result line and model log, 28,529 files. It stays on the owner's computer because the logs name local folders. Its hash is in `kept-data/MANIFEST.md`. Task records 158 to 167 say what was run when.
+
+`kept-data/benchmark-effort-2026-12-23.zip` holds the same for the tests of model and effort by job and of what chats choose. The report review used private material, so its results are kept outside this repository.

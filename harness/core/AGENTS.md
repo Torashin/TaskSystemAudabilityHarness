@@ -53,16 +53,20 @@ A fork re-reads this whole chat at every step it takes, so the longer the chat, 
 | 100,000 to 200,000 | A fork. A new sub-agent if the job needs ten or more steps in sequence, each depending on the last. |
 | Over 200,000 | A new sub-agent |
 
-A new sub-agent is the Agent tool with `subagent_type` "general-purpose" and no `model`, so that it keeps your model. Over 200,000, set `model` to "sonnet" if the job only looks up exact facts, such as where a setting is or what a number is. Working out what a text means is never such a job.
+A new sub-agent is the Agent tool with `subagent_type` "general-purpose". Set its `model` and `effort` by the job:
 
-Whichever line fits, two jobs suit **one Haiku sub-agent**, run in the background at its normal effort, because you can catch its mistakes:
+| Job for a new sub-agent | `model` | `effort` |
+|---|---|---|
+| Bulky reading, searching or following steps | sonnet | medium |
+| Independent review of a report, given its data and any code it concerns | sonnet | high |
+| Cold read | sonnet | medium |
+| Drafting | leave out, so it keeps yours | leave out |
+| **Exact facts in code or files**, while you get on with other work. Ask for the file, line and exact words of each, or UNKNOWN. Check every quote with one command. | haiku | medium |
+| **A second look at code** you are asked to review. Start it in the background first, and ask for the file, line and reason for each fault. Do your own full review as if it weren't there, then keep only its real extra faults. | haiku | high |
 
-- **Finding exact facts in code or files**, such as where a setting is or what its value is, while you get on with other work. Ask for the file, line and exact words of each, or UNKNOWN. Check every quote against its file with one command.
-- **A second look when you are asked to review code or find faults in it.** Start it before you read the code, and ask for the file, line and reason for each fault. Do your own full review as if it weren't there. Then check in the code each fault it found that you missed, and keep only the real ones.
+Give Haiku nothing else. It can miss a safety problem without any sign of it. The two Haiku jobs, reviews and cold reads go to a new sub-agent at any chat length. A fork has seen the work, so it can't review it.
 
-Give Haiku nothing else. It can miss a safety problem or misread a report without any sign of it.
-
-A fork (the Agent tool with `subagent_type` "fork") has your model and this whole conversation, so tell it only the job. Any other sub-agent knows nothing of the chat, so its brief includes every decision that applies. The helper also saves the files and settles doubtful items. It returns only the answer and anything unexpected, above all a safety problem. Don't redo the work of a fork or a new sub-agent on your model.
+A fork (the Agent tool with `subagent_type` "fork") has your model and this whole conversation, so tell it only the job. Any other sub-agent knows nothing of the chat, so its brief includes every decision that applies. The helper also saves the files and settles doubtful items. It returns only the answer and anything unexpected, above all a safety problem. Except for Haiku's, don't redo a helper's work.
 
 For a follow-up on material a helper has already read, when a quick look here won't settle it, continue that helper with SendMessage and tell it anything decided since. For a different job, start a new one. Never have a helper check its own work.
 

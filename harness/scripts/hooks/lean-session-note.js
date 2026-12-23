@@ -4,6 +4,7 @@ const { startup, stateLine } = require('../../task-system/queue.js');
 const context = require('../../task-system/board-context.js');
 const rules = require('../../task-system/rules.js');
 const modes = require('../../task-system/modes.js');
+const chatLength = require('../../task-system/chat-length.js');
 
 let d = '';
 process.stdin.on('data', c => d += c);
@@ -28,7 +29,8 @@ process.stdin.on('end', () => {
     const state = board && context.enabled && context.isReader(board, session) ? context.attach(board, session) : { text: '', commit() {} };
     const queue = board && context.enabled && !state.text ? stateLine(board) : '';
     if (queue) notes.push(queue);
-    if (inp.source === 'compact' && open.length) notes.push('The conversation was just compacted. Read the record for the task you are working on.');
+    const shorter = inp.source === 'compact' ? chatLength.compacted(session) : '';
+    if (shorter || (inp.source === 'compact' && open.length)) notes.push('The conversation was just compacted' + shorter + '.' + (open.length ? ' Read the record for the task you are working on.' : ''));
     // Compaction can summarise the rules away. With no task open, the next begin or code edit gives them again.
     const given = inp.source === 'compact' ? rules.shown(session) : [];
     if (given.length) rules.forget(session);
