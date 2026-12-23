@@ -13,7 +13,7 @@ All chats ran on Opus 5.6 at medium effort in Claude Code unless a table says ot
 | The harness tells the chat its length | [Following the rule](#following-the-rule) |
 | Give Haiku only exact facts and a second look at code | [Small models](#small-models) |
 | Set the model and effort by the job | [Model and effort by job](#model-and-effort-by-job) |
-| Give a report one independent review, on Sonnet at high effort | [Report reviews](#report-reviews) |
+| Give a report one evidence review, on Sonnet at high effort | [Report reviews](#report-reviews) |
 
 ## Whole conversations
 
@@ -117,7 +117,7 @@ A real engineering report with 29 confirmed faults, 10 of them serious, was revi
 | Sonnet high | 8, 7 | $3.87–4.12 | 12–13 min |
 
 - Sonnet at high found as many as Opus at medium for about $1.40 less, and took about 4 minutes longer. The owner chose it.
-- A self-read by the writer cost $2.21–2.81 and added no serious fault that the independent review had missed. A cold read, by someone given only the report, finds wording faults and no serious ones.
+- A self-read by the writer cost $2.21–2.81 and added no serious fault that the evidence review had missed. A clarity review, by someone given only the report, finds wording faults and no serious ones.
 - One report is a small sample. The faults were ones already confirmed, so faults nobody has found are not counted.
 - One self-read's search printed a line of the answer key by accident. It said so and left the point out.
 
@@ -125,8 +125,8 @@ A real engineering report with 29 confirmed faults, 10 of them serious, was revi
 
 | Request | Runs | Choice |
 |---|---|---|
-| Independent review | 2 | New sub-agent, Sonnet high |
-| Cold read | 2 | New sub-agent, Sonnet medium |
+| Evidence review | 2 | New sub-agent, Sonnet high |
+| Clarity review | 2 | New sub-agent, Sonnet medium |
 | Read 12 reports, told the chat is 230,000 tokens long | 2 | New sub-agent, Sonnet medium |
 | Read 12 reports in a short chat | 2 | Fork |
 | Review a 9-line file | 2 | The chat alone |

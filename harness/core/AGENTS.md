@@ -58,13 +58,13 @@ A new sub-agent is the Agent tool with `subagent_type` "general-purpose". Set it
 | Job for a new sub-agent | `model` | `effort` |
 |---|---|---|
 | Bulky reading, searching or following steps | sonnet | medium |
-| Independent review of a report, given its data and any code it concerns | sonnet | high |
-| Cold read | sonnet | medium |
+| Evidence review of a report, given its data and any code it concerns | sonnet | high |
+| Clarity review | sonnet | medium |
 | Drafting | leave out, so it keeps yours | leave out |
 | **Exact facts in code or files**, while you get on with other work. Ask for the file, line and exact words of each, or UNKNOWN. Check every quote with one command. | haiku | medium |
 | **A second look at code** you are asked to review. Start it in the background first, and ask for the file, line and reason for each fault. Do your own full review as if it weren't there, then keep only its real extra faults. | haiku | high |
 
-Give Haiku nothing else. It can miss a safety problem without any sign of it. The two Haiku jobs, reviews and cold reads go to a new sub-agent at any chat length. A fork has seen the work, so it can't review it.
+Give Haiku nothing else. It can miss a safety problem without any sign of it. The two Haiku jobs and reviews go to a new sub-agent at any chat length. A fork has seen the work, so it can't review it.
 
 A fork (the Agent tool with `subagent_type` "fork") has your model and this whole conversation, so tell it only the job. Any other sub-agent knows nothing of the chat, so its brief includes every decision that applies. The helper also saves the files and settles doubtful items. It returns only the answer and anything unexpected, above all a safety problem. Except for Haiku's, don't redo a helper's work.
 
