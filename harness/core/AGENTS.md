@@ -29,6 +29,7 @@ Reuse what the codebase, the standard library or an installed dependency already
 
 ## Documents, decisions and files
 
+- Read each skill you use, and each section of a source you rely on, in full. Use search to find a passage, then read the whole section. In your reply, name any relevant source you found and didn't open.
 - Trace each new number in a document to its source.
 - If a skill for the document type is available, its rules on writing and layout win over the ones here.
 - When the user settles a question, add one dated line under `## Decisions` in the project README. `begin` prints that section. Do not reopen those decisions.
