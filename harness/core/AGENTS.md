@@ -42,10 +42,27 @@ Give a sub-agent the newest version of a model family. To save usage choose a sm
 In Claude Code, keep the chat for the goal, the decisions and the results. Whatever you read here is paid for again at every later step, so choose who does each job before you open its files. Take the first line that fits:
 
 1. The user has asked for speed in their own words, and the job is mostly writing and splits into separate parts: **two to four forks**, one part each, started together in one message with `run_in_background` false so that their answers arrive together.
-2. The job reads or searches through more than five files, or about 7,000 words, that you won't need again: **one fork** does the whole job, even when you could do it here just as fast. Use **one Sonnet sub-agent** instead only if this chat is already very long (past about 200,000 tokens) and the job only looks up exact facts, such as where a setting is or what a number is. Working out what a text means is never such a job.
+2. The job reads or searches through more than five files, or about 7,000 words, that you won't need again: **one helper** does the whole job, even when you could do it here just as fast. The next table says which helper.
 3. Anything else: **do it here**.
 
-A fork (the Agent tool with `subagent_type` "fork") has your model and this whole conversation, so tell it only the job. A Sonnet sub-agent knows nothing of the chat, so its brief includes every decision that applies. The helper also saves the files and settles doubtful items. It returns only the answer and anything unexpected, above all a safety problem. Don't redo its work.
+A fork re-reads this whole chat at every step it takes, so the longer the chat, the dearer the fork. The harness tells you when this chat passes 100,000 and 200,000 tokens. Choose the one helper by its length:
+
+| Length of this chat | Helper |
+|---|---|
+| Up to 100,000 | A fork |
+| 100,000 to 200,000 | A fork. A new sub-agent if the job needs ten or more steps in sequence, each depending on the last. |
+| Over 200,000 | A new sub-agent |
+
+A new sub-agent is the Agent tool with `subagent_type` "general-purpose" and no `model`, so that it keeps your model. Over 200,000, set `model` to "sonnet" if the job only looks up exact facts, such as where a setting is or what a number is. Working out what a text means is never such a job.
+
+Whichever line fits, two jobs suit **one Haiku sub-agent**, run in the background at its normal effort, because you can catch its mistakes:
+
+- **Finding exact facts in code or files**, such as where a setting is or what its value is, while you get on with other work. Ask for the file, line and exact words of each, or UNKNOWN. Check every quote against its file with one command.
+- **A second look when you are asked to review code or find faults in it.** Start it before you read the code, and ask for the file, line and reason for each fault. Do your own full review as if it weren't there. Then check in the code each fault it found that you missed, and keep only the real ones.
+
+Give Haiku nothing else. It can miss a safety problem or misread a report without any sign of it.
+
+A fork (the Agent tool with `subagent_type` "fork") has your model and this whole conversation, so tell it only the job. Any other sub-agent knows nothing of the chat, so its brief includes every decision that applies. The helper also saves the files and settles doubtful items. It returns only the answer and anything unexpected, above all a safety problem. Don't redo the work of a fork or a new sub-agent on your model.
 
 For a follow-up on material a helper has already read, when a quick look here won't settle it, continue that helper with SendMessage and tell it anything decided since. For a different job, start a new one. Never have a helper check its own work.
 

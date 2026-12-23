@@ -19,8 +19,8 @@ const HOOK_TEXT = {
   'queue-ask-gate': 'Stops an unattended queue run from asking the owner a question.',
   'result-capture': 'At the end of each turn, saves new result files to the board\'s results log.',
   'lean-stop-gate': 'Asks once to finish an open task before the session ends.',
-  'board-changes': 'Before each tool call, tells a queue session what the owner changed on the board.',
-  'board-changes-turn': 'Before each prompt, tells a queue session what the owner changed on the board.',
+  'board-changes': 'Before each tool call, tells a queue session what the owner changed on the board, and any chat when it passes 100,000 or 200,000 tokens.',
+  'board-changes-turn': 'Before each prompt, tells a queue session what the owner changed on the board, and any chat when it passes 100,000 or 200,000 tokens.',
   'lean-session-note': 'When a session starts, refreshes the queue page and lists its open tasks.',
 };
 const RULES_OFF = ['task-gate', 'lean-stop-gate'];

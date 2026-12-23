@@ -602,4 +602,6 @@ Use the [maintenance guide](docs/maintenance.md) for installations and recovery.
 
 ## Decisions
 
-- 2026-12-22: Chats hand bulky reading to one fork. Interpretation never goes to a smaller model, because Sonnet misread 3 to 5 of 42 reports in every test run. The rule is in `harness/core/AGENTS.md` under Helpers.
+- 2026-12-22: Chats hand bulky reading to one fork. Interpretation stays on the chat's own model. The rule is in `harness/core/AGENTS.md` under Helpers.
+- 2026-12-23: Haiku has two jobs only: finding exact facts whose quotes a command then checks, and a second look at code the chat also reviews in full. Luna is not used: it was unreliable at high effort and slow at max. The earlier claim that Sonnet misread 3 to 5 of 42 reports came from a faulty answer key.
+- 2026-12-23: Past 200,000 tokens a bulky job goes to a new sub-agent, not a fork. From 100,000 this also applies to jobs of ten or more dependent steps. The harness tells the chat its length. [Tests](docs/helper-choice-tests.md)

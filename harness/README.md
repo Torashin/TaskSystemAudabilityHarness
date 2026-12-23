@@ -150,6 +150,8 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
   facts it has not been given: goal, steers, directions, owner waits, cancellations, skips, proposals
   and rules. Its own commands count as given. The facts are recorded as given after the note is
   written, so a lost note is given again. An unchanged board adds 0 bytes; the hook costs about 60 ms.
+- The same hook tells any chat its length when it passes 100,000 or 200,000 tokens, or drops back below
+  after compaction (`task-system/chat-length.js`, test `test_chat_length.js`).
 - The "Shared harness loaded" line comes at session start and on a prompt only when this session has
   not seen the current instructions hash (153 bytes on every prompt before).
 - Replay: `follow-up/study-007/context.cjs`. Tests: `test_board_context.js`.
