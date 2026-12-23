@@ -131,6 +131,17 @@ In Claude Code a chat now picks its own level with the skills `effort-low`, `eff
 
 High found more on the harder set for about 15% more cost. Extra high found one more fault in six runs, so there is no skill for it.
 
+Sonnet 5.6 on code set 2, three runs at each level:
+
+| Level | Missed | False faults | Cost of a run | Time |
+|---|---|---|---|---|
+| Low | 2, 1, 3 | 1 | $0.14 | 17–18 s |
+| Medium | 1, 2, 3 | 0 | $0.14–0.15 | 18–20 s |
+| High | 1, 1, 1 | 0 | $0.15–0.17 | 23–31 s |
+| Extra high | 1, 1, 1 | 2 | $0.20–0.23 | 43–53 s |
+
+On code set 1, Sonnet missed 1, 1, 1 at high and at extra high. High matched Opus at high on set 2. The [report review](#report-reviews) agrees: Sonnet at high found as many serious faults as Opus at medium, and fewer at medium. So Sonnet uses high where Opus would use medium, and stops there. Bulk reading, searching and following steps stay at medium or below, because every answer was right at every level.
+
 A conversation of eight messages was started at high, three runs each way:
 
 | Chat | Mean cost | Mean time | Wrong answers |

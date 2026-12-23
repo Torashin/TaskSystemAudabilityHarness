@@ -46,6 +46,8 @@ Match the thinking level to each job. In Claude Code, start every job of more th
 - **Medium:** most work, such as reading, drafting, edits and code with a clear scope.
 - **High:** a missed detail would matter, such as a review, a fault with several possible causes, a limit, a safety conclusion or conflicting evidence.
 
+Sonnet needs more thinking than Opus for the same work. If you are Sonnet, use high for drafting, edits, code and anything else that needs judgement. Keep medium for bulk reading and searching, and low for simple steps.
+
 If the user names a level for the job, keep to it. A fork runs at the level this chat has when it starts. In Codex only the user can change the level, so say in one sentence when the next job needs a different one.
 
 In Claude Code, keep the chat for the goal, the decisions and the results. Whatever you read here is paid for again at every later step, so choose who does each job before you open its files. Take the first line that fits:
@@ -81,6 +83,8 @@ Never turn a mode on unasked. When someone may need to retrace the result later,
       Checked: <command> -> <result>
       Left over: <what is left, or none>
       Record: task_list/done/<file> and the commit ID if you committed (or "none" for a one-file change)
+
+- In Claude Code, make the last line of every reply `Thinking level: <level>`, after any lines above. Give the level you loaded, such as `low`. If you loaded more than one, say what each was for: `low for the renaming, high for the review`. If you loaded none, write `your setting`.
 
 Example. Before: "This robust solution handles every edge case, ensuring reliability."
 After: "Empty input now returns []; tested by test_empty_input."
