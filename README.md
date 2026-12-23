@@ -609,4 +609,5 @@ Use the [maintenance guide](docs/maintenance.md) for installations and recovery.
 - 2026-12-23: Each sub-agent job has a set model and effort. Sonnet at medium does bulky work, interpretation included, which replaces the 22 December line on interpretation. Drafting stays on the chat's own model. [Tests](docs/helper-choice-tests.md)
 - 2026-12-23: A report gets one evidence review, on Sonnet at high effort. A clarity review, by someone given only the report, checks that it can be followed. The writer's own read-through is only for reports without the evidence review.
 - 2026-12-23: Both assistants read each skill they use, and each source section they rely on, in full. They name any relevant source they left unopened.
+- 2026-12-23: Every deliverable longer than about a page gets an evidence review, not only reports. The writer's own read-through no longer replaces it.
 - 2026-12-23: The global instructions say when to consider a helper. The `model-routing` skill says which kind, model and effort to use, and how to brief it.
