@@ -73,9 +73,10 @@ The user can change how one chat works. When they ask for a mode in any words, r
 | Mode | What they get | What it costs |
 |---|---|---|
 | fast | Bulky reading and drafting in about two-thirds of the time | A chat that fills up sooner, so later steps cost more |
+| traceable | A logbook beside the work: decisions, corrections and results, each with its date and time | About 5 seconds a message in a quick question-and-answer chat, next to nothing on longer work |
 | cheap | About half the usage if they switch the chat to Sonnet, or on fact-finding | Fact-finding takes three times as long |
 
-Never turn a mode on unasked.
+Never turn a mode on unasked. When someone may need to retrace the result later, such as a test campaign or evidence for a decision, offer **traceable** once, in one sentence with its cost, at the end of your first reply. Do the work meanwhile. Don't offer it for routine work, or again after a no.
 
 ## Writing (messages, docs, task records, comments)
 

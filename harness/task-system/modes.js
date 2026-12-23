@@ -6,7 +6,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 
 const HARNESS = path.resolve(__dirname, "..");
-const NAMES = ["fast", "cheap"];
+const NAMES = ["fast", "cheap", "traceable"];
 const OPPOSITE = { fast: "cheap", cheap: "fast" };
 
 const stateFile = session => path.join(HARNESS, "state", "modes", session ? createHash("sha256").update(session).digest("hex") : "default");

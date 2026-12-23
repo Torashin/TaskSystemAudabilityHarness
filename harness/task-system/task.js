@@ -876,7 +876,7 @@ function parse(argv) {
 
 const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; the JS gates read the same state)
 
-  init                          create the task folder here  (lean: mode fast|cheap [off] | mode normal | begin "<title>" --files a,b --goal "<line>" --plan "<steps>" | finish --checked "<command> -> <result>" --left "<text>" | files add <path>[,<path>] | adopt <id>)
+  init                          create the task folder here  (lean: mode fast|cheap|traceable [off] | mode normal | begin "<title>" --files a,b --goal "<line>" --plan "<steps>" | finish --checked "<command> -> <result>" --left "<text>" | files add <path>[,<path>] | adopt <id>)
   new "<title>" [opts]          create a task in open/ and start it (status: in_progress)
       --type T --priority P --files a,b --docs c,d --no-start --worktree --base B
   start <id> [--worktree --base B]   make an existing open task the active (in_progress) one

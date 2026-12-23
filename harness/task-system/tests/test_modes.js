@@ -36,5 +36,8 @@ test('a mode gives its rules when it is turned on and again after compaction; fa
   c.cli('mode', 'fast');
   assert.match(c.cli('mode', 'normal'), /mode: normal\./);
   assert.equal(c.start('compact'), '');
+  c.cli('mode', 'fast');
+  assert.match(c.cli('mode', 'traceable'), /mode: fast, traceable\.[\s\S]*# High traceability mode is on/, 'traceable goes with either');
+  assert.match(c.start('compact'), /# Fast mode is on[\s\S]*# High traceability mode is on/);
   assert.match(c.refused('mode', 'quick'), /usage: task\.js mode/);
 });

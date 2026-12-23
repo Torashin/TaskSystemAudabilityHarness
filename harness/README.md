@@ -152,7 +152,7 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
   written, so a lost note is given again. An unchanged board adds 0 bytes; the hook costs about 60 ms.
 - The same hook tells any chat its length when it passes 100,000 or 200,000 tokens, or drops back below
   after compaction (`task-system/chat-length.js`, test `test_chat_length.js`).
-- `task.js mode` turns fast or cheap mode on for one chat and prints its rules
+- `task.js mode` turns fast, cheap or traceable mode on for one chat and prints its rules
   (`core/rules/mode-*.md`). After compaction the session note
   gives them back (`task-system/modes.js`, test `test_modes.js`). [Tests](../docs/mode-tests.md)
 - The "Shared harness loaded" line comes at session start and on a prompt only when this session has
