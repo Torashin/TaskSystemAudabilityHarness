@@ -155,7 +155,7 @@ try {
   check('Fresh-home install failure rolls back new bindings', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-install-'));
     fs.mkdirSync(path.join(home, '.claude')); fs.writeFileSync(path.join(home, '.claude/settings.json'), '{ invalid');
-    const result = spawnSync(process.execPath, [path.join(root, 'tools/install.cjs'), home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
+    const result = spawnSync(process.execPath, [path.join(root, 'tools/install.cjs'), '--home', home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
     assert.notEqual(result.status, 0);
     for (const provider of ['claude', 'codex']) for (const dir of ['skills', 'rules', 'scripts', 'agents', 'task-system']) assert(!fs.existsSync(path.join(home, '.' + provider, dir)), provider + '/' + dir);
     assert.equal(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'), '{ invalid');
@@ -163,10 +163,14 @@ try {
   check('Root Codex document limit replaces a final key without a newline', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-config-'));
     fs.mkdirSync(path.join(home, '.codex')); fs.writeFileSync(path.join(home, '.codex/config.toml'), 'project_doc_max_bytes = 32768');
-    const result = spawnSync(process.execPath, [path.join(root, 'tools/install.cjs'), home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
+    const result = spawnSync(process.execPath, [path.join(root, 'tools/install.cjs'), '--home', home, path.join(home, 'install.json')], { encoding: 'utf8', windowsHide: true });
     assert.equal(result.status, 0, result.stderr);
     const config = fs.readFileSync(path.join(home, '.codex/config.toml'), 'utf8');
     assert.equal((config.match(/project_doc_max_bytes/g) || []).length, 1); assert.match(config, /131072/);
+  });
+  // The live instruction files are hard links to generated/, so a trial install must not render there.
+  check('Trial installs leave the live instructions alone', () => {
+    assert.equal(hash(fs.readFileSync(path.join(root, 'generated/CLAUDE.md'), 'utf8')), revision.claudeInstructionsSha256);
   });
   check('Unsupported patches fail visibly', () => {
     const p = run('codex', 'PreToolUse', 'apply_patch', { command: 'unrecognised format' }); assert.match(codexRefusal(p, 'PreToolUse'), /Unsupported patch/);
