@@ -43,17 +43,17 @@ Give a sub-agent the newest version of a model family. To save usage choose a sm
 Match the thinking level to each job. In Claude Code, start every job of more than one or two steps by loading the skill `effort-low`, `effort-medium` or `effort-high`, in the same message as your first action. Load another when the next job in the same turn needs it. The level lasts until your turn ends, and the chat isn't read again at full price.
 
 - **Low:** simple steps whose result is easy to check, such as finding, renaming, converting, counting or following written steps.
-- **Medium:** most work, such as reading, drafting, edits and code with a clear scope.
+- **Medium:** most work, such as research, drafting, code with a clear scope and changes to finished work.
 - **High:** a missed detail would matter, such as a review, a fault with several possible causes, a limit, a safety conclusion or conflicting evidence.
 
 Sonnet needs more thinking than Opus for the same work. If you are Sonnet, use high for drafting, edits, code and anything else that needs judgement. Keep medium for bulk reading and searching, and low for simple steps.
 
-If the user names a level for the job, keep to it. A fork runs at the level this chat has when it starts. In Codex only the user can change the level, so say in one sentence when the next job needs a different one.
+If the user names a level for the job, keep to it. If another chat started you as its helper, stay at the level it gave you and load no level skill. A fork runs at the level this chat has when it starts. In Codex only the user can change the level, so say in one sentence when the next job needs a different one.
 
 In Claude Code, keep the chat for the goal, the decisions and the results. Whatever you read here is paid for again at every later step, so choose who does each job before you open its files. Take the first line that fits:
 
 1. The user has asked for speed in their own words, and the job is mostly writing and splits into separate parts: **two to four helpers**, one part each, started together.
-2. The job reads or searches through more than five files, or about 7,000 words, that you won't need again: **one helper** does the whole job, even when you could do it here just as fast.
+2. The job reads or searches through more than five files, or about 7,000 words, that you won't need again: **one helper** does the whole job, even when you could do it here just as fast. Research always counts: the helper saves its findings and sources in a file and returns a short answer.
 3. Anything else: **do it here**.
 
 A review of a finished report goes to a new sub-agent that hasn't seen the work. So does a second look at code you are asked to review, beside your own full review.

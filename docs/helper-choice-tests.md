@@ -153,6 +153,80 @@ A conversation of eight messages was started at high, three runs each way:
 - Much of the difference came from when a chat happened to use a helper. On the four jobs done without one in every run, the saving was 17%. Three runs are too few to be sure of either figure.
 - An earlier wording asked the chat to change level only when needed. Over 13 messages it went to high when it should and never went to low, and cost about the same as staying at medium ($4.41 against $4.51, three runs each, all answers right).
 
+## One long mixed chat with all the rules
+
+One run each on 24 December 2026, side by side, both starting on Opus 5.6 at medium. The 11 messages were research, two questions, a coding job, a technical memo, two questions, two changes to the memo, a slide deck and a last question. The bench data was invented so that the answers were known. One chat used all the rules. The other worked alone, with no helpers and no change of level.
+
+| | Opus alone, medium | All the rules |
+|---|---|---|
+| Time | 23.8 min | 45.6 min |
+| Cost | $11.06 | $16.11 |
+| Cost and time of the memo alone | $2.59, 5.4 min | $7.09, 21.9 min |
+| Tool, checks right on visible and hidden data | 27 of 27, 27 of 27 | 27 of 27, 27 of 27 |
+| Serious errors found by a blind evidence review | 3 | 0 |
+| Memo preferred by two blind reviewers | | Both, clearly |
+
+- Both chats noticed a planted stuck sensor and carried both changes through correctly.
+- The chat with the rules went back to the raw logs and found a cooling problem the other missed. Its Sonnet reviewer then made it test its proposal on 18 logs instead of 10 and soften several claims.
+- It chose high for five of the six larger jobs and medium for the slides. It loaded no level for the short questions.
+- It did not hand the bulky research reading to one helper, as the rule asks. It used five small page-fetching helpers and read the rest itself. Its chat filled up and was compacted twice, against once for the other.
+- With one run each, the test cannot say how often this gap would appear, or how much came from the level and how much from the review.
+
+## Retrying single steps of that chat
+
+Copies of the chats above, cut just before one message, repeated that message with other settings. All of it is one job, so it shows causes to look into, not general rules.
+
+**Research, given to one helper in a fresh chat at medium**
+
+| Helper | Time | Cost |
+|---|---|---|
+| Copy of the chat, on Opus | 17.2 and 10.8 min | $3.93 and $2.92 |
+| New sub-agent, Sonnet, started at medium but switched itself to high | 26.4 and 22.6 min | $6.53 and $6.71 |
+| New sub-agent, Sonnet, kept at medium | 32.9 and 16.7 min | $4.70 and $4.32 |
+
+The chat was about 64,000 to 91,000 tokens long after this step, against 261,000 when it did the research itself. That run cost $3.78 and took 11.2 min, so the step itself costs about the same and every later step is cheaper.
+
+**Memo.** Costs leave out the review helpers and allow for the copy storing the chat again.
+
+| Run | Time | Cost | Blind rank |
+|---|---|---|---|
+| First full-rules run, high | 21.9 min | $5.72 | 1 |
+| High, repeated | 18.6 min | $4.11 | 2 |
+| Medium | 13.3 min | $3.21 | 3 |
+| Medium, repeated | 15.1 min | $3.31 | 4 |
+| Opus alone, medium | 5.4 min | $2.60 | 5 |
+
+Gemini ranked the five unlabelled memos once. The medium memos used about half of the earlier logs. The repeated high memo missed the same logs in its first draft, and its reviewer found them in a folder above the one the chat had used. Both medium chats had sent the reviewer only to the files they had used.
+
+**Changing the finished memo.** One change repeated at low (twice), medium and high was right every time, in 95 to 114, 128 and 214 seconds.
+
+**Review brief.** A new brief asks what relevant data the document leaves out. Two Sonnet reviews at medium, given the folder that holds the logs, both found all eight missing logs, in 3.6 and 3.3 min for $0.65 and $0.55. In a full repeat of the memo, the reviewer was given a whole library and did not find them. That memo used 10 of the 18 logs. Its claim that a trial warning caught nothing else is wrong, because an unused log holds a 14-minute episode.
+
+## Helpers that changed their own level
+
+Every helper started at medium in the long tests, four of four, loaded the skill for high itself. It reads the same rules as the chat. One sentence in the rules now tells a helper to stay at the level it was given. In small trials, 1 of 4 helpers changed level without the sentence and none of 6 with it.
+
+## The review brief on other documents
+
+Sonnet reviewed two documents with known faults, twice at each level. An Opus grader matched the findings to the answer key without knowing the level. The guide was written for the test, with planted faults. The report is the one under [Report reviews](#report-reviews).
+
+| Document and brief | Serious faults found, medium | Serious faults found, high | Cost, medium | Cost, high |
+|---|---|---|---|---|
+| One-page guide, 7 serious; new brief, 500-word limit | 7, 7 | 7, 7 | $0.85–0.91 | $0.94–0.96 |
+| Long report, 10 serious; new brief, 500-word limit | 6, 5 | 4, 4 | $1.13–1.17 | $1.96–2.20 |
+| Long report; new brief, no limit | 6, 6 | 9, 6 | $1.43–1.71 | $2.28–2.66 |
+| Long report; earlier brief | 4, 6 | 8, 7 | $1.37–1.65 | $3.87–4.12 |
+
+- The word limit cut off real findings, so the brief has none.
+- A short document is reviewed at medium and a long one at high. The line at about five pages is a judgement, not a tested value.
+- At high, the new brief found as much as the earlier one for about $1.50 less.
+
+## What fresh chats choose with the new wording
+
+Two chats each were asked what they would do, without doing it. All 12 chose medium for research, a change to a finished report and a clear coding job, and high for a limit, a fault with three possible causes and a review of a 12-page report. Research and the review went to a new helper.
+
+**Not settled:** whether a first report draft at medium is as good as one at high. Both medium memos ranked below both high ones, on one job. The rules still give high to limits, safety conclusions and conflicting evidence.
+
 ## Report reviews
 
 A real engineering report with 29 confirmed faults, 10 of them serious, was reviewed against its data and code. Two runs of each.
@@ -204,3 +278,5 @@ Anthropic recommends Haiku 5.5 for high-volume work with outputs you can check, 
 `kept-data/benchmark-effort-2026-12-23.zip` holds the same for the tests of model and effort by job and of what chats choose. The report review used private material, so its results are kept outside this repository.
 
 `kept-data/benchmark-own-level-2026-12-23.zip` holds the same for the tests of changing and choosing the thinking level.
+
+The long mixed chat used private sources, so its material is kept outside this repository.

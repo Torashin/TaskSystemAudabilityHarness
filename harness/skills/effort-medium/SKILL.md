@@ -1,6 +1,6 @@
 ---
 name: effort-medium
-description: "Claude Code only. Set the thinking level to medium until this turn ends. For most work: reading, drafting, edits and code with a clear scope."
+description: "Claude Code only. Set the thinking level to medium until this turn ends. For most work: research, drafting, code with a clear scope and changes to finished work."
 effort: medium
 ---
 
