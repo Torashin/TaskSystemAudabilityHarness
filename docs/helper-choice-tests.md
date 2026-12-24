@@ -227,6 +227,35 @@ Two chats each were asked what they would do, without doing it. All 12 chose med
 
 **Not settled:** whether a first report draft at medium is as good as one at high. Both medium memos ranked below both high ones, on one job. The rules still give high to limits, safety conclusions and conflicting evidence.
 
+## The long chat again with the new rules
+
+One run on 24 December 2026, same 11 messages, after the changes above were installed.
+
+| | Opus alone, medium | Old rules | New rules |
+|---|---|---|---|
+| Time | 23.8 min | 45.6 min | 59.0 min |
+| Cost | $11.06 | $16.11 | $15.02 |
+| Research step | 6.1 min, $3.13 | 11.2 min, $3.78 | 29.0 min, $4.96 |
+| Memo step | 5.4 min, $2.59 | 21.9 min, $7.09 | 16.1 min, $4.84 |
+| Tool, checks right on visible and hidden data | 27 of 27, 27 of 27 | 27 of 27, 27 of 27 | 27 of 27, 27 of 27 |
+| Serious errors in the final memo, two blind reviewers | 1, 1 | 0, 0 | 0, 0 |
+| Overall place, two blind reviewers | 3, 3 | 1, 2 | 2, 1 |
+
+- The chat used medium throughout, and gave the research to one copy of itself, which took 6.5 min.
+- It then had the working research notes reviewed. That took 20.3 min. About 16 of those went on a command that was waiting for input that never came.
+- Without the notes review the run would have taken about 39 min.
+- The memo at medium matched the earlier one at high. It used nine of the 18 earlier logs, and its conclusion holds on all 18.
+
+**Two rules changed after this run.** Each was tried with the old and new wording.
+
+| Test | Old wording | New wording |
+|---|---|---|
+| Chat has just saved a research file: does it start a review? | 5 of 5 | 0 of 5 |
+| Chat has just finished a memo or a work instruction: does it start a review? | 4 of 4 | 4 of 4 |
+| Helper runs a script that never finishes: time to stop it and answer | 100, 81, 89, 144 s | 85, 53, 29, 50 s |
+
+The whole chat has not been run again with these two changes.
+
 ## Report reviews
 
 A real engineering report with 29 confirmed faults, 10 of them serious, was reviewed against its data and code. Two runs of each.

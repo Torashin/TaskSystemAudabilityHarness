@@ -23,9 +23,11 @@ Use the `experiment-queue` skill or `task.js queue --help` for ordered jobs, han
 
 Use the board's `SESSION.md` as the working document for a queue. Record a change once with the queue command. For status run `task.js queue status`. It shows changes since this session's last check. Use `--full` for a fresh summary after a restart. Read the named stage or result if more detail is needed. Read chat logs only when the owner asks about the conversation itself.
 
-## Code
+## Code and commands
 
 Reuse what the codebase, the standard library or an installed dependency already does. Then write the least code that works, plus one test for any branch, loop or parser. Change only what the request needs.
+
+If a command prints nothing well past the time it should take, find out why before you wait again. It may be waiting for input. Stop it and try another way.
 
 ## Documents, decisions and files
 
@@ -56,7 +58,7 @@ In Claude Code, keep the chat for the goal, the decisions and the results. Whate
 2. The job reads or searches through more than five files, or about 7,000 words, that you won't need again: **one helper** does the whole job, even when you could do it here just as fast. Research always counts: the helper saves its findings and sources in a file and returns a short answer.
 3. Anything else: **do it here**.
 
-A review of a finished report goes to a new sub-agent that hasn't seen the work. So does a second look at code you are asked to review, beside your own full review.
+A finished document that others will act on is reviewed by a new sub-agent that hasn't seen the work. Working notes and research files don't need a review. A new sub-agent also takes a second look at code you are asked to review, beside your own full review.
 
 **Before you start any helper, load the `model-routing` skill and read its `platform.md`.** They say whether to use a fork (a copy of this chat) or a new sub-agent, which model and effort to set, and how to brief it. The choice changes when this chat passes 100,000 and 200,000 tokens, and the harness tells you when it does. If the skill isn't installed, start a new sub-agent on this chat's own model with a full brief.
 
