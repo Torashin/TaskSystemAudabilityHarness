@@ -284,6 +284,62 @@ A real engineering report with 29 confirmed faults, 10 of them serious, was revi
 | Review a 9-line file | 2 | The chat alone |
 | Review three real files | 3 | Haiku in the background, twice at high and once at medium |
 
+## Easy and hard coding problems
+
+On 24 December, Opus 5.6 solved contest problems from LiveCodeBench, a public set with difficulty ratings and hidden tests. Each run saw only the problem text and wrote one Python program. The first part gave 2 easy and 4 hard problems to four setups, once each. Three had a fixed level and no harness. The fourth had the full rules and started at medium.
+
+| Hard problems | Low | Medium | High | Full rules |
+|---|---|---|---|---|
+| Solved | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |
+| Average cost | $0.09 | $0.10 | $0.10 | $0.22 |
+| Average time | 26 s | 30 s | 32 s | 32 s |
+| Average tokens written | 1,846 | 1,916 | 2,178 | 1,926 |
+
+All four setups also solved both easy problems. With the full rules, no run changed its level.
+
+The second part gave 31 more hard problems to low alone, to find some it would fail. The marking failed four of them, and none was a wrong answer:
+
+- Two problems accept any valid answer, but the marking compared the text with one sample answer. A checker written from the problem's own conditions passed every case.
+- A third accepts any valid answer too. The same kind of check passed 43 of 44 cases. In the last case the program found a valid answer costing 1, and the reference answer costs 2.
+- In the fourth, one reference answer of 43 disagrees with the winning rule the program used. That rule matched exhaustive play on all 319 small games tried, with one to seven piles.
+
+So low solved all 35 hard problems. These problems can't show whether a higher level helps, or whether the rules choose the right one. They are also public and date from January to April 2025, so the model may have seen them. They are short, single-file puzzles, unlike a change to a large codebase. All 55 runs cost $7.27.
+
+## A large app written by Opus or Sonnet
+
+On 24 December, two versions of an SQL database engine were built from scratch in plain Python. The specification asked for the behaviour of SQLite 3.53, crash safety, several connections at once and ten speed limits. SQLite itself was blocked. Opus 5.6 planned the design once, at high. In version C the same chat wrote the code at low. In version D it gave the writing to one Sonnet 5.6 helper at high. In both, the Opus chat then reviewed and repaired the code at high. This harness was switched off. Each version was built once.
+
+| Stage | C: Opus writes at low | D: Sonnet writes at high |
+|---|---|---|
+| Shared plan | $3.19, 15 min | $3.19, 15 min |
+| Writing | $9.26, 37 min | $9.68, 57 min |
+| Review and repair | $6.76, 26 min | $6.78, 24 min |
+| Total | $19.21, 79 min | $19.65, 97 min |
+| Tokens written for the code | 273,000 | 464,000, plus 2,000 by Opus |
+
+Hidden tests compared each version with SQLite:
+
+| Test | C as built | C reviewed | D as built | D reviewed |
+|---|---|---|---|---|
+| Written steps, of 869 | 860 | 863 | 865 | 865 |
+| Random queries, of 7,619 | 7,591 | 7,592 | 7,597 | 7,597 |
+| Runs of random changes, of 100 | 88 | 88 | 88 | 88 |
+| Speed limits, of 10 | 10 | 10 | 10 | 10 |
+| Writer killed at random, 12 rounds | 12 | 12 | 12 | 12 |
+
+- **Sonnet saved nothing.** It wrote 70% more tokens than Opus, which cancelled its lower price, and took 20 minutes longer to write the code.
+- **Quality was level.** D was slightly ahead on the hidden tests. The differences are too small to rely on from one run.
+- **Each review found faults the hidden tests missed.** The reports claim about 25 faults for C and 20 for D. The SQL from the tests each review added was replayed on SQLite and on all four versions:
+
+| Statements that differ from SQLite | C as built | C reviewed | D as built | D reviewed |
+|---|---|---|---|---|
+| SQL from the review of C, 214 statements | 34 | 1 | 24 | 22 |
+| SQL from the review of D, 78 statements | 16 | 11 | 26 | 2 |
+
+Each review fixed nearly everything it tested for, and left most of what the other review found. So one review at high is worth its cost on code like this, and doesn't find everything. Four of the 22 are queries that D ran too slowly to finish in 40 seconds. Some later statements in a database fail only because an earlier one did.
+
+Not tested: one level throughout, a build without the plan, or several Sonnet helpers at once.
+
 ## Corrections
 
 - **An unfair answer key.** Six reports described two real faults or never settled the cause (6, 7, 9, 28, 39 and 47). Every "mistake" counted against Haiku, Luna and Sonnet in report reading was on one of these. The earlier claim that Sonnet misread 3 to 5 of 42 reports is withdrawn. These tests did not prove smaller models worse at interpretation. [Later tests](#model-and-effort-by-job) let Sonnet do it.
@@ -293,6 +349,7 @@ A real engineering report with 29 confirmed faults, 10 of them serious, was revi
 ## Not covered
 
 - Codex chats, other than earlier runs with a Luna helper that showed no gain.
+- Writing code where the thinking level changed the result. Opus wrote code well at low in every test, but the large app was not also written by Opus at a higher level.
 - Chats whose length comes from many hours of real work. The long chats here were filled with this repository's own documents.
 - More than two or three runs of any one case. Differences below about 15% should not be relied on.
 
@@ -307,5 +364,9 @@ Anthropic recommends Haiku 5.5 for high-volume work with outputs you can check, 
 `kept-data/benchmark-effort-2026-12-23.zip` holds the same for the tests of model and effort by job and of what chats choose. The report review used private material, so its results are kept outside this repository.
 
 `kept-data/benchmark-own-level-2026-12-23.zip` holds the same for the tests of changing and choosing the thinking level.
+
+`kept-data/benchmark-coding-2026-12-24.zip` holds the scripts, programs and logs for the coding problems, and the notes on other public coding tests.
+
+`kept-data/benchmark-app-2026-12-24.zip` holds the large app: the specification, plan, all four versions, logs and hidden tests.
 
 The long mixed chat used private sources, so its material is kept outside this repository.

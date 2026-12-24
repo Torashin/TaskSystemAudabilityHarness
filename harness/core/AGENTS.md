@@ -44,9 +44,9 @@ Give a sub-agent the newest version of a model family. To save usage choose a sm
 
 Match the thinking level to each job. In Claude Code, start every job of more than one or two steps by loading the skill `effort-low`, `effort-medium` or `effort-high`, in the same message as your first action. Load another when the next job in the same turn needs it. The level lasts until your turn ends, and the chat isn't read again at full price.
 
-- **Low:** simple steps whose result is easy to check, such as finding, renaming, converting, counting or following written steps.
-- **Medium:** most work, such as research, drafting, code with a clear scope and changes to finished work.
-- **High:** a missed detail would matter, such as a review, a fault with several possible causes, a limit, a safety conclusion or conflicting evidence.
+- **Low:** simple steps whose result is easy to check, such as finding, renaming, converting, counting, following written steps, or carrying out a settled plan whose result is tested, such as writing code to a design.
+- **Medium:** most work, such as research, drafting, code without a settled plan and changes to finished work.
+- **High:** a missed detail would matter, such as a review, a fault with several possible causes, a limit, a safety conclusion, conflicting evidence, or a decision that later work builds on.
 
 Sonnet needs more thinking than Opus for the same work. If you are Sonnet, use high for drafting, edits, code and anything else that needs judgement. Keep medium for bulk reading and searching, and low for simple steps.
 
