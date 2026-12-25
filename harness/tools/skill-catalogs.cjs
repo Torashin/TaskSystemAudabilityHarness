@@ -1,6 +1,6 @@
 'use strict';
 // The per-assistant skills folders. Claude and Codex each get <base>/harness-skill-catalog/<assistant>: a
-// real folder of links to the selected harness skills (and Superpowers). Claude's also holds the real
+// real folder of links to the harness skills (and Superpowers). Claude's also holds the real
 // `synced` folder the Claude app writes claude.ai skills into; Codex's holds its built-in `.system` skills
 // and the synced skills Claude shares with it (see synced-skills.cjs).
 const fs = require('node:fs');

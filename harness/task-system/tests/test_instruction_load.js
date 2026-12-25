@@ -55,12 +55,6 @@ test('install no longer targets ~/.claude/AGENTS.md', () => {
   assert.ok(!install.instructions.some(f => /[\\/]\.claude[\\/]AGENTS\.md$/i.test(f)));
 });
 
-test('every web rule is limited to web files by a paths filter', () => {
-  for (const name of fs.readdirSync(path.join(ROOT, 'rules', 'web')).filter(n => n.endsWith('.md'))) {
-    assert.match(read('rules/web/' + name), /^---\npaths:\n/, name);
-  }
-});
-
 test('the installed Claude file holds the Claude text and no duplicate AGENTS.md exists', () => {
   const home = os.homedir();
   const claudeFile = path.join(home, '.claude', 'CLAUDE.md');

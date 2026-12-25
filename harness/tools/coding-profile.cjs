@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
+const { isRetiredCommands } = require('./skill-visibility.cjs');
+const { removeLink } = require('./skill-catalogs.cjs');
 
 const root = path.resolve(__dirname, '..');
 
@@ -36,7 +38,7 @@ function linkFile(source, target) {
   try { fs.renameSync(next, target); } finally { if (fs.existsSync(next)) fs.unlinkSync(next); }
 }
 
-// A skills link may be switched between the full folder and a filtered catalogue (`replaceable`); any other
+// A skills link may be switched from the full folder to the assistant's catalogue (`replaceable`); any other
 // link, and any real folder, that differs is the owner's and stops the install.
 function junction(source, target, replaceable = false) {
   const existing = fs.lstatSync(target, { throwIfNoEntry: false });
@@ -87,7 +89,7 @@ function prepare(home, profile, harness = root, choices = {}) {
     for (const file of configFiles) seed(path.join(original, file), path.join(isolated, file));
     linkFile(path.join(harness, 'generated', generated), path.join(isolated, instructions));
     writeLauncher(path.join(profile, provider + '-harness.ps1'), terminalLauncher(provider, variable, envOverrides));
-    for (const dir of ['skills', 'commands', 'scripts', 'task-system', 'output-styles']) {
+    for (const dir of ['skills', 'scripts', 'task-system', 'output-styles']) {
       junction(dir === 'skills' && skills ? skills[provider] : path.join(harness, dir), path.join(isolated, dir), dir === 'skills');
     }
     if (provider === 'codex') {
@@ -100,6 +102,8 @@ function prepare(home, profile, harness = root, choices = {}) {
       settings.hooks = readJson(path.join(harness, 'generated', 'claude-hooks.json')).hooks;
       writeNew(path.join(isolated, 'settings.json'), JSON.stringify(settings, null, 2) + '\n');
     }
+    const commands = path.join(isolated, 'commands');
+    if (isRetiredCommands(commands)) removeLink(commands);
     if (choices.providers) writeEnvFile(path.join(isolated, 'harness-env.json'), envOverrides);
   }
   if (choices.providers) recordOptions(profile, choices);
@@ -112,10 +116,10 @@ function writeEnvFile(file, overrides) {
 
 // install.cjs --env and --output-style for the Claude profile's settings.json, and a record of what was
 // chosen so the next install can retire exactly what this one set. Nothing is written for a default install.
-function recordOptions(profile, { providers, envOverrides = {}, outputStyle, excludeSkills = [], withholdSynced = [] }) {
+function recordOptions(profile, { providers, envOverrides = {}, outputStyle, withholdSynced = [] }) {
   const file = path.join(profile, 'harness-options.json');
   const previous = fs.existsSync(file) ? readJson(file) : null;
-  const chosen = providers.length < 2 || excludeSkills.length || withholdSynced.length || Object.keys(envOverrides).length || outputStyle !== undefined;
+  const chosen = providers.length < 2 || withholdSynced.length || Object.keys(envOverrides).length || outputStyle !== undefined;
   if (!previous && !chosen) return;
   let styleSet = Boolean(previous?.outputStyleSet);
   const settingsFile = path.join(profile, '.claude', 'settings.json');
@@ -133,7 +137,7 @@ function recordOptions(profile, { providers, envOverrides = {}, outputStyle, exc
     }
     if (JSON.stringify(settings) !== before) fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
   }
-  fs.writeFileSync(file, JSON.stringify({ providers, excludeSkills, codexWithholdSynced: withholdSynced, env: Object.keys(envOverrides), envOverrides, outputStyleSet: styleSet }, null, 2) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ providers, codexWithholdSynced: withholdSynced, env: Object.keys(envOverrides), envOverrides, outputStyleSet: styleSet }, null, 2) + '\n');
 }
 
 function upgrade(home, profile, harness = root, choices = {}) {
@@ -146,7 +150,7 @@ function upgrade(home, profile, harness = root, choices = {}) {
   const previous = path.dirname(fs.realpathSync(taskSystem));
   let bindings = [];
   for (const provider of ['codex', 'claude'].filter(name => providers.includes(name))) {
-    for (const dir of ['skills', 'commands', 'scripts', 'task-system', 'output-styles']) {
+    for (const dir of ['skills', 'scripts', 'task-system', 'output-styles']) {
       bindings.push([path.join(profile, '.' + provider, dir), path.join(previous, dir)]);
     }
   }

@@ -101,8 +101,7 @@ process.stdin.on('end', () => {
       block([
         '2nd+ code file this session and NO task is in_progress.',
         'Open one task and mark it in_progress, then re-issue the write:',
-        '  - run /plan-to-tasks to scaffold task files from your plan, OR',
-        '  - create docs/tasks/open/<ID>-<slug>.md (or task_list/open/) with "status: in_progress" and a "files:" list.',
+        '  create docs/tasks/open/<ID>-<slug>.md (or task_list/open/) with "status: in_progress" and a "files:" list.',
         'Your NEXT action must be opening a task — not retrying this write.',
       ]);
     }

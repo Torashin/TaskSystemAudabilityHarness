@@ -1,5 +1,5 @@
 'use strict';
-// install.cjs options: --providers, --exclude-skills, --env, --disable-hooks, --output-style, --help.
+// install.cjs options: --providers, --env, --disable-hooks, --output-style, --help.
 // Runs from a copy of this folder; every install goes to a scratch home, with HOME and USERPROFILE
 // pointing at scratch too.
 // Run: node --test task-system/tests/test_install_options.js
@@ -24,12 +24,10 @@ const fresh = () => { const home = path.join(DIR, 'home' + ++count); return { ho
 const install = (home, record, ...args) => run('install.cjs', [home, record, ...args]);
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const real = file => fs.realpathSync(file);
-// api-design has no command of the same name, so excluding it drops it from skillOverrides too.
-const [EXCLUDED, OTHER] = ['api-design', 'tdd-workflow'];
 
 test('--help names every flag', () => {
   const out = ok(run('install.cjs', ['--help'])).stdout;
-  for (const flag of ['--home', '--isolated', '--system-wide', '--version', '--superpowers', '--without-superpowers', '--providers', '--exclude-skills', '--env', '--disable-hooks', '--output-style', '--help']) {
+  for (const flag of ['--home', '--isolated', '--system-wide', '--version', '--superpowers', '--without-superpowers', '--providers', '--skills', '--exclude-skills', '--env', '--disable-hooks', '--output-style', '--help']) {
     assert.ok(out.split('\n').some(line => line.trim().startsWith(flag)), flag);
   }
 });
@@ -37,18 +35,14 @@ test('--help names every flag', () => {
 test('the module lists what the wizard may offer', () => {
   assert.deepEqual(options.ENV_KEYS, ['ECC_HOOK_PROFILE', 'ECC_TASK_FLOW', 'ECC_FILE_SIZE_LIMIT', 'HARNESS_BOARD_CONTEXT']);
   assert.ok(options.hookIds(COPY).includes('task-gate'));
-  assert.ok(options.skillNames(COPY).includes(EXCLUDED) && !options.skillNames(COPY).includes('synced'));
-  const parsed = options.parseInstallArgs(['--providers', 'codex', '--env', 'ECC_FILE_SIZE_LIMIT=900', '--disable-hooks', 'task-gate,file-size-gate', '--exclude-skills', EXCLUDED], COPY);
-  assert.deepEqual([parsed.providers, parsed.envOverrides, parsed.excludeSkills],
-    [['codex'], { ECC_FILE_SIZE_LIMIT: '900', ECC_DISABLED_HOOKS: 'task-gate,file-size-gate' }, [EXCLUDED]]);
+  const parsed = options.parseInstallArgs(['--providers', 'codex', '--env', 'ECC_FILE_SIZE_LIMIT=900', '--disable-hooks', 'task-gate,file-size-gate'], COPY);
+  assert.deepEqual([parsed.providers, parsed.envOverrides],
+    [['codex'], { ECC_FILE_SIZE_LIMIT: '900', ECC_DISABLED_HOOKS: 'task-gate,file-size-gate' }]);
 });
 
 for (const [name, args, message] of [
   ['an unknown provider', ['--providers', 'claude,gemini'], /Unknown --providers value: gemini/],
   ['an empty provider list', ['--providers', ''], /--providers needs/],
-  ['an unknown skill', ['--exclude-skills', 'no-such-skill'], /Unknown --exclude-skills value: no-such-skill/],
-  ['the queue skill', ['--exclude-skills', 'experiment-queue'], /Cannot exclude experiment-queue/],
-  ['a folder that is not a skill', ['--exclude-skills', 'synced'], /Unknown --exclude-skills value: synced/],
   ['an env key outside the list', ['--env', 'PATH=/x'], /cannot set PATH/],
   ['hooks through --env', ['--env', 'ECC_DISABLED_HOOKS=task-gate'], /use --disable-hooks/],
   ['a bad profile', ['--env', 'ECC_HOOK_PROFILE=loud'], /must be minimal\|standard\|strict/],
@@ -105,15 +99,12 @@ test('--providers codex skips Claude settings, links and instructions', () => {
 
 const catalogOf = (home, provider) => path.join(home, '.agents/harness-skill-catalog', provider);
 
-test('--exclude-skills filters each assistant\'s catalogue; synced is a real folder in the install; a plain reinstall puts the skills back', () => {
+test('each assistant gets its catalogue; synced is a real folder in the install and survives a reinstall and uninstall', () => {
   const { home, record } = fresh();
-  ok(install(home, record, '--exclude-skills', EXCLUDED));
-  const skills = { '.claude': 'claude', '.codex': 'codex', '.agents': 'codex' };
-  for (const [folder, provider] of Object.entries(skills)) {
+  ok(install(home, record));
+  for (const [folder, provider] of Object.entries({ '.claude': 'claude', '.codex': 'codex', '.agents': 'codex' })) {
     const dir = path.join(home, folder, 'skills');
     assert.equal(real(dir), real(catalogOf(home, provider)));
-    assert.equal(fs.existsSync(path.join(dir, EXCLUDED)), false);
-    assert.ok(fs.existsSync(path.join(dir, OTHER, 'SKILL.md')));
     assert.ok(fs.existsSync(path.join(dir, 'experiment-queue/SKILL.md')));
     assert.equal(fs.existsSync(path.join(dir, '.trash')), false, 'harness folders that are not skills are not linked');
   }
@@ -122,46 +113,21 @@ test('--exclude-skills filters each assistant\'s catalogue; synced is a real fol
   fs.mkdirSync(path.join(claude, 'synced/mine'), { recursive: true });
   fs.writeFileSync(path.join(claude, 'synced/mine/SKILL.md'), '# synced\n');
   assert.equal(fs.existsSync(path.join(COPY, 'skills/synced/mine/SKILL.md')), false, 'synced writes stay out of the harness folder');
-  assert.deepEqual(json(record).excludeSkills, [EXCLUDED]);
-  const settings = json(path.join(home, '.claude/settings.json'));
-  // Installed or left out, a skill needs no override: an installed one is listed in full, a left-out one is not linked.
-  assert.deepEqual([EXCLUDED in settings.skillOverrides, OTHER in settings.skillOverrides, settings.skillOverrides.plan], [false, false, 'user-invocable-only']);
-  const toml = fs.readFileSync(path.join(home, '.codex/config.toml'), 'utf8');
-  assert.ok(!toml.includes(JSON.stringify(real(path.join(COPY, 'skills', EXCLUDED, 'SKILL.md')))));
-  assert.ok(!toml.includes(JSON.stringify(real(path.join(COPY, 'skills', OTHER, 'SKILL.md')))), 'an installed skill stays enabled in Codex');
-  ok(install(home, record, '--exclude-skills', EXCLUDED + ',' + OTHER));
-  assert.equal(fs.existsSync(path.join(claude, OTHER)), false);
-  // --skills names what to install; experiment-queue always comes too, and a command left out is off for Claude.
-  ok(install(home, record, '--skills', OTHER));
-  assert.deepEqual([EXCLUDED, OTHER, 'experiment-queue'].map(name => fs.existsSync(path.join(claude, name))), [false, true, true]);
-  assert.equal(json(path.join(home, '.claude/settings.json')).skillOverrides.plan, 'off');
-  assert.throws(() => options.parseInstallArgs(['--skills', OTHER, '--exclude-skills', EXCLUDED], COPY), /not both/);
   ok(install(home, record));
-  assert.ok(fs.existsSync(path.join(claude, EXCLUDED, 'SKILL.md')));
   assert.equal(fs.readFileSync(path.join(claude, 'synced/mine/SKILL.md'), 'utf8'), '# synced\n', 'a reinstall keeps the synced skills');
-  assert.ok(fs.existsSync(path.join(claude, OTHER, 'SKILL.md')));
-  assert.ok(fs.existsSync(path.join(COPY, 'skills', EXCLUDED, 'SKILL.md')), 'the harness folder is untouched');
   const removed = ok(run('uninstall.cjs', [home, record]));
   assert.equal(fs.existsSync(path.join(home, '.agents/harness-skill-catalog')), false);
   assert.equal(fs.readFileSync(path.join(home, '.claude/skills/synced/mine/SKILL.md'), 'utf8'), '# synced\n', 'uninstall copies the synced skills back for Claude');
   assert.ok(fs.existsSync(path.join(JSON.parse(removed.stdout).saved, '.agents/harness-skill-catalog/claude/synced/mine/SKILL.md')), 'and the originals stay in the uninstall backup');
 });
 
-test('--exclude-skills combines with --superpowers and keeps a skill the owner added', () => {
-  const { home, record } = fresh();
-  const source = pinnedFixture(COPY, path.join(DIR, 'plugin'));
-  ok(install(home, record, '--superpowers', source, '--exclude-skills', EXCLUDED));
-  const dir = path.join(home, '.claude/skills');
-  assert.ok(fs.existsSync(path.join(dir, 'using-superpowers/SKILL.md')));
-  assert.equal(fs.existsSync(path.join(dir, EXCLUDED)), false);
-  fs.mkdirSync(path.join(dir, 'later'));
-  fs.writeFileSync(path.join(dir, 'later/SKILL.md'), '# Later\n');
-  ok(install(home, record, '--superpowers', source, '--exclude-skills', EXCLUDED));
-  assert.ok(fs.existsSync(path.join(dir, 'later/SKILL.md')) && fs.existsSync(path.join(dir, 'using-superpowers/SKILL.md')));
-  ok(install(home, record, '--without-superpowers'));
-  assert.equal(real(dir), real(catalogOf(home, 'claude')));
-  assert.equal(fs.existsSync(path.join(dir, 'using-superpowers')), false);
-  assert.ok(fs.existsSync(path.join(dir, 'later/SKILL.md')) && fs.existsSync(path.join(dir, EXCLUDED)));
+test('the old skill choices are accepted, said to be ignored, and change nothing', () => {
+  for (const args of [['--skills', 'experiment-queue'], ['--exclude-skills', 'api-design,source-command-plan']]) {
+    const { home, record } = fresh();
+    assert.match(ok(install(home, record, ...args)).stderr, /--skills and --exclude-skills are ignored/);
+    assert.deepEqual(fs.readdirSync(path.join(home, '.claude/skills')).sort(), ['effort-high', 'effort-low', 'effort-medium', 'experiment-queue', 'model-routing', 'synced']);
+    assert.equal('excludeSkills' in json(record), false);
+  }
 });
 
 test('--env and --disable-hooks reach Claude settings, both assistants\' hook env files and the record; a plain reinstall retires them', () => {
@@ -263,13 +229,12 @@ test('isolated install: defaults keep the launchers, options change profile, cat
   const profile = path.join(home, '.agents/coding-harness');
   for (const provider of ['codex', 'claude']) assert.equal(fs.readFileSync(path.join(profile, provider + '-harness.ps1'), 'utf8'), DEFAULT_LAUNCHER(provider));
   assert.equal(fs.existsSync(path.join(profile, 'harness-options.json')), false);
-  const result = ok(run('install.cjs', ['--isolated', '--home', home, '--exclude-skills', EXCLUDED, '--env', 'ECC_TASK_FLOW=standard', '--env', 'ECC_FILE_SIZE_LIMIT=900', '--disable-hooks', 'task-gate', '--output-style', 'plain-language']));
+  const result = ok(run('install.cjs', ['--isolated', '--home', home, '--env', 'ECC_TASK_FLOW=standard', '--env', 'ECC_FILE_SIZE_LIMIT=900', '--disable-hooks', 'task-gate', '--output-style', 'plain-language']));
   assert.deepEqual(JSON.parse(result.stdout).env, { ECC_TASK_FLOW: 'standard', ECC_FILE_SIZE_LIMIT: '900', ECC_DISABLED_HOOKS: 'task-gate' });
   for (const provider of ['claude', 'codex']) {
     assert.equal(real(path.join(profile, '.' + provider, 'skills')), real(path.join(profile, 'harness-skill-catalog', provider)));
     assert.deepEqual(json(path.join(profile, '.' + provider, 'harness-env.json')), { ECC_TASK_FLOW: 'standard', ECC_FILE_SIZE_LIMIT: '900', ECC_DISABLED_HOOKS: 'task-gate' });
   }
-  assert.equal(fs.existsSync(path.join(profile, '.claude/skills', EXCLUDED)), false);
   const launcher = fs.readFileSync(path.join(profile, 'claude-harness.ps1'), 'utf8');
   assert.match(launcher, /\$env:ECC_TASK_FLOW = 'standard'/);
   assert.match(launcher, /\$env:ECC_FILE_SIZE_LIMIT = '900'/);
@@ -278,10 +243,7 @@ test('isolated install: defaults keep the launchers, options change profile, cat
   assert.equal(settings.env.ECC_FILE_SIZE_LIMIT, '900');
   assert.equal(settings.outputStyle, 'plain-language');
   ok(run('install.cjs', ['--isolated', '--home', home]));
-  for (const provider of ['.claude', '.codex']) {
-    assert.equal(real(path.join(profile, provider, 'skills', EXCLUDED)), real(path.join(COPY, 'skills', EXCLUDED)));
-    assert.equal(fs.existsSync(path.join(profile, provider, 'harness-env.json')), false);
-  }
+  for (const provider of ['.claude', '.codex']) assert.equal(fs.existsSync(path.join(profile, provider, 'harness-env.json')), false);
   assert.equal(fs.readFileSync(path.join(profile, 'codex-harness.ps1'), 'utf8'), DEFAULT_LAUNCHER('codex'));
   assert.equal(json(path.join(profile, '.claude/settings.json')).env, undefined);
 });

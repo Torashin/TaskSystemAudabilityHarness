@@ -93,8 +93,8 @@ how we'll **Verify** it, and a **Receipts** table filled in when it closes.
 
 Before starting a HIGH task, run the plan checks while the plan is still cheap to change:
 `node ~/.claude/scripts/task-plan-lint.js <task-file>` (deterministic checks: scope gaps,
-invariants + reuse-evidence coverage, numeric baseline, vague criteria), `/clarify-task` if
-anything material is vague (≤5 questions, recorded in the file under `## Clarifications`),
+invariants + reuse-evidence coverage, numeric baseline, vague criteria), questions to the user if
+anything material is vague (at most 5, recorded in the file under `## Clarifications`),
 then the **plan-reviewer** agent (fresh context, reads the actual code and the project
 `CONSTITUTION.md` if present, hunts for a plan claim the code contradicts) — and record its
 verdict: `task.js review <id> PASS|FAIL`.

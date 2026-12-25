@@ -14,7 +14,7 @@ test('upgrade moves managed bindings and preserves profile configuration', t => 
   const home = path.join(folder, 'home'), profile = path.join(home, '.agents', 'coding-harness');
   const before = path.join(folder, 'before'), after = path.join(folder, 'after');
   for (const harness of [before, after]) {
-    for (const dir of ['skills', 'commands', 'scripts', 'task-system', 'output-styles', 'generated/codex-agents', 'rules']) fs.mkdirSync(path.join(harness, dir), { recursive: true });
+    for (const dir of ['skills', 'scripts', 'task-system', 'output-styles', 'generated/codex-agents', 'rules']) fs.mkdirSync(path.join(harness, dir), { recursive: true });
     for (const file of ['INSTRUCTIONS.md', 'CLAUDE.md']) fs.writeFileSync(path.join(harness, 'generated', file), harness);
     for (const file of ['codex-hooks.json', 'claude-hooks.json']) fs.writeFileSync(path.join(harness, 'generated', file), JSON.stringify({ hooks: { marker: harness } }));
   }
@@ -33,7 +33,7 @@ test('coding profiles use separate homes and keep the ordinary home intact', t =
   const home = path.join(folder, 'home');
   const profile = path.join(home, '.agents', 'coding-harness');
   const harness = path.join(folder, 'harness');
-  for (const dir of ['skills', 'commands', 'scripts', 'task-system', 'output-styles', 'generated/codex-agents', 'rules']) {
+  for (const dir of ['skills', 'scripts', 'task-system', 'output-styles', 'generated/codex-agents', 'rules']) {
     fs.mkdirSync(path.join(harness, dir), { recursive: true });
   }
   const command = 'node "' + path.join(harness, 'task-system', 'task.js').replaceAll('\\', '/') + '"';

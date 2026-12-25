@@ -340,6 +340,40 @@ Each review fixed nearly everything it tested for, and left most of what the oth
 
 Not tested: one level throughout, a build without the plan, or several Sonnet helpers at once.
 
+### A fresh reviewer after the planner's review
+
+In both versions the chat that wrote the plan also did the review. On 25 December a new Opus chat at high looked for faults in each reviewed version. It had the specification, the code and its tests, but not the plan. It fixed nothing.
+
+| | C reviewed | D reviewed |
+|---|---|---|
+| Faults reported | 28 | 51 |
+| Confirmed | 28 | 51 |
+| Cost | $8.25 | $8.91 |
+| Time | 29 min | 33 min |
+
+- **How they were confirmed.** 73 gave a different result from SQLite 3.53.4 in a direct replay. Two more differ only in the last digit of a number or in row order. The replay's comparison hides that, so they were checked separately. The other four have a script, and all four scripts showed the fault. Two of those are speed faults and one is file size.
+- **The planner's review had missed them all.** All 73 faults from the replay were already in the code before that review.
+- **Some matter.** They include joins that lose rows, orphan rows after a foreign key action, a view update that is silently lost and a connection that can no longer read the database. Many others are rare, such as limits on 500-term queries.
+- **Shared blind spots.** Of those 73 faults, 11 of 24 in C and 24 of 49 in D are also in the other version.
+
+The same brief was then run at low and at medium. Two more reviewers, at low and high, were asked about one feature only: the foreign keys in D, 293 of its 11,154 lines plus the places that call them.
+
+| Reviewer | Faults in C | Faults in D | Cost each | Time |
+|---|---|---|---|---|
+| Whole program, low | 16 | 25 | $5.20–5.52 | 15–18 min |
+| Whole program, medium | 18 | 26 | $5.67–5.69 | 18–19 min |
+| Whole program, high | 28 | 51 | $8.25–8.91 | 29–33 min |
+| Foreign keys only, low | not run | 20 | $2.01 | 7 min |
+| Foreign keys only, high | not run | 21 | $2.81 | 9 min |
+
+- **All 126 extra faults were confirmed** in the same way: 85 from the whole-program reviews and 41 from the narrow ones.
+- **On a whole program, high is worth it.** It found nearly twice as many faults for about 60% more money. Medium was no better than low.
+- **On one feature, low is enough.** It found 20 faults against 21.
+- **A narrow review finds more where it looks.** The whole-program review of D at high listed about six foreign-key faults.
+- **No review finds everything.** Two of the cheaper reviews found a locking fault that both high ones missed.
+
+Not tested: a second review by the planner. So this shows that another review is worth having. It doesn't show how much of the gain came from fresh eyes. Each version had one run.
+
 ## Corrections
 
 - **An unfair answer key.** Six reports described two real faults or never settled the cause (6, 7, 9, 28, 39 and 47). Every "mistake" counted against Haiku, Luna and Sonnet in report reading was on one of these. The earlier claim that Sonnet misread 3 to 5 of 42 reports is withdrawn. These tests did not prove smaller models worse at interpretation. [Later tests](#model-and-effort-by-job) let Sonnet do it.

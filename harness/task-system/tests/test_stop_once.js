@@ -50,8 +50,8 @@ test('each runtime refuses once per open task, then allows every later stop and 
     const log = fs.readFileSync(path.join(ROOT, 'state/hook-runs.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
     const gaveUp = log.filter(e => e.session === session && e.gaveUp);
     assert.equal(gaveUp.length, 3, provider);
-    assert.match(gaveUp[0].missing, /Task 01 is still open. Run: .*task.js" finish --checked/);  // v2: the lean stop gate
-    assert.ok(fs.existsSync(gaveUp[0].missing.match(/Run: node "([^"]+)"/)[1]), 'the refusal names a task.js that exists');
+    assert.match(gaveUp[0].missing, /Task 01 is still open. If the work is done, run: .*task.js" finish --checked/);  // v2: the lean stop gate
+    assert.ok(fs.existsSync(gaveUp[0].missing.match(/run: node "([^"]+)"/)[1]), 'the refusal names a task.js that exists');
   }
 });
 

@@ -98,15 +98,12 @@ function gates(root, entries, since, lines) {
 }
 
 /** Characters every Claude session starts with: the instructions, and the names and descriptions of
- *  the skills, commands and agents the harness links into ~/.claude. */
+ *  the harness's skills and agents. */
 function overhead() {
   const described = file => { const fm = (readText(file).match(/^---\n([\s\S]*?)\n---/) || [])[1] || ""; return ((fm.match(/^name:\s*(.*)$/m) || [])[1] || "").length + ((fm.match(/^description:\s*([\s\S]*?)(?=\n\w[\w-]*:|$)/m) || [])[1] || "").length; };
   const list = (dir, pick) => { try { return fs.readdirSync(path.join(HARNESS, dir)).map(pick).filter(f => f && fs.existsSync(f)); } catch { return []; } };
-  const skills = list("skills", d => path.join(HARNESS, "skills", d, "SKILL.md"));
   const groups = {
-    skills: skills.filter(f => !path.basename(path.dirname(f)).startsWith("source-command-")),
-    commandSkills: skills.filter(f => path.basename(path.dirname(f)).startsWith("source-command-")),
-    commands: list("commands", f => f.endsWith(".md") && path.join(HARNESS, "commands", f)),
+    skills: list("skills", d => path.join(HARNESS, "skills", d, "SKILL.md")),
     agents: list("agents", f => f.endsWith(".md") && path.join(HARNESS, "agents", f)),
   };
   const counts = Object.fromEntries(Object.entries(groups).map(([k, files]) => [k, files.length]));
@@ -206,7 +203,7 @@ function print(r) {
     "  hook messages added to sessions: " + (g.hookMessages.since ? n(g.hookMessages.characters) + " characters in " + g.hookMessages.sessions + " session(s), since " + g.hookMessages.since : "not recorded yet"), "",
     "Start-up text per Claude session (characters; about 4 make a token)",
     "  instructions: " + n(o.instructions) + " (about " + n(o.instructions / 4) + " tokens)",
-    "  names and descriptions of " + o.counts.skills + " skills, " + o.counts.commandSkills + " command skills, " + o.counts.commands + " commands and " + o.counts.agents + " agents: "
+    "  names and descriptions of " + o.counts.skills + " skills and " + o.counts.agents + " agents: "
       + n(o.listings) + " (at most about " + n(o.listings / 4) + " tokens; Claude Code shortens long listings)"];
   if (r.history) out.push("", "Structure by week (newest commit of each week)", "  week of     commit   " + FIELDS.map(f => f[1]).join(" | "),
     ...r.history.map(w => "  " + w.week + "  " + w.commit + "  " + FIELDS.map(([k]) => n(w[k])).join(" | ")));

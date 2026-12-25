@@ -97,10 +97,10 @@ test('begin shows the settled decisions in the project README, and nothing witho
   const { project } = workspace(t, true);
   assert.doesNotMatch(ok(cli(project, 'begin', 'One', '--files', 'a.py')), /Settled/);
   ok(cli(project, 'finish', '--checked', 'x -> y'));
-  fs.writeFileSync(path.join(project, 'README.md'), '# P\n\n## Decisions\n\nIntro line.\n\n- 16 Dec: keep the old file names.\n\n## Other\n\n- not this\n');
+  fs.writeFileSync(path.join(project, 'README.md'), '# P\n\n## Decisions\n\nIntro line.\n\n- Replaced: 15 Dec: rename them.\n- 16 Dec: keep the old file names.\n\n## Other\n\n- not this\n');
   const out = ok(cli(project, 'begin', 'Two', '--files', 'a.py'));
-  assert.match(out, /Settled decisions[^\n]*\n- 16 Dec: keep the old file names\.\n/);
-  assert.doesNotMatch(out, /not this|Intro line/);
+  assert.match(out, /settled decisions[^\n]*\n- 16 Dec: keep the old file names\.\n/);
+  assert.doesNotMatch(out, /not this|Intro line|rename them/);
 });
 
 test('documents that cannot be read never leave a task open', t => {

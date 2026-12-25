@@ -1,6 +1,6 @@
 ---
 name: effort-high
-description: "Claude Code only. Set the thinking level to high until this turn ends. For a job where a missed detail would matter: a review, a fault with several possible causes, a limit, a safety conclusion, conflicting evidence, or a decision that later work builds on."
+description: "Claude Code only. Set the thinking level to high until this turn ends. The global instructions say which jobs need it."
 effort: high
 ---
 

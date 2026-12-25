@@ -9,8 +9,7 @@ const { parseArgs } = require('node:util');
 const { spawnSync } = require('node:child_process');
 const { parseInstallArgs } = require('./install-options.cjs');
 const { Quit, createPrompter, choose } = require('./wizard-ui.cjs');
-const { loadGroups } = require('./skill-groups.cjs');
-const { harnessSelection, skillsStep } = require('./wizard-skills.cjs');
+const { syncedStep } = require('./wizard-synced.cjs');
 const { findSynced, findBuiltins, backupSkills } = require('./synced-skills.cjs');
 const { settingsStep, RULES_OFF } = require('./wizard-settings.cjs');
 const { writeAbout } = require('./wizard-about.cjs');
@@ -22,7 +21,7 @@ const root = path.resolve(__dirname, '..');
 const USAGE = 'usage: node tools/wizard.cjs [--dry-run] [--answers <file>] [--help]';
 const HELP = USAGE + `
 
-Asks where to install, which assistants and skills, and which settings, then runs tools/install.cjs.
+Asks where to install, for which assistants and with which settings, then runs tools/install.cjs.
   --dry-run         print the install command instead of running it, and save nothing
   --answers <file>  start from the answers in this file (default: <home>/.agents/harness-wizard.json)
   --help            print this text
@@ -34,7 +33,7 @@ const MACHINE_NOTES = '<!-- Notes for this machine only: paths, tools and habits
 async function stepWhere(p, answers) {
   const kinds = ['system', 'isolated', 'custom'];
   const pick = await choose(p, {
-    title: '\nStep 1 of 4. Where should the harness be installed?',
+    title: '\nStep 1 of 3. Where should the harness be installed?',
     options: [
       { label: 'System-wide (your normal ~/.claude and ~/.codex)', hint: 'Every project and chat then uses the harness.' },
       { label: 'Isolated coding profile (~/.agents/coding-harness)', hint: 'Only assistants started with the launchers use it; your normal assistant setup is untouched.' },
@@ -76,13 +75,11 @@ function sourcesFor(answers) {
   return { synced: findSynced(root, home, isolated), builtins: findBuiltins(root, home, isolated), backup: backupSkills(home) };
 }
 
-function summary(p, answers, groups, flags, replacing, sources) {
-  const all = groups.sections.flatMap(section => section.skills);
+function summary(p, answers, flags, replacing, sources) {
   const changed = Object.entries(answers.env).filter(([key, value]) => value !== A.defaultEnv(root)[key]).map(([key, value]) => key + '=' + value);
-  p.say('\nStep 4 of 4. Summary');
+  p.say('\nStep 3 of 3. Summary');
   p.say('  Install:    ' + where(answers));
   p.say('  Assistants: ' + answers.providers.map(name => name === 'claude' ? 'Claude Code' : 'Codex').join(' and '));
-  p.say(`  Harness:    ${harnessSelection(all, answers.excluded)}`);
   const forClaude = answers.providers.includes('claude'), forCodex = answers.providers.includes('codex');
   const synced = new Set(sources.synced.skills.map(skill => skill.name)).size;
   if (forClaude && synced) p.say(`  Claude Code keeps your ${synced} claude.ai skills.`);
@@ -126,7 +123,7 @@ async function main(argv) {
   if (args.answers && !fs.existsSync(file)) { console.error('No answers file at ' + file + '\n' + USAGE); return 1; }
   let answers;
   try { answers = A.mergeAnswers(root, A.loadAnswers(root, file)); } catch (error) { console.error(error.message); return 1; }
-  const groups = loadGroups(root), p = createPrompter(process.stdin, process.stdout);
+  const p = createPrompter(process.stdin, process.stdout);
   try {
     p.say('Harness install wizard. Type a number and press Enter; Ctrl+C quits without installing.');
     const realHome = os.homedir(), installs = E.findInstalls(root, realHome);
@@ -138,16 +135,16 @@ async function main(argv) {
       if (choice.action === 'replace') { answers = { ...A.defaultAnswers(root), ...E.locationOf(choice.install, realHome) }; replacing = choice; }
     }
     for (;;) {
-      if (kept) p.say('\nStep 1 of 4. Location kept: ' + E.describe(kept));
+      if (kept) p.say('\nStep 1 of 3. Location kept: ' + E.describe(kept));
       else await stepWhere(p, answers);
       await stepProviders(p, answers);
       const sources = sourcesFor(answers);
-      await skillsStep(p, answers, groups, sources);
-      p.say('\nStep 3 of 4. Settings');
+      await syncedStep(p, answers, sources.synced);
+      p.say('\nStep 2 of 3. Settings');
       await settingsStep(p, answers, root);
       const flags = A.flagsFor(answers, root, [...new Set(sources.synced.skills.map(skill => skill.name))]);
       try { parseInstallArgs(flags, root); } catch (error) { p.say('These answers do not make a valid install: ' + error.message); continue; }
-      summary(p, answers, groups, flags, replacing, sources);
+      summary(p, answers, flags, replacing, sources);
       const pick = await choose(p, { title: '', options: [{ label: 'Install now' }, { label: 'Save answers and exit' }, { label: 'Start again' }, { label: 'Quit without saving' }] });
       if (pick === 2) continue;
       if (pick === 3) { p.say('Nothing was saved or installed.'); return 0; }

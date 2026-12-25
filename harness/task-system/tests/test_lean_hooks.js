@@ -35,7 +35,7 @@ test('stop gate: an open task gets one line naming task.js finish', t => {
   assert.equal(r.status, 2);
   const lines = r.stderr.split('\n').filter(l => l.trim());
   assert.equal(lines.length, 1);
-  assert.ok(lines[0].includes('Task 00 is still open. Run: ' + printedCli + ' finish --checked'), lines[0]);
+  assert.ok(lines[0].includes('Task 00 is still open. If the work is done, run: ' + printedCli + ' finish --checked'), lines[0]);
 });
 
 test('stop gate: quiet with no open task, after finish, and outside a repository', t => {
@@ -63,7 +63,7 @@ test('session note: one line for a session outside the queue, the state in at mo
   cli(root, 'queue', 'add', 'Wider window', '--id', 'E1');
   fs.writeFileSync(path.join(root, 'task_list/queue/RULES.md'), 'Commit after each item.\n');
   const note = input => JSON.parse(hook('lean-session-note.js', root, {}, input).stdout).hookSpecificOutput.additionalContext;
-  assert.match(note({ source: 'compact' }), /^Queue board\..*task\.js queue status --full.*task\.js queue --help.*Live page: task_list\/SESSION\.md\.$/);
+  assert.match(note({ source: 'compact' }), /^This project has a queue\..*experiment-queue skill.*task\.js queue status --full\..*Live page: task_list\/SESSION\.md\.$/);
   fs.appendFileSync(path.join(root, 'task_list/queue/LANE'), 'lean-hooks\n');
   const state = note({ source: 'compact' });
   assert.ok(Buffer.byteLength(state) <= 1024);
@@ -111,7 +111,7 @@ test('task gate: under ECC_TASK_FLOW=lean the refusal names task.js begin; the d
   assert.ok(lean.stderr.includes(printedCli + ' begin "<title>" --files'), lean.stderr);
   const plain = hook('task-gate.js', root, {}, write);
   assert.equal(plain.status, 2);
-  assert.match(plain.stderr, /plan-to-tasks/);
+  assert.match(plain.stderr, /create docs\/tasks\/open/);
 });
 
 test('task gate: under ECC_TASK_FLOW=lean a write outside the open task names task.js files add', t => {

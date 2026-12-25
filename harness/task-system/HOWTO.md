@@ -127,8 +127,8 @@ The pre-start ritual, run by hand **before** `task.js start` — deliberately no
    number-free criteria (W2), a non-numeric or empty `baseline_metric` (W3 — the lint has
    its own nested-block parser; the flat frontmatter parsers can't see inside it), and a
    missing plan-review stamp on HIGH/CRITICAL (W4). Exit 1 on errors.
-2. `/clarify-task <id>` when anything material is still vague — a bounded interview (≤5
-   questions, recommended option first), each answer recorded in the task file under
+2. Ask the user when anything material is still vague — at most 5
+   questions, recommended option first, each answer recorded in the task file under
    `## Clarifications / ### Session <date>` and applied to the sections it affects.
 3. Spawn the **plan-reviewer** agent (`~/.claude/agents/plan-reviewer.md`) on the task file.
    It starts with no shared context, reads the actual code, and runs six checks: trace each

@@ -31,7 +31,7 @@ const { spawnSync } = require("child_process");
 const { readText, section, replaceSection, frontOf, field, sessionId, ownerOf, openIn, openTasks, repoTop } = require("./lean-board.js");
 const pageStore = require("./session-page.js");
 const { stateFile, readHold, setHold, holdChangedBy, whileRunning } = require("./queue-hold.js");
-const { goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds, GOAL_TEMPLATE } = require("./queue-check.js");
+const { goalFile, sessionFile: pageFile, goalText, planText, planBlock, optionalText, goalGaps, deadEnds } = require("./queue-check.js");
 const { itemFiles, archiveClosed, archivePlans, archiveNote } = require("./queue-archive.js");
 const { STALE_MS, claimOf, withLock, withBoardLock, claim, release, laneFile, laneId, lanes, members, describeLanes, joinLane } = require("./queue-claim.js");
 
@@ -146,12 +146,12 @@ function cannotStart(taskRoot, all) {
   const gaps = goalGaps(taskRoot), { broken } = deadEnds(all, never);
   return [
     ...(gaps.length ? ["No item starts until the owner's end goal is written. " + boardName(taskRoot) + "/SESSION.md needs: " + gaps.join(", ")
-      + ". Write it from the owner's words in this form, then run task.js next again:\n\n" + GOAL_TEMPLATE] : []),
+      + ". " + SET_GOAL + " Then run task.js next again."] : []),
     ...(broken.length ? [fixDeps(taskRoot, broken)] : []),
   ].join("\n\n");
 }
-const fixDeps = (taskRoot, problems) => "These dependencies can never be met: " + problems.join("; ") + ". Correct the waits_on line in "
-  + boardName(taskRoot) + '/queue/<id>.md, or skip the item with task.js queue skip <id> "<why>". Then run task.js next again.';
+const SET_GOAL = 'Write it from the owner\'s words: task.js queue goal --goal "<project goal>" --target "<this run>" --done "<success test>".';
+const fixDeps = (taskRoot, problems) => "These dependencies can never be met: " + problems.join("; ") + '. Drop the wait with task.js queue rank <id> <n> --remove-wait "<one complete wait entry>", or skip the item with task.js queue skip <id> "<why>". Then run task.js next again.';
 
 /** Every decision and open question finished items left (finish --left), newest first. */
 const decisionLines = all => all.filter(r => r.left && !/^none\.?$/i.test(r.left.trim())).reverse()
@@ -233,7 +233,7 @@ function skip(a, { taskRoot }) {
     die("item " + item.id + " is " + was + ", so it cannot be skipped. Nothing was changed.");
   }, a.steer, "Stop " + item.id + ": " + why));
   writePage(taskRoot);
-  say(was === "taken" ? "Item " + item.id + " is running in task " + holder + ", so it was not skipped: the cancellation is recorded on it, and that task is told at its next task.js next and when it tries to stop."
+  say(was === "taken" ? "Item " + item.id + " is running in task " + holder + ", so it was not skipped: the cancellation is recorded on it, and that task is told at its next step."
     : "Skipped " + item.id + ": " + why);
 }
 /** The owner's cancellation of the item a task record holds, as an instruction, or "". */
@@ -353,7 +353,7 @@ function next(a, { taskRoot }) {
   say("When it is done (failed and inconclusive are allowed results; never write numbers you did not measure):\n  " + finishItem(item.id));
   say(codingCheck(item.id));
   say("Then run task.js next again.\n" + counts(all) + (others.length ? " Also ready: " + others.join(", ") + " (task.js next <id> shows one)." : "")
-    + (stuck.length ? "\nCan never start: " + stuck.join("; ") + ". Skip each, or correct its waits_on line." : ""));
+    + (stuck.length ? "\nCan never start: " + stuck.join("; ") + ". Skip each, or drop the wait with queue rank --remove-wait." : ""));
 }
 
 /** Keep the words for running workers; the live page shows the resulting change. */
@@ -362,7 +362,7 @@ function steer(a, { taskRoot }) {
   if (!words || !a.change) die('usage:  task.js queue steer "<the owner\'s words>" --change "<what you changed in the queue>"');
   const change = a.change.replace(/\s+/g, " ").trim();
   withBoardLock(taskRoot, "queue-steers", () => {
-    if (!goalText(taskRoot)) die("Write the owner's end goal first in " + boardName(taskRoot) + "/SESSION.md:\n\n" + GOAL_TEMPLATE);
+    if (!goalText(taskRoot)) die("The owner's end goal comes first. " + SET_GOAL);
     const line = "- " + local(new Date().toISOString()) + ", owner: " + JSON.stringify(words) + ". Changed: " + change;
     fs.mkdirSync(queueDir(taskRoot), { recursive: true });
     fs.appendFileSync(steerFile(taskRoot), line + "\n");
@@ -494,7 +494,7 @@ function refreshPage(taskRoot, inputs, publishing) {
   const live = all.filter(i => i.status === "taken"), waiting = all.filter(i => i.status === "queued" && i.owner.length);
   const view = { Queue: counts(all), Target: short(section(goalText(taskRoot), "Session target")) || "not set", Running: live.map(i => i.id + route.suffix(i) + " (task " + i.task + ")" + (field(i.text, "cancelled") ? " cancelled" : "")).join(", ") || "none",
     Lanes: describeLanes(taskRoot),
-    "Waiting on you": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", "))].filter(Boolean).join("; ") || "nothing",
+    "Waiting on the owner": [hold, ...waiting.map(i => i.id + " " + i.owner.join(", "))].filter(Boolean).join("; ") || "nothing",
     Next: ready.slice(0, 3).map(i => i.id + " " + i.title + route.suffix(i)).join(", ") || "nothing ready",
     "Latest result": done.length ? short(done[0].item + " " + done[0].verdict + " " + (done[0].summary || "")) : "none",
     "Latest stage": stages.length ? short(stages[0].name + " - " + stages[0].text) : "none" };
@@ -524,7 +524,7 @@ function spentSoFar(done, taskRoot) {
 function stateLine(taskRoot) {
   const all = items(taskRoot);
   if (!readHold(taskRoot) && !all.some(i => ["queued", "taken", "proposed"].includes(i.status))) return "";
-  return "Queue board. Run task.js queue status --full for the current hold and ready work. If asked to join or take over, see task.js queue --help."
+  return "This project has a queue. If the user asks about it, or asks you to join or take over, load the experiment-queue skill and run task.js queue status --full."
     + " Live page: " + boardName(taskRoot) + "/SESSION.md.";
 }
 

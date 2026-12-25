@@ -31,7 +31,7 @@ process.stdin.on('end', () => {
     const [task] = open;
     if (task) {
       const cancel = board ? cancelNote(board, task.text) : '';
-      console.error('[Hook] ' + (cancel ? cancel + ' ' : '') + 'Task ' + task.id + ' is still open. Run: ' + CLI + ' finish --checked "<command> -> <result>" --left "<what is left, or none>". If the owner asks another session to continue, leave it open for task.js adopt ' + task.id + '.' + (away ? ' ' + AWAY : ''));
+      console.error('[Hook] ' + (cancel ? cancel + ' ' : '') + 'Task ' + task.id + ' is still open. If the work is done, run: ' + CLI + ' finish --checked "<command> -> <result>" --left "<what is left, or none>".' + (cancel ? '' : ' If it isn\'t, leave the task open and end your turn.') + (away ? ' ' + AWAY : ''));
       process.exit(2);
     }
     const missed = scripts.advice(scripts.repositoryOf(cwd), session, CLI);

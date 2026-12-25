@@ -25,7 +25,7 @@ function linkedHarness(base) {
 }
 
 function make(root, kind, home, location, record, file, harness) {
-  const options = { providers: PROVIDERS.filter(name => (record.providers || PROVIDERS).includes(name)), excludeSkills: record.excludeSkills || [], withholdSynced: record.codexWithholdSynced || [], envOverrides: record.envOverrides || {} };
+  const options = { providers: PROVIDERS.filter(name => (record.providers || PROVIDERS).includes(name)), withholdSynced: record.codexWithholdSynced || [], envOverrides: record.envOverrides || {} };
   return { kind, home, location, recordFile: file, record, harness, here: same(real(root), harness && real(harness)), options };
 }
 
@@ -76,8 +76,7 @@ const providerText = install => install.options.providers.map(name => NAMES[name
 function describe(install) {
   const kind = install.kind === 'isolated' ? 'Isolated profile' : 'System-wide in';
   const harness = install.harness ? (install.here ? 'this harness copy' : 'another harness copy, ' + install.harness) : 'harness links missing';
-  const left = install.options.excludeSkills.length ? `, ${install.options.excludeSkills.length} left-out skill${install.options.excludeSkills.length === 1 ? '' : 's'}` : '';
-  return `${kind} ${install.location} (${providerText(install)}; ${harness}${left})`;
+  return `${kind} ${install.location} (${providerText(install)}; ${harness})`;
 }
 
 function locationOf(install, realHome) {
@@ -91,7 +90,7 @@ function answersFor(install, root, realHome) {
   const env = { ...install.options.envOverrides }, hooks = env.ECC_DISABLED_HOOKS;
   delete env.ECC_DISABLED_HOOKS;
   return A.mergeAnswers(root, {
-    ...locationOf(install, realHome), providers: install.options.providers, excluded: install.options.excludeSkills, withholdSynced: install.options.withholdSynced, env,
+    ...locationOf(install, realHome), providers: install.options.providers, withholdSynced: install.options.withholdSynced, env,
     disabledHooks: hooks ? hooks.split(',') : [], outputStyle: saved.outputStyle, superpowers: saved.superpowers, machineNotes: saved.machineNotes,
   });
 }

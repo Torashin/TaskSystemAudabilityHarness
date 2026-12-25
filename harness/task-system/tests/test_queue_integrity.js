@@ -20,10 +20,10 @@ test('no item starts until the owner\'s end goal is written; a placeholder from 
   const refused = as(root, 'S', 'next');
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /No item starts until the owner's end goal is written\. task_list\/SESSION\.md needs: Project goal, Session target, Done looks like\./);
-  assert.match(refused.stderr, /## Done looks like/, 'the refusal shows the form to fill in');
+  assert.match(refused.stderr, /task\.js queue goal --goal .* --target .* --done /, 'the refusal gives the command that writes it');
   assert.match(as(root, 'S', 'begin', '--from', 'E1', '--files', 'a.py').stderr, /No item starts until the owner's end goal is written/);
   fs.writeFileSync(path.join(root, 'task_list/queue/GOAL.md'), GOAL_TEMPLATE.replace('<what the owner wants in the end; who said it and when>', 'One count per walk.'));
-  assert.match(as(root, 'S', 'next').stderr, /needs: Session target, Done looks like\./);
+  assert.match(as(root, 'S', 'next').stderr, /needs: Session target, Done looks like\. [^\n]*task\.js queue goal --goal/);
   writeGoal(root);
   assert.match(ok(as(root, 'S', 'next')), /^Next: E1 /);
 });
@@ -43,7 +43,7 @@ test('a cycle or an unknown id stops the queue, naming each, instead of telling 
   assert.match(ready.stderr, /These dependencies can never be met: C waits on Z9/, 'a ready item waits until the plan is fixed');
   ok(as(root, 'S', 'queue', 'skip', 'C', 'Z9 was never planned'));
   ok(as(root, 'S', 'queue', 'skip', 'A', 'breaks the cycle'));
-  assert.match(ok(as(root, 'S', 'next')), /^Next: D [\s\S]*Can never start: B waits on A, which was skipped\. Skip each, or correct its waits_on line\./);
+  assert.match(ok(as(root, 'S', 'next')), /^Next: D [\s\S]*Can never start: B waits on A, which was skipped\. Skip each, or drop the wait with queue rank --remove-wait\./);
 });
 
 test('with nothing ready, next says whether the rest waits or the queue is finished; both say stop', t => {

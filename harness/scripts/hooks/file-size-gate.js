@@ -49,20 +49,22 @@ process.stdin.on('end', () => {
     const splitter = active.length === 1 && SIZE.shrinks(active[0].text, rel);
     if (before > 0 && splitter) { console.log(d); process.exit(0); }
 
+    const LEAN = process.env.ECC_TASK_FLOW === 'lean';
     console.error('[Hook] FILE SIZE GATE: STOP-AND-REDIRECT (not a transient error). Do NOT retry this write — it blocks identically.');
     if (before === 0) {
       console.error('[Hook] ' + rel + ' would be a NEW file of ' + after + ' lines; the limit is ' + SIZE.LIMIT + '.');
       console.error('[Hook] Split it into modules under ' + SIZE.LIMIT + ' lines before writing. A file this size is the thing this gate exists to prevent.');
     } else {
       console.error('[Hook] ' + rel + ' is ' + before + ' lines and this write makes it ' + after + '; a file over ' + SIZE.LIMIT + ' lines may not grow.');
-      console.error('[Hook] Put the new code in a new module under ' + SIZE.LIMIT + ' lines and import it here (net change to ' + rel + ' <= 0), OR');
-      if (active.length === 1)
+      console.error('[Hook] Put the new code in a new module under ' + SIZE.LIMIT + ' lines and import it here (net change to ' + rel + ' <= 0)' + (LEAN ? '.' : ', OR'));
+      // The lean profile has no command that writes `shrinks:`.
+      if (!LEAN && active.length === 1)
         console.error('[Hook] if task ' + active[0].id + ' is splitting ' + rel + ', list it under `shrinks:` in ' + active[0].path + ' — task.js verify then requires ' + rel + ' smaller at close than at the launch HEAD.');
-      else
+      else if (!LEAN)
         console.error('[Hook] if the active task is splitting ' + rel + ', list it under `shrinks:` in that task file — task.js verify then requires ' + rel + ' smaller at close than at the launch HEAD.');
       console.error('[Hook] If ' + rel + ' came from an upstream project you do not own, run: git config harness.upstream <remote>/<branch>');
     }
-    if (process.env.ECC_TASK_FLOW !== 'lean') console.error('[Hook] See ~/.claude/rules/task-management.md §0 (file size).');
+    if (!LEAN) console.error('[Hook] See ~/.claude/rules/task-management.md §0 (file size).');
     process.exit(2);
   } catch (e) { console.log(d); process.exit(0); }  // never hard-fail on an internal error
 });

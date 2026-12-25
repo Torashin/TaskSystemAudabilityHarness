@@ -35,7 +35,7 @@ function instructionTexts(home = installedHome()) {
   const source = root.replace(/\\/g, '/');
   const text = '# Shared harness (v2)\n\nInstalled from ' + source + '; both assistants use this copy. After it changes, run `node tools/render.cjs` there.\n\n'
     + read('core/AGENTS.md').replaceAll('$HOME/.claude/task-system/task.js', () => source + '/task-system/task.js') + homeNotes(home, 'about-me.md', 'About the person you work for') + homeNotes(home, 'harness-local.md', 'Notes for this machine')
-    + '\n\n# Tool adapters\n\nUse the available skill loader or read the named SKILL.md directly. Use the native agent tool for delegation. Claude slash commands are compatibility entry points; Codex uses the equivalent source-command skills.\n';
+    + '\n\n# Tool adapters\n\nUse the available skill loader or read the named SKILL.md directly. Use the native agent tool for delegation.\n';
   return { claude: text, codex: text };
 }
 function instructionText() { return instructionTexts().codex; }
@@ -64,13 +64,11 @@ function render(home, instructionDir = path.join(root, 'generated')) {
     // JSON quoted strings are valid TOML basic strings, including escaped newlines.
     writeChanged(path.join(root, 'generated', 'codex-agents', agentName + '.toml'), 'name = ' + JSON.stringify(agentName) + '\ndescription = ' + JSON.stringify(desc.replace(/^"|"$/g, '')) + '\ndeveloper_instructions = ' + JSON.stringify(instructions) + '\n');
   }
-  for (const name of fs.readdirSync(path.join(root, 'commands')).filter(n => n.endsWith('.md'))) {
-    const raw = read('commands/' + name);
-    const command = name.replace(/\.md$/, '');
-    const description = raw.match(/^description:\s*(.+)$/m)?.[1]?.replace(/^"|"$/g, '') || 'Run the shared /' + command + ' workflow.';
-    const body = raw.replace(/^---\n[\s\S]*?\n---\n/, '');
-    const skillName = 'source-command-' + command;
-    writeChanged(path.join(root, 'skills', skillName, 'SKILL.md'), '---\nname: ' + skillName + '\ndescription: ' + JSON.stringify(description) + '\n---\n\n' + body);
+  // ~/.codex/agents links to this folder, so the owner may keep roles here too. Remove only files in our own three-line form.
+  const codexAgents = path.join(root, 'generated', 'codex-agents');
+  for (const file of fs.readdirSync(codexAgents).filter(n => n.endsWith('.toml'))) {
+    if (fs.existsSync(path.join(root, 'agents', file.replace(/\.toml$/, '.md')))) continue;
+    if (/^name = ".*"\ndescription = ".*"\ndeveloper_instructions = ".*"\n$/.test(fs.readFileSync(path.join(codexAgents, file), 'utf8'))) fs.rmSync(path.join(codexAgents, file));
   }
   const policy = JSON.parse(read(POLICY));
   for (const provider of ['claude', 'codex']) {

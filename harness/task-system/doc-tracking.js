@@ -169,13 +169,13 @@ function rename({ root, taskRoot }, from, to) {
   if (fs.existsSync(store)) fs.renameSync(store, path.join(path.dirname(store), to + "-documents"));
 }
 
-/** The project README's "## Decisions" section, newest entries last, cut to the last 12 lines. */
+/** The project README's "## Decisions" section, newest last: the last 12 that still stand. */
 function settledDecisions(root) {
   let text = "";
   try { text = fs.readFileSync(path.join(root, "README.md"), "utf8").replace(/\r\n/g, "\n"); }
   catch (e) { if (e.code !== "ENOENT") throw e; }
   const body = text.match(/^##+ (?:Settled )?Decisions[ \t]*\n([\s\S]*?)(?=^#{1,2} |(?![\s\S]))/im)?.[1] || "";
-  const lines = body.split("\n").filter(l => /^\s*[-*|\d]/.test(l) && !/^\s*\|[\s:|-]+$/.test(l));
+  const lines = body.split("\n").filter(l => /^\s*[-*|\d]/.test(l) && !/^\s*\|[\s:|-]+$/.test(l) && !/\bReplaced:/.test(l));
   return lines.slice(-12).map(l => l.trim().slice(0, 300));
 }
 

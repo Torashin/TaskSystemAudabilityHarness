@@ -43,7 +43,7 @@ test('a fresh runner taking over the paused board can ask the owner and cannot c
   assert.equal(fs.readFileSync(peerFile, 'utf8'), original);
   assert.equal(fs.readFileSync(path.join(board, 'queue', 'STATE'), 'utf8'), state);
   const status = ok(as(root, 'fresh', 'queue', 'status', '--full'));
-  assert.match(status, /Waiting on you: [^\n]*paused for the owner review/i);
+  assert.match(status, /Waiting on the owner: [^\n]*paused for the owner review/i);
   assert.match(fs.readFileSync(path.join(board, 'SESSION.md'), 'utf8'), /## Waiting on you\s+- [^\n]*paused for the owner review/i);
 });
 

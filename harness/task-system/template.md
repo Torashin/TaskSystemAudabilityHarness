@@ -96,7 +96,7 @@ Same evidence standard as the reuse table — an owner cell without a file:line 
 For HIGH tasks, the pre-start ritual (each step while the plan is still cheap to change):
 1. `node ~/.claude/scripts/task-plan-lint.js <this file>` — deterministic checks (scope,
    invariants/reuse coverage, numeric baseline, vague criteria).
-2. `/clarify-task <id>` if anything material is still vague — up to 5 recorded questions.
+2. Ask the user if anything material is still vague — up to 5 recorded questions.
 3. Spawn the `plan-reviewer` agent on this file — fresh context, reads the actual code
    (and the project `CONSTITUTION.md`, if present), hunts for a claim the code contradicts.
 4. Record the verdict: `node ~/.claude/task-system/task.js review <id> PASS|FAIL` — the

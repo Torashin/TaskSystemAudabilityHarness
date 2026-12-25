@@ -32,7 +32,7 @@ installer. The hook command stays this folder's `tools/dispatch.cjs`, so Codex
 keeps its hook approvals, and untracked files (`rules/default.rules`, which holds
 Codex's command approvals, `skills/.system`, `generated/`, `state/`) stay in
 place. It refuses a tag that does not exist and any tracked change outside
-`skills/synced/` and the generated `skills/source-command-*`. v1's installer has
+`skills/synced/`. v1's installer has
 no `--version`, so to return from v1 run `git checkout main` and then
 `node tools/install.cjs`. While v1 is checked out, `task_list/` shows v1's
 records, and commits made there are left behind when main is checked out again.
@@ -44,6 +44,22 @@ already adjusted; finish with that version's own installer, without `--version`:
 `node tools/install.cjs`. (Rerunning `--version` there would reach v1's installer,
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
+
+**Not yet tagged (25 December 2026): the skill library and the slash commands are removed.**
+- `skills/` holds five skills: `experiment-queue`, `model-routing`, `effort-low`, `effort-medium` and `effort-high`. The other 125
+  skills, the 54 commands in `commands/` and their 54 Codex copies are gone. Git history keeps them.
+- Every install links the same five skills (Codex gets `experiment-queue` and `model-routing`). `install.cjs --skills` and
+  `--exclude-skills` are still accepted. They print a note and change nothing.
+- The wizard has three steps. The choice of claude.ai skills for Codex is now part of step 1.
+- Reinstalling over an older install removes its `commands` links, its links to removed skills, and the Claude
+  `skillOverrides` it set. Your own overrides and your own `commands` folder stay. Uninstall works on either.
+- Also removed: `core/skills.json`, `core/skill-groups.json`, and three script sets that only served the library
+  (`scripts/lib/skill-evolution`, `scripts/lib/skill-improvement`, `scripts/setup-package-manager.js`).
+- `agents/` holds one role, `plan-reviewer`. The other 49 are gone. Rendering also removes the Codex copies it made of
+  them, and keeps roles of your own in `~/.codex/agents`.
+- `rules/` holds the three files that hook messages name. The language folders, eight general rules, their README and
+  the old `instructions/` folder are gone.
+- Run `node --test task-system/tests/test_older_install.js`.
 
 **Not yet tagged (22 December 2026, task 149): code files written from inside a script are seen.**
 - Before a shell command that starts an interpreter, applies a patch or writes to a computed path, the write hook saves
@@ -391,7 +407,7 @@ files are generated using `node tools/render.cjs`; session and prompt hooks also
 render them. Each assistant gets one instruction file with the same text:
 Codex's `~/.codex/AGENTS.md` (`generated/INSTRUCTIONS.md`) and Claude's
 `~/.claude/CLAUDE.md` (`generated/CLAUDE.md`). There is no `~/.claude/AGENTS.md`.
-Claude still loads the plain-language output style natively. Run
+Run
 `node --test task-system/tests/test_instruction_load.js` to check this. Start a new session after changing instructions, agents, skills or
 hook registrations. Already loaded conversation context is not rewritten.
 
@@ -443,8 +459,7 @@ inline hooks are adapted to named builtins. The imported `minimal` profile remai
 in effect for both assistants; hooks restricted to `standard` or `strict` remain
 disabled by that profile. Native Codex execution permission rules are preserved.
 
-Codex command skills are generated from the same `commands/` Markdown that Claude
-uses. Agent bodies are identical; model/tool configuration remains native to each
+Agent bodies are identical; model/tool configuration remains native to each
 runtime. Patch reconstruction follows Codex's line-based patch semantics; unknown
 forms are rejected visibly rather than passed through without validation.
 Lines match the way Codex matches them: exactly, then ignoring trailing and
@@ -479,7 +494,7 @@ and real-move checks. Run `node task-system/tests/test_harness_invariants.js`
 for the existing task CLI and hook checks.
 
 The sections from here to "Review regression checks" describe v1 features. Their code is still
-here and `task.js` still runs them, but v2 does not install the hooks or instructions that use
+here and `task.js` still runs them, but v2 installs only the task gate and the file-size gate from
 them; v2 records work with `begin`, `finish` and `files add` ("The lean core" below).
 
 ## What the task command refuses
@@ -647,14 +662,14 @@ harness clone and `core/AGENTS.md` into that run's Codex home; at a v2 commit it
 task-only setup would also run the core policy, because v2 no longer reads a root
 `policy.json`.
 
-- `core/AGENTS.md` (53 lines): what is enforced, where task records live, the
+- `core/AGENTS.md`: what is enforced, where task records live, the
   four task commands (`begin`, `finish`, `files add`, `adopt`; it no longer says both
   "add the file to files:" and "do not edit the record by hand"), and a short style card for code and writing with one
   before/after example and a four-line end message.
-- `core/policy.json`: five hooks. The task gate and the file-size gate as in
+- `core/policy.json`: the hooks. The task gate and the file-size gate as in
   the full setup; `lean-stop-gate.js`, which refuses the end of a session once
-  while a task is open and names the `finish` command; `lean-session-note.js`, which tells a new session about the
-  open task or what the last finished task left over; and `queue-ask-gate.js`,
+  while a task is open and names the `finish` command; `lean-session-note.js`, which tells a new session about a
+  running queue and any mode that is on; and `queue-ask-gate.js`,
   which refuses `AskUserQuestion` in queue mode only.
   `ECC_TASK_FLOW=lean` makes the task gate's refusal name `task.js begin`.
 - `core/task-template.md` (30 lines): Goal, Plan, Files, Checked, Left over.

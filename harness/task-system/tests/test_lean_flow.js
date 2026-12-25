@@ -371,7 +371,7 @@ test('the working rules name one way to widen a task, and only commands task.js 
   assert.match(text, /task\.js" files add /);
   assert.doesNotMatch(text, /add the file to `files:`/);
   const named = [...text.matchAll(/task\.js"? (\w+)/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'mode', 'queue', 'rules']);
+  assert.deepEqual([...new Set(named)].sort(), ['adopt', 'begin', 'files', 'finish', 'mode', 'rules']);
 });
 
 test('help names files add', t => {

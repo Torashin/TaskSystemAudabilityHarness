@@ -8,51 +8,52 @@ const { parseInstallArgs, PROVIDERS, HELP, USAGE } = require('./install-options.
 let parsed;
 try { parsed = parseInstallArgs(process.argv.slice(2), root); } catch (error) { console.error(error.message + '\n' + USAGE); process.exit(1); }
 if (parsed.help) { console.log(HELP); process.exit(0); }
-const { options, positional, providers, excludeSkills, withholdSynced, envOverrides, outputStyle } = parsed;
+const { options, positional, providers, withholdSynced, envOverrides, outputStyle } = parsed;
 const wants = name => providers.includes(name);
 const { installCatalogs } = require('./install-skills.cjs');
 const visibility = require('./skill-visibility.cjs');
 const version = options.version;
+if (options.skills !== undefined || options['exclude-skills'] !== undefined) console.error('--skills and --exclude-skills are ignored: every install now has the same five harness skills.');
 const home = path.resolve(options.home || positional.shift() || require('node:os').homedir());
 if (options.isolated) {
   if (positional.length) { console.error('Isolated installation does not accept an installation record.'); process.exit(1); }
   const profile = path.join(home, '.agents', 'coding-harness');
   render(home);
   const catalogs = installCatalogs({
-    base: profile, source: path.join(root, 'skills'), providers, exclude: excludeSkills, withhold: withholdSynced,
+    base: profile, source: path.join(root, 'skills'), providers, withhold: withholdSynced,
     previous: { claudeSkills: [path.join(profile, '.claude', 'skills')], codexSkills: [path.join(profile, '.codex', 'skills'), path.join(home, '.codex', 'skills')] },
     backupDir: path.join(home, '.agents', 'harness-backups', new Date().toISOString().replace(/[:.]/g, '-') + '-synced-skills'),
   });
-  const choices = { providers, skills: { claude: catalogs.claude, codex: catalogs.codex }, envOverrides, outputStyle, excludeSkills, withholdSynced };
+  const choices = { providers, skills: { claude: catalogs.claude, codex: catalogs.codex }, envOverrides, outputStyle, withholdSynced };
   let backup;
   try { backup = require('./coding-profile.cjs').upgrade(home, profile, root, choices); } catch (error) { catalogs.undo(); throw error; }
-  const chosen = providers.length < 2 || excludeSkills.length || withholdSynced.length || Object.keys(envOverrides).length || outputStyle;
+  const chosen = providers.length < 2 || withholdSynced.length || Object.keys(envOverrides).length || outputStyle;
   profileVisibility(profile).then(() => {
-    console.log(JSON.stringify({ installed: root, profile, mode: 'isolated', backup, ...(chosen && { providers, excludeSkills, withholdSynced, env: envOverrides }) }));
+    console.log(JSON.stringify({ installed: root, profile, mode: 'isolated', backup, ...(chosen && { providers, withholdSynced, env: envOverrides }) }));
   }, error => { console.error(error.message); process.exitCode = 1; });
   return;
 }
-// The profile gets the system-wide listing rule. Its record names the entries this install set, so the next one retires only those.
+// Clears what an earlier install hid in the profile and hides other harness copies' skills from Codex. The record
+// names the Codex entries this install set, so the next one retires only those.
 async function profileVisibility(profile) {
   const record = path.join(profile, 'harness-skill-visibility.json');
   const previous = fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')) : {};
   // An assistant left out of this install keeps its entry; each part is recorded as soon as its file is written.
   const next = { ...previous };
   const save = () => fs.writeFileSync(record, JSON.stringify(next, null, 2) + '\n');
-  if (wants('claude')) {
+  if (wants('claude') && previous.claude) {
     const file = path.join(profile, '.claude', 'settings.json');
     const settings = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const wanted = visibility.wantedOverrides(root, excludeSkills);
-    settings.skillOverrides = visibility.mergeOverrides(settings.skillOverrides, previous.claude || [], wanted);
+    visibility.retireOverrides(settings, previous.claude);
     fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
-    next.claude = Object.keys(wanted);
+    delete next.claude;
     save();
   }
   if (wants('codex')) {
     const file = path.join(profile, '.codex', 'config.toml');
     const config = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-    const result = await require('./install-skill-config.cjs').installerConfig(home, config, visibility.codexListed(root, excludeSkills), previous.codex || [],
-      path.join(root, 'skills'), excludeSkills, path.join(profile, '.codex', 'skills'));
+    const result = await require('./install-skill-config.cjs').installerConfig(home, config, previous.codex || [],
+      path.join(root, 'skills'), path.join(profile, '.codex', 'skills'));
     fs.writeFileSync(file, result.text);
     next.codex = result.owned;
     save();
@@ -123,11 +124,6 @@ function saveConfig(file, content) {
   } else undo.push(() => removeBinding(file));
   fs.writeFileSync(file, content);
 }
-const hiddenNames = () => Object.keys(visibility.wantedOverrides(root, excludeSkills));
-function skillOverrides(current = {}) {
-  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')).skillOverrides || [] : [];
-  return visibility.mergeOverrides(current, previous, visibility.wantedOverrides(root, excludeSkills));
-}
 async function install() {
   const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
   const sameHome = previous && path.resolve(previous.home || '') === home;
@@ -140,18 +136,22 @@ async function install() {
   // Each assistant gets its own catalogue under ~/.agents/harness-skill-catalog. A reinstall rebuilds the links in
   // place and keeps Claude's synced folder; synced skills at the old location move in after a copy in the backup.
   const catalogs = installCatalogs({
-    base: path.join(home, '.agents'), source: sourceSkills, providers, extras, exclude: excludeSkills, withhold: withholdSynced,
+    base: path.join(home, '.agents'), source: sourceSkills, providers, extras, withhold: withholdSynced,
     legacy: [path.join(home, '.agents', 'harness-skill-catalog'), sameHome && previous.backup],
     previous: { claudeSkills: [path.join(home, '.claude', 'skills')], codexSkills: [path.join(home, '.codex', 'skills'), path.join(home, '.agents', 'skills')] },
     backupDir: backup,
   });
   undo.push(catalogs.undo);
   if (wants('claude')) preserve(path.join(home, ".claude", "AGENTS.md"));
-  for (const dir of ['scripts', 'rules', 'skills', 'commands', 'task-system', 'output-styles']) {
+  for (const dir of ['scripts', 'rules', 'skills', 'task-system', 'output-styles']) {
     for (const provider of providers) {
       if (dir === 'rules' && provider === 'claude') continue;
       link(path.join(home, '.' + provider, dir), dir === 'skills' ? catalogs[provider] : path.join(root, dir), true);
     }
+  }
+  for (const provider of providers) {
+    const commands = path.join(home, '.' + provider, 'commands');
+    if (visibility.isRetiredCommands(commands)) preserve(commands);
   }
   // v2 loads no general rules: Claude would read every .md under ~/.claude/rules, so that link is
   // moved into the backup. ~/.codex/rules stays: it holds Codex's own approvals (rules/default.rules).
@@ -187,7 +187,7 @@ async function install() {
     else styleSet = ours;
     settings.hooks = JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks;
     settings.env = { ...retireEnv(settings.env, envKeysOf(installationFile, root, spawnSync), wanted), ...wanted };
-    settings.skillOverrides = skillOverrides(settings.skillOverrides);
+    visibility.retireOverrides(settings, previous?.skillOverrides);
     // Its hooks and assets are now loaded through the shared adapter; avoid double execution.
     if (settings.enabledPlugins) for (const name of Object.keys(settings.enabledPlugins)) if (/^(everything-claude-code|ecc)@/.test(name)) settings.enabledPlugins[name] = false;
     saveConfig(settingsFile, JSON.stringify(settings, null, 2) + '\n');
@@ -201,7 +201,7 @@ async function install() {
     const header = firstTable < 0 ? config : config.slice(0, firstTable);
     config = header.replace(/^[ \t]*(?:project_doc_max_bytes|"project_doc_max_bytes"|'project_doc_max_bytes')\s*=[^\r\n]*(?:\r?\n|$)/gm, '') + (firstTable < 0 ? '' : config.slice(firstTable));
     config = 'project_doc_max_bytes = 131072\n' + config;
-    codexSkills = await require('./install-skill-config.cjs').installerConfig(home, config, visibility.codexListed(root, excludeSkills), sameHome ? previous.codexSkills || [] : [], sourceSkills, excludeSkills);
+    codexSkills = await require('./install-skill-config.cjs').installerConfig(home, config, sameHome ? previous.codexSkills || [] : [], sourceSkills);
     saveConfig(configFile, codexSkills.text);
   }
   fs.mkdirSync(backup, { recursive: true });
@@ -211,8 +211,8 @@ async function install() {
   const restore = sameHome ? previous.restore : backup;
   // Bindings an earlier install made for the other assistant stay in place, so the record keeps naming it for uninstall.cjs.
   const installed = PROVIDERS.filter(name => wants(name) || (sameHome && (previous.providers || PROVIDERS).includes(name)));
-  const chosen = { providers: installed, excludeSkills, codexWithholdSynced: withholdSynced, envOverrides, outputStyleSet: styleSet };
-  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: wants('claude') ? Object.keys(wanted) : sameHome ? previous.env || [] : [], skillOverrides: hiddenNames(), codexSkills: codexSkills.owned, ...chosen, revision }, null, 2) + '\n');
+  const chosen = { providers: installed, codexWithholdSynced: withholdSynced, envOverrides, outputStyleSet: styleSet };
+  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: wants('claude') ? Object.keys(wanted) : sameHome ? previous.env || [] : [], skillOverrides: wants('claude') || !sameHome ? [] : previous.skillOverrides || [], codexSkills: codexSkills.owned, ...chosen, revision }, null, 2) + '\n');
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
 }
 install().catch(error => {

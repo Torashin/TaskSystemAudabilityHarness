@@ -117,8 +117,8 @@ function advice(root, session, cli) {
   const names = unlisted(root, session);
   if (!names.length) return "";
   const board = boardOf(root), open = board ? openIn(board, session) : [];
-  const list = names.slice(0, 8).join(",") + (names.length > 8 ? ",<and " + (names.length - 8) + " more>" : "");
-  return "A script changed code files that no open task lists: " + list + ". " + (open.length
+  const list = names.slice(0, 8).join(","), more = names.length > 8 ? " and " + (names.length - 8) + " more" : "";
+  return "A script changed code files that no open task lists: " + list + more + ". " + (open.length
     ? "Add them: " + cli + " files add " + list + (open.length > 1 ? " --task <id>" : "")
     : "Start the record now, and it will count these edits: " + cli + ' begin "<title>" --files ' + list + ' --goal "<one line>" --plan "<steps>"')
     + (root === repositoryOf(process.cwd()) ? "" : " (run it in " + root.replace(/\\/g, "/") + ")");

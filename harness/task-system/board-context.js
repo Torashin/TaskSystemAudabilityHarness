@@ -52,7 +52,7 @@ function facts(taskRoot) {
     Goal: PARTS.map(p => [p, section(g, p)]).filter(([, v]) => v).map(([p, v]) => flat(p + ": " + v)),
     "Owner steer": queue.steerLines(taskRoot),
     Direction: queue.itemDirections(all).map(flat),
-    "Waiting on you": all.filter(i => i.status === "queued" && i.owner.length).map(i => flat(i.id + " " + i.title + ": " + i.owner.join("; "))),
+    "Waiting on the owner": all.filter(i => i.status === "queued" && i.owner.length).map(i => flat(i.id + " " + i.title + ": " + i.owner.join("; "))),
     Cancelled: all.filter(i => i.status === "taken" && field(i.text, "cancelled")).map(i => flat(i.id + ": " + field(i.text, "cancelled"))),
     Skipped: all.filter(i => i.status === "skipped").map(i => flat(i.id + ": " + field(i.text, "skipped_because"))),
     Proposed: all.filter(i => i.status === "proposed").map(i => flat(i.id + " " + i.title)),
@@ -71,7 +71,7 @@ function recovery(taskRoot, session) {
   const unavailable = i => queue.blocker(i, all) || route.mismatch(i, undefined, me);
   const running = all.filter(i => i.status === "taken"), ready = all.filter(i => !unavailable(i));
   const left = all.filter(i => ["queued", "taken"].includes(i.status) && unavailable(i));
-  const hold = [pause, ...all.filter(i => i.status === "queued" && i.owner.length).map(i => i.id + " waits on you (" + i.owner.join("; ") + ")"),
+  const hold = [pause, ...all.filter(i => i.status === "queued" && i.owner.length).map(i => i.id + " waits on the owner (" + i.owner.join("; ") + ")"),
     ...running.filter(i => field(i.text, "cancelled")).map(i => i.id + " cancelled by the owner"),
     ...(all.some(i => i.status === "proposed") ? ["proposals not yet accepted: " + all.filter(i => i.status === "proposed").map(i => i.id).join(", ")] : [])].filter(Boolean);
   const next = mine.length ? "finish task " + mine.map(t => t.id + " (item " + field(t.text, "item") + ")").join(", ")

@@ -4,9 +4,8 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { PROVIDERS, ENV_KEYS, hookIds, skillNames, validateEnv } = require('./install-options.cjs');
+const { PROVIDERS, ENV_KEYS, hookIds, validateEnv } = require('./install-options.cjs');
 const { QUESTIONS } = require('./wizard-about.cjs');
-const { claudeOnly } = require('./skill-visibility.cjs');
 
 const ANSWERS_FILE = path.join('.agents', 'harness-wizard.json');
 const WHERE = ['system', 'isolated', 'custom'];
@@ -17,11 +16,8 @@ function defaultEnv(root) {
   return { ECC_FILE_SIZE_LIMIT: '800', HARNESS_BOARD_CONTEXT: 'on', ...policy };
 }
 
-/** A first install leaves out every skill but the ones the task commands need (core/skills.json's listed). */
 function defaultAnswers(root) {
-  const { listed } = JSON.parse(fs.readFileSync(path.join(root, 'core', 'skills.json'), 'utf8'));
-  const excluded = skillNames(root).filter(name => !listed.includes(name));
-  return { where: 'system', home: '', providers: [...PROVIDERS], excluded, withholdSynced: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false, about: null };
+  return { where: 'system', home: '', providers: [...PROVIDERS], withholdSynced: [], env: defaultEnv(root), disabledHooks: [], outputStyle: 'plain-language', superpowers: '', machineNotes: false, about: null };
 }
 
 /** Where the install goes: the user's home, or the folder named for a custom install. */
@@ -30,13 +26,12 @@ const answersPath = answers => path.join(targetHome(answers), ANSWERS_FILE);
 
 /** Saved answers laid over the defaults; a value that no longer validates falls back to its default. */
 function mergeAnswers(root, saved) {
-  const answers = defaultAnswers(root), known = new Set(skillNames(root));
+  const answers = defaultAnswers(root);
   if (!saved || typeof saved !== 'object') return answers;
   if (WHERE.includes(saved.where)) answers.where = saved.where;
   if (typeof saved.home === 'string') answers.home = saved.home;
   if (answers.where === 'custom' && !answers.home) answers.where = 'system';
   if (Array.isArray(saved.providers) && saved.providers.length && saved.providers.every(name => PROVIDERS.includes(name))) answers.providers = PROVIDERS.filter(name => saved.providers.includes(name));
-  if (Array.isArray(saved.excluded)) answers.excluded = saved.excluded.filter(name => known.has(name));
   if (Array.isArray(saved.withholdSynced)) answers.withholdSynced = saved.withholdSynced.filter(name => typeof name === 'string');
   for (const key of ENV_KEYS) {
     try { if (saved.env && key in saved.env) answers.env[key] = validateEnv([key + '=' + saved.env[key]])[key]; } catch { /* keeps the default */ }
@@ -71,10 +66,6 @@ function flagsFor(answers, root, synced = []) {
   if (answers.where === 'isolated') flags.push('--isolated');
   if (answers.where === 'custom' || (answers.where === 'isolated' && answers.home)) flags.push('--home', targetHome(answers));
   if (answers.providers.length < PROVIDERS.length) flags.push('--providers', answers.providers.join(','));
-  // Whichever list is shorter: the skills installed, or the ones left out (none left out is install.cjs's default).
-  const installed = skillNames(root).filter(name => !answers.excluded.includes(name));
-  if (answers.excluded.length && installed.length <= answers.excluded.length) flags.push('--skills', installed.filter(name => !claudeOnly(name)).join(',')); // install.cjs always adds those
-  else if (answers.excluded.length) flags.push('--exclude-skills', [...answers.excluded].sort().join(','));
   if (answers.withholdSynced.length && answers.providers.includes('codex')) flags.push('--codex-withhold-synced', synced.length && answers.withholdSynced.length === synced.length ? 'all' : [...answers.withholdSynced].sort().join(','));
   for (const key of ENV_KEYS) if (answers.env[key] !== defaults[key]) flags.push('--env', key + '=' + answers.env[key]);
   if (answers.disabledHooks.length) flags.push('--disable-hooks', answers.disabledHooks.join(','));

@@ -1,5 +1,5 @@
 'use strict';
-// The everyday profile: install.cjs hides specialist skills and commands behind /<name> and leaves
+// The everyday profile: install.cjs links the harness skills for each assistant and leaves
 // custom agents to the projects that link them (tools/agents.cjs). Runs from a copy of this folder
 // with scratch homes; HOME and USERPROFILE point at a scratch folder too.
 // Run: node --test task-system/tests/test_install_profile.js
@@ -14,7 +14,6 @@ fs.cpSync(path.resolve(__dirname, '..', '..'), COPY, { recursive: true, filter: 
 const run = (tool, ...args) => spawnSync(process.execPath, [path.join(COPY, 'tools', tool), ...args],
   { env: { ...process.env, USERPROFILE: SAFE_HOME, HOME: SAFE_HOME }, encoding: 'utf8', windowsHide: true, timeout: 300000 });
 const settings = home => JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8'));
-const profileFile = path.join(COPY, 'core/skills.json'), profile = JSON.parse(fs.readFileSync(profileFile, 'utf8'));
 
 test('isolated install leaves the ordinary assistant homes intact', () => {
   const home = path.join(DIR, 'isolated');
@@ -28,24 +27,12 @@ test('isolated install leaves the ordinary assistant homes intact', () => {
   assert.equal(fs.realpathSync(path.join(coding, '.codex', 'skills')), fs.realpathSync(path.join(coding, 'harness-skill-catalog', 'codex')));
   assert.ok(fs.lstatSync(path.join(coding, 'harness-skill-catalog', 'claude', 'synced')).isDirectory(), 'Claude\'s synced folder is real and inside the profile');
   assert.ok(fs.existsSync(path.join(coding, '.codex', 'hooks.json')));
-  // The profile follows core/skills.json like a system-wide install, and Claude gets no Codex-only command copies.
-  const overrides = settings(coding).skillOverrides;
-  assert.deepEqual([overrides['tdd-workflow'], overrides.plan, overrides['experiment-queue']], [undefined, 'user-invocable-only', undefined]);
-  assert.deepEqual(fs.readdirSync(path.join(coding, 'harness-skill-catalog', 'claude')).filter(name => name.startsWith('source-command-')), []);
-  assert.ok(fs.existsSync(path.join(coding, 'harness-skill-catalog', 'codex', 'source-command-plan')));
-  const codexConfig = fs.readFileSync(path.join(coding, '.codex', 'config.toml'), 'utf8');
-  const disabled = name => codexConfig.includes('path = ' + JSON.stringify(fs.realpathSync(path.join(COPY, 'skills', name, 'SKILL.md'))) + '\nenabled = false');
-  assert.deepEqual([disabled('tdd-workflow'), disabled('experiment-queue')], [false, false], 'every installed skill is enabled');
-  ok(run('install.cjs', '--isolated', '--home', home));
-  assert.deepEqual(settings(coding).skillOverrides, overrides, 'a reinstall leaves the same overrides');
-  // --skills installs only the named skills; everything else is unlinked for both assistants.
-  ok(run('install.cjs', '--isolated', '--home', home, '--skills', 'tdd-workflow'));
-  const only = settings(coding).skillOverrides;
-  assert.deepEqual([only['tdd-workflow'], only.plan, only['python-patterns']], [undefined, 'off', undefined]);
-  for (const provider of ['claude', 'codex']) assert.deepEqual(['tdd-workflow', 'experiment-queue', 'python-patterns', 'source-command-plan'].map(name => fs.existsSync(path.join(coding, 'harness-skill-catalog', provider, name))), [true, true, false, false], provider);
+  assert.deepEqual(fs.readdirSync(path.join(coding, 'harness-skill-catalog', 'claude')).sort(), ['effort-high', 'effort-low', 'effort-medium', 'experiment-queue', 'model-routing', 'synced']);
+  assert.ok(fs.existsSync(path.join(coding, 'harness-skill-catalog', 'codex', 'experiment-queue')));
+  assert.equal(settings(coding).skillOverrides, undefined);
   ok(run('install.cjs', '--isolated', '--home', home, '--providers', 'claude'));
   const record = JSON.parse(fs.readFileSync(path.join(coding, 'harness-skill-visibility.json'), 'utf8'));
-  assert.ok(Array.isArray(record.codex) && record.claude.length, 'a Claude-only reinstall keeps the Codex entry on record');
+  assert.ok(Array.isArray(record.codex), 'a Claude-only reinstall keeps the Codex entry on record');
 });
 
 for (const provider of ['claude', 'codex']) {
@@ -130,7 +117,7 @@ test('a fresh shared install loads identical working rules and the queue guide i
   const rules = fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8');
   assert.equal(fs.readFileSync(path.join(home, '.codex/AGENTS.md'), 'utf8'), rules);
   assert.match(fs.readFileSync(path.join(COPY, 'core/rules/code.md'), 'utf8'), /Preserve input combinations the request allows\. When it provides a worked example, run it through the public entry point and compare the result with the expected output\./);
-  assert.match(rules, /Wait for the go-ahead before claiming or starting a job/);
+  assert.match(rules, /load the `experiment-queue` skill first/);
   for (const folder of ['.codex', '.agents', '.claude']) {
     const guide = path.join(home, folder, 'skills/experiment-queue/SKILL.md');
     assert.equal(fs.realpathSync(guide), fs.realpathSync(path.join(COPY, 'skills/experiment-queue/SKILL.md')));
@@ -155,45 +142,31 @@ test('a fresh shared install loads identical working rules and the queue guide i
   assert.deepEqual(event('Stop'), {});
 });
 
-test('install lists installed skills in full, hides commands, keeps the queue skill, stock names and the owner\'s overrides', { timeout: 600000 }, () => {
+test('install keeps the owner\'s overrides and moves an earlier install\'s agents link into the backup', { timeout: 600000 }, () => {
   const home = path.join(DIR, 'home'), record = path.join(DIR, 'installation.json');
   fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
   fs.writeFileSync(path.join(home, '.claude/settings.json'), JSON.stringify({ skillOverrides: { tdd: 'on', 'own-skill': 'name-only' } }));
   fs.symlinkSync(path.join(COPY, 'agents'), path.join(home, '.claude/agents'), 'junction');
-  let r = run('install.cjs', home, record);
-  assert.equal(r.status, 0, r.stderr);
-  let s = settings(home).skillOverrides;
-  for (const name of [...profile.listed, ...profile.stockSkills]) assert.equal(s[name], undefined, name + ' stays listed');
-  assert.equal(s.plan, 'user-invocable-only', 'a harness command');
-  assert.equal(s['source-command-plan'], undefined, 'Codex\'s copy of a command is not linked for Claude');
-  assert.equal(fs.existsSync(path.join(home, '.claude/skills/source-command-plan')), false);
-  assert.equal(s.tdd, 'on', 'the owner\'s value is kept');
-  assert.equal(s['own-skill'], 'name-only');
+  ok(run('install.cjs', home, record));
+  assert.deepEqual(settings(home).skillOverrides, { tdd: 'on', 'own-skill': 'name-only' });
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
-  assert.ok(installed.skillOverrides.includes('plan') && !installed.skillOverrides.includes('experiment-queue'));
   assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'the earlier install\'s agents link is gone');
   assert.ok(fs.lstatSync(path.join(installed.backup, '.claude/agents')).isSymbolicLink(), 'and kept in the backup');
-
-  // A name moved to the listed set loses the override the last install set, and only that one.
-  fs.writeFileSync(profileFile, JSON.stringify({ ...profile, listed: [...profile.listed, 'plan'] }));
-  r = run('install.cjs', home, record);
-  assert.equal(r.status, 0, r.stderr);
-  s = settings(home).skillOverrides;
-  assert.equal(s.plan, undefined);
-  assert.equal(s.tdd, 'on');
-  assert.equal(s['tdd-workflow'], undefined, 'an installed skill is listed in full');
-  fs.writeFileSync(profileFile, JSON.stringify(profile));
 });
 
 test('agents.cjs links named agents into a project, keeps its own files and refuses unknown names', () => {
   const project = path.join(DIR, 'project'), agents = path.join(project, '.claude/agents');
   fs.mkdirSync(agents, { recursive: true });
-  fs.writeFileSync(path.join(agents, 'planner.md'), 'mine\n');
-  let r = run('agents.cjs', project, 'planner', 'architect');
+  const file = path.join(agents, 'plan-reviewer.md');
+  fs.writeFileSync(file, 'mine\n');
+  let r = run('agents.cjs', project);
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(fs.readFileSync(path.join(agents, 'planner.md'), 'utf8'), 'mine\n');
-  assert.equal(fs.readFileSync(path.join(agents, 'architect.md'), 'utf8'), fs.readFileSync(path.join(COPY, 'agents/architect.md'), 'utf8'));
-  assert.match(r.stdout, /Linked 1 agent .*kept the project's own planner/);
+  assert.equal(fs.readFileSync(file, 'utf8'), 'mine\n');
+  assert.match(r.stdout, /Linked 0 agents .*kept the project's own plan-reviewer/);
+  fs.rmSync(file);
+  r = run('agents.cjs', project, 'plan-reviewer');
+  assert.match(r.stdout, /Linked 1 agent /);
+  assert.equal(fs.readFileSync(file, 'utf8'), fs.readFileSync(path.join(COPY, 'agents/plan-reviewer.md'), 'utf8'));
   r = run('agents.cjs', project, 'no-such-agent');
   assert.equal(r.status, 1);
   assert.match(r.stderr, /No agent no-such-agent/);

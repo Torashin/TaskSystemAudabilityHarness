@@ -23,12 +23,6 @@ test('fresh install enables every installed harness skill in the native Codex co
   };
   run('install.cjs');
   const installed = fs.readFileSync(config, 'utf8');
-  const profile = JSON.parse(fs.readFileSync(path.join(source, 'core/skills.json')));
-  for (const name of profile.stockSkills.filter(n => !profile.listed.includes(n))) {
-    for (const rel of ['skills/' + name + '/SKILL.md', 'commands/' + name + '.md']) {
-      if (fs.existsSync(path.join(source, rel))) assert.match(fs.readFileSync(path.join(home, '.claude', rel), 'utf8'), /^disable-model-invocation: true$/m, rel);
-    }
-  }
   assert.equal(fs.realpathSync(path.join(home, '.claude/skills/experiment-queue')), fs.realpathSync(path.join(source, 'skills/experiment-queue')));
   for (const level of ['low', 'medium', 'high']) {
     assert.match(fs.readFileSync(path.join(home, '.claude/skills/effort-' + level + '/SKILL.md'), 'utf8'), new RegExp('^effort: ' + level + '$', 'm'));
@@ -46,16 +40,12 @@ test('fresh install enables every installed harness skill in the native Codex co
   fs.mkdirSync(path.dirname(local));
   fs.writeFileSync(local, '# Mine\n');
   const ownCommand = path.join(home, '.claude/commands/local.md');
+  fs.mkdirSync(path.dirname(ownCommand));
   fs.writeFileSync(ownCommand, '---\ndescription: My command\n---\n');
-  const command = path.join(source, 'commands/plan.md');
-  const updated = fs.readFileSync(command, 'utf8') + '\nUpdated instructions.\n';
-  fs.writeFileSync(command + '.new', updated);
-  fs.renameSync(command + '.new', command);
-  assert.equal(fs.readFileSync(path.join(home, '.claude/commands/plan.md'), 'utf8'), updated);
   run('install.cjs');
   assert.equal(fs.readFileSync(local, 'utf8'), '# Mine\n');
-  assert.ok(fs.existsSync(ownCommand));
   run('uninstall.cjs');
+  assert.ok(fs.existsSync(ownCommand), 'the owner\'s own commands folder is never the harness\'s to move');
   assert.equal(fs.readFileSync(config, 'utf8'), initial);
 });
 
@@ -65,26 +55,6 @@ test('a reinstall retires its old exclusions and preserves explicit owner choice
   const current = [...keep, { path: 'now-listed', enabled: false }];
   const merged = mergeSkills(current, ['mine', 'reenabled', 'new'], ['reenabled', 'now-listed']);
   assert.deepEqual(merged, { value: [...keep, { path: 'new', enabled: false }], owned: ['new'] });
-});
-
-test('installed and left-out skills and commands map to Claude overrides and the Codex listing', t => {
-  const visibility = require('../../tools/skill-visibility.cjs');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-tiers-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const name of ['queue', 'brief', 'niche', 'source-command-gone', 'source-command-kept', 'stock']) {
-    fs.mkdirSync(path.join(root, 'skills', name), { recursive: true });
-    fs.writeFileSync(path.join(root, 'skills', name, 'SKILL.md'), '');
-  }
-  fs.mkdirSync(path.join(root, 'commands'), { recursive: true });
-  for (const name of ['gone', 'kept']) fs.writeFileSync(path.join(root, 'commands', name + '.md'), '');
-  fs.mkdirSync(path.join(root, 'core'));
-  fs.writeFileSync(path.join(root, 'core', 'skills.json'), JSON.stringify({ listed: ['queue'], stockSkills: ['stock'] }));
-  const exclude = ['niche', 'source-command-gone'];
-  assert.deepEqual(visibility.wantedOverrides(root, exclude), { gone: 'off', kept: 'user-invocable-only' });
-  assert.deepEqual(visibility.codexListed(root, exclude).sort(), ['brief', 'queue', 'source-command-kept', 'stock']);
-  // An owner's own choice survives; a value the last install set for a name it no longer wants goes.
-  const merged = visibility.mergeOverrides({ mine: 'off', niche: 'on', old: 'user-invocable-only' }, ['old', 'niche'], { niche: 'user-invocable-only' });
-  assert.deepEqual(merged, { mine: 'off', niche: 'on' });
 });
 
 test('a dedicated home hides a second harness discovered in the operating-system account', async t => {
@@ -103,7 +73,7 @@ test('a dedicated home hides a second harness discovered in the operating-system
     fs.symlinkSync(path.join(source, 'skills'), path.join(profile, '.agents/skills'), 'junction');
   }
   t.mock.method(os, 'userInfo', () => ({ homedir: account }));
-  const result = await installerConfig(home, '', ['experiment-queue'], []);
+  const result = await installerConfig(home, '', []);
   const hostQueue = fs.realpathSync(path.join(host, 'skills/experiment-queue/SKILL.md'));
   assert.deepEqual(result.owned, [hostQueue]);
 
@@ -126,9 +96,12 @@ test('a dedicated home hides a second harness discovered in the operating-system
   fs.writeFileSync(path.join(catalog, 'personal/SKILL.md'), '');
   const pluginFile = fs.realpathSync(path.join(plugin, 'SKILL.md'));
   const candidateSkills = path.join(candidate, 'skills');
-  const off = await installerConfig(home, '', ['experiment-queue'], [], candidateSkills);
+  fs.symlinkSync(path.join(work, 'removed'), path.join(catalog, 'removed'), 'junction');
+  const receipt = path.join(path.dirname(catalog), '.codex-links.json');
+  fs.writeFileSync(receipt, JSON.stringify([...JSON.parse(fs.readFileSync(receipt)), ['removed', fs.readlinkSync(path.join(catalog, 'removed'))]]));
+  const off = await installerConfig(home, '', [], candidateSkills);
   assert.deepEqual(off.owned, [hostQueue, pluginFile].sort());
   enablePlugin(home, candidate);
-  const on = await installerConfig(home, '', ['experiment-queue'], [], candidateSkills);
+  const on = await installerConfig(home, '', [], candidateSkills);
   assert.deepEqual(on.owned, [hostQueue]);
 });

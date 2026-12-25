@@ -4,28 +4,24 @@
 
 - From the second code file you change in a session, at least one open task in that session must list the file under `files:`. Committing does not reset the count. If a write is refused, start a task with `begin` or add the file with `files add` before retrying.
 - No code file may grow past 800 lines. Put new code in a new module.
-- If you end a session with your task still open, you get one reminder to finish it or leave it for a later session.
+- If your turn ends with a task open, you get one reminder. Finish the task if the work is done, otherwise leave it open.
 
 ## Task records
 
-One record per piece of work, in `task_list/` at the repository's top folder: `open/` while in progress, `done/` after. A one-file change needs no record, unless it edits an existing Office or PDF document. Write the record twice, one command each:
+One record per piece of work, in `task_list/` at the repository's top folder: `open/` while in progress, `done/` after. You need none for the first code file you change in a session, or for a request that changes only one file, unless that file is an existing Office or PDF document. Write the record twice, one command each:
 
     node "$HOME/.claude/task-system/task.js" begin "<title>" --files a.py,tests/test_a.py --goal "<one line>" --plan "1. ... 2. ..."
     node "$HOME/.claude/task-system/task.js" finish --checked "<command> -> <result>" --left "<what is left, or none>"
 
-A listed path may be a glob, such as evals/**, or a file outside the repository. Group `begin` with independent reads. Wait for the claim before editing.
+A listed path may be a glob, such as evals/**, or a file outside the repository. You can send `begin` with independent reads, but wait for its reply before you edit.
 
-`begin` prints the rest of the rules for the work in hand: how to close the record, and the rules for code or documents. They apply as if written here. `task.js rules records` shows them again, and so do `code` and `documents`.
+`begin` prints the rest of the rules for the work in hand: how to close the record, and the rules for code or documents. They apply as if written here. `task.js rules records`, `rules code` and `rules documents` show them again.
 
-When the user says an earlier session has ended and its open task should continue here, run `task.js adopt <id>`. Do not edit a record by hand. The other files in `~/.claude/task-system/` describe a larger task system that does not apply here.
+When the user says an earlier session has ended and its open task should continue here, run `task.js adopt <id>`. Do not edit a record by hand. The other files beside `task.js` describe a larger task system that does not apply here.
 
-Use the `experiment-queue` skill or `task.js queue --help` for ordered jobs, handoffs and owner holds. When the owner asks to see the order and wait, save the plan with `queue goal`, run `queue pause "<owner's words>"` and show `queue` before replying. Wait for the go-ahead before claiming or starting a job. Record a new item with `queue add` and a direction with `queue steer "<owner's words>" --change "<what changed>"`. A worker joins with `begin --from <id> --files <paths>`.
+For ordered jobs, handoffs or a hold on work until the user decides, load the `experiment-queue` skill first. It calls the user the owner. Read chat logs only when the user asks about the conversation itself.
 
-Use the board's `SESSION.md` as the working document for a queue. Record a change once with the queue command. For status run `task.js queue status`. It shows changes since this session's last check. Use `--full` for a fresh summary after a restart. Read the named stage or result if more detail is needed. Read chat logs only when the owner asks about the conversation itself.
-
-## Code and commands
-
-Reuse what the codebase, the standard library or an installed dependency already does. Then write the least code that works, plus one test for any branch, loop or parser. Change only what the request needs.
+## Commands
 
 If a command prints nothing well past the time it should take, find out why before you wait again. It may be waiting for input. Stop it and try another way.
 
@@ -34,9 +30,9 @@ If a command prints nothing well past the time it should take, find out why befo
 - Read each skill you use, and each section of a source you rely on, in full. Use search to find a passage, then read the whole section. In your reply, name any relevant source you found and didn't open.
 - Trace each new number in a document to its source.
 - If a skill for the document type is available, its rules on writing and layout win over the ones here.
-- When the user settles a question, add one dated line under `## Decisions` in the project README. `begin` prints that section. Do not reopen those decisions.
+- When the user makes a decision that later work must follow, add one dated line under `## Decisions` in the project README. If it replaces an earlier line, put `Replaced:` at the start of the earlier line. `begin` prints the latest that still stand. Do not reopen them.
 - Leave company and personal files where they belong. In a repository with a public remote, records, kept data and commits may name such a file and its hash, never its content.
-- Never delete or overwrite a kept file. Ask before deleting other run outputs.
+- Never delete or overwrite a file in the project's kept-data folder. Ask before deleting other run outputs.
 
 ## Helpers
 
@@ -44,13 +40,13 @@ Give a sub-agent the newest version of a model family. To save usage choose a sm
 
 Match the thinking level to each job. In Claude Code, start every job of more than one or two steps by loading the skill `effort-low`, `effort-medium` or `effort-high`, in the same message as your first action. Load another when the next job in the same turn needs it. The level lasts until your turn ends, and the chat isn't read again at full price.
 
-- **Low:** simple steps whose result is easy to check, such as finding, renaming, converting, counting, following written steps, or carrying out a settled plan whose result is tested, such as writing code to a design.
+- **Low:** simple steps whose result is easy to check, such as finding, renaming, converting or counting. Also carrying out a settled plan with tests, such as writing code to a design.
 - **Medium:** most work, such as research, drafting, code without a settled plan and changes to finished work.
-- **High:** a missed detail would matter, such as a review, a fault with several possible causes, a limit, a safety conclusion, conflicting evidence, or a decision that later work builds on.
+- **High:** a missed detail would matter, such as a review, a fault with several possible causes, a limit, a safety conclusion, conflicting evidence, or a decision that later work builds on, such as the plan for a large coding job.
 
 Sonnet needs more thinking than Opus for the same work. If you are Sonnet, use high for drafting, edits, code and anything else that needs judgement. Keep medium for bulk reading and searching, and low for simple steps.
 
-If the user names a level for the job, keep to it. If another chat started you as its helper, stay at the level it gave you and load no level skill. A fork runs at the level this chat has when it starts. In Codex only the user can change the level, so say in one sentence when the next job needs a different one.
+If the user names a level for the job, keep to it. If another chat started you as its helper, do the whole job yourself at the level it gave you. Start no helpers and load no level skill. A fork runs at the level this chat has when it starts. In Codex only the user can change the level, so say in one sentence when the next job needs a different one.
 
 In Claude Code, keep the chat for the goal, the decisions and the results. Whatever you read here is paid for again at every later step, so choose who does each job before you open its files. Take the first line that fits:
 
@@ -58,9 +54,9 @@ In Claude Code, keep the chat for the goal, the decisions and the results. Whate
 2. The job reads or searches through more than five files, or about 7,000 words, that you won't need again: **one helper** does the whole job, even when you could do it here just as fast. Research always counts: the helper saves its findings and sources in a file and returns a short answer.
 3. Anything else: **do it here**.
 
-A finished document that others will act on is reviewed by a new sub-agent that hasn't seen the work. Working notes and research files don't need a review. A new sub-agent also takes a second look at code you are asked to review, beside your own full review.
+A finished document longer than about a page that others will act on gets two reviews, one of its evidence and one of its clarity. Each is by a new sub-agent that hasn't seen the work. Working notes and research files don't need a review. A new sub-agent also takes a second look at code you are asked to review, beside your own full review. For code you wrote, `model-routing` matches the review to the size and risk of the change; a small change needs none.
 
-**Before you start any helper, load the `model-routing` skill and read its `platform.md`.** They say whether to use a fork (a copy of this chat) or a new sub-agent, which model and effort to set, and how to brief it. The choice changes when this chat passes 100,000 and 200,000 tokens, and the harness tells you when it does. If the skill isn't installed, start a new sub-agent on this chat's own model with a full brief.
+**Before you start any helper, load the `model-routing` skill.** It says whether to use a fork (a copy of this chat) or a new sub-agent, which model and effort to set, and how to brief it. The choice changes when this chat passes 100,000 and 200,000 tokens. In Claude Code the harness tells you when it does.
 
 ## Modes
 
@@ -78,8 +74,8 @@ Never turn a mode on unasked. When someone may need to retrace the result later,
 
 - Plain words, one idea per sentence, numbers over adjectives.
 - Define any term you made up, the first time you use it.
-- No chat openers, closing summaries or filler phrases (the prose check names them).
-- After document work, say in two or three lines what changed, what you checked and what is left. End every other session that changed files with four lines:
+- No chat openers or filler phrases. Close only with the lines below.
+- After document work, say in two or three lines what changed, what you checked and what is left. When other work that changed files is done, end the reply with four lines:
 
       Changed: <what changed, in plain words>
       Checked: <command> -> <result>

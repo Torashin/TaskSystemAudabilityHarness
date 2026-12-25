@@ -29,10 +29,8 @@ function catalog(home, folders) {
 
 function visibleClaude(home, settings) {
   const files = catalog(home, ['.claude']);
-  const commands = path.join(home, '.claude/commands');
-  for (const name of fs.readdirSync(commands).filter(name => name.endsWith('.md'))) files.push(path.join(commands, name));
   return files.filter(file => {
-    const name = path.basename(file) === 'SKILL.md' ? path.basename(path.dirname(file)) : path.basename(file, '.md');
+    const name = path.basename(path.dirname(file));
     const frontmatter = read(file).split(/^---\s*$/m)[1] || '';
     return !['off', 'user-invocable-only'].includes(settings.skillOverrides?.[name]) && !/^disable-model-invocation:\s*true\s*$/m.test(frontmatter);
   }).sort();
@@ -65,7 +63,7 @@ function checkInstalled(root, claudeHome, codexHome, plugin) {
   const rules = read(path.join(claudeHome, '.claude/CLAUDE.md'));
   assert.ok(rules.length > 0 && rules === read(path.join(codexHome, '.codex/AGENTS.md')), 'installed instruction files differ or are empty');
   const guide = fs.realpathSync(path.join(root, 'skills/experiment-queue/SKILL.md'));
-  const expected = [guide];
+  const expected = [guide, fs.realpathSync(path.join(root, 'skills/model-routing/SKILL.md'))];
   if (plugin) expected.push(fs.realpathSync(path.join(plugin, 'skills/using-superpowers/SKILL.md')));
   const settings = json(path.join(claudeHome, '.claude/settings.json'));
   for (const [home, dir] of [[claudeHome, '.claude'], [codexHome, '.codex'], [codexHome, '.agents']]) {
@@ -87,8 +85,7 @@ function checkFresh(source, scratch, enabled) {
   const root = path.join(dir, 'harness'), home = path.join(dir, 'home');
   fs.cpSync(source, root, { recursive: true, filter: file => !['.git', 'state', 'generated', 'installation.json', 'validation.json'].includes(path.basename(file)) });
   const plugin = enabled && pinnedFixture(root, path.join(dir, 'plugin'));
-  // The wizard's default: only the skill the task commands need, so both assistants should show exactly it.
-  const args = [path.join(root, 'tools/install.cjs'), '--home', home, '--skills', 'experiment-queue'];
+  const args = [path.join(root, 'tools/install.cjs'), '--home', home];
   if (enabled) args.push('--superpowers', plugin);
   execFileSync(process.execPath, args, { cwd: dir, env: { ...process.env, HOME: home, USERPROFILE: home }, windowsHide: true });
   checkInstalled(root, home, home, plugin);

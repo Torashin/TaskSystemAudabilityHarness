@@ -3,6 +3,7 @@
 // backup folder, and what the install replaced is moved back from the install's backup folder.
 const fs = require('node:fs');
 const path = require('node:path');
+const { isRetiredCommands } = require('./skill-visibility.cjs');
 const USAGE = 'usage: node tools/uninstall.cjs [home] [installation.json]';
 const args = process.argv.slice(2);
 if (args.length > 2 || args.some(arg => arg.startsWith('-'))) { console.error(USAGE); process.exit(1); }
@@ -41,6 +42,8 @@ for (const relative of touched) {
   const target = path.join(home, relative);
   const stat = fs.lstatSync(target, { throwIfNoEntry: false });
   if (!stat) continue;
+  // Only an older install linked commands; anything else there is the owner's.
+  if (relative.endsWith('/commands') && !isRetiredCommands(target)) continue;
   if (stat.isSymbolicLink()) { fs.unlinkSync(target); continue; }
   // install.cjs no longer creates ~/.claude/agents, so a real folder there is the owner's.
   if (relative === '.claude/agents') continue;

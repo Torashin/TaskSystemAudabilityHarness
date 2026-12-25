@@ -198,7 +198,7 @@ test('stop gate and session note: each session hears about its own task only', t
   assert.equal(hook('lean-stop-gate.js', root, 'B').status, 0);
   const own = hook('lean-stop-gate.js', root, 'A');
   assert.equal(own.status, 2);
-  assert.match(own.stderr, /Task 00 is still open\..*If the owner asks another session to continue, leave it open for task\.js adopt 00\./);
+  assert.match(own.stderr, /Task 00 is still open\..*If it isn't, leave the task open and end your turn\./);
   const note = JSON.parse(hook('lean-session-note.js', root, 'B').stdout).hookSpecificOutput.additionalContext;
   assert.match(note, /^Open in another session, so do not finish or change: 00 "E9 audit fixes"\. If the user says that session has ended, task\.js adopt <id>/);
   assert.match(JSON.parse(hook('lean-session-note.js', root, 'A').stdout).hookSpecificOutput.additionalContext, /^Open task 00 "E9 audit fixes"/);

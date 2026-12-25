@@ -109,7 +109,7 @@ function begin(a, { root, taskRoot }) {
   documents.capture({ root, taskRoot }, id, files).forEach(say);
   warnShared(taskRoot, id, session, files);
   const decided = documents.settledDecisions(root);
-  if (decided.length) say("Settled decisions (README.md), not to be reopened unless the user does:\n" + decided.join("\n"));
+  if (decided.length) say("Latest settled decisions (shortened; full list in README.md), not to be reopened unless the user does:\n" + decided.join("\n"));
   const last = !item && lastDoneIn(taskRoot);
   const previous = last && readRecord(last)?.text;
   const left = previous && ownerOf(previous) === session && section(previous, "Left over");

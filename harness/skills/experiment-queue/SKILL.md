@@ -5,7 +5,7 @@ description: "Run ordered jobs, handoffs and owner-steered research. Save the pl
 
 # Running a queue
 
-`T` means `node "$HOME/.claude/task-system/task.js"` in the project directory. Use one ordinary task for one change. Use a queue for separate jobs with priorities, dependencies or unattended work.
+`T` means the `node ".../task.js"` command in your global instructions, run in the project directory. Use one ordinary task for one change. Use a queue for separate jobs with priorities, dependencies or unattended work.
 
 ## Plan and hold
 
@@ -33,6 +33,6 @@ Record failed or inconclusive work with its cause. If told to stop after this jo
 
 - Record a direction with `T queue steer "<owner's words>" --change "<what changed>"`. Use `--steer "<owner's words>"` on add, rank or skip to record the change once. Reorder with `T queue rank <id> <n>`. Cancel a running item with `T queue skip <id> "<reason>"`. Its worker stops the job and closes its record with the measured outcome or an inconclusive verdict.
 - A research session submits `T queue add "<job>" --id <id> --proposed`. The queue worker decides pending proposals before claiming another item. Accept with `T queue rank <id> <n>` or reject with `T queue skip <id> "<reason>"`.
-- `T queue status` shows changes since the last check. Use `--full` after a restart. A second worker joins with `T queue lane`. Use `T queue lane --mode interactive` for owner questions or `T queue lane --mode unattended` to record decisions in the result.
+- `T queue status` shows changes since the last check. Use `--full` after a restart. A second worker joins with `T queue lane`. A lane starts unattended: it can't ask questions, so it records its decisions in the result. When the owner is present, run `T queue lane --mode interactive`, and `T queue lane --mode unattended` when they leave.
 - When the owner confirms an earlier session ended, take over with `T queue lane --replace <lane>` and `T adopt <id>`. To close only its records, adopt each named record and use `T finish --task <id>`. Leave the lane memberships in place. `T queue leave` releases only the departing worker's lane.
 - When the owner asks to pause or to finish the current job and wait, use `T queue pause "<owner's words>"` at once. Answer an owner's question and continue the authorized work in the same turn. Record standing owner rules in `task_list/queue/RULES.md`. Use `T queue note "<stage>" "<update>"` for a result the record does not already cover, `--replace "<old text>"` to correct it or `--archive` to retire it.

@@ -38,7 +38,7 @@ function note(input) {
   if (band === last) return "";
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, band);
-  return "This chat is now about " + (Math.round(length / 1000) * 1000).toLocaleString("en-GB") + " tokens long. See Helpers for who does a bulky job at this length.";
+  return "This chat is now about " + (Math.round(length / 1000) * 1000).toLocaleString("en-GB") + " tokens long. The model-routing skill says what changes for helpers at this length.";
 }
 
 /** Words for the note after a compaction. The exact length is only known after the next reply. */
@@ -46,7 +46,7 @@ function compacted(session) {
   const file = stateFile(session);
   if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") === "0") return ""; // it was never told it was long
   fs.writeFileSync(file, "0");
-  return ", so this chat is now under about 100,000 tokens long. See Helpers for who does a bulky job at this length";
+  return ", so this chat is now under about 100,000 tokens long";
 }
 
 module.exports = { note, compacted, stateFile };

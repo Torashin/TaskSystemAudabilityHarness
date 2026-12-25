@@ -2,7 +2,7 @@
 
 This is the canonical engineering-traceability system. It is **not** documentation — it is the
 auditable record of what work is open, what shipped, and the receipts that prove it. It is a
-deliberate, named exception to the README-only policy in [documentation.md](documentation.md);
+deliberate, named exception to the README-only policy for documents;
 that policy governs *documentation*, this rule governs *task tracking*.
 
 Derived from the system that has worked best in practice (the PairsTrading `docs/tasks/` system):
@@ -16,7 +16,7 @@ intent. Three obligations, at three moments:
 
 **BEFORE writing code — establish the task.**
 Decide: does an in_progress task already cover this work? If yes, confirm the file you're about
-to edit is in its `files:` scope. If no, create/open one (run `/plan-to-tasks`, or write
+to edit is in its `files:` scope. If no, create/open one (write
 `docs/tasks/open/<ID>-<slug>.md` / `task_list/open/` with `status: in_progress` AND a `files:`
 list naming what it will touch). Exactly **one** task may be in_progress at a time.
 
@@ -37,7 +37,7 @@ has stamped PASS (`--force` overrides and is journaled):
    missing or unstamped hyperparameter table on an experiment task (E6/E7),
    undeclared paths in How prose (W1), vague number-free criteria (W2), non-numeric or
    empty `baseline_metric` (W3), missing plan-review stamp (W4).
-2. `/clarify-task <id>` when anything material is still vague — a bounded interview (max 5
+2. Ask the owner when anything material is still vague — a bounded interview (max 5
    questions, recommended option first); each answer is recorded in the task file under
    `## Clarifications / ### Session <date>` and applied to the sections it affects.
 3. Spawn the **plan-reviewer** agent (`~/.claude/agents/plan-reviewer.md`) on the task file.

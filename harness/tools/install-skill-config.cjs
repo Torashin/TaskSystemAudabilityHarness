@@ -65,11 +65,10 @@ function entry(file) {
 }
 
 // `catalogLink` is the skills folder Codex reads: ~/.agents/skills system-wide, the profile's .codex/skills when isolated.
-async function installerConfig(home, config, listed, previous, sourceSkills = path.join(home, '.agents', 'skills'), exclude = [],
+async function installerConfig(home, config, previous, sourceSkills = path.join(home, '.agents', 'skills'),
   catalogLink = path.join(home, '.agents', 'skills')) {
   const skillRoot = fs.realpathSync(sourceSkills);
-  const selected = new Set(listed.map(name => path.join(skillRoot, name, 'SKILL.md')));
-  const roots = new Set([skillRoot]);
+  const roots = new Set();
   const catalog = fs.realpathSync(catalogLink);
   const local = new Map(managedSkillLinks(catalog));
   // Windows also discovers skills in the account's real home during a scratch install.
@@ -80,7 +79,8 @@ async function installerConfig(home, config, listed, previous, sourceSkills = pa
     if (accountCatalog === catalog) continue;
     if (sharedFyld(accountCatalog)) roots.add(accountCatalog);
     for (const [name, source] of managedSkillLinks(accountCatalog)) {
-      if (!name.startsWith('.') && local.get(name) !== source) roots.add(source);
+      // A link an older harness made can point to a skill it no longer has.
+      if (!name.startsWith('.') && local.get(name) !== source && fs.existsSync(source)) roots.add(source);
     }
   }
   const files = new Set();
@@ -88,11 +88,7 @@ async function installerConfig(home, config, listed, previous, sourceSkills = pa
     for (const item of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
       if (item.name !== 'SKILL.md') continue;
       const file = fs.realpathSync(path.join(item.parentPath, item.name));
-      // An excluded skill is not linked, so Codex never finds it and needs no entry.
-      // Synced skills are not the harness's: Claude's folder holds them and Codex's visibility is decided there.
-      const top = path.relative(dir, file).split(path.sep)[0];
-      if (dir === skillRoot && (exclude.includes(top) || top === 'synced')) continue;
-      if (!selected.has(file) && !path.relative(dir, file).split(path.sep).some(part => part.startsWith('.'))) files.add(file);
+      if (!file.startsWith(skillRoot + path.sep) && !path.relative(dir, file).split(path.sep).some(part => part.startsWith('.'))) files.add(file);
     }
   }
   const hidden = [...files].sort();

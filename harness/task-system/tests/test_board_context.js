@@ -84,7 +84,7 @@ test('change notes keep whole pending facts within 4,096 bytes and recovery keep
   assert.match(delta, /more owner changes at the next tool call; owner words in full: task_list\/queue\/STEERS\)$/);
   const state = context.recovery(path.join(root, 'task_list'), 'W');
   assert.ok(Buffer.byteLength(state) <= 1024, Buffer.byteLength(state) + ' bytes');
-  assert.match(state, /^Queue state\. Hold: H0 waits on you[^\n]*\nRunners: W \(you\)[^\n]*\nNext allowed action: finish task 00 \(item E1\)\.\n/);
+  assert.match(state, /^Queue state\. Hold: H0 waits on the owner[^\n]*\nRunners: W \(you\)[^\n]*\nNext allowed action: finish task 00 \(item E1\)\.\n/);
   assert.match(state, /\nDetail: task_list\/queue\/E1\.md, task_list\/SESSION\.md\.$/);
 });
 
@@ -169,7 +169,7 @@ test('a fresh worker checks live status when a hold is released after startup', 
   ok(as(root, 'owner', 'queue', 'pause', 'Await owner review'));
   ok(as(root, 'owner', 'queue', 'add', 'Wider window', '--id', 'E1'));
   const note = hookNote(root, 'fresh', 'SessionStart');
-  assert.match(note, /task\.js queue status --full.*task\.js queue --help/);
+  assert.match(note, /experiment-queue skill.*task\.js queue status --full/);
   assert.doesNotMatch(note, /Await owner review|Next ready:/);
   assert.match(ok(as(root, 'fresh', 'queue', 'status', '--full')), /Await owner review/);
   ok(as(root, 'owner', 'queue', 'release'));
@@ -196,7 +196,7 @@ test('injection off suppresses automatic queue text and preserves explicit comma
   assert.match(offLane, /This session \(lane W\) runs the queue/);
   assert.doesNotMatch(offLane, /Queue state|Next allowed action/);
   assert.equal(hookNote(root, session, 'SessionStart', 'off', 'startup'), '');
-  assert.match(hookNote(root, session, 'SessionStart', 'on', 'startup'), /^Queue board\./);
+  assert.match(hookNote(root, session, 'SessionStart', 'on', 'startup'), /^This project has a queue\./);
   for (const source of ['resume', 'compact']) {
     const off = hookNote(root, session, 'SessionStart', 'off', source);
     assert.match(off, /Write the field guide/);
@@ -205,7 +205,7 @@ test('injection off suppresses automatic queue text and preserves explicit comma
     assert.match(on, /Write the field guide/);
     assert.match(on, /Queue state\. Hold: paused: Await owner review/);
   }
-  assert.doesNotMatch(hookNote(root, 'visitor', 'SessionStart', 'off'), /Queue board|Await owner review/);
+  assert.doesNotMatch(hookNote(root, 'visitor', 'SessionStart', 'off'), /has a queue|Await owner review/);
   assert.match(hookNote(root, 'visitor', 'SessionStart'), /task\.js queue status --full/);
   for (const event of ['PreToolUse', 'UserPromptSubmit']) {
     ok(as(root, 'owner', 'queue', 'steer', 'Review at ' + event, '--change', 'none'));

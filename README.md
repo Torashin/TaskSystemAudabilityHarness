@@ -37,14 +37,13 @@ For a coding task, it saves the goal, changes and test results in your repositor
 
 ### Install wizard
 
-For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks four things, one numbered menu each:
+For a guided install, run `node tools/wizard.cjs` from `harness/`. It asks three things, with numbered menus:
 
-1. **Where and for whom:** system-wide, an isolated coding profile or a custom home folder; Claude Code, Codex or both.
-2. **Skills:** Press Enter to accept the current selection. A first install selects only the required skills: `experiment-queue`, and for Claude Code `effort-low`, `effort-medium` and `effort-high`. To add harness skills or slash commands, open the chooser and pick a starting set, languages or individual items. If you set up both assistants and have synced claude.ai skills, you can also choose which of them Codex can use.
-3. **Settings:** hook profile, task flow, file-size limit, board context, each hook on or off, output style, a Superpowers folder and an optional machine-notes file.
-4. **Summary:** the choices and the exact command, then install now, save and exit, start again or quit.
+1. **Where and for whom:** system-wide, an isolated coding profile or a custom home folder; Claude Code, Codex or both. If you set up both and have synced claude.ai skills, you can also choose which of them Codex can use.
+2. **Settings:** hook profile, task flow, file-size limit, board context, each hook on or off, output style, a Superpowers folder and an optional machine-notes file.
+3. **Summary:** the choices and the exact command, then install now, save and exit, start again or quit.
 
-Claude Code and Codex each get their own skills folder, `<home>/.agents/harness-skill-catalog/claude` and `.../codex` (inside the profile for an isolated install). Claude's holds a real `synced` folder, so the Claude app writes claude.ai skills into the install and not into the harness checkout; an install moves synced skills it finds at the old location in, after copying them into the install backup. Codex links that folder (or, with `--codex-withhold-synced <names|all>`, only the skills you kept) and keeps its own built-in `.system` skills. Uninstall copies the synced skills back for Claude and keeps the originals in its backup folder; an isolated profile's go with the profile folder.
+Every install has the same harness skills: `experiment-queue` and `model-routing`, and for Claude Code `effort-low`, `effort-medium` and `effort-high`. Claude Code and Codex each get their own skills folder, `<home>/.agents/harness-skill-catalog/claude` and `.../codex` (inside the profile for an isolated install). Claude's holds a real `synced` folder, so the Claude app writes claude.ai skills into the install and not into the harness checkout; an install moves synced skills it finds at the old location in, after copying them into the install backup. Codex links that folder (or, with `--codex-withhold-synced <names|all>`, only the skills you kept) and keeps its own built-in `.system` skills. Uninstall copies the synced skills back for Claude and keeps the originals in its backup folder; an isolated profile's go with the profile folder.
 
 Answers are saved to `<home>/.agents/harness-wizard.json` and pre-fill the next run; `--answers <file>` loads another file, `--dry-run` prints the command without running it, and `--help` prints usage. Every `install.cjs` flag stays available for scripts.
 
@@ -73,8 +72,7 @@ The installer connects the shared instructions, tools and skills to the assistan
 - **Update.** Update your checkout to the revision you want, then run `node tools/install.cjs` and `node tools/validate.cjs` from `harness/`.
 - **Install options.** Add these to `node tools/install.cjs` (system-wide or `--isolated`) to install less or change settings. Without them the install is the same as before. Run `node tools/install.cjs --help` for the list.
   - `--providers claude,codex` installs only the named assistant (default both).
-  - `--skills a,b` installs only those skills, plus `experiment-queue` and the three `effort-*` skills. The install wizard writes this flag, or `--exclude-skills` when that list is shorter.
-  - `--exclude-skills a,b` installs every skill except those. It links a filtered copy of the skills folder, keeps `synced`, and refuses `experiment-queue` and the three `effort-*` skills. Reinstall without the flag to link the full folder again.
+  - `--skills` and `--exclude-skills` are still accepted, so old commands run, but they change nothing.
   - `--env KEY=VALUE` (repeatable) overrides `ECC_HOOK_PROFILE` (minimal, standard, strict), `ECC_TASK_FLOW` (lean, standard), `ECC_FILE_SIZE_LIMIT` (a positive integer) or `HARNESS_BOARD_CONTEXT` (on, off).
   - `--disable-hooks task-gate,file-size-gate` turns off policy hooks by id. The ids are in `harness/core/policy.json`.
   - `--output-style none` leaves Claude's output style unset (the default sets `plain-language` unless you chose a style).
@@ -100,7 +98,7 @@ An ordinary coding task starts with `begin`. When the work comes from a queue, `
 
 Open `task_list/README.md` for work in progress and the 25 most recently finished records. Ordinary `begin`, `finish` and `adopt` update the index. Older finished tasks stay in `done/`. For a real record with the plan, changed files and test results, see [Add an uninstaller](harness/task_list/done/27_add_an_uninstaller.md).
 
-**What the harness checks.** The assistant's edit tools check file ownership and block growth past 800 lines. Shell writes bypass those edit-time checks. At `finish` the harness compares the checkout with the state saved at `begin`. A new duplicate block of six or more meaningful code lines, or a code file that grew past 800 lines, keeps the task open for correction. Paths matched by a `.harness-ignore` file in the repository's top folder (`.gitignore` patterns; for archived or vendored code) are listed in Files but not judged. The record also reports added tests, complexity, signs of unused code and flagged wording.
+**What the harness checks.** The assistant's edit tools check file ownership and block growth past 800 lines. Shell writes that the harness recognises get the same checks. Files a script changes are reported afterwards. At `finish` the harness compares the checkout with the state saved at `begin`. A new duplicate block of six or more meaningful code lines, or a code file that grew past 800 lines, keeps the task open for correction. Paths matched by a `.harness-ignore` file in the repository's top folder (`.gitignore` patterns; for archived or vendored code) are listed in Files but not judged. The record also reports added tests, complexity, signs of unused code and flagged wording.
 
 **If another session is involved.** When two records list the same files, agree which session edits them first. A session ending with an open task gets one reminder. Once the owner confirms that session has ended, its successor can take the open record with `adopt <task-number>`.
 
@@ -324,7 +322,7 @@ task_list/
 | [harness/core/](harness/core/) | The shared working rules, hook settings and task record template. |
 | [harness/task-system/](harness/task-system/) | `task.js` and the code that manages records, queue items, session pages and reports. Its `tests/` exercise those workflows. |
 | [harness/scripts/hooks/](harness/scripts/hooks/) and [harness/checks/](harness/checks/) | Checks that run during an assistant session and checks that run when a task finishes. |
-| [harness/skills/](harness/skills/), [agents/](harness/agents/) and [commands/](harness/commands/) | Reusable workflows, optional specialist roles and command definitions. |
+| [harness/skills/](harness/skills/) and [agents/](harness/agents/) | The five harness skills and the `plan-reviewer` role, which checks a task's plan. |
 | [harness/tools/](harness/tools/) | Install, render, validate and uninstall the shared harness. |
 | `harness/generated/` and `harness/state/` | Files created locally when the harness is rendered or used, including assistant settings and hook logs. |
 | [tools/](tools/) and [.github/workflows/](.github/workflows/) | Repository-level study and deployment tools, plus the cross-platform test workflow. |
@@ -602,17 +600,20 @@ Use the [maintenance guide](docs/maintenance.md) for installations and recovery.
 
 ## Decisions
 
-- 2026-12-22: Chats hand bulky reading to one fork. Interpretation stays on the chat's own model. The rule is in `harness/core/AGENTS.md` under Helpers.
+- Replaced: 2026-12-22: Chats hand bulky reading to one fork. Interpretation stays on the chat's own model. The rule is in `harness/core/AGENTS.md` under Helpers.
 - 2026-12-23: Haiku has two jobs only: finding exact facts whose quotes a command then checks, and a second look at code the chat also reviews in full. Luna is not used: it was unreliable at high effort and slow at max. The earlier claim that Sonnet misread 3 to 5 of 42 reports came from a faulty answer key.
 - 2026-12-23: Past 200,000 tokens a bulky job goes to a new sub-agent, not a fork. From 100,000 this also applies to jobs of ten or more dependent steps. The harness tells the chat its length. [Tests](docs/helper-choice-tests.md)
 - 2026-12-23: Chats have three optional modes, fast, cheap and traceable, which only the user turns on. Traceable mode keeps a dated logbook and nothing else. Careful mode and a key-facts list are held back. [Tests](docs/mode-tests.md)
 - 2026-12-23: Each sub-agent job has a set model and effort. Sonnet at medium does bulky work, interpretation included, which replaces the 22 December line on interpretation. Drafting stays on the chat's own model. [Tests](docs/helper-choice-tests.md)
-- 2026-12-23: A report gets one evidence review, on Sonnet at high effort. A clarity review, by someone given only the report, checks that it can be followed. The writer's own read-through is only for reports without the evidence review.
+- Replaced: 2026-12-23: A report gets one evidence review, on Sonnet at high effort. A clarity review, by someone given only the report, checks that it can be followed. The writer's own read-through is only for reports without the evidence review.
 - 2026-12-23: Both assistants read each skill they use, and each source section they rely on, in full. They name any relevant source they left unopened.
-- 2026-12-23: Every deliverable longer than about a page gets an evidence review, not only reports. The writer's own read-through no longer replaces it.
+- Replaced: 2026-12-23: Every deliverable longer than about a page gets an evidence review, not only reports. The writer's own read-through no longer replaces it.
 - 2026-12-23: In Claude Code a chat sets its own thinking level for each job, up or down, with the `effort-*` skills. In Codex it suggests a level and the user sets it. Sonnet uses high where Opus would use medium, except for bulk reading and searching. Each Claude reply ends with the level it used. [Tests](docs/helper-choice-tests.md#choosing-the-thinking-level-for-each-job)
 - 2026-12-23: The global instructions say when to consider a helper. The `model-routing` skill says which kind, model and effort to use, and how to brief it.
 - 2026-12-24: A helper stays at the thinking level it was given. Research goes to one helper that saves its findings in a file. An evidence review runs on Sonnet at medium for up to about five pages and at high for more, which replaces the 23 December line on its level. [Tests](docs/helper-choice-tests.md#helpers-that-changed-their-own-level)
 - 2026-12-24: The evidence review is for finished documents that others will act on, not working notes or research files. This narrows the 23 December line on every deliverable. [Tests](docs/helper-choice-tests.md#the-long-chat-again-with-the-new-rules)
 - 2026-12-24: Every finished document longer than about a page that others will act on also gets a clarity review, which reads all of it. This replaces the five-page minimum.
 - 2026-12-24: Plan a large coding job at high, write code to the settled plan at low, and review it at high. Keep the writing on Opus: a Sonnet helper cost the same and took longer. [Tests](docs/helper-choice-tests.md#a-large-app-written-by-opus-or-sonnet)
+- 2026-12-25: Starting a queue is permission for it to commit each result. Committing needs no separate permission. Pushing and releasing still wait for the user.
+- 2026-12-25: The harness holds only its own five skills. The downloaded skills, slash commands, agent roles and language rules are gone. Model, level, helper and code-review rules live in its `model-routing` skill.
+- 2026-12-25: A small code change gets no separate review. A new feature or risky change gets one new reviewer at low on that change only. A large build gets the planner's review and then a new reviewer, both at high. [Tests](docs/helper-choice-tests.md#a-fresh-reviewer-after-the-planners-review)

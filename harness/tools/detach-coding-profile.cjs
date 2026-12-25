@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
-const { SET_BY_US } = require('./skill-visibility.cjs');
+const { SET_BY_US, isRetiredCommands } = require('./skill-visibility.cjs');
 
 function json(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -13,6 +13,7 @@ function json(file) {
 function matches(target, source) {
   const current = fs.lstatSync(target, { throwIfNoEntry: false });
   if (!current) return false;
+  if (path.basename(target) === 'commands') return isRetiredCommands(target);
   if (current.isSymbolicLink()) return fs.realpathSync(target) === fs.realpathSync(source);
   if (!current.isFile()) return false;
   const expected = fs.statSync(source);

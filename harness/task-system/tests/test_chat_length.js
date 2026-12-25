@@ -42,7 +42,7 @@ test('compaction tells a long chat at once that it is short, and the exact lengt
   const c = chat(t), compact = () => { c.add({ type: 'system', subtype: 'compact_boundary' }); return c.note({ source: 'compact' }, START); };
   assert.equal(compact(), '', 'a chat never told it was long');
   c.reply(230000); c.note();
-  assert.match(compact(), /^The conversation was just compacted, so this chat is now under about 100,000 tokens long\. See Helpers/);
+  assert.match(compact(), /^The conversation was just compacted, so this chat is now under about 100,000 tokens long\./);
   c.reply(70000); assert.equal(c.note(), '', 'already told');
   c.reply(230000); c.note(); compact();
   c.reply(102000); assert.match(c.note(), /about 102,000 tokens/);
