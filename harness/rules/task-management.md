@@ -40,7 +40,7 @@ has stamped PASS (`--force` overrides and is journaled):
 2. Ask the owner when anything material is still vague — a bounded interview (max 5
    questions, recommended option first); each answer is recorded in the task file under
    `## Clarifications / ### Session <date>` and applied to the sections it affects.
-3. Spawn the **plan-reviewer** agent (`~/.claude/agents/plan-reviewer.md`) on the task file.
+3. Spawn the **plan-reviewer** agent (link it into the project once with `node tools/agents.cjs <project>`, run from the harness folder) on the task file.
    It reads the code with no shared context and runs six checks — trace each datum
    producer→consumer, trace ownership of every side effect, walk process death at each
    state transition, walk a fresh deploy, hunt for one plan claim the current code

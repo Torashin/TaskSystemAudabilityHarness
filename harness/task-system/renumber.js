@@ -1,5 +1,5 @@
 "use strict";
-// Lean flow: renumber <path-or-id> <new-id> gives an open/ or done/ record an unused id.
+// Lean flow: renumber <path-or-id> <new-id> gives a done/ record an unused id.
 // task.js's older renumber skips done/, and a merge can leave two done/ records with one id.
 const fs = require("fs");
 const path = require("path");
@@ -16,7 +16,9 @@ function renumber(a, { root, taskRoot }) {
   const found = same.length ? same : all.filter(t => t.id === ref);
   if (found.length !== 1) fail(found.length ? "id " + ref + " is on " + found.length + " records; name one by its path." : "no record with path or id " + ref + ".");
   const t = found[0];
-  if (!["open", "done"].includes(t.folder)) fail(t.folder + "/ records cannot be renumbered.");
+  // An open task's id is also in its baseline, its document copies, the journal and any queue item.
+  if (t.folder === "open") fail("task " + t.id + " is still open. Finish it first, or give the finished record with the same id the new one.");
+  if (t.folder !== "done") fail(t.folder + "/ records cannot be renumbered.");
   const taken = all.find(o => o.id === newId);
   if (taken) fail("id " + newId + " is already used by " + taken.folder + "/" + taken.file + ".");
   const dest = path.join(taskRoot, t.folder, newId + t.file.slice(t.id.length));
@@ -24,7 +26,6 @@ function renumber(a, { root, taskRoot }) {
   const moved = spawnSync("git", ["mv", t.path, dest], { cwd: root });
   if (moved.status !== 0) fs.renameSync(t.path, dest);
   fs.writeFileSync(dest, text);
-  if (t.folder === "open") require("./doc-tracking.js").rename({ root, taskRoot }, t.id, newId);
   journal(taskRoot, "renumber " + t.id + "->" + newId + " " + t.folder + "/" + path.basename(dest));
   try { require("./board-page.js").update(taskRoot); } catch (e) { process.stdout.write("Board page not rewritten: " + e.message + "\n"); }
   process.stdout.write("Renumbered " + t.id + " -> " + newId + " (" + t.folder + "/" + path.basename(dest) + ")\n");

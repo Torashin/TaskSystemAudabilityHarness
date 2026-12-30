@@ -8,6 +8,7 @@ const path = require("path");
 const { gitDir } = require("../checks/gitread.cjs");
 const { OFFICE, readOffice, compareOffice } = require("../checks/office.cjs");
 const { isCode } = require("./file-size.js");
+const { native } = require("../tools/shell-writes.cjs");
 
 const PDF = /\.pdf$/i, TEXT = /\.(md|txt|rst)$/i;
 const FOLDER_LIMIT = 2000, WALK_LIMIT = 50000;  // documents taken from one listed pattern, and files looked at for it
@@ -16,7 +17,6 @@ const NUMBERS_SHOWN = 12;
 
 const hasGit = root => fs.existsSync(path.join(root, ".git"));
 const slash = p => p.replace(/\\/g, "/");
-const native = p => (process.platform === "win32" ? p.replace(/^\/([a-z])(?=\/|$)/i, (_, d) => d.toUpperCase() + ":") : p);
 /** A file's stat, undefined when it is absent, { error } when it cannot be read: a share offline must not leave a task open. */
 function statOf(p) { try { return fs.statSync(p, { throwIfNoEntry: false }); } catch (e) { return { error: e.code, isDirectory: () => false }; } }
 /** Where copies go, then where an earlier begin may have put them: a project can gain its Git repository mid-task. */
@@ -76,7 +76,7 @@ function capture({ root, taskRoot }, id, listed) {
   const notes = cut.map(entry => "Only part of " + entry + " is compared: it holds too many files. List the documents you will change.");
   if (!documents.length) return notes;
   const store = storeOf(root, taskRoot, id), index = load(store);
-  let copies = Object.values(index).filter(e => e?.copy).length;
+  let copies = Math.max(0, ...Object.values(index).map(e => parseInt(e?.copy, 10) || 0)), over = 0;
   fs.mkdirSync(store, { recursive: true });
   // Copies of private documents must not be committed if this folder becomes a Git repository.
   if (!hasGit(root)) fs.writeFileSync(path.join(path.dirname(store), ".gitignore"), "*\n");
@@ -85,11 +85,13 @@ function capture({ root, taskRoot }, id, listed) {
     const stat = statOf(file);
     index[file] = stat ? { size: stat.size, time: stat.mtimeMs } : null;
     if (stat?.error) notes.push("Could not read " + slash(file) + " (" + stat.error + "), so finish cannot compare it.");
-    if (!stat || stat.error || !(OFFICE.test(file) || TEXT.test(file)) || stat.size > COPY_BYTES || copies >= COPY_LIMIT) continue;
+    if (!stat || stat.error || !(OFFICE.test(file) || TEXT.test(file))) continue;
+    if (stat.size > COPY_BYTES || copies >= COPY_LIMIT) { over++; continue; }
     const copy = ++copies + path.extname(file);
     try { fs.copyFileSync(file, path.join(store, copy)); index[file].copy = copy; }
     catch (e) { notes.push("Could not copy " + slash(file) + " (" + e.code + "), so finish cannot compare its text."); }
   }
+  if (over) notes.push(over + " document" + (over === 1 ? " is" : "s are") + " too large or past the limit of " + COPY_LIMIT + " copies, so finish can say that " + (over === 1 ? "it" : "they") + " changed but not what changed. List fewer documents to compare them.");
   fs.writeFileSync(path.join(store, "index.json"), JSON.stringify(index));
   const kept = Object.values(index).filter(e => e?.copy).length;
   if (kept) notes.push("Copies of " + kept + " document" + (kept === 1 ? "" : "s") + " as they are now, kept until finish: " + slash(store));
@@ -114,6 +116,7 @@ function describe(file, was, store, name) {
   try { now = readDocument(fs.readFileSync(file), file); }
   catch (e) { return { file: "- " + name + " (" + kind + ")", lines: ["- " + name + ": could not be read (" + e.message + ")"], added: "", damage: [name + " cannot be read: " + e.message] }; }
   try { if (was?.copy) before = readDocument(fs.readFileSync(path.join(store, was.copy)), file); } catch { /* unreadable at begin, so judged as new */ }
+  const unknown = was && !was.copy;  // there at begin, but no copy was kept
   const diff = compareOffice(before, now), facts = [], damage = [];
   const authors = Object.entries(now.tracked.authors).map(([who, n]) => who + " " + n).join(", ");
   if (now.tracked.count) facts.push("tracked changes " + now.tracked.count + " (" + authors + ")");
@@ -122,17 +125,17 @@ function describe(file, was, store, name) {
   if (before && before.lists !== now.lists) facts.push("numbered or bulleted lists " + before.lists + " -> " + now.lists);
   if (now.splitBold > (before?.splitBold || 0)) facts.push("bold starting or ending mid-word " + (before?.splitBold || 0) + " -> " + now.splitBold);
   if (openInOffice(file)) facts.push("open in Office, so unsaved edits there are not seen");
-  if (now.brokenRefs > (before?.brokenRefs || 0)) damage.push(name + " has " + now.brokenRefs + " broken references (" + (before?.brokenRefs || 0) + " at begin)");
+  if (!unknown && now.brokenRefs > (before?.brokenRefs || 0)) damage.push(name + " has " + now.brokenRefs + " broken references (" + (before?.brokenRefs || 0) + " at begin)");
   if (before && before.lists - now.lists >= 3 && now.lists <= before.lists * 2 / 3) damage.push(name + " went from " + before.lists + " separate lists to " + now.lists + ", so numbering may have merged");
   const numbers = /\.xls/i.test(file) ? [] : diff.newNumbers;  // a recalculated sheet is all new numbers
   return {
-    file: "- " + name + " (" + kind + ", +" + diff.added.length + " -" + diff.removed + (/\.xls/i.test(file) ? " cells" : " paragraphs") + ")",
+    file: unknown ? "- " + name + " (changed; text not compared, because begin kept no copy)" : "- " + name + " (" + kind + ", +" + diff.added.length + " -" + diff.removed + (/\.xls/i.test(file) ? " cells" : " paragraphs") + ")",
     lines: [
       ...(facts.length ? ["- " + name + ": " + facts.join("; ")] : []),
       // The slip that cost the most trust: figures typed into a report by hand (22 December 2026).
       ...(before && numbers.length ? ["- numbers new to " + name + ", each needs a source: " + numbers.length + " (" + numbers.slice(0, NUMBERS_SHOWN).join(", ") + (numbers.length > NUMBERS_SHOWN ? ", ..." : "") + ")"] : []),
     ],
-    added: /\.xls/i.test(file) ? "" : diff.added.join("\n\n"), damage,
+    added: unknown || /\.xls/i.test(file) ? "" : diff.added.join("\n\n"), damage,
   };
 }
 
@@ -163,11 +166,6 @@ function report({ root, taskRoot }, id, listed) {
 }
 
 const drop = ({ root, taskRoot }, id) => storesOf(root, taskRoot, id).forEach(store => fs.rmSync(store, { recursive: true, force: true }));
-/** Copies follow a record that `renumber` gives another id. */
-function rename({ root, taskRoot }, from, to) {
-  const store = storeOf(root, taskRoot, from);
-  if (fs.existsSync(store)) fs.renameSync(store, path.join(path.dirname(store), to + "-documents"));
-}
 
 /** The project README's "## Decisions" section, newest last: the last 12 that still stand. */
 function settledDecisions(root) {
@@ -179,4 +177,4 @@ function settledDecisions(root) {
   return lines.slice(-12).map(l => l.trim().slice(0, 300));
 }
 
-module.exports = { capture, report, drop, rename, outsideRepository, settledDecisions };
+module.exports = { capture, report, drop, outsideRepository, settledDecisions };

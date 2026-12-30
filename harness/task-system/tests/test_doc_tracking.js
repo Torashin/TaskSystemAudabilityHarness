@@ -150,10 +150,23 @@ test('copies follow a renumbered record, and copies from a deleted board are not
   ok(cli(project, 'finish', '--checked', 'x -> y'));
   assert.match(done('01_edit_again.md'), /## Files\n\n- none changed/);
   ok(cli(project, 'begin', 'Third', '--files', '../reports/memo.docx'));
-  ok(cli(project, 'renumber', '02', '07'));
   save('Three');
   ok(cli(project, 'finish', '--checked', 'x -> y'));
-  assert.match(done('07_third.md'), /memo\.docx \(changed, \+1 -1 paragraphs\)/);
+  assert.match(done('02_third.md'), /memo\.docx \(changed, \+1 -1 paragraphs\)/);
+});
+
+test('a failed copy never shares its number, a ~ path is found, and a document with no copy is not given figures', t => {
+  const { project, reports } = workspace(t, true), { capture, report } = require('../doc-tracking.js'), taskRoot = path.join(project, 'task_list');
+  const file = name => path.join(reports, name), real = fs.copyFileSync;
+  for (const name of ['a.md', 'b.md', 'c.md']) fs.writeFileSync(file(name), name + ' text\n');
+  fs.copyFileSync = (from, to) => { if (from === file('a.md')) throw Object.assign(new Error('denied'), { code: 'EACCES' }); return real(from, to); };
+  try { capture({ root: project, taskRoot }, '01', ['../reports/a.md', '../reports/b.md']); capture({ root: project, taskRoot }, '01', ['../reports/c.md']); } finally { fs.copyFileSync = real; }
+  for (const name of ['a.md', 'b.md', 'c.md']) fs.appendFileSync(file(name), 'More.\n');
+  const files = report({ root: project, taskRoot }, '01', ['../reports/*.md']).files.join('\n');
+  assert.match(files, /a\.md \(changed; text not compared/); assert.match(files, /b\.md \(changed, \+1 -0/); assert.match(files, /c\.md \(changed, \+1 -0/);
+  fs.writeFileSync(path.join(HOME, 'home note.md'), 'One\n');
+  ok(cli(project, 'begin', 'Note', '--files', '~/home note.md')); fs.appendFileSync(path.join(HOME, 'home note.md'), 'Two\n');
+  ok(cli(project, 'finish', '--checked', 'x -> y')); assert.match(record(project), /home note\.md \(changed, \+1 -0/);
 });
 
 test('files outside the repository are left out of the files a queue commit claims', () => {

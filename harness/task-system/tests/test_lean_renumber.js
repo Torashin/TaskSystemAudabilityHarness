@@ -47,3 +47,19 @@ test('renumber by an id shared by two records asks for a path', t => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /on 2 records/);
 });
+
+test('an open task keeps its id, because its baseline and queue item name it', t => {
+  const { root } = board(t), open = path.join(root, 'task_list/open');
+  fs.mkdirSync(open); fs.writeFileSync(path.join(open, '7_live.md'), '---\nid: "7"\ntitle: Live\nstatus: open\n---\n');
+  const r = cli(root, '7', '9');
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /still open/); assert.ok(fs.existsSync(path.join(open, '7_live.md')));
+});
+
+test('a new repository with no commit: finish does not claim that nothing changed', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-unborn-')); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  spawnSync('git', ['init', '-q'], { cwd: root }); fs.writeFileSync(path.join(root, 'a.py'), 'x = 1\n');
+  const run = (...args) => { const r = spawnSync(process.execPath, [CLI, ...args], { cwd: root, env, encoding: 'utf8', windowsHide: true }); assert.equal(r.status, 0, r.stderr); };
+  run('begin', 'Edit', '--files', 'a.py'); fs.writeFileSync(path.join(root, 'a.py'), 'x = 2\n'); run('finish', '--checked', 'python a.py -> ran');
+  const done = path.join(root, 'task_list/done'), text = fs.readFileSync(path.join(done, fs.readdirSync(done)[0]), 'utf8');
+  assert.match(text, /- not compared: /); assert.doesNotMatch(text, /none of the listed files changed/);
+});

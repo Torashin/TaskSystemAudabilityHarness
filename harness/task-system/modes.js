@@ -25,7 +25,7 @@ function change(session, words) {
     const word = words[i], off = words[i + 1] === "off";
     if (word === "normal") { on = []; continue; }
     if (!NAMES.includes(word)) return null;
-    on = on.filter(m => m !== word && m !== OPPOSITE[word]);
+    on = on.filter(m => m !== word && (off || m !== OPPOSITE[word]));
     if (off) i++; else on.push(word);
   }
   fs.mkdirSync(path.dirname(stateFile(session)), { recursive: true });

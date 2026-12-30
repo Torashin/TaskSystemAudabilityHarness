@@ -903,7 +903,7 @@ const USAGE = `task.js — manage a project's task_list/ (frontmatter-driven; th
                                 task links, waiver inventory, constitution presence, every code file
                                 over the line limit (800; ECC_FILE_SIZE_LIMIT) and whether an open task
                                 shrinks: it; always exit 0
-  renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path; with done/, covers open/ and done/)
+  renumber <id-or-path> <new>   give a task a new unique id (the dedup tool; accepts a path; with done/, covers finished records only)
   cleanup <id> [--force]        remove a worktree + branch after its PR merged
 
   The 800-line rule: a code file may not grow past the limit (scripts/hooks/file-size-gate.js

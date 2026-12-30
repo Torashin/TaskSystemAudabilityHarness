@@ -33,6 +33,8 @@ test('a mode gives its rules when it is turned on and again after compaction; fa
   assert.match(c.start('compact'), /^# Cheap mode is on/);
   assert.doesNotMatch(c.start('resume'), /mode is on/, 'a resumed chat still has them');
   assert.match(c.cli('mode', 'cheap', 'off'), /mode: normal\./);
+  c.cli('mode', 'cheap');
+  assert.match(c.cli('mode', 'fast', 'off'), /mode: cheap\./, 'turning one off leaves the other');
   c.cli('mode', 'fast');
   assert.match(c.cli('mode', 'normal'), /mode: normal\./);
   assert.equal(c.start('compact'), '');

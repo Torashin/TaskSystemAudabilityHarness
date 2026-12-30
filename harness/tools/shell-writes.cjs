@@ -105,4 +105,4 @@ function shellWrites(command, cwd = process.cwd()) {
   return [...new Set(files)];
 }
 
-module.exports = { shellWrites };
+module.exports = { shellWrites, native };

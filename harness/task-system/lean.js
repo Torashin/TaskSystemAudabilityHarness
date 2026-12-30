@@ -191,11 +191,11 @@ function proseLine({ hits, words }) {
 // Printed text is re-read on every later step, so finish prints what may need action and the record keeps the rest.
 const QUIET = [/^- cost: /, /^- new duplicate blocks: 0$/, /^- tests the diff adds: (?!none$)/, /^- prose patterns: 0 /,
   /^- dead code on added lines: (?:0$|not checked)/, /^- code checks: skipped/, /^- repo structure, /, /^- repo repetition /];
-const COMPLEXITY = /^- complexity share \(functions over 10\): ([\d.]+) \(was ([\d.]+)\)/;
+const COMPLEXITY = /^- complexity share \(functions over 10\): ([\d.]+) \(was ([\d.]+|n\/a)/;
 function needsAttention(lines, text) {
   const kept = lines.filter(line => {
     const m = line.match(COMPLEXITY);
-    return m ? m[1] - m[2] >= 0.05 : !/^- complexity share /.test(line) && !QUIET.some(q => q.test(line));
+    return m ? m[1] - (Number(m[2]) || 0) >= 0.05 : !/^- complexity share /.test(line) && !QUIET.some(q => q.test(line));
   });
   const signOff = field(text, "item") ? "" : rules.kindsFor(filesOf(text)).includes("code")
     ? " End your reply with the four lines Changed, Checked, Left over and Record."
@@ -281,7 +281,7 @@ function finish(a, { root, taskRoot }) {
     c.prose = { words: c.prose.words + prose.words, hits: [...c.prose.hits, ...prose.hits] };
   }
   const repoFiles = c.git ? c.files.filter(f => !docs?.paths.has(f.path)).map(f => "- " + f.path + " (+" + f.added + " -" + f.removed + ", " + f.lines + " lines)") : [];
-  const files = [...repoFiles, ...(docs ? docs.files : [])].join("\n") || (c.git ? "- none changed" : "- none of the listed files changed");
+  const files = [...repoFiles, ...(docs ? docs.files : [])].join("\n") || (c.git ? "- none changed" : fs.existsSync(path.join(root, ".git")) ? "- not compared: " + c.reason : "- none of the listed files changed");
   const checkedBody = checkedLines(shown, c, docs);
   const spent = cost(taskRoot, t.id);
   checkedBody.splice(1, 0, spent.line);

@@ -130,7 +130,7 @@ The pre-start ritual, run by hand **before** `task.js start` — deliberately no
 2. Ask the user when anything material is still vague — at most 5
    questions, recommended option first, each answer recorded in the task file under
    `## Clarifications / ### Session <date>` and applied to the sections it affects.
-3. Spawn the **plan-reviewer** agent (`~/.claude/agents/plan-reviewer.md`) on the task file.
+3. Spawn the **plan-reviewer** agent (link it into the project once with `node tools/agents.cjs <project>`, run from the harness folder) on the task file.
    It starts with no shared context, reads the actual code, and runs six checks: trace each
    datum producer→consumer, trace control ownership of every side effect, walk process death
    at each state transition, walk a fresh deploy from the built artifact, hunt for one

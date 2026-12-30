@@ -57,6 +57,8 @@ function changedCode(root) {
   return r.status === 0 ? r.stdout.split("\0").filter(Boolean).map(entry => entry.slice(3)).filter(isCode) : null;
 }
 
+/** The last commit's id and files. A repository with no commit yet has neither. */
+function lastCommit(root) { try { return headFiles(root); } catch { return { sha: null, files: new Map() }; } }
 const mayWrite = command => { const text = command.replace(TASK_CLI, " "); return INTERPRETER.test(text) || HIDDEN.test(text); };
 
 function watch(session, command, cwd) {
@@ -64,7 +66,7 @@ function watch(session, command, cwd) {
   const roots = {};
   for (const root of repositories(command, cwd)) {
     const names = changedCode(root);
-    if (names) roots[root] = { commit: headFiles(root).sha, before: Object.fromEntries(names.map(name => [name, read(path.join(root, name))])) };
+    if (names) roots[root] = { commit: lastCommit(root).sha, before: Object.fromEntries(names.map(name => [name, read(path.join(root, name))])) };
   }
   if (Object.keys(roots).length) save(rootsFile(session), roots);
 }
@@ -80,7 +82,7 @@ function settle(session) {
     let head;
     const earlier = name => {
       if (name in before) return before[name];
-      head = head || headFiles(root, commit);
+      head = head || (commit ? headFiles(root, commit) : { files: new Map() });
       return head.files.has(name) ? head.read(name).replace(/\r\n/g, "\n") : null;
     };
     const changed = [...new Set([...now, ...Object.keys(before)])].map(name => ({ name, was: earlier(name), text: read(path.join(root, name)) }))
