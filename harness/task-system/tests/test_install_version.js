@@ -62,14 +62,17 @@ test('v2 installs core, --version v1 installs v1 in place, and going back retire
   // v2 from the clone as checked out.
   let r = install(clone, home, record);
   assert.equal(r.status, 0, r.stderr);
-  for (const provider of ['claude', 'codex']) for (const name of ['skills', 'scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
+  for (const provider of ['claude', 'codex']) {
+    for (const name of ['scripts', 'task-system']) assert.ok(same(path.join(home, '.' + provider, name), path.join(clone, name)), provider + '/' + name);
+    // Each assistant has its own catalogue of links, one for each of the harness's skills. The effort ones are for Claude Code only.
+    for (const name of fs.readdirSync(path.join(clone, 'skills')).filter(name => provider === 'claude' || !name.startsWith('effort-'))) assert.ok(same(path.join(home, '.' + provider, 'skills', name), path.join(clone, 'skills', name)), provider + '/skills/' + name);
+  }
   assert.ok(!fs.existsSync(path.join(home, '.claude/agents')), 'custom agents are linked per project');
   assert.ok(!fs.existsSync(path.join(home, '.claude/rules')), 'v2 does not link ~/.claude/rules');
   assert.ok(same(path.join(home, '.codex/rules'), path.join(clone, 'rules')), '~/.codex/rules keeps Codex approvals');
   const installed = JSON.parse(fs.readFileSync(record, 'utf8'));
   assert.ok(fs.existsSync(path.join(installed.backup, '.claude/rules')), 'the old rules link is kept in the backup');
-  assert.match(fs.readFileSync(path.join(home, '.claude/CLAUDE.md'), 'utf8'), /Write the record twice, one command each/);
-  assert.match(fs.readFileSync(path.join(home, '.codex/AGENTS.md'), 'utf8'), /Write the record twice, one command each/);
+  for (const file of ['.claude/CLAUDE.md', '.codex/AGENTS.md']) assert.match(fs.readFileSync(path.join(home, file), 'utf8'), /One record per piece of work/);
   let s = settings(home);
   assert.equal(s.env.ECC_TASK_FLOW, 'lean');
   assert.equal(s.env.OWNER_KEY, 'keep');
