@@ -25,7 +25,7 @@ function linkedHarness(base) {
 }
 
 function make(root, kind, home, location, record, file, harness) {
-  const options = { providers: PROVIDERS.filter(name => (record.providers || PROVIDERS).includes(name)), withholdSynced: record.codexWithholdSynced || [], envOverrides: record.envOverrides || {} };
+  const options = { providers: PROVIDERS.filter(name => (record.providers || PROVIDERS).includes(name)), withholdSynced: record.codexWithholdSynced || [], envOverrides: record.envOverrides || {}, outputStyle: record.outputStyle };
   return { kind, home, location, recordFile: file, record, harness, here: same(real(root), harness && real(harness)), options };
 }
 
@@ -91,7 +91,7 @@ function answersFor(install, root, realHome) {
   delete env.ECC_DISABLED_HOOKS;
   return A.mergeAnswers(root, {
     ...locationOf(install, realHome), providers: install.options.providers, withholdSynced: install.options.withholdSynced, env,
-    disabledHooks: hooks ? hooks.split(',') : [], outputStyle: saved.outputStyle, superpowers: saved.superpowers, machineNotes: saved.machineNotes,
+    disabledHooks: hooks ? hooks.split(',') : [], outputStyle: install.options.outputStyle || saved.outputStyle, superpowers: saved.superpowers, machineNotes: saved.machineNotes,
   });
 }
 

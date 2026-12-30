@@ -142,7 +142,7 @@ async function main(argv) {
       await syncedStep(p, answers, sources.synced);
       p.say('\nStep 2 of 3. Settings');
       await settingsStep(p, answers, root);
-      const flags = A.flagsFor(answers, root, [...new Set(sources.synced.skills.map(skill => skill.name))]);
+      let flags = A.flagsFor(answers, root, [...new Set(sources.synced.skills.map(skill => skill.name))]);
       try { parseInstallArgs(flags, root); } catch (error) { p.say('These answers do not make a valid install: ' + error.message); continue; }
       summary(p, answers, flags, replacing, sources);
       const pick = await choose(p, { title: '', options: [{ label: 'Install now' }, { label: 'Save answers and exit' }, { label: 'Start again' }, { label: 'Quit without saving' }] });
@@ -159,6 +159,10 @@ async function main(argv) {
         p.say('Running ' + A.commandLine(replacing.plan.args, replacing.plan.tool) + '\n');
         const code = runUninstall(replacing.plan, realHome, replacing.install);
         if (code) return code;
+        // The old install took its claude.ai skills with it, so there may be nothing left to keep from Codex.
+        const left = sourcesFor(answers).synced.skills.map(skill => skill.name);
+        answers.withholdSynced = answers.withholdSynced.filter(name => left.includes(name));
+        flags = A.flagsFor(answers, root, [...new Set(left)]);
       }
       p.say('Saved answers to ' + A.saveAnswers(answers) + '\nRunning ' + A.commandLine(flags) + '\n');
       p.close();

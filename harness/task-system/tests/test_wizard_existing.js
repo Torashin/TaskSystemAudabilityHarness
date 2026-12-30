@@ -187,6 +187,15 @@ test('Replace of an isolated profile uninstalls it, then installs a fresh one', 
   assert.ok(fs.existsSync(path.join(profile, '.codex', 'task-system')), 'defaults install both assistants');
 });
 
+test('Replace still installs when a withheld claude.ai skill left with the old profile, and no output style is remembered', () => {
+  const copy = copyHarness(), home = folder('replace-withheld'), { profile } = isolatedInstall(copy, home), synced = path.join(profile, 'harness-skill-catalog', 'claude', 'synced', 'bucket', 's1');
+  fs.mkdirSync(synced, { recursive: true }); fs.writeFileSync(path.join(synced, 'SKILL.md'), '---\nname: s1\ndescription: One\n---\n');
+  const result = wizard(copy, home, ['2', '', '', 'n', '', '', '1', 'yes'], []);
+  assert.match(result.stdout, /Command 2: .*--codex-withhold-synced/); assert.equal(result.status, 0, result.stdout + result.stderr); assert.match(result.stdout, /Install finished/);
+  install(copy, home, ['--isolated', '--output-style', 'none']);
+  assert.match(commandOf(wizard(copy, home, ['1', '', '', '1'])), /--output-style none/);
+});
+
 test('an isolated profile in a saved custom home is found and kept by Modify', () => {
   const copy = copyHarness(), home = folder('real-home'), custom = folder('custom-isolated');
   isolatedInstall(copy, custom);

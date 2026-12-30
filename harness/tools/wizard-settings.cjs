@@ -8,7 +8,7 @@ const { defaultEnv, targetHome } = require('./wizard-answers.cjs');
 const { aboutFile, askAbout } = require('./wizard-about.cjs');
 
 const ENV_LABELS = {
-  ECC_HOOK_PROFILE: ['Hook profile', 'How many hooks run: minimal, standard or strict.'],
+  ECC_HOOK_PROFILE: ['Hook profile', 'Kept for older hooks; none of the current ones uses it. Turn hooks on or off one by one below.'],
   ECC_TASK_FLOW: ['Task flow', 'Which task-record flow the hooks and task commands follow: lean or standard.'],
   ECC_FILE_SIZE_LIMIT: ['File-size limit', 'Most lines a code file may grow to before the size gate refuses the write.'],
   HARNESS_BOARD_CONTEXT: ['Board context', 'on tells a queue session what the owner changed on the board; off keeps it quiet.'],

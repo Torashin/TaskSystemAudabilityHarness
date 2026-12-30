@@ -77,6 +77,14 @@ for (const reinstall of [true, false]) {
   });
 }
 
+test('a skill of the owner\'s own from the earliest layout stays through every later install', t => {
+  const { skillCatalog } = require('../../tools/skill-catalogs.cjs'), top = fs.mkdtempSync(path.join(DIR, 'own-')), at = name => path.join(top, name);
+  for (const dir of ['source/ours', 'mine', 'catalogs']) fs.mkdirSync(at(dir), { recursive: true });
+  skillCatalog(at('source'), at('catalogs/claude'), [], [], [['mine', at('mine')]]);  // the first install finds it in the old layout
+  for (let i = 0; i < 2; i++) skillCatalog(at('source'), at('catalogs/claude'));  // later ones no longer do
+  assert.deepEqual(fs.readdirSync(at('catalogs/claude')).sort(), ['mine', 'ours']);
+});
+
 test('rendering drops the Codex copies of removed roles and keeps the owner\'s own', () => {
   const home = path.join(DIR, 'roles'), folder = path.join(COPY, 'generated', 'codex-agents');
   fs.mkdirSync(home);

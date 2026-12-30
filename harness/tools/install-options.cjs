@@ -11,7 +11,8 @@ const PROVIDERS = ['claude', 'codex'];
 const OUTPUT_STYLES = ['plain-language', 'none'];
 /** Policy env a caller may override. check(value) is true for a good value. */
 const ENV_SPECS = {
-  ECC_HOOK_PROFILE: { values: ['minimal', 'standard', 'strict'], hint: 'minimal|standard|strict' },
+  ECC_HOOK_PROFILE: { // read by the older hooks only; none in core/policy.json uses it
+    values: ['minimal', 'standard', 'strict'], hint: 'minimal|standard|strict' },
   ECC_TASK_FLOW: { values: ['lean', 'standard'], hint: 'lean|standard' },
   ECC_FILE_SIZE_LIMIT: { check: value => /^[1-9]\d*$/.test(value), hint: 'a positive integer' },
   HARNESS_BOARD_CONTEXT: { values: ['on', 'off'], hint: 'on|off' },
@@ -32,6 +33,7 @@ const HELP = USAGE + `
   --exclude-skills <list>  ignored, as above: every install now has the same five harness skills
   --codex-withhold-synced <list>  keep these claude.ai synced skills from Codex (a list of skill names, or all); Claude Code always has them
   --env KEY=VALUE          override a policy value, repeatable: ${ENV_KEYS.map(key => key + '=' + ENV_SPECS[key].hint).join('; ')}
+                           (ECC_HOOK_PROFILE is kept for older hooks; no current hook uses it)
   --disable-hooks <list>   turn off these policy hooks by id (stored as ECC_DISABLED_HOOKS)
   --output-style <style>   Claude only: plain-language (default; kept if you chose a style) or none (leave unset)
   --help                   print this text

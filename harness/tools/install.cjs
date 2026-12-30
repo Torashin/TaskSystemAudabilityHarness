@@ -14,10 +14,14 @@ const { installCatalogs } = require('./install-skills.cjs');
 const visibility = require('./skill-visibility.cjs');
 const version = options.version;
 if (options.skills !== undefined || options['exclude-skills'] !== undefined) console.error('--skills and --exclude-skills are ignored: every install now has the same five harness skills.');
-const home = path.resolve(options.home || positional.shift() || require('node:os').homedir());
+const givenHome = options.home || positional.shift();
+const home = path.resolve(givenHome || require('node:os').homedir());
 if (options.isolated) {
   if (positional.length) { console.error('Isolated installation does not accept an installation record.'); process.exit(1); }
   const profile = path.join(home, '.agents', 'coding-harness');
+  // Both installs link the same generated instructions, which hold one person's notes.
+  const record = path.join(root, 'installation.json'), other = fs.existsSync(record) && JSON.parse(fs.readFileSync(record, 'utf8')).home;
+  if (other && path.relative(path.resolve(other), home)) { console.error('This harness copy is installed for ' + other + '. Use another copy of it for a profile in ' + home + '.'); process.exit(1); }
   render(home);
   const catalogs = installCatalogs({
     base: profile, source: path.join(root, 'skills'), providers, withhold: withholdSynced,
@@ -61,7 +65,8 @@ async function profileVisibility(profile) {
 }
 const primaryRecord = path.join(root, 'installation.json');
 const primaryHome = fs.existsSync(primaryRecord) && JSON.parse(fs.readFileSync(primaryRecord, 'utf8')).home;
-const dedicated = options.home && !(primaryHome && !path.relative(primaryHome, home));
+// A home given by position becomes this copy's own when the copy has none yet.
+const dedicated = givenHome && (options.home ? !(primaryHome && !path.relative(primaryHome, home)) : Boolean(primaryHome && path.relative(primaryHome, home)));
 const installationFile = positional[0] || (dedicated ? path.join(home, '.agents/harness-installation.json') : primaryRecord);
 if (dedicated && !path.relative(primaryRecord, installationFile)) {
   console.error('A dedicated home needs its own installation record.');
@@ -70,6 +75,14 @@ if (dedicated && !path.relative(primaryRecord, installationFile)) {
 if (version) process.exit(installVersion({ root, tag: version, home, installationFile, spawnSync }));
 const backup = path.join(home, '.agents', 'harness-backups', new Date().toISOString().replace(/[:.]/g, '-'));
 const undo = [];
+// Until a first install ends, its record lists what it has made so far, so that the next run can undo one that was cut off.
+let progress = null;
+function noteCreated(target) {
+  if (!progress) return;
+  progress.created.push(path.relative(home, target).replace(/\\/g, '/'));
+  fs.writeFileSync(installationFile, JSON.stringify(progress, null, 2) + '\n');
+}
+const movedAside = {};
 const instructionSnapshots = new Map();
 // Snapshot independent bytes BEFORE render, which can write through installed hardlinks.
 function snapshotInstructions() {
@@ -92,7 +105,7 @@ function removeBinding(target) {
   }
 }
 function preserve(target) {
-  if (!fs.lstatSync(target, { throwIfNoEntry: false })) { undo.push(() => removeBinding(target)); return; }
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })) { noteCreated(target); undo.push(() => removeBinding(target)); return; }
   const relative = path.relative(home, target);
   if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Backup target outside home');
   const dest = path.join(backup, relative);
@@ -103,6 +116,8 @@ function preserve(target) {
     fs.renameSync(target, binding);
     undo.push(() => { removeBinding(target); fs.renameSync(binding, target); });
   } else {
+    // The harness puts links here, never real folders, so a real one is the owner's.
+    if (fs.lstatSync(target).isDirectory()) movedAside[relative.replace(/\\/g, '/')] = backup;
     fs.renameSync(target, dest);
     undo.push(() => { removeBinding(target); fs.renameSync(dest, target); });
   }
@@ -121,15 +136,26 @@ function saveConfig(file, content) {
     fs.copyFileSync(file, destination);
     const previous = fs.readFileSync(file);
     undo.push(() => fs.writeFileSync(file, previous));
-  } else undo.push(() => removeBinding(file));
+  } else { noteCreated(file); undo.push(() => removeBinding(file)); }
   fs.writeFileSync(file, content);
 }
 async function install() {
+  if (fs.existsSync(installationFile) && JSON.parse(fs.readFileSync(installationFile, 'utf8')).unfinished) {
+    console.error('The last install was cut off, so what it did is undone first.');
+    const undone = spawnSync(process.execPath, [path.join(__dirname, 'uninstall.cjs'), JSON.parse(fs.readFileSync(installationFile, 'utf8')).home, installationFile], { encoding: 'utf8' });
+    if (undone.status !== 0) throw new Error('That failed, so nothing was installed: ' + undone.stderr);
+  }
   const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
   const sameHome = previous && path.resolve(previous.home || '') === home;
   const { verifiedSkills } = require('./superpowers.cjs');
   const extras = options.superpowers ? verifiedSkills(path.resolve(options.superpowers)) : [];
   const sourceSkills = path.join(root, 'skills');
+  if (!previous) {
+    progress = { home, backup, restore: backup, providers, unfinished: true, instructions: [], created: [] };
+    fs.mkdirSync(path.dirname(installationFile), { recursive: true });
+    if (!fs.existsSync(path.join(home, '.agents', 'harness-skill-catalog'))) progress.created.push('.agents/harness-skill-catalog');
+    fs.writeFileSync(installationFile, JSON.stringify(progress, null, 2) + '\n');
+  }
   snapshotInstructions();
   const instructionDir = dedicated ? path.join(backup, '.instructions') : path.join(root, 'generated');
   const revision = render(home, instructionDir);
@@ -179,7 +205,7 @@ async function install() {
   let styleSet = previous?.outputStyleSet ?? false;
   if (wants('claude')) {
     const settingsFile = path.join(home, '.claude', 'settings.json');
-    const settings = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')) : {};
+    const settings = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8').replace(/^\uFEFF/, '')) : {};
     // The style is the harness's to remove only when this record says it set it (a record without the field predates the option).
     const ours = Boolean(sameHome) && settings.outputStyle === 'plain-language' && (previous.outputStyleSet ?? true);
     if (outputStyle === 'none') { if (ours) delete settings.outputStyle; styleSet = false; }
@@ -209,17 +235,22 @@ async function install() {
   // one a reinstall carries forward. A failed install also leaves a folder, so uninstall.cjs cannot pick
   // by date. A record from before this field has none, and uninstall.cjs then picks by date as before.
   const restore = sameHome ? previous.restore : backup;
+  // An assistant added by a later install, or a folder the owner made since, has its original in that install's backup.
+  const already = sameHome ? previous.providers || PROVIDERS : providers;
+  const restores = { ...(sameHome && { ...previous.restores, ...movedAside }), ...Object.fromEntries(providers.filter(name => !already.includes(name)).map(name => ['.' + name, backup])) };
   // Bindings an earlier install made for the other assistant stay in place, so the record keeps naming it for uninstall.cjs.
   const installed = PROVIDERS.filter(name => wants(name) || (sameHome && (previous.providers || PROVIDERS).includes(name)));
-  const chosen = { providers: installed, codexWithholdSynced: withholdSynced, envOverrides, outputStyleSet: styleSet };
-  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, instructions, env: wants('claude') ? Object.keys(wanted) : sameHome ? previous.env || [] : [], skillOverrides: wants('claude') || !sameHome ? [] : previous.skillOverrides || [], codexSkills: codexSkills.owned, ...chosen, revision }, null, 2) + '\n');
+  const chosen = { providers: installed, codexWithholdSynced: withholdSynced, envOverrides, outputStyleSet: styleSet, outputStyle: wants('claude') ? outputStyle : previous?.outputStyle };
+  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, ...(Object.keys(restores).length && { restores }), instructions, env: wants('claude') ? Object.keys(wanted) : sameHome ? previous.env || [] : [], skillOverrides: wants('claude') || !sameHome ? [] : previous.skillOverrides || [], codexSkills: codexSkills.owned, ...chosen, revision }, null, 2) + '\n');
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
 }
 install().catch(error => {
-  for (const restore of undo.reverse()) { try { restore(); } catch (failure) { console.error('Rollback failed:', failure.message); } }
+  let failed = false;
+  for (const restore of undo.reverse()) { try { restore(); } catch (failure) { failed = true; console.error('Rollback failed:', failure.message); } }
   for (const [target, saved] of instructionSnapshots) {
     try { fs.writeFileSync(target, fs.readFileSync(saved)); } catch (failure) { console.error('Instruction byte restoration failed:', failure.message); }
   }
+  if (progress && !failed) fs.rmSync(installationFile, { force: true });
   console.error(error.message);
   process.exitCode = 1;
 });

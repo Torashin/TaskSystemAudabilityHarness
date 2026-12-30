@@ -48,11 +48,12 @@ function legacyUserSkills(roots) {
 /**
  * Make one catalogue folder: links to every skill folder in `source` (except `exclude`, dot folders and
  * `synced`), plus `extras` and `user` as [name, folder] pairs. Links an earlier install made are replaced;
- * anything else already in the folder stays. Returns a function that puts the earlier links back.
+ * anything else already in the folder stays. A `user` link is the owner's, so the receipt leaves it out and
+ * the next install leaves it alone. Returns a function that puts the earlier links back.
  */
 function skillCatalog(source, catalog, extras = [], exclude = [], user = []) {
   const managed = fs.readdirSync(source).filter(name => !name.startsWith('.') && name !== 'synced' && !exclude.includes(name))
-    .map(name => [name, path.join(source, name)]).filter(([, file]) => fs.statSync(file).isDirectory()).concat(extras, user);
+    .map(name => [name, path.join(source, name)]).filter(([, file]) => fs.statSync(file).isDirectory()).concat(extras);
   const names = managed.map(([name]) => name);
   fs.mkdirSync(catalog, { recursive: true });
   const earlier = managedSkillLinks(catalog);
@@ -66,8 +67,16 @@ function skillCatalog(source, catalog, extras = [], exclude = [], user = []) {
   try {
     for (const [name, folder] of managed) {
       const target = path.join(catalog, name);
-      if (names.indexOf(name) !== names.lastIndexOf(name) || exists(target)) throw new Error('Conflicting skill in profile: ' + name);
+      if (names.indexOf(name) !== names.lastIndexOf(name) || user.some(([own]) => own === name)) throw new Error('Conflicting skill in profile: ' + name);
+      // An install that was cut off before it wrote the receipt leaves its links behind.
+      if (exists(target) && fs.lstatSync(target).isSymbolicLink() && path.resolve(fs.readlinkSync(target)) === path.resolve(folder)) continue;
+      if (exists(target)) throw new Error('Conflicting skill in profile: ' + name);
       fs.symlinkSync(folder, target, 'junction');
+      made.push(name);
+    }
+    for (const [name, folder] of user) {
+      if (exists(path.join(catalog, name))) continue;
+      fs.symlinkSync(folder, path.join(catalog, name), 'junction');
       made.push(name);
     }
     fs.writeFileSync(receiptOf(catalog), JSON.stringify(managed));

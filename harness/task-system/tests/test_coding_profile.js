@@ -16,15 +16,25 @@ test('upgrade moves managed bindings and preserves profile configuration', t => 
   for (const harness of [before, after]) {
     for (const dir of ['skills', 'scripts', 'task-system', 'output-styles', 'generated/codex-agents', 'rules']) fs.mkdirSync(path.join(harness, dir), { recursive: true });
     for (const file of ['INSTRUCTIONS.md', 'CLAUDE.md']) fs.writeFileSync(path.join(harness, 'generated', file), harness);
-    for (const file of ['codex-hooks.json', 'claude-hooks.json']) fs.writeFileSync(path.join(harness, 'generated', file), JSON.stringify({ hooks: { marker: harness } }));
+    for (const file of ['codex-hooks.json', 'claude-hooks.json']) fs.writeFileSync(path.join(harness, 'generated', file), JSON.stringify({ hooks: { Stop: [{ matcher: '*', hooks: [{ type: 'command', command: `node "${harness}/tools/dispatch.cjs" claude Stop` }] }] } }));
   }
   prepare(home, profile, before);
   fs.writeFileSync(path.join(profile, '.codex', 'config.toml'), 'model = "kept"\n');
+  const settingsFile = path.join(profile, '.claude', 'settings.json'), settings = JSON.parse(fs.readFileSync(settingsFile));
+  settings.hooks.Stop.push({ hooks: [{ type: 'command', command: 'node mine.js' }] }); fs.writeFileSync(settingsFile, JSON.stringify(settings));
   const backup = upgrade(home, profile, after);
   assert.ok(fs.existsSync(backup));
   assert.equal(fs.realpathSync(path.join(profile, '.codex', 'task-system')), fs.realpathSync(path.join(after, 'task-system')));
   assert.equal(fs.readFileSync(path.join(profile, '.codex', 'config.toml'), 'utf8'), 'model = "kept"\n');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, '.claude', 'settings.json'))).hooks.marker, after);
+  const commands = () => JSON.parse(fs.readFileSync(settingsFile)).hooks.Stop.flatMap(group => group.hooks).map(hook => hook.command);
+  assert.deepEqual(commands(), ['node mine.js', `node "${after}/tools/dispatch.cjs" claude Stop`], 'the owner\'s own hook stays, and only this copy\'s hook runs');
+  // The checkout is moved: its links lead nowhere until the next install.
+  const moved = path.join(folder, 'moved'); fs.renameSync(after, moved);
+  for (const file of ['INSTRUCTIONS.md', 'CLAUDE.md']) assert.equal(fs.readFileSync(path.join(moved, 'generated', file), 'utf8'), after);
+  fs.writeFileSync(path.join(moved, 'generated', 'claude-hooks.json'), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: `node "${moved}/tools/dispatch.cjs" claude Stop` }] }] } }));
+  upgrade(home, profile, moved);
+  assert.equal(fs.realpathSync(path.join(profile, '.claude', 'task-system')), fs.realpathSync(path.join(moved, 'task-system')));
+  assert.deepEqual(commands(), ['node mine.js', `node "${moved}/tools/dispatch.cjs" claude Stop`]);
 });
 
 test('coding profiles use separate homes and keep the ordinary home intact', t => {

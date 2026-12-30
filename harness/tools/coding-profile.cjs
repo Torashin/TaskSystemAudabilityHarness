@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { isRetiredCommands } = require('./skill-visibility.cjs');
-const { removeLink } = require('./skill-catalogs.cjs');
+const { catalogDir, removeLink } = require('./skill-catalogs.cjs');
 
 const root = path.resolve(__dirname, '..');
 
@@ -44,11 +44,23 @@ function junction(source, target, replaceable = false) {
   const existing = fs.lstatSync(target, { throwIfNoEntry: false });
   if (existing) {
     const same = () => { try { return fs.realpathSync(target) === fs.realpathSync(source); } catch { return false; } };
-    if (!existing.isSymbolicLink() || (!same() && !replaceable)) throw new Error('Existing directory differs: ' + target);
+    // A link to nothing was ours: the harness folder it named has been moved or renamed.
+    if (!existing.isSymbolicLink() || (!same() && !replaceable && fs.existsSync(target))) throw new Error('Existing directory differs: ' + target);
     if (same()) return;
     try { fs.unlinkSync(target); } catch { fs.rmdirSync(target); }
   }
   fs.symlinkSync(source, target, 'junction');
+}
+
+/** The settings' own hooks, with every earlier harness hook replaced by this copy's. */
+function withHooks(settings, harness) {
+  const hooks = {}, ours = hook => /[\\/]tools[\\/]dispatch\.cjs["']? /.test(hook.command || '');
+  for (const [event, groups] of Object.entries(settings.hooks || {})) {
+    const kept = groups.map(group => ({ ...group, hooks: (group.hooks || []).filter(hook => !ours(hook)) })).filter(group => group.hooks.length);
+    if (kept.length) hooks[event] = kept;
+  }
+  for (const [event, groups] of Object.entries(readJson(path.join(harness, 'generated', 'claude-hooks.json')).hooks)) hooks[event] = [...(hooks[event] || []), ...groups];
+  return { ...settings, hooks };
 }
 
 // `overrides` are install.cjs --env values; ECC_TASK_FLOW replaces the launcher's 'lean', the others are added.
@@ -90,13 +102,16 @@ function prepare(home, profile, harness = root, choices = {}) {
     linkFile(path.join(harness, 'generated', generated), path.join(isolated, instructions));
     writeLauncher(path.join(profile, provider + '-harness.ps1'), terminalLauncher(provider, variable, envOverrides));
     for (const dir of ['skills', 'scripts', 'task-system', 'output-styles']) {
-      junction(dir === 'skills' && skills ? skills[provider] : path.join(harness, dir), path.join(isolated, dir), dir === 'skills');
+      junction(dir === 'skills' && skills?.[provider] ? skills[provider] : path.join(harness, dir), path.join(isolated, dir), dir === 'skills');
     }
     if (provider === 'codex') {
       junction(path.join(harness, 'generated', 'codex-agents'), path.join(isolated, 'agents'));
       junction(path.join(harness, 'rules'), path.join(isolated, 'rules'));
       linkFile(path.join(harness, 'generated', 'codex-hooks.json'), path.join(isolated, 'hooks.json'));
-    } else if (!fs.existsSync(path.join(isolated, 'settings.json'))) {
+    } else if (fs.existsSync(path.join(isolated, 'settings.json'))) {
+      const file = path.join(isolated, 'settings.json'), settings = readJson(file), next = withHooks(settings, harness);
+      if (JSON.stringify(next.hooks) !== JSON.stringify(settings.hooks)) fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n');
+    } else {
       const source = path.join(original, 'settings.json');
       const settings = fs.existsSync(source) ? readJson(source) : {};
       settings.hooks = readJson(path.join(harness, 'generated', 'claude-hooks.json')).hooks;
@@ -137,7 +152,7 @@ function recordOptions(profile, { providers, envOverrides = {}, outputStyle, wit
     }
     if (JSON.stringify(settings) !== before) fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
   }
-  fs.writeFileSync(file, JSON.stringify({ providers, codexWithholdSynced: withholdSynced, env: Object.keys(envOverrides), envOverrides, outputStyleSet: styleSet }, null, 2) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ providers, codexWithholdSynced: withholdSynced, env: providers.includes('claude') ? Object.keys(envOverrides) : previous?.env || [], envOverrides, outputStyleSet: styleSet, outputStyle: providers.includes('claude') ? outputStyle : previous?.outputStyle }, null, 2) + '\n');
 }
 
 function upgrade(home, profile, harness = root, choices = {}) {
@@ -169,10 +184,7 @@ function upgrade(home, profile, harness = root, choices = {}) {
     if (!linked) throw new Error('Profile binding differs: ' + target);
   }
   const settingsPath = path.join(profile, '.claude', 'settings.json');
-  const claude = providers.includes('claude');
-  const settings = claude ? readJson(settingsPath) : {};
-  const oldHooks = claude ? readJson(path.join(previous, 'generated', 'claude-hooks.json')).hooks : null;
-  if (claude && JSON.stringify(settings.hooks) !== JSON.stringify(oldHooks)) throw new Error('Claude profile hooks differ: ' + settingsPath);
+  const claude = providers.includes('claude') && fs.existsSync(settingsPath);
   const backup = fs.mkdtempSync(path.join(profile, 'upgrade-backup-'));
   const oldSettings = claude ? fs.readFileSync(settingsPath) : null;
   const moved = [];
@@ -182,10 +194,6 @@ function upgrade(home, profile, harness = root, choices = {}) {
       fs.mkdirSync(path.dirname(saved), { recursive: true });
       fs.renameSync(target, saved);
       moved.push([target, saved]);
-    }
-    if (claude) {
-      settings.hooks = readJson(path.join(harness, 'generated', 'claude-hooks.json')).hooks;
-      fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n');
     }
     prepare(home, profile, harness, choices);
   } catch (error) {
@@ -268,6 +276,13 @@ function profileHooks(codex, codexHome) {
   });
 }
 
+/** What install.cjs chose for this profile, so that running this script afterwards keeps it. */
+function recorded(profile) {
+  const file = path.join(profile, 'harness-options.json'), { envOverrides } = fs.existsSync(file) ? readJson(file) : {};
+  const skills = Object.fromEntries(['claude', 'codex'].map(name => [name, catalogDir(profile, name)]).filter(([, folder]) => fs.existsSync(folder)));
+  return { skills, envOverrides };
+}
+
 async function main() {
   const home = os.homedir();
   const profile = path.join(home, '.agents', 'coding-harness');
@@ -275,7 +290,7 @@ async function main() {
   const acp = path.join(home, '.jetbrains', 'acp.json');
   const previous = fs.existsSync(acp) ? fs.readFileSync(acp) : undefined;
   const config = ideConfig(previous ? readJson(acp) : {}, profile, codexAdapter, claudeAdapter);
-  prepare(home, profile);
+  prepare(home, profile, root, recorded(profile));
   const codexHome = path.join(profile, '.codex');
   const hooks = await profileHooks(path.join(profile, 'acp', 'node_modules', '.bin', 'codex'), codexHome);
   if (hooks.length === 0) throw new Error('Codex reported no hooks from ' + path.join(codexHome, 'hooks.json'));
@@ -290,5 +305,5 @@ async function main() {
   process.stdout.write('Registered both coding agents in ' + acp + '\n');
 }
 
-module.exports = { prepare, upgrade, ideConfig, trustedConfig, profileHooks };
+module.exports = { prepare, upgrade, recorded, ideConfig, trustedConfig, profileHooks };
 if (require.main === module) main().catch(error => { process.stderr.write(error.stack + '\n'); process.exitCode = 1; });

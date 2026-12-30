@@ -186,13 +186,13 @@ try {
       }
       assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
     });
-    check('Both homes resolve shared skills, scripts and task system to one directory; only Codex links rules', () => {
-      for (const dir of ['scripts', 'task-system']) for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
-      const catalog = fs.realpathSync(path.join(install.home, '.agents/skills'));
-      for (const provider of ['claude', 'codex']) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, 'skills')), catalog);
-      assert.equal(fs.realpathSync(path.join(catalog, 'experiment-queue')), fs.realpathSync(path.join(root, 'skills/experiment-queue')));
-      assert.equal(fs.realpathSync(path.join(install.home, '.codex', 'rules')).toLowerCase(), fs.realpathSync(path.join(root, 'rules')).toLowerCase());
-      assert(!fs.existsSync(path.join(install.home, '.claude', 'rules')), 'v2 does not link ~/.claude/rules');
+    check('Each installed assistant has its own skills folder and the shared scripts and task system; only Codex links rules', () => {
+      const installed = install.providers || ['claude', 'codex'];
+      for (const dir of ['scripts', 'task-system']) for (const provider of installed) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, dir)).toLowerCase(), fs.realpathSync(path.join(root, dir)).toLowerCase());
+      for (const provider of installed) assert.equal(fs.realpathSync(path.join(install.home, '.' + provider, 'skills/experiment-queue')), fs.realpathSync(path.join(root, 'skills/experiment-queue')));
+      if (installed.includes('codex')) assert.equal(fs.realpathSync(path.join(install.home, '.agents/skills')), fs.realpathSync(path.join(install.home, '.codex/skills')));
+      if (installed.includes('codex')) assert.equal(fs.realpathSync(path.join(install.home, '.codex', 'rules')).toLowerCase(), fs.realpathSync(path.join(root, 'rules')).toLowerCase());
+      if (installed.includes('claude')) assert(!fs.existsSync(path.join(install.home, '.claude', 'rules')), 'v2 does not link ~/.claude/rules');
     });
   }
   const report = { status: 'pass', revision, fixture, checks: results };

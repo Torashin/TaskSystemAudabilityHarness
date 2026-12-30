@@ -2,6 +2,7 @@
 // The wizard's personal section: a few questions about the person, written to <home>/.agents/about-me.md.
 // render.cjs puts that file into both assistants' instructions. It never lives in the harness folder.
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const QUESTIONS = [
@@ -18,7 +19,7 @@ function aboutText(about) {
 
 async function askAbout(p, home) {
   const file = aboutFile(home);
-  if (fs.existsSync(file)) { p.say(`You already have ${file}. Edit it in any text editor, then run node tools/render.cjs.`); return null; }
+  if (fs.existsSync(file)) { p.say(`You already have ${file}. Edit it in any text editor, then run ${path.resolve(home) === path.resolve(os.homedir()) ? 'node tools/render.cjs' : 'this wizard again for that home'}.`); return null; }
   const about = {};
   for (const [key, , question] of QUESTIONS) about[key] = await p.ask(question);
   return aboutText(about) ? about : null;
