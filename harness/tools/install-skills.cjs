@@ -12,9 +12,9 @@ const { claudeOnly } = require('./skill-visibility.cjs');
  * extras ([name, folder] pairs, Superpowers), withhold (synced skill names Codex does not get),
  * legacy (folders that may hold an older catalogue), previous ({ claudeSkills, codexSkills }: the skills
  * links this install replaces, read for synced skills and Codex built-ins), backupDir (where a copy of
- * moved synced skills goes). Returns { claude, codex, undo }; claude and codex are the catalogue folders.
+ * moved synced skills goes), note (the install journal's, told before synced skills move). Returns { claude, codex, undo }; claude and codex are the catalogue folders.
  */
-function installCatalogs({ base, source, providers, extras = [], withhold = [], legacy = [], previous, backupDir }) {
+function installCatalogs({ base, source, providers, extras = [], withhold = [], legacy = [], previous, backupDir, note }) {
   const undo = [], out = {};
   const user = legacyUserSkills(legacy);
   const root = path.join(base, CATALOG_FOLDER), fresh = !exists(root);
@@ -28,7 +28,7 @@ function installCatalogs({ base, source, providers, extras = [], withhold = [], 
     const claude = catalogDir(base, 'claude'), claudeSynced = path.join(claude, S.SYNCED);
     if (providers.includes('claude')) {
       undo.push(skillCatalog(source, claude, extras, [], user));
-      undo.push(S.adoptSynced(claudeSynced, previous.claudeSkills.map(dir => S.previousFolder([dir], S.SYNCED)).filter(Boolean), backupDir));
+      undo.push(S.adoptSynced(claudeSynced, previous.claudeSkills.map(dir => S.previousFolder([dir], S.SYNCED)).filter(Boolean), backupDir, note));
       out.claude = claude;
     }
     if (providers.includes('codex')) {

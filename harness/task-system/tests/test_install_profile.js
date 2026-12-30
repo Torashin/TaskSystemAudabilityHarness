@@ -33,6 +33,7 @@ test('isolated install leaves the ordinary assistant homes intact', () => {
   ok(run('install.cjs', '--isolated', '--home', home, '--providers', 'claude'));
   const record = JSON.parse(fs.readFileSync(path.join(coding, 'harness-skill-visibility.json'), 'utf8'));
   assert.ok(Array.isArray(record.codex), 'a Claude-only reinstall keeps the Codex entry on record');
+  fs.rmSync(home, { recursive: true, force: true }); // while a profile uses this copy, it holds that home's notes
 });
 
 for (const provider of ['claude', 'codex']) {

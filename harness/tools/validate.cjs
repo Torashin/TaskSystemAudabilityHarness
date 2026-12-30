@@ -184,7 +184,7 @@ try {
         const generated = isClaudeInstructionFile(file) ? 'generated/CLAUDE.md' : 'generated/INSTRUCTIONS.md';
         assert(fs.readFileSync(file).equals(fs.readFileSync(path.join(root, generated))), file);
       }
-      assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
+      if ((install.providers || ['claude']).includes('claude')) assert(!fs.existsSync(path.join(install.home, '.claude', 'AGENTS.md')), 'duplicate ~/.claude/AGENTS.md');
     });
     check('Each installed assistant has its own skills folder and the shared scripts and task system; only Codex links rules', () => {
       const installed = install.providers || ['claude', 'codex'];

@@ -4,14 +4,26 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { isRetiredCommands } = require('./skill-visibility.cjs');
+const { removeLink } = require('./skill-catalogs.cjs');
+const { isHarnessFile } = require('./install-ownership.cjs');
+const journals = require('./install-journal.cjs');
 const USAGE = 'usage: node tools/uninstall.cjs [home] [installation.json]';
 const args = process.argv.slice(2);
 if (args.length > 2 || args.some(arg => arg.startsWith('-'))) { console.error(USAGE); process.exit(1); }
-const dedicatedRecord = args[0] && path.resolve(args[0], '.agents/harness-installation.json');
-const installationFile = args[1] || (dedicatedRecord && fs.existsSync(dedicatedRecord) ? dedicatedRecord : path.resolve(__dirname, '..', 'installation.json'));
+const primaryRecord = path.resolve(__dirname, '..', 'installation.json');
+const dedicatedRecord = path.resolve(args[0] || require('node:os').homedir(), '.agents/harness-installation.json');
+const installationFile = args[1] || ([dedicatedRecord, dedicatedRecord + '.unfinished'].some(file => fs.existsSync(file)) ? dedicatedRecord : primaryRecord);
+let record;
+try {
+  if (journals.settle(installationFile, args[0]) && !fs.existsSync(installationFile)) {
+    console.log(JSON.stringify({ uninstalled: 'an install that was cut off' }));
+    process.exit(0);
+  }
+  record = journals.readRecord(installationFile);
+} catch (error) { console.error(error.message); process.exit(1); }
 // Without a record a second run would move the files the first run put back.
-if (!fs.existsSync(installationFile)) { console.error('No install record at ' + installationFile + ': nothing to undo.'); process.exit(1); }
-const { home: recordedHome, restore, restores = {}, unfinished, created = [], providers = ['claude', 'codex'] } = JSON.parse(fs.readFileSync(installationFile, 'utf8'));
+if (!record) { console.error('No install record at ' + installationFile + ': nothing to undo.'); process.exit(1); }
+const { home: recordedHome, restore, restores = {}, unfinished, created = [], providers = ['claude', 'codex'] } = record;
 if (typeof recordedHome !== 'string' || !recordedHome) { console.error('No home in install record at ' + installationFile + '.'); process.exit(1); }
 const home = path.resolve(recordedHome);
 if (args[0] && path.relative(home, path.resolve(args[0]))) {
@@ -36,27 +48,50 @@ function firstAfterUninstall() {
   return name && path.join(backups, name);
 }
 const original = restore || firstAfterUninstall();
-/** The backup that holds a path as it was before the harness: a later install's for some, the first one's for the rest. */
-const originalOf = relative => restores[relative] || restores[relative === '.agents/skills' ? '.codex' : relative.split('/')[0]] || original;
-const saved = path.join(backups, new Date().toISOString().replace(/[:.]/g, '-') + '-uninstall');
-fs.mkdirSync(saved, { recursive: true });
-for (const relative of touched) {
-  const target = path.join(home, relative);
-  const stat = fs.lstatSync(target, { throwIfNoEntry: false });
-  if (!stat) continue;
-  // An install that was cut off had not reached this one: it is still the owner's.
-  if (unfinished && !created.includes(relative) && !fs.lstatSync(path.join(original, relative), { throwIfNoEntry: false })) continue;
-  // Only an older install linked commands; anything else there is the owner's.
-  if (relative.endsWith('/commands') && !isRetiredCommands(target)) continue;
-  if (stat.isSymbolicLink()) { fs.unlinkSync(target); continue; }
-  // install.cjs no longer creates ~/.claude/agents, so a real folder there is the owner's.
-  if (relative === '.claude/agents') continue;
-  fs.mkdirSync(path.dirname(path.join(saved, relative)), { recursive: true });
-  fs.renameSync(target, path.join(saved, relative));
+/**
+ * Where a path is kept as it was before the harness: a later install's backup for some, the first one's for the rest.
+ * An older record can leave out what a later install moved aside, so the backups since are searched for something of the owner's.
+ */
+function originalOf(relative) {
+  const from = restores[relative] || restores[relative === '.agents/skills' ? '.codex' : relative.split('/')[0]] || original;
+  if (!from) return null;
+  const binding = path.join(from, '.bindings', relative), copy = path.join(from, relative);
+  if (lstat(binding)?.isSymbolicLink() && !isHarnessFile(binding)) return binding;
+  if (lstat(copy)) return copy;
+  if (relative === '.agents/harness-skill-catalog' || !fs.existsSync(backups)) return null;
+  const later = fs.readdirSync(backups).sort().filter(name => name > path.basename(from) && /^[\dTZ-]+$/.test(name)).map(name => path.join(backups, name, relative));
+  return later.find(file => lstat(file) && !isHarnessFile(file)) || null;
 }
-for (const relative of touched.filter(originalOf)) {
-  const copy = path.join(originalOf(relative), relative);
-  if (fs.lstatSync(copy, { throwIfNoEntry: false }) && !fs.lstatSync(path.join(home, relative), { throwIfNoEntry: false })) fs.renameSync(copy, path.join(home, relative));
+const lstat = file => fs.lstatSync(file, { throwIfNoEntry: false });
+/** The whole job, decided before anything changes: what goes from each path and what comes back. */
+function makePlan() {
+  const plan = [];
+  for (const relative of touched) {
+    const target = path.join(home, relative), stat = lstat(target), copy = originalOf(relative);
+    // An install that was cut off had not reached this one: it is still the owner's.
+    if (stat && unfinished && !created.includes(relative) && !lstat(path.join(original, relative))) continue;
+    // Only an older install linked commands; anything else there is the owner's.
+    if (stat && relative.endsWith('/commands') && !isRetiredCommands(target)) continue;
+    // The installer makes links and its own instruction files here, so anything else was put there by the owner since.
+    if (stat && !/settings\.json$|config\.toml$|harness-env\.json$/.test(relative) && !isHarnessFile(target)) continue;
+    if (stat || copy) plan.push({ relative, copy });
+  }
+  return plan;
+}
+// The plan goes into the record first, so that an uninstall that is cut off can be finished by running it again.
+const job = record.uninstalling || { saved: path.join(backups, new Date().toISOString().replace(/[:.]/g, '-') + '-uninstall'), plan: makePlan() };
+const { saved, plan } = job;
+if (!record.uninstalling) journals.writeAtomic(installationFile, JSON.stringify({ ...record, uninstalling: job }, null, 2) + '\n');
+fs.mkdirSync(saved, { recursive: true });
+for (const { relative, copy } of plan) {
+  const target = path.join(home, relative), dest = path.join(saved, relative), stat = lstat(target);
+  if (copy && !lstat(copy)) continue; // already given back
+  if (stat?.isSymbolicLink()) removeLink(target);
+  else if (stat) {
+    if (!lstat(dest)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(target, dest); }
+    else if (copy) journals.setAside(target, path.dirname(dest));
+  }
+  if (copy) { fs.mkdirSync(path.dirname(target), { recursive: true }); fs.renameSync(copy, target); }
 }
 // Claude's synced skills (claude.ai) lived in the catalogue that was just moved into `saved`. Copy them to where Claude
 // looks now, unless a synced folder is already there; the moved catalogue keeps the originals either way.
@@ -67,10 +102,14 @@ if (providers.includes('claude') && fs.existsSync(syncedSaved) && fs.readdirSync
   try {
     if (!fs.existsSync(path.join(claudeSkills, 'synced'))) {
       fs.mkdirSync(claudeSkills, { recursive: true });
-      fs.cpSync(syncedSaved, path.join(claudeSkills, 'synced'), { recursive: true });
+      const partial = path.join(claudeSkills, '.synced-partial');
+      fs.rmSync(partial, { recursive: true, force: true });
+      fs.cpSync(syncedSaved, partial, { recursive: true });
+      fs.renameSync(partial, path.join(claudeSkills, 'synced'));
       syncedTo = path.join(claudeSkills, 'synced');
     }
   } catch (error) { console.error('Synced skills stay in ' + syncedSaved + ' (' + error.message + ')'); }
 }
 fs.rmSync(installationFile);
-console.log(JSON.stringify({ uninstalled: home, restoredFrom: original || null, ...(Object.keys(restores).length && { alsoRestoredFrom: [...new Set(Object.values(restores))] }), saved, ...(syncedTo && { syncedSkillsCopiedTo: syncedTo }) }));
+const also = [...new Set(plan.filter(item => item.copy).map(item => path.join(backups, path.relative(backups, item.copy).split(path.sep)[0])))].filter(folder => folder !== original);
+console.log(JSON.stringify({ uninstalled: home, restoredFrom: original || null, ...(also.length && { alsoRestoredFrom: also }), saved, ...(syncedTo && { syncedSkillsCopiedTo: syncedTo }) }));

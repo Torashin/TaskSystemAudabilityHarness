@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
 const { SET_BY_US, isRetiredCommands } = require('./skill-visibility.cjs');
+const { isHarnessHook, withoutHooks } = require('./install-ownership.cjs');
 
 function json(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -26,8 +27,11 @@ function restoreKey(settings, original, name) {
 }
 
 function restoredClaude(settings, original, install, policy, expectedHooks) {
-  if (isDeepStrictEqual(settings.hooks, expectedHooks)) restoreKey(settings, original, 'hooks');
-  else throw new Error('Claude hooks differ from the installed harness; inspect before detaching.');
+  // An install keeps the owner's hooks beside its own; an older one replaced them.
+  const own = withoutHooks(settings.hooks);
+  if (isDeepStrictEqual(withoutHooks(settings.hooks, hook => !isHarnessHook(hook)), withoutHooks(expectedHooks, () => false))) {
+    if (Object.keys(own).length) settings.hooks = own; else restoreKey(settings, original, 'hooks');
+  } else throw new Error('Claude hooks differ from the installed harness; inspect before detaching.');
   for (const [group, entries] of [
     ['env', install.env.map(name => [name, policy.env[name]])],
     ['skillOverrides', install.skillOverrides.filter(name => SET_BY_US.includes(settings.skillOverrides?.[name])).map(name => [name, settings.skillOverrides[name]])],

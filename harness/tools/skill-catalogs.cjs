@@ -39,7 +39,7 @@ function legacyUserSkills(roots) {
     for (const name of fs.readdirSync(catalog)) {
       const dir = path.join(catalog, name);
       const managed = links.has(name) && fs.lstatSync(dir).isSymbolicLink() && fs.readlinkSync(dir) === links.get(name);
-      if (!managed && !keep.some(([known]) => known === name) && fs.statSync(dir).isDirectory()) keep.push([name, fs.realpathSync(dir)]);
+      if (!managed && !keep.some(([known]) => known === name) && fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) keep.push([name, fs.realpathSync(dir)]);
     }
   }
   return keep;

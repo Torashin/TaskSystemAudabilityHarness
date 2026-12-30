@@ -47,11 +47,18 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
 
 **Not yet tagged (30 December 2026): faults found in a review are fixed.**
 - **Uninstall** gives back what a later install moved aside, for example after installing for Codex first and Claude Code afterwards.
-- **An install that is cut off** is undone by the next one, so the harness's files are never taken for yours.
-- **An isolated profile** can be updated after its checkout is moved, keeps hooks of your own, and gets new hook events.
+  It also gives back files, folders and links you put in place of the harness's own.
+- **An install or update that is cut off** is undone by the next install or uninstall, so the harness's files are never
+  taken for yours. An uninstall that is cut off is finished by running it again. `installation.json.unfinished`, beside
+  the install record, lists the steps taken so far and is removed at the end.
+- **Your own hooks** in Claude's `settings.json` stay when you install or update. Those that run from
+  `~/.claude/scripts` are the exception, because that folder becomes a link to the harness's. Uninstall gives them back.
+- **An isolated profile** can be updated after its checkout is moved or replaced, keeps hooks of your own and settings
+  you changed by hand, and gets new hook events.
+- **Updating one assistant** leaves the other one's `--env` values and withheld skills as they were.
 - **One checkout serves one home.** An install into a second home gets its own record and instructions. An isolated
-  profile for a second home is refused.
-- **`validate.cjs`** passes again after an ordinary install.
+  profile for a second home is refused, and a plain install never takes over another home's record.
+- **`validate.cjs`** passes again after an ordinary install, and after one for Codex alone.
 - **`finish`** no longer says that nothing changed in a repository with no commit yet, shows a rise in complexity from
   new files, compares documents listed with `~`, and says when it kept no copy to compare with.
 - **`renumber`** refuses an open task, because its starting point and queue item are stored under its number.
@@ -460,7 +467,8 @@ moves the files the harness wrote (such as `settings.json`) into a new
 `<time>-uninstall` backup folder, and moves back what the install replaced, from
 the backup folder `installation.json` names as `restore` (the first install's; each
 reinstall carries it forward). A record without `restore` uses the first backup
-folder after the last uninstall. It deletes nothing, and it
+folder after the last uninstall. Anything you put in place of a harness link or
+instruction file stays where it is. It deletes nothing, and it
 refuses to run without `installation.json`, so it cannot run twice. Codex
 approvals made while installed stay in `rules/default.rules`. Run
 `node --test task-system/tests/test_uninstall.js`.

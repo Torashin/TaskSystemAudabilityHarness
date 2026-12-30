@@ -1,5 +1,6 @@
 state/
 installation.json
+installation.json.*
 validation.json
 generated/
 skills/.system/

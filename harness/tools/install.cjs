@@ -12,16 +12,23 @@ const { options, positional, providers, withholdSynced, envOverrides, outputStyl
 const wants = name => providers.includes(name);
 const { installCatalogs } = require('./install-skills.cjs');
 const visibility = require('./skill-visibility.cjs');
+const journals = require('./install-journal.cjs');
+const { isHarnessFile, isHarnessHook, mergeHooks, profileHome, markProfileHome } = require('./install-ownership.cjs');
 const version = options.version;
 if (options.skills !== undefined || options['exclude-skills'] !== undefined) console.error('--skills and --exclude-skills are ignored: every install now has the same five harness skills.');
 const givenHome = options.home || positional.shift();
 const home = path.resolve(givenHome || require('node:os').homedir());
+const primaryRecord = path.join(root, 'installation.json');
+const sameFolder = (a, b) => !path.relative(path.resolve(a), path.resolve(b));
+// The home whose notes are in generated/: the one this copy is installed for, or has an isolated profile in.
+let primaryHome;
+try { primaryHome = journals.readRecord(primaryRecord)?.home || profileHome(root); } catch (error) { console.error(error.message); process.exit(1); }
 if (options.isolated) {
   if (positional.length) { console.error('Isolated installation does not accept an installation record.'); process.exit(1); }
   const profile = path.join(home, '.agents', 'coding-harness');
   // Both installs link the same generated instructions, which hold one person's notes.
-  const record = path.join(root, 'installation.json'), other = fs.existsSync(record) && JSON.parse(fs.readFileSync(record, 'utf8')).home;
-  if (other && path.relative(path.resolve(other), home)) { console.error('This harness copy is installed for ' + other + '. Use another copy of it for a profile in ' + home + '.'); process.exit(1); }
+  if (primaryHome && !sameFolder(primaryHome, home)) { console.error('This harness copy is installed for ' + primaryHome + '. Use another copy of it for a profile in ' + home + '.'); process.exit(1); }
+  markProfileHome(root, home);
   render(home);
   const catalogs = installCatalogs({
     base: profile, source: path.join(root, 'skills'), providers, withhold: withholdSynced,
@@ -63,26 +70,32 @@ async function profileVisibility(profile) {
     save();
   }
 }
-const primaryRecord = path.join(root, 'installation.json');
-const primaryHome = fs.existsSync(primaryRecord) && JSON.parse(fs.readFileSync(primaryRecord, 'utf8')).home;
-// A home given by position becomes this copy's own when the copy has none yet.
-const dedicated = givenHome && (options.home ? !(primaryHome && !path.relative(primaryHome, home)) : Boolean(primaryHome && path.relative(primaryHome, home)));
-const installationFile = positional[0] || (dedicated ? path.join(home, '.agents/harness-installation.json') : primaryRecord);
+// A home becomes this copy's own when the copy has none yet, unless it was given with --home or already has its own record.
+const homeRecord = path.join(home, '.agents/harness-installation.json');
+const dedicated = primaryHome ? !sameFolder(primaryHome, home) : Boolean(options.home) || fs.existsSync(homeRecord);
+const installationFile = positional[0] || (dedicated ? homeRecord : primaryRecord);
 if (dedicated && !path.relative(primaryRecord, installationFile)) {
   console.error('A dedicated home needs its own installation record.');
   process.exit(1);
 }
-if (version) process.exit(installVersion({ root, tag: version, home, installationFile, spawnSync }));
-const backup = path.join(home, '.agents', 'harness-backups', new Date().toISOString().replace(/[:.]/g, '-'));
-const undo = [];
-// Until a first install ends, its record lists what it has made so far, so that the next run can undo one that was cut off.
-let progress = null;
-function noteCreated(target) {
-  if (!progress) return;
-  progress.created.push(path.relative(home, target).replace(/\\/g, '/'));
-  fs.writeFileSync(installationFile, JSON.stringify(progress, null, 2) + '\n');
+/** Finish or undo whatever the last install or uninstall left half done. */
+function settle() {
+  journals.settle(installationFile);
+  const record = journals.readRecord(installationFile);
+  if (!record?.uninstalling && !record?.unfinished) return;
+  console.error('The last ' + (record.uninstalling ? 'uninstall was cut off, so it is finished first.' : 'install was cut off, so what it did is undone first.'));
+  const undone = spawnSync(process.execPath, [path.join(__dirname, 'uninstall.cjs'), record.home, installationFile], { encoding: 'utf8' });
+  if (undone.status !== 0) throw new Error('That failed, so nothing was installed: ' + undone.stderr);
 }
+if (version) {
+  try { settle(); } catch (error) { console.error(error.message); process.exit(1); }
+  process.exit(installVersion({ root, tag: version, home, installationFile, spawnSync }));
+}
+const backup = path.join(home, '.agents', 'harness-backups', new Date().toISOString().replace(/[:.]/g, '-'));
+let journal = null, catalogs = null, beforeCatalogs = 0, updating = false;
+// What an update moved aside that the harness had not put there. uninstall.cjs gives it back.
 const movedAside = {};
+const relativeTo = target => path.relative(home, target).replace(/\\/g, '/');
 const instructionSnapshots = new Map();
 // Snapshot independent bytes BEFORE render, which can write through installed hardlinks.
 function snapshotInstructions() {
@@ -93,34 +106,22 @@ function snapshotInstructions() {
     const outside = relative.startsWith('..') || path.isAbsolute(relative);
     const saved = path.join(backup, outside ? '.external-instructions/' + instructionSnapshots.size : relative);
     fs.mkdirSync(path.dirname(saved), { recursive: true });
+    if (updating && !outside && !isHarnessFile(target)) movedAside[relativeTo(target)] = backup;
     fs.copyFileSync(target, saved);
+    journal.note('written', target, saved);
     instructionSnapshots.set(target, saved);
   }
 }
-function removeBinding(target) {
-  if (!fs.lstatSync(target, { throwIfNoEntry: false })) return;
-  try { fs.unlinkSync(target); } catch (error) {
-    if (!fs.lstatSync(target).isSymbolicLink()) throw error;
-    fs.rmdirSync(target);
-  }
-}
 function preserve(target) {
-  if (!fs.lstatSync(target, { throwIfNoEntry: false })) { noteCreated(target); undo.push(() => removeBinding(target)); return; }
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })) { journal.note('created', target); return; }
   const relative = path.relative(home, target);
   if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Backup target outside home');
-  const dest = path.join(backup, relative);
+  const snapshot = instructionSnapshots.has(target), dest = path.join(backup, snapshot ? '.bindings' : '', relative);
+  // An instruction file was looked at before render, which can write through it.
+  if (updating && !snapshot && !isHarnessFile(target)) movedAside[relativeTo(target)] = backup;
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  if (instructionSnapshots.has(target)) {
-    const binding = path.join(backup, '.bindings', relative);
-    fs.mkdirSync(path.dirname(binding), { recursive: true });
-    fs.renameSync(target, binding);
-    undo.push(() => { removeBinding(target); fs.renameSync(binding, target); });
-  } else {
-    // The harness puts links here, never real folders, so a real one is the owner's.
-    if (fs.lstatSync(target).isDirectory()) movedAside[relative.replace(/\\/g, '/')] = backup;
-    fs.renameSync(target, dest);
-    undo.push(() => { removeBinding(target); fs.renameSync(dest, target); });
-  }
+  journal.note('moved', target, dest);
+  fs.renameSync(target, dest);
 }
 function link(target, source, directory) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -130,44 +131,39 @@ function link(target, source, directory) {
   else fs.linkSync(source, target);
 }
 function saveConfig(file, content) {
-  if (fs.existsSync(file)) {
+  // A linked file belongs to the owner's dotfiles: the link moves into the backup and its target stays as it is.
+  if (fs.lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) preserve(file);
+  else if (fs.existsSync(file)) {
     const destination = path.join(backup, path.relative(home, file));
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(file, destination);
-    const previous = fs.readFileSync(file);
-    undo.push(() => fs.writeFileSync(file, previous));
-  } else { noteCreated(file); undo.push(() => removeBinding(file)); }
+    journal.note('written', file, destination);
+  } else journal.note('created', file);
   fs.writeFileSync(file, content);
 }
 async function install() {
-  if (fs.existsSync(installationFile) && JSON.parse(fs.readFileSync(installationFile, 'utf8')).unfinished) {
-    console.error('The last install was cut off, so what it did is undone first.');
-    const undone = spawnSync(process.execPath, [path.join(__dirname, 'uninstall.cjs'), JSON.parse(fs.readFileSync(installationFile, 'utf8')).home, installationFile], { encoding: 'utf8' });
-    if (undone.status !== 0) throw new Error('That failed, so nothing was installed: ' + undone.stderr);
-  }
-  const previous = fs.existsSync(installationFile) ? JSON.parse(fs.readFileSync(installationFile, 'utf8')) : null;
+  settle();
+  const previous = journals.readRecord(installationFile);
   const sameHome = previous && path.resolve(previous.home || '') === home;
   const { verifiedSkills } = require('./superpowers.cjs');
   const extras = options.superpowers ? verifiedSkills(path.resolve(options.superpowers)) : [];
   const sourceSkills = path.join(root, 'skills');
-  if (!previous) {
-    progress = { home, backup, restore: backup, providers, unfinished: true, instructions: [], created: [] };
-    fs.mkdirSync(path.dirname(installationFile), { recursive: true });
-    if (!fs.existsSync(path.join(home, '.agents', 'harness-skill-catalog'))) progress.created.push('.agents/harness-skill-catalog');
-    fs.writeFileSync(installationFile, JSON.stringify(progress, null, 2) + '\n');
-  }
+  journal = journals.start(installationFile, home, backup);
+  updating = Boolean(sameHome);
   snapshotInstructions();
   const instructionDir = dedicated ? path.join(backup, '.instructions') : path.join(root, 'generated');
   const revision = render(home, instructionDir);
   // Each assistant gets its own catalogue under ~/.agents/harness-skill-catalog. A reinstall rebuilds the links in
   // place and keeps Claude's synced folder; synced skills at the old location move in after a copy in the backup.
-  const catalogs = installCatalogs({
-    base: path.join(home, '.agents'), source: sourceSkills, providers, extras, withhold: withholdSynced,
-    legacy: [path.join(home, '.agents', 'harness-skill-catalog'), sameHome && previous.backup],
+  // An owner's skills from the layout before the catalogues are looked for once: after that they are in the catalogue, or removed on purpose.
+  for (const made of ['', ...providers].map(name => path.join(home, '.agents', 'harness-skill-catalog', name))) if (!fs.existsSync(made)) journal.note('created', made);
+  beforeCatalogs = journal.count();
+  catalogs = installCatalogs({
+    base: path.join(home, '.agents'), source: sourceSkills, providers, extras, withhold: withholdSynced, note: journal.note,
+    legacy: sameHome && !previous.ownSkillsMoved ? [path.join(home, '.agents', 'harness-skill-catalog'), previous.backup, previous.restore] : [],
     previous: { claudeSkills: [path.join(home, '.claude', 'skills')], codexSkills: [path.join(home, '.codex', 'skills'), path.join(home, '.agents', 'skills')] },
     backupDir: backup,
   });
-  undo.push(catalogs.undo);
   if (wants('claude')) preserve(path.join(home, ".claude", "AGENTS.md"));
   for (const dir of ['scripts', 'rules', 'skills', 'task-system', 'output-styles']) {
     for (const provider of providers) {
@@ -200,7 +196,7 @@ async function install() {
   for (const provider of providers) {
     const file = path.join(home, '.' + provider, 'harness-env.json');
     if (Object.keys(envOverrides).length) saveConfig(file, JSON.stringify(envOverrides, null, 2) + '\n');
-    else if (fs.existsSync(file)) { saveConfig(file, ''); fs.rmSync(file); }
+    else if (fs.existsSync(file)) { saveConfig(file, '{}\n'); fs.rmSync(file); }
   }
   let styleSet = previous?.outputStyleSet ?? false;
   if (wants('claude')) {
@@ -211,7 +207,9 @@ async function install() {
     if (outputStyle === 'none') { if (ours) delete settings.outputStyle; styleSet = false; }
     else if (!Object.hasOwn(settings, 'outputStyle')) { settings.outputStyle = 'plain-language'; styleSet = true; }
     else styleSet = ours;
-    settings.hooks = JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks;
+    // Your own hooks stay, except any that run from ~/.claude/scripts, which now links to the harness's folder.
+    settings.hooks = mergeHooks(settings.hooks, JSON.parse(fs.readFileSync(path.join(root, 'generated', 'claude-hooks.json'), 'utf8')).hooks,
+      hook => isHarnessHook(hook) || /[\\/]\.claude[\\/]scripts[\\/]/.test(hook.command || ''));
     settings.env = { ...retireEnv(settings.env, envKeysOf(installationFile, root, spawnSync), wanted), ...wanted };
     visibility.retireOverrides(settings, previous?.skillOverrides);
     // Its hooks and assets are now loaded through the shared adapter; avoid double execution.
@@ -240,17 +238,20 @@ async function install() {
   const restores = { ...(sameHome && { ...previous.restores, ...movedAside }), ...Object.fromEntries(providers.filter(name => !already.includes(name)).map(name => ['.' + name, backup])) };
   // Bindings an earlier install made for the other assistant stay in place, so the record keeps naming it for uninstall.cjs.
   const installed = PROVIDERS.filter(name => wants(name) || (sameHome && (previous.providers || PROVIDERS).includes(name)));
-  const chosen = { providers: installed, codexWithholdSynced: withholdSynced, envOverrides, outputStyleSet: styleSet, outputStyle: wants('claude') ? outputStyle : previous?.outputStyle };
-  fs.writeFileSync(installationFile, JSON.stringify({ home, backup, restore, ...(Object.keys(restores).length && { restores }), instructions, env: wants('claude') ? Object.keys(wanted) : sameHome ? previous.env || [] : [], skillOverrides: wants('claude') || !sameHome ? [] : previous.skillOverrides || [], codexSkills: codexSkills.owned, ...chosen, revision }, null, 2) + '\n');
+  // An assistant left out of this run keeps its own values, in its harness-env.json.
+  const kept = installed.filter(name => !wants(name)).map(name => path.join(home, '.' + name, 'harness-env.json')).filter(file => fs.existsSync(file)).map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
+  const chosen = { providers: installed, codexWithholdSynced: wants('codex') || !sameHome ? withholdSynced : previous.codexWithholdSynced || [], envOverrides: Object.assign({}, ...kept, envOverrides), outputStyleSet: styleSet, outputStyle: wants('claude') ? outputStyle : previous?.outputStyle };
+  journals.writeAtomic(installationFile, JSON.stringify({ install: journal.id, home, backup, restore, ownSkillsMoved: true, ...(Object.keys(restores).length && { restores }), instructions, env: wants('claude') ? Object.keys(wanted) : sameHome ? previous.env || [] : [], skillOverrides: wants('claude') || !sameHome ? [] : previous.skillOverrides || [], codexSkills: codexSkills.owned, ...chosen, revision }, null, 2) + '\n');
+  journal.end();
   console.log(JSON.stringify({ installed: root, backup, ...revision }));
 }
 install().catch(error => {
-  let failed = false;
-  for (const restore of undo.reverse()) { try { restore(); } catch (failure) { failed = true; console.error('Rollback failed:', failure.message); } }
-  for (const [target, saved] of instructionSnapshots) {
-    try { fs.writeFileSync(target, fs.readFileSync(saved)); } catch (failure) { console.error('Instruction byte restoration failed:', failure.message); }
+  if (journal) {
+    // Last first: what came after the skill folders, then those, then what came before. A journal that could not be undone stays for the next run.
+    const later = journals.revert(installationFile, beforeCatalogs || journal.count());
+    if (catalogs) catalogs.undo();
+    if (journals.revert(installationFile) && later) journal.end();
   }
-  if (progress && !failed) fs.rmSync(installationFile, { force: true });
   console.error(error.message);
   process.exitCode = 1;
 });

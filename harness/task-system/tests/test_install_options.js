@@ -250,6 +250,7 @@ test('isolated install: defaults keep the launchers, options change profile, cat
 
 test('isolated --providers codex makes no Claude profile or launcher', () => {
   const home = path.join(DIR, 'isolated-codex');
+  fs.rmSync(path.join(DIR, 'isolated'), { recursive: true, force: true }); // one copy holds one home's notes
   ok(run('install.cjs', ['--isolated', '--home', home, '--providers', 'codex']));
   const profile = path.join(home, '.agents/coding-harness');
   assert.ok(fs.existsSync(path.join(profile, 'codex-harness.ps1')) && fs.existsSync(path.join(profile, '.codex/hooks.json')));

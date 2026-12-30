@@ -79,12 +79,13 @@ function moveDir(from, to) {
  * `sources` moves in, after a copy in backupDir/synced-skills; with none, an empty folder is made for the
  * Claude app to write into. Returns a function that moves the folder back.
  */
-function adoptSynced(dest, sources, backupDir) {
+function adoptSynced(dest, sources, backupDir, note) {
   if (exists(dest)) return () => {};
   const source = sources.find(isDir);
   if (!source) { fs.mkdirSync(dest, { recursive: true }); return () => {}; }
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.cpSync(source, path.join(backupDir, 'synced-skills'), { recursive: true });
+  note?.('moved', source, dest);
   moveDir(source, dest);
   return () => { if (!exists(source)) moveDir(dest, source); };
 }

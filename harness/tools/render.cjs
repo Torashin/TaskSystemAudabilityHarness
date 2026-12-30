@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const os = require('node:os');
+const { profileHome } = require('./install-ownership.cjs');
 // Node reports a Windows drive as C: or c: depending on how it was started. The path is written into
 // the instructions and hook commands, so either case would change their bytes and hash.
 const root = path.resolve(__dirname, '..').replace(/^[a-z](?=:)/, drive => drive.toUpperCase());
@@ -12,7 +13,7 @@ const root = path.resolve(__dirname, '..').replace(/^[a-z](?=:)/, drive => drive
 // never carries the caller's notes; with no install record it is the current user's.
 function installedHome() {
   const record = path.join(root, 'installation.json');
-  return fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')).home : os.homedir();
+  return fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')).home : profileHome(root) || os.homedir();
 }
 function read(file) { return fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n'); }
 // about-me.md sits beside it: who the person is and what they do, which a public copy must never hold.
@@ -77,7 +78,7 @@ function render(home, instructionDir = path.join(root, 'generated')) {
   // Restore instruction parity even if an editor replaced a linked file atomically.
   const install = path.join(root, 'installation.json');
   if (instructionDir === path.join(root, 'generated') && fs.existsSync(install)) {
-    for (const file of JSON.parse(fs.readFileSync(install, 'utf8')).instructions) writeChanged(file, isClaudeInstructionFile(file) ? texts.claude : texts.codex);
+    for (const file of JSON.parse(fs.readFileSync(install, 'utf8')).instructions) if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) writeChanged(file, isClaudeInstructionFile(file) ? texts.claude : texts.codex);
   }
   return {
     instructionsSha256: hash(texts.codex), bytes: Buffer.byteLength(texts.codex),
