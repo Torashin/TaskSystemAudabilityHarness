@@ -9,6 +9,16 @@
 
 For a coding task, it saves the goal, changes and test results in your repository. For a queue, it also saves the order of work and gives you a live page where you can follow each result.
 
+> **This is a fork.** It builds on [jkind9's harness](https://github.com/jkind9/TaskSystemAudabilityHarness) as it was on 13 December 2026, and adds:
+>
+> - an [install wizard](#install-wizard), and isolated profiles that leave your ordinary assistant settings alone
+> - separate skills for Claude Code and Codex, cut down to the harness's own five
+> - checks of Word, Excel, PowerPoint and other documents when a task finishes, as well as code
+> - rules that load only when the work needs them, and optional fast, cheap and traceable [modes](docs/mode-tests.md)
+> - advice on [which model, thinking level or helper](docs/helper-choice-tests.md) suits a job, with the tests behind it
+>
+> [Decisions](#decisions) lists what was settled and when. The status line, benchmarks and trial results below are from the original project, and were measured before these changes.
+
 **candidate | Under evaluation** · [Published main](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/main) · [Live PC dev](https://github.com/jkind9/TaskSystemAudabilityHarness/tree/dev) · [Branch differences, results and release tests](docs/qualification.md)
 
 **Primary benchmark · [Current dashboard](docs/benchmark-dashboard.md)** · [Working plan](docs/benchmark-plan.md) · [Procedure](docs/testing-procedure.md) · [Results](docs/benchmark-results.json) · [Recovery](docs/benchmark-recovery.md). Keep deployed installed. The [12 December opening pair](docs/replication111a.md) and median smoke tests are historical.
@@ -73,7 +83,7 @@ The installer connects the shared instructions, tools and skills to the assistan
 - **Install options.** Add these to `node tools/install.cjs` (system-wide or `--isolated`) to install less or change settings. Without them the install is the same as before. Run `node tools/install.cjs --help` for the list.
   - `--providers claude,codex` installs only the named assistant (default both).
   - `--skills` and `--exclude-skills` are still accepted, so old commands run, but they change nothing.
-  - `--env KEY=VALUE` (repeatable) overrides `ECC_HOOK_PROFILE` (minimal, standard, strict), `ECC_TASK_FLOW` (lean, standard), `ECC_FILE_SIZE_LIMIT` (a positive integer) or `HARNESS_BOARD_CONTEXT` (on, off).
+  - `--env KEY=VALUE` (repeatable) overrides `ECC_TASK_FLOW` (lean, standard), `ECC_FILE_SIZE_LIMIT` (a positive integer) or `HARNESS_BOARD_CONTEXT` (on, off). `ECC_HOOK_PROFILE` (minimal, standard, strict) is accepted too, but no current hook uses it.
   - `--disable-hooks task-gate,file-size-gate` turns off policy hooks by id. The ids are in `harness/core/policy.json`.
   - `--output-style none` leaves Claude's output style unset (the default sets `plain-language` unless you chose a style).
 - **About you.** Say who you are, what you do and how you like to work in `~/.agents/about-me.md`, then run `node tools/render.cjs` from `harness/`. The install wizard can write the file for you: choose **About you** in its settings. Both assistants read it at the start of every chat. It stays in your home folder, so it is never part of the repository.
@@ -362,7 +372,7 @@ The private browser tab follows the primary campaign. **Performance** charts han
 
 ## Trial results
 
-Use the [primary dashboard](docs/benchmark-dashboard.md) for this candidate. The [opening pair](docs/quick-pilot.md) was a separate diagnostic. The earlier trials below used different products, workloads or scoring rules. Keep them for historical reference only.
+These results are from the original project, before this fork's changes. Its main results are on the [primary dashboard](docs/benchmark-dashboard.md). The [opening pair](docs/quick-pilot.md) was a separate diagnostic. The earlier trials below used different products, workloads or scoring rules. Keep them for historical reference only.
 
 > **Stock** means the same assistant with its built-in tools. Each grid compares setups on the same cases. **Raw tokens** include cached input. **Priced tokens** weight input, output and cache use by their relative price. A fraction counts passes out of attempts unless the row names a different unit.
 

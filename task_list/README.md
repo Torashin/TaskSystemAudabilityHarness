@@ -5,12 +5,14 @@
 
 In progress: none.
 
-Finished, newest first (25 of 124 in done/):
-- [149](done/149_see_code_files_that_a_script_writes.md) See code files that a script writes (2026-12-22 18:35)
-- [148](done/148_load_rules_when_the_work_needs_them_shorten_the_fi.md) Load rules when the work needs them; shorten the finish report (2026-12-22 18:17)
-- [145](done/145_document_checks_hook_fixes_and_rules_for_non_codin.md) Document checks, hook fixes and rules for non-coding work (2026-12-22 17:50)
-- [146](done/146_read_office_files_for_finish_checks.md) Read Office files for finish checks (2026-12-22 17:37)
-- [147](done/147_add_documents_starting_set_old_version_model_notic.md) Add documents starting set, old-version model notice, unpin stale model names (2026-12-22 17:35)
+Finished, newest first (25 of 126 in done/):
+- [175](done/175_move_helper_detail_to_the_model_routing_skill.md) Move helper detail to the model routing skill (2026-12-23)
+- [162](done/162_add_a_personal_section_to_the_harness.md) Add a personal section to the harness (2026-12-22)
+- [149](done/149_see_code_files_that_a_script_writes.md) See code files that a script writes (2026-12-22)
+- [148](done/148_load_rules_when_the_work_needs_them_shorten_the_fi.md) Load rules when the work needs them; shorten the finish report (2026-12-22)
+- [147](done/147_add_documents_starting_set_old_version_model_notic.md) Add documents starting set, old-version model notice, unpin stale model names (2026-12-22)
+- [146](done/146_read_office_files_for_finish_checks.md) Read Office files for finish checks (2026-12-22)
+- [145](done/145_document_checks_hook_fixes_and_rules_for_non_codin.md) Document checks, hook fixes and rules for non-coding work (2026-12-22)
 - [144](done/144_fix_finish_crashing_in_a_folder_that_is_not_a_git_.md) Fix finish crashing in a folder that is not a Git repository (2026-12-22)
 - [143](done/143_let_files_inherited_from_upstream_grow_past_the_si.md) Let files inherited from upstream grow past the size limit (2026-12-21)
 - [142](done/142_shorten_the_wizard_tick_list_help.md) Shorten the wizard tick-list help (2026-12-19)
@@ -29,8 +31,6 @@ Finished, newest first (25 of 124 in done/):
 - [129](done/129_let_the_install_wizard_modify_replace_or_uninstall.md) Let the install wizard modify, replace or uninstall an existing install (2026-12-19)
 - [128](done/128_add_an_interactive_install_wizard.md) Add an interactive install wizard (2026-12-19)
 - [127](done/127_add_installer_options_for_an_install_wizard.md) Add installer options for an install wizard (2026-12-19)
-- [119](done/119_renumber_duplicated_record_ids_after_the_branch_me.md) Renumber duplicated record ids after the branch merge (2026-12-15)
-- [118](done/118_fit_finish_output_and_instructions_to_non_coding_w.md) Fit finish output and instructions to non-coding work (2026-12-15)
 
 Also on the board: 2 in archive/, 4 in closed/, 1 in open/ waiting, 7 in pending_review/, 7 in queue/.
 <!-- task.js board: end -->

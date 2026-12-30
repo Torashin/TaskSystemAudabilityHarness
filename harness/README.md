@@ -15,7 +15,7 @@ $trialHome = Join-Path $env:LOCALAPPDATA 'FyldTrial'
 node tools/install.cjs --home $trialHome --superpowers C:/tools/superpowers
 ```
 
-Start each assistant with its home set to the trial folder. Point Codex's `CODEX_HOME` at its `.codex` subfolder and Claude's `CLAUDE_CONFIG_DIR` at its `.claude` subfolder. Review the four native hook events pointing to this copy's `tools/dispatch.cjs`. Rerun the same installer after changing catalog settings.
+Start each assistant with its home set to the trial folder. Point Codex's `CODEX_HOME` at its `.codex` subfolder and Claude's `CLAUDE_CONFIG_DIR` at its `.claude` subfolder. Review the four native hook events pointing to this copy's `tools/dispatch.cjs`. Rerun the same installer to change its options.
 
 A dedicated home keeps its installation record in `.agents/harness-installation.json` and its own copy of the working rules. Rerun `install.cjs --home` with the trial path and selected options to refresh it. Run `node tools/uninstall.cjs <trial-home>` to restore that home.
 
@@ -23,7 +23,7 @@ Both assistants load the working rules in `core/AGENTS.md` and the hook policy i
 
 ## Versions and change log
 
-Each version is a git tag. Install one by name, in this folder:
+Each version is a git tag. The tags are in `harness-history.bundle`, not in this repository, so first [clone the bundle](../docs/maintenance.md#install-an-older-version). Then install one by name, in that clone:
 
     node tools/install.cjs --version v2     # or v1
 
@@ -45,6 +45,19 @@ already adjusted; finish with that version's own installer, without `--version`:
 which does not know the option.) `--version=<tag>` also works; any other option is
 refused. Run `node --test task-system/tests/test_install_version.js`.
 
+**Not yet tagged (30 December 2026): faults found in a review are fixed.**
+- **Uninstall** gives back what a later install moved aside, for example after installing for Codex first and Claude Code afterwards.
+- **An install that is cut off** is undone by the next one, so the harness's files are never taken for yours.
+- **An isolated profile** can be updated after its checkout is moved, keeps hooks of your own, and gets new hook events.
+- **One checkout serves one home.** An install into a second home gets its own record and instructions. An isolated
+  profile for a second home is refused.
+- **`validate.cjs`** passes again after an ordinary install.
+- **`finish`** no longer says that nothing changed in a repository with no commit yet, shows a rise in complexity from
+  new files, compares documents listed with `~`, and says when it kept no copy to compare with.
+- **`renumber`** refuses an open task, because its starting point and queue item are stored under its number.
+- **`mode fast off`** leaves cheap mode on, and the other way round.
+- Run `node --test task-system/tests/test_install_recovery.js`.
+
 **Not yet tagged (25 December 2026): the skill library and the slash commands are removed.**
 - `skills/` holds five skills: `experiment-queue`, `model-routing`, `effort-low`, `effort-medium` and `effort-high`. The other 125
   skills, the 54 commands in `commands/` and their 54 Codex copies are gone. Git history keeps them.
@@ -57,9 +70,16 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
   (`scripts/lib/skill-evolution`, `scripts/lib/skill-improvement`, `scripts/setup-package-manager.js`).
 - `agents/` holds one role, `plan-reviewer`. The other 49 are gone. Rendering also removes the Codex copies it made of
   them, and keeps roles of your own in `~/.codex/agents`.
-- `rules/` holds the three files that hook messages name. The language folders, eight general rules, their README and
+- `rules/` holds the three files that hook messages and code comments name. The language folders, eight general rules, their README and
   the old `instructions/` folder are gone.
 - Run `node --test task-system/tests/test_older_install.js`.
+
+**Not yet tagged (23 December 2026): chat length and modes.**
+- `scripts/hooks/board-changes.js` tells any chat its length when it passes 100,000 or 200,000 tokens, or drops back below
+  after compaction (`task-system/chat-length.js`, test `test_chat_length.js`).
+- `task.js mode` turns fast, cheap or traceable mode on for one chat and prints its rules (`core/rules/mode-*.md`).
+  After compaction the session note gives them back (`task-system/modes.js`, test `test_modes.js`). [Tests](../docs/mode-tests.md)
+- Claude chats set their own thinking level with the `effort-low`, `effort-medium` and `effort-high` skills.
 
 **Not yet tagged (22 December 2026, task 149): code files written from inside a script are seen.**
 - Before a shell command that starts an interpreter, applies a patch or writes to a computed path, the write hook saves
@@ -77,7 +97,7 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
 - Run `node --test task-system/tests/test_script_writes.js`.
 
 **Not yet tagged (22 December 2026, task 148): rules arrive when the work needs them; `finish` prints less.**
-- `core/AGENTS.md`, loaded in every session, is 722 words (was 1,263). The rest is in `core/rules/`: `records.md`,
+- `core/AGENTS.md`, loaded in every session, went from 1,263 words to 722. Later additions have made it longer again. The rest is in `core/rules/`: `records.md`,
   `code.md` and `documents.md`. `task-system/rules.js` delivers them, with no extra step for the assistant.
 - `begin`, `files add` and `adopt` print the parts that fit the listed files, once per session. A first code edit
   without a record brings the code part through the write hook, once for each agent. After compaction the open
@@ -166,11 +186,6 @@ refused. Run `node --test task-system/tests/test_install_version.js`.
   facts it has not been given: goal, steers, directions, owner waits, cancellations, skips, proposals
   and rules. Its own commands count as given. The facts are recorded as given after the note is
   written, so a lost note is given again. An unchanged board adds 0 bytes; the hook costs about 60 ms.
-- The same hook tells any chat its length when it passes 100,000 or 200,000 tokens, or drops back below
-  after compaction (`task-system/chat-length.js`, test `test_chat_length.js`).
-- `task.js mode` turns fast, cheap or traceable mode on for one chat and prints its rules
-  (`core/rules/mode-*.md`). After compaction the session note
-  gives them back (`task-system/modes.js`, test `test_modes.js`). [Tests](../docs/mode-tests.md)
 - The "Shared harness loaded" line comes at session start and on a prompt only when this session has
   not seen the current instructions hash (153 bytes on every prompt before).
 - Replay: `follow-up/study-007/context.cjs`. Tests: `test_board_context.js`.
@@ -509,11 +524,8 @@ is over the 800-line limit. Run `node --test task-system/tests/test_transition_g
 
 ## Models and token totals
 
-`plan-reviewer` and `diff-reviewer` name `model: opus`, as every other agent
-file already names its model. `~/.claude/settings.json` sets
-`CLAUDE_CODE_SUBAGENT_MODEL=sonnet`, so agents without a model line (built-in
-general-purpose and Explore searches) run on Sonnet; an agent's own `model:`
-line still wins.
+`plan-reviewer`, the one agent role left, names `model: opus`. The installer sets
+no default model for other sub-agents. The `model-routing` skill says how to choose one.
 
 `node ~/.claude/task-system/usage.js <id>` totals Claude tokens and models for
 a task. It reads the task's windows from the board journal: v1's `start` (closed

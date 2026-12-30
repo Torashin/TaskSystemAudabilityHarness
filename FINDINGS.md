@@ -9,6 +9,14 @@
 - **Managing an install (stage 3).** The wizard lists installs it finds (real-home system-wide and isolated, plus custom homes saved in `customHomes`) and offers modify, replace or uninstall; uninstall runs `uninstall.cjs` with the record. `detach-coding-profile.cjs` unlinks a system-wide install that sits beside a profile and does not remove a profile, so the new `uninstall-profile.cjs` moves a profile folder into a backup and removes its `(Harness)` entries from `<home>/.jetbrains/acp.json`, all or nothing. Tests: `test_wizard_existing.js`, 13 tests with real installs and uninstalls in scratch homes.
 - **Skills by source (stage 4).** Each assistant now has its own catalogue (`harness-skill-catalog/claude` and `/codex`) instead of one shared folder, because the Claude app's synced claude.ai skills were landing in the harness checkout (`harness/skills/synced`) and Codex then saw all of them. Claude's catalogue holds the real `synced` folder; Codex links it whole, or links single skills when `--codex-withhold-synced` names some, which nested links Codex discovers (checked against `codex app-server`). The wizard's skills step lists harness, claude.ai, Codex built-in, Superpowers and backed-up skills by source. Tests: `test_skill_sources.js`.
 
+## Modes, helpers and model choice (22 to 25 December 2026)
+
+The tests and their limits are in [docs/mode-tests.md](docs/mode-tests.md) and [docs/helper-choice-tests.md](docs/helper-choice-tests.md). The skill library was then removed, `core/skill-groups.json` with it, so parts of the 19 December entry above describe an earlier wizard.
+
+- **Fast mode** did bulky reading and drafting in about two-thirds of the time. **Cheap mode** cost about half with the chat on Sonnet, or on fact-finding, which took three times as long.
+- **Traceable mode** let a fresh reader say who asked for a change in 3 of 3 runs, against 1 of 3 without it.
+- **One helper for a bulky job:** a copy of the chat in a shorter chat, and a new sub-agent past about 200,000 tokens.
+
 ## Rules on demand and a shorter finish report (22 December 2026, task 148)
 
 Study 2 found that the harness's cost comes from extra steps, not from the length of its rules. So the rules that fit only some work moved out of the always-loaded text, and they arrive with a step the assistant takes anyway. The always-loaded text fell from 1,263 to 722 words. A code task with a record still reads about 1,310 words in all, so the saving is in questions, one-file changes and document work.

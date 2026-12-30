@@ -1,6 +1,6 @@
 # Who should do a job: the chat, a fork or a smaller model
 
-Tests run on 22 and 23 December 2026 behind the Helpers rule in `harness/core/AGENTS.md`. A **fork** is a sub-agent that starts with the whole conversation. A **new sub-agent** starts with only its brief.
+Tests run from 22 to 25 December 2026. They are behind the Helpers rule in `harness/core/AGENTS.md` and the `model-routing` skill. A **fork** is a sub-agent that starts with the whole conversation. A **new sub-agent** starts with only its brief.
 
 All chats ran on Opus 5.6 at medium effort in Claude Code unless a table says otherwise. The jobs used made-up reports and copies of this repository's code. Costs are the US dollar figures Claude Code reports at list price. A subscription does not bill them.
 
@@ -14,7 +14,7 @@ All chats ran on Opus 5.6 at medium effort in Claude Code unless a table says ot
 | Give Haiku only exact facts and a second look at code | [Small models](#small-models) |
 | Let a chat set its own thinking level for each job | [Choosing the thinking level](#choosing-the-thinking-level-for-each-job) |
 | Set the model and effort by the job | [Model and effort by job](#model-and-effort-by-job) |
-| Give a report one evidence review, on Sonnet at high effort | [Report reviews](#report-reviews) |
+| Give a report one evidence review, on Sonnet at medium effort up to about five pages and high for more | [Report reviews](#report-reviews) |
 
 ## Whole conversations
 
@@ -393,9 +393,9 @@ Anthropic recommends Haiku 5.5 for high-volume work with outputs you can check, 
 
 ## Raw material
 
-`kept-data/benchmark-helpers-2026-12-23.zip` holds every script, input, answer key, result line and model log, 28,529 files. It stays on the owner's computer because the logs name local folders. Its hash is in `kept-data/MANIFEST.md`. Task records 158 to 167 say what was run when.
+`kept-data/benchmark-helpers-2026-12-23.zip` holds every script, input, answer key, result line and model log, 28,529 files. It stays on the owner's computer because the logs name local folders. Its hash is in `kept-data/MANIFEST.md`.
 
-`kept-data/benchmark-effort-2026-12-23.zip` holds the same for the tests of model and effort by job and of what chats choose. The report review used private material, so its results are kept outside this repository.
+`kept-data/benchmark-effort-2026-12-23.zip` holds the same for the tests of model and effort by job and of what chats choose. The report review used private material, which is kept outside this repository. Only its scores are given here.
 
 `kept-data/benchmark-own-level-2026-12-23.zip` holds the same for the tests of changing and choosing the thinking level.
 

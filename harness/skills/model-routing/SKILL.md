@@ -13,7 +13,7 @@ A helper is a sub-agent. A copy is a helper that starts with this chat's whole c
 | --- | --- | --- |
 | Finding files, renaming, sorting, converting: anything quick to check | Sonnet, low | Sol, low |
 | Writing code to a settled plan, with tests | Opus, low | Sol, low |
-| Bulk reading, searching and research | Sonnet, medium | Sol, medium |
+| Bulk reading and searching | Sonnet, medium | Sol, medium |
 | Clear edits to documents | Sonnet, high | Sol, medium |
 | Drafting, engineering reasoning, code without a settled plan | Opus, medium | Sol, medium |
 | A review, a limit, a safety conclusion, conflicting evidence, a fault with several possible causes, a plan for later work | Opus, high | Sol, high |

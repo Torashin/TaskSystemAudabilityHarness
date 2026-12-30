@@ -33,4 +33,4 @@ Global text says when to consider a helper; the skill says which one and how
 
 ## Left over
 
-commit when James says so; release the matching model-routing package
+committed since; release the matching model-routing package

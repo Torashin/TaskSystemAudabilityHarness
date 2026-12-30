@@ -12,6 +12,8 @@ separate pointer file. Everything is Node (the only runtime ECC already needs).
 
 ## The pieces
 
+The hooks `docs-snapshot.js`, `task-complete-gate.js`, `deps-surface.js` and `task-nudge.js` belong to the older record flow, and `task-plan-lint.js` is run by hand. The installer turns on only the hooks in `core/policy.json`.
+
 | File | Role |
 |---|---|
 | `task-system/task.js` | the CLI you use to manage tasks (frontmatter-driven) |

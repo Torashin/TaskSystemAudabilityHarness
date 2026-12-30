@@ -29,7 +29,8 @@ code lives under, so neither is forgotten:
 - **`files:`** — the code/test files this task touches. The PreToolUse task-gate
   (`~/.claude/scripts/hooks/task-gate.js`) blocks a 2nd+ code write that isn't matched by
   the single in_progress task's `files:` globs. If the work grows, add the new file here.
-- **`docs:`** — the README(s)/docs that document this task's code. The Stop completion-gate
+- **`docs:`** — the README(s)/docs that document this task's code. The two hooks named here and below belong to the
+  older record flow, and the installer doesn't turn them on. The Stop completion-gate
   (`~/.claude/scripts/hooks/task-complete-gate.js`) **blocks session end** when a
   code-changing in_progress task either declares no `docs:`, or declares docs that weren't
   updated **this session** (a SessionStart hook, `docs-snapshot.js`, baselines the working
